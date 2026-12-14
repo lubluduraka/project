@@ -1,0 +1,55 @@
+# Unity generated folders (applies to unity-project/ and any nested Unity folders)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+MemoryCaptures/
+Recordings/
+
+# Unity / Visual Studio / Rider generated files
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+.vs/
+.idea/
+.gradle/
+
+# Unity build outputs
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# Node / Web prototype
+node_modules/
+dist/
+.env
+.env.local
+
+# Logs and local archives
+*.log
+*.rar
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
