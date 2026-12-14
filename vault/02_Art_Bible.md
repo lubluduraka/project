@@ -52,13 +52,15 @@ status: active
 
 Рекомендуемые бесплатные источники:
 - **Персонаж и анимации:** *VRoid Studio* / бесплатные стилизованные персонажи + *Mixamo* (Idle, Walk, Run, Jump, Interact — достаточно 5 анимаций!).
-- **Окружение (руины, дерево, камни, святилища):** *Quaternius*, *KayKit*, *Kenney*, *Poly Pizza* (CC0), бесплатные паки *Unity Asset Store* (Japanese props / Old village / Nature low-poly).
+- **Окружение (руины, дерево, камни, святилища):** *Quaternius*, *KayKit*, *Poly Pizza* (CC0), бесплатные паки *Unity Asset Store* (Japanese props / Old village / Nature low-poly).
 - **Быстрый грейбоксинг в Unity:** встроенный пакет `ProBuilder` — для прототипов комнат, мостов, плит и стен.
 - **Провода, ленты ветра, трава и дым:** легко делаются процедурно скриптами (`LineRenderer` для проводов между столбами, `ParticleSystem` для дыма и ветра, простой `Terrain` + кисть пучков травы).
 
 ## Кураторский каталог бесплатных 3D-ассетов (TASK-06)
 
-### Проверенные внешние источники (CC0 / Free)
+### Кандидаты для подбора
+
+До скачивания моделей и текстур показать 2–3 варианта со ссылками и скриншотами, проверить лицензию конкретного ассета и дождаться выбора команды. Ограничения после инцидента описаны в [[00_AI_Hub]]. Для собственных моделей проверить UV и силуэт в тумане.
 
 | Назначение | Источник | Лицензия | Как использовать в проекте |
 |---|---|---|---|
@@ -67,12 +69,11 @@ status: active
 | CC0 библиотека гуманоидных анимаций (альтернатива без логина) | [Quaternius — Universal Animation Library](https://quaternius.itch.io/universal-animation-library) | CC0 (Public Domain) | Прямая загрузка гуманоидных клипов, совместимых с Unity Humanoid Avatar |
 | Low-poly деревня, руины, природа | [Quaternius](https://quaternius.com) / [quaternius.itch.io](https://quaternius.itch.io) | CC0 (Public Domain) | Паки *Medieval Village MegaKit* и *Stylized Nature MegaKit* — брать **только нужные `.fbx`**, без демо-сцен |
 | Отдельные low-poly пропы (лодка, вороны, фонари, заборы, камни) | [Poly Pizza](https://poly.pizza/) | CC0 (включить фильтр `CC0`) | Скачивать поштучно в `.fbx` / `.glb`, прогонять через `PaletteModelImporter` |
-| Модульные low-poly наборы природы и пропов | [Kenney Assets](https://kenney.nl/assets) | CC0 (Public Domain) | *Nature Kit*, *Graveyard Kit*, *Animated Characters* — чистые силуэты, минимальный вес |
 | Фотореалистичные рефы / пропы / текстуры (опционально) | [Poly Haven Models](https://polyhaven.com/models) / [Textures](https://polyhaven.com/textures) | CC0 (Public Domain) | **Обязательно:** качать максимум **1K** и децимировать геометрию в Blender до low-poly силуэта перед экспортом в Unity (никаких 4K-текстур в Git!) |
 
-### Базовый стартовый пак в репозитории (`Assets/_Game/Art/Models/`, суммарно ~906 KB)
+### Модели и ожидаемые префабы
 
-Все 14 базовых моделей собраны в едином low-poly стиле (bottom-center пивот, метрический масштаб 1:1, Z-forward / Y-up) и автоматически переводятся на URP-материалы палитры скриптом `Assets/_Game/Scripts/Editor/PaletteModelImporter.cs`:
+Сверка 14.12.2026 по `Assets/_Game/Art/Models/` — 16 FBX. Ниже перечислены 14 моделей базового набора и имена префабов, которые должен создать `AssetPackBuilder`. В `Prefabs/Props/` при сверке были только `PF_BurnedLetter_Part1` и `PF_BurnedLetter_Part2` для двух дополнительных моделей `Props/SM_BurnedLetter_Part1.fbx` и `Props/SM_BurnedLetter_Part2.fbx`. При повторном импорте проверить смену RU/EN на обеих половинах.
 
 | Файл в `Assets/_Game/Art/Models/` | Префаб в `Assets/_Game/Prefabs/` | Треугольники | Размер | Материалы палитры | Зона / Назначение |
 |---|---|---:|---:|---|---|

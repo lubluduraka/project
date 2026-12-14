@@ -11,7 +11,7 @@ status: active
 
 ## Целевой стек Unity
 
-- **Версия Unity:** `Unity 6 (6000.x LTS)` или `2022.3 LTS` (одна и та же минорная версия у обоих участников!).
+- **Версия Unity:** `6000.7.0f1` по `unity-project/stilstill/ProjectSettings/ProjectVersion.txt` (одна и та же минорная версия у обоих участников!).
 - **Render Pipeline:** **URP 3D** (обязательно с самого начала — переходить позже больно).
 - **Ключевые пакеты:**
   - `com.unity.inputsystem` (New Input System)
@@ -20,7 +20,9 @@ status: active
   - `com.unity.probuilder` (опционально, для быстрого левел-дизайна)
 - **Платформа:** Windows x64 (Standalone Desktop).
 
-## Структура папок внутри `unity-project/Assets/_Game/`
+## Структура папок внутри `unity-project/stilstill/Assets/_Game/`
+
+Схема включает запланированные файлы. При прямом запуске зоны из Editor сервисы должны инициализироваться один раз. Порядок сцен билда определяет [[TASK-13_Full_Playtest_Softlock_Audit_And_Win64_Build]].
 
 ```text
 Assets/
@@ -36,6 +38,8 @@ Assets/
       Props/
       UI/              # Субтитры, экран осмотра улик, окно шифра, меню концовок
     Scenes/
+      Sandbox_Test.unity    # Общая песочница, правки по очереди
+      MainMenu.unity        # Стартовая сцена билда по TASK-13
       Bootstrap.unity       # Инициализация сервисов, аудио, менеджер сцен
       Zone_01_Shore.unity   # Берег + туманная окраина
       Zone_02_House.unity   # Сгоревший дом (подвал, чердак) и поселение
@@ -80,8 +84,8 @@ Assets/
   - `Zone_01`, `Zone_02`, `Zone_03` — закрепляются за конкретным автором на время работы над задачей.
   - В идеале: **один работает со скриптами и логикой в тестовой песочнице (`Sandbox_Test.unity`), второй — собирает атмосферу и левел-дизайн в `Zone_XX.unity`**.
 - **Обязательные шаги перед и после сессии:**
-  1. Закрой или сверни чужие изменения: `git pull --rebase` **до** открытия Unity.
-  2. Работай в коротких ветках: `feat/player-movement`, `art/zone1-fog`, `fix/puzzle-plate`.
+  1. Перед началом работы проверь `git status` и на чистой рабочей копии выполни `git pull --ff-only origin main` до открытия Unity.
+  2. Оба работаем в `main`. Перед коммитом добавляй только файлы своей задачи и проверяй `git diff --cached --stat`. Перед отправкой выполни `git pull --rebase origin main` на чистой рабочей копии, затем `git push origin main`. При конфликте сцены свяжись с её автором.
   3. Проверяй `git status`: папок `Library/`, `Temp/`, `obj/`, `Build/` в коммите быть не должно.
   4. **Каждому `.cs`, `.mat`, `.prefab`, `.png`, `.fbx` всегда сопутствует его `.meta`-файл.** Никогда не удаляй и не забывай `.meta` при коммите!
   5. Установи в Unity: `Edit → Project Settings → Editor → Asset Serialization → Mode: Force Text`, `Version Control → Mode: Visible Meta Files` (в Unity 6 обычно включено по умолчанию, но стоит проверить).

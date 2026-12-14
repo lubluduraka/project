@@ -19,8 +19,15 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 1. **Головоломки доступа:** `KeyLockInteractable` (двери/тайники под ключ из `EvidenceInventory`) и `CipherBoxPuzzle` (шкатулка с 3–4-значным кодовым замком, цифры к которому игрок вычисляет по датам на фото, фразам жителей и письмам).
 2. **Вспышка воспоминания (`MemoryFlash` по клавише `Q`):** замена миникарты и GPS-стрелок. В плотном тумане игрок нажимает `Q` и получает мягкий бирюзовый импульс (`AccentMemory #78B7B2`) в сторону ближайшей актуальной сюжетной точки + короткий текстовый отголосок памяти.
 
+## Порядок работы и зависимости
+
+Для берега первым передать замок с `Key_ShoreGate`, событие открытия и одноразовую вспышку при входе в триггер. Подбор ключа предусмотрен в [[TASK-07_Evidence_Viewer_And_Photo_Fragments|TASK-07]]. Для проверки замка в песочнице использовать отдельный тестовый экземпляр ключа.
+
+Код `417` и награда письмом относятся к песочнице. Ответы для игровых зон определяет [[TASK-15_Cipher_Clues_And_Solutions|TASK-15]]. Проверить неверную попытку, закрытие и повторный ввод, код с начальным нулём и однократную выдачу награды.
+
 ## Какие файлы и сцены можно трогать
 
+- Внутри `Assets/_Game/` — `Scripts/Player/PlayerInputActions.inputactions`, `Scripts/Editor/` для стенда, `Tests/EditMode/`, `Tests/PlayMode/` и строки в `ScriptableObjects/Localization/`.
 - `Assets/_Game/Scripts/Puzzles/` (`CipherBoxPuzzle.cs`, `CipherBoxUI.cs`, `KeyLockInteractable.cs`, `MemoryAnchor.cs`)
 - `Assets/_Game/Scripts/Player/MemoryFlashController.cs` (+ действие `MemoryFlash` на `Q` в `PlayerInputActions.inputactions`)
 - `Assets/_Game/Prefabs/Puzzles/` (`PF_CipherBox_Puzzle.prefab`, `PF_KeyLockDoor.prefab`, `PF_MemoryAnchor.prefab`)

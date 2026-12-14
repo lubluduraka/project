@@ -2,13 +2,13 @@
 title: "TASK-06 — Подобрать и интегрировать бесплатные 3D-ассеты под туманный стиль"
 tags:
   - task
-  - phase-0
+  - phase-3
 status: todo
 owner: dev-2
-phase: Phase 0
+phase: Phase 3
 area: art
 priority: 2
-phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
+phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 ---
 
 # TASK-06 — Подобрать и интегрировать бесплатные 3D-ассеты под туманный стиль
@@ -22,8 +22,15 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 > - Сборщик и валидатор пака `Assets/_Game/Scripts/Editor/AssetPackBuilder.cs` + EditMode-тест `Task06AssetPackEditModeTests`.
 > - Базовые `.fbx` модели уже лежат в `Assets/_Game/Art/Models/` (`SK_Rye_Base.fbx`, `SM_KeroseneLantern.fbx`, `SM_BurnedLetter_Part1.fbx`, `SM_BurnedLetter_Part2.fbx`, `SM_CipherBox.fbx`, `SM_BoatWreck.fbx`, `SM_BurnedHouseRuin.fbx`, `SM_UtilityPole.fbx`, `SM_FenceSection.fbx`, `SM_WoodPlanks.fbx`, `SM_Rock_A/B.fbx`, `SM_GrassTuft_A/B.fbx`, `SM_LanternPost.fbx`, `SM_Crow.fbx`).
 
+## Порядок работы и зависимости
+
+**До скачивания** показать команде 2–3 варианта со ссылками, скриншотами и условиями использования. Дождаться явного выбора по [[00_AI_Hub]]. Сначала проверить уже имеющиеся FBX. Сравнить силуэт Rye на фоне тумана и читаемость одного пропа с игровой камеры. Зафиксировать решение команды до массовой замены.
+
+Согласовать очередь изменений `Player.prefab` с авторами инвентаря и шагов. Существующие префабы обеих половин письма должны сохранить локализованные текстуры и ссылки после повторной сборки.
+
 ## Какие файлы и сцены можно трогать
 
+- `Assets/_Game/Art/Animations/` для клипов и контроллера, `Assets/_Game/Tests/EditMode/Task06AssetPackEditModeTests.cs` для проверки пака.
 - `Assets/_Game/Art/Models/` (`Characters/`, `Environment/`, `Props/`, `Wildlife/`)
 - `Assets/_Game/Art/Materials/` (только общие материалы палитры `M_*.mat`, без дублирования стоковых материалов)
 - `Assets/_Game/Prefabs/Props/` и `Assets/_Game/Prefabs/Player/`
@@ -50,7 +57,7 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 ### 3. Точечная доукомплектация пропов и окружения (Quaternius / Poly Pizza / Poly Haven)
 - [ ] **При добавлении моделей из Poly Haven (гибридное правило):**
   - Скачивать только разрешение **1K** (никаких `.blend` и 4K/8K-текстур в Git!).
-  - В открытом **Blender** (через `blender-direct` MCP или вручную) уменьшать геометрию модификатором `Decimate` до low-poly силуэта (`500–2500` треугольников для крупных пропов), выставлять пивот по низу-центру `(0, 0, 0)`, применять `Scale/Rotation` и экспортировать `.fbx` в `Assets/_Game/Art/Models/`.
+  - В открытом **Blender** (через подключённый аддон MCP или вручную) уменьшать геометрию модификатором `Decimate` до low-poly силуэта (`500–2500` треугольников для крупных пропов), выставлять пивот по низу-центру `(0, 0, 0)`, применять `Scale/Rotation` и экспортировать `.fbx` в `Assets/_Game/Art/Models/`.
 - [ ] Подготовить недостающие сюжетные модели (в Blender или из CC0-паков `Quaternius` / `Poly Pizza`):
   - **Пугало (`PF_Scarecrow`)** — силуэтная фигура для поля в Зоне 1 (с местом под посадку `PF_Crow`).
   - **Холодная металлическая зажигалка (`SM_ColdLighter` / `PF_ColdLighter`)** — крупный проп с откидной крышкой и фитилём `AccentWarm` для осмотра в инвентаре/финале.

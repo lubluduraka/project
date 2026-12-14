@@ -9,11 +9,11 @@ status: active
 # Phase 0 — Фундамент и Visual Baseline
 
 > [!info] Цель фазы
-> Поднять чистый Unity URP 3D проект в `unity-project/`, настроить единую туманную атмосферу из [[02_Art_Bible]] и зафиксировать «чистую точку отката» в Git до старта геймплея.
+> Поднять чистый Unity URP 3D проект в `unity-project/stilstill/`, настроить единую туманную атмосферу из [[02_Art_Bible]] и зафиксировать «чистую точку отката» в Git до старта геймплея.
 
 ## Шаги
 
-- [ ] **0.1 Инициализация Unity-проекта:** создать проект **URP 3D** в `D:\the project\unity-project`, убедиться, что у обоих друзей совпадает версия Unity Editor.
+- [ ] **0.1 Инициализация Unity-проекта:** создать проект **URP 3D** в `unity-project/stilstill`, убедиться, что у обоих друзей совпадает версия Unity Editor.
 - [ ] **0.2 Настройка Serialization & Packages:**
   - Проверить `Force Text` + `Visible Meta Files`.
   - Установить пакеты: `Input System`, `Cinemachine`, `TextMeshPro` (импортировать TMP Essentials), `ProBuilder` (по желанию).

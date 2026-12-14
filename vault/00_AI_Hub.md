@@ -11,16 +11,33 @@ engine: Unity (URP 3D)
 # 00 — AI Hub (Центр управления проектом)
 
 > [!important] Инструкция для ИИ-агента
-> **Проект планируется на Unity (URP 3D, синглплеер).**
+> **Открывать `unity-project/stilstill/` в Unity `6000.7.0f1`. Все пути `Assets/` указаны от этой папки.**
 > Перед тем как писать код, настраивать сцену или предлагать фичи:
 > 1. Прочитай [[01_GDD_Concept]], [[02_Art_Bible]] и [[03_Tech_And_Git_Rules]].
 > 2. Проверь текущую фазу в [[Roadmap_Map.canvas]] и задачи в [[Tasks_Board.base]].
 > 3. Работай строго в рамках выбранной задачи из `05_Tasks/` и соблюдай правила Git для двоих.
 
+## Что брать следующим
+
+**Сверка 14.12.2026.** В `Assets/_Game/Scenes/` есть `Sandbox_Test.unity`. В ней уже можно проверять движение, камеру, диалоги и записки. Следующая игровая цель — пройти от берега до ворот за 2–4 минуты.
+
+| Кто | Что можно начать сейчас | Что передать дальше |
+|---|---|---|
+| Dev 2 | [[TASK-05_Zone1_Greybox_And_First_Puzzle|TASK-05]] — проложить маршрут на простых формах | Точки спавна, ключа и выхода |
+| Dev 1 | [[TASK-07_Evidence_Viewer_And_Photo_Fragments|TASK-07]] — сначала стартовые улики и подбор ключа | Затем [[TASK-08_Cipher_Box_And_Memory_Flash|TASK-08]] — замок и первая вспышка |
+| AI или разработчик по очереди | [[TASK-14_Shore_Respawn_And_Exit|TASK-14]] — возврат после падения и конец демо | Подключение префаба автором берега |
+| Вместе | [[TASK-02_Setup_Fog_And_Art_Baseline|TASK-02]] — принять свет в Game View. Для [[TASK-01_Init_Unity_URP_Project|TASK-01]] и [[TASK-03_Third_Person_Controller_And_Camera|TASK-03]] подтвердить отмеченные проверки перед закрытием | [[TASK-15_Cipher_Clues_And_Solutions|TASK-15]] — разобрать оба шифра до сборки дома и маяка |
+
+**Работаем в `main`.** Dev 1 отвечает за `Sandbox_Test.unity`, Dev 2 — за `Zone_01_Shore.unity`. Правила синхронизации в [[03_Tech_And_Git_Rules]].
+
+**Общие файлы.** Сначала закончить правки [[TASK-07_Evidence_Viewer_And_Photo_Fragments|TASK-07]] в `Player.prefab`, `PlayerInputActions.inputactions`, HUD и песочнице, затем передать их автору [[TASK-08_Cipher_Box_And_Memory_Flash|TASK-08]]. Согласование моделей из [[TASK-06_Curate_Free_3D_Asset_Pack|TASK-06]] можно вести параллельно с грейбоксом.
+
+**Статусы доски.** `todo` — запланировано, `ready` — можно брать, `in-progress` — в работе, `review` — ждёт проверки, `done` — выполнены все критерии, включая ручные. При передаче указать в карточке, что проверено и что ещё нужно увидеть.
+
 ## Краткий профиль игры
 
 - **Жанр:** Singleplayer 3D Adventure / Environmental Puzzle / Narrative Quests
-- **Движок:** Unity 6 (или Unity 2022.3+ LTS), **URP 3D**, New Input System, Cinemachine
+- **Движок:** Unity 6.7 LTS, **URP 3D**, New Input System, Cinemachine
 - **Визуальный референс:** туманные пасмурные поля и руины в духе прикреплённого референса + созерцательная атмосфера *Ghost of Tsushima*
 - **Подача и сюжет:** атмосферное повествование через окружение, редкие диалоги с NPC/записки и квесты с постепенным усложнением головоломок
 - **Синхронизация команды (2 человека):** Git (`unity-project/` + `vault/` в одном репозитории)
