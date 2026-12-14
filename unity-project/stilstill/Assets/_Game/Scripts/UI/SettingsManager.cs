@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MistAndEcho.Localization;
+using MistAndEcho.Rendering;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -147,9 +148,9 @@ namespace MistAndEcho.UI
             ApplyLanguageInternal(_current.languageCode, savePreference: false);
             ApplyAudio();
             if (applyGraphics)
-                ApplyGraphics();
+                ApplyGraphics(savePixelationPref: false);
             else
-                PixelationToggled?.Invoke(_current.pixelationEnabled);
+                SyncPixelationSetting(saveToPrefs: false);
 
             SettingsChanged?.Invoke(_current);
         }
@@ -166,9 +167,9 @@ namespace MistAndEcho.UI
             ApplyLanguageInternal(_current.languageCode, savePreference: saveToPrefs);
             ApplyAudio();
             if (applyGraphics)
-                ApplyGraphics();
+                ApplyGraphics(savePixelationPref: saveToPrefs);
             else
-                PixelationToggled?.Invoke(_current.pixelationEnabled);
+                SyncPixelationSetting(saveToPrefs: saveToPrefs);
 
             SettingsChanged?.Invoke(_current);
         }
@@ -208,7 +209,7 @@ namespace MistAndEcho.UI
             AudioListener.volume = Mathf.Clamp01(_current.masterVolume);
         }
 
-        public static void ApplyGraphics()
+        public static void ApplyGraphics(bool savePixelationPref = false)
         {
             if (!_initialized)
                 _current = LoadFromPrefs();
@@ -239,6 +240,12 @@ namespace MistAndEcho.UI
                 }
             }
 
+            SyncPixelationSetting(savePixelationPref);
+        }
+
+        private static void SyncPixelationSetting(bool saveToPrefs)
+        {
+            PixelationRuntimeSettings.SetEnabled(_current.pixelationEnabled, saveToPrefs: saveToPrefs);
             PixelationToggled?.Invoke(_current.pixelationEnabled);
         }
 

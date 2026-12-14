@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using MistAndEcho.Localization;
+using MistAndEcho.Rendering;
 using MistAndEcho.UI;
 using NUnit.Framework;
 using UnityEditor;
@@ -12,10 +13,12 @@ namespace MistAndEcho.Tests.EditMode
     public sealed class Task10SettingsEditModeTests
     {
         private string _tempDir;
+        private PixelationPreset _savedPixelPreset;
 
         [SetUp]
         public void SetUp()
         {
+            _savedPixelPreset = PixelationRuntimeSettings.Preset;
             SettingsManager.ResetStaticState();
             SettingsManager.DeleteSavedPrefs();
             LocalizationService.Reset();
@@ -30,6 +33,7 @@ namespace MistAndEcho.Tests.EditMode
             SettingsManager.ResetStaticState();
             SettingsManager.DeleteSavedPrefs();
             LocalizationService.Reset();
+            PixelationRuntimeSettings.SetPreset(_savedPixelPreset, saveToPrefs: false);
 
             if (!string.IsNullOrEmpty(_tempDir) && Directory.Exists(_tempDir))
             {
@@ -297,6 +301,26 @@ namespace MistAndEcho.Tests.EditMode
                 Assert.IsNotNull(hitGraphic, $"Toggle '{toggle.name}' should have a raycastable root Graphic covering its label and box.");
                 Assert.IsTrue(hitGraphic.raycastTarget, $"Toggle '{toggle.name}' root Graphic must be a raycast target.");
             }
+        }
+
+        [Test]
+        public void SettingsManager_PixelationToggle_SyncsPixelationRuntimeSettings()
+        {
+            PixelationRuntimeSettings.SetPreset(PixelationPreset.Retro270p, saveToPrefs: false);
+            Assert.IsTrue(PixelationRuntimeSettings.IsEnabled);
+
+            GameSettingsData data = GameSettingsData.CreateDefault();
+            data.pixelationEnabled = false;
+            SettingsManager.ApplySettings(data, saveToPrefs: false, applyGraphics: false);
+
+            Assert.IsFalse(PixelationRuntimeSettings.IsEnabled);
+            Assert.AreEqual(PixelationPreset.Off, PixelationRuntimeSettings.Preset);
+
+            data.pixelationEnabled = true;
+            SettingsManager.ApplySettings(data, saveToPrefs: false, applyGraphics: true);
+
+            Assert.IsTrue(PixelationRuntimeSettings.IsEnabled);
+            Assert.AreNotEqual(PixelationPreset.Off, PixelationRuntimeSettings.Preset);
         }
     }
 }

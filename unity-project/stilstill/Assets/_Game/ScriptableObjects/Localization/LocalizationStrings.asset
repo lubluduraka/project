@@ -650,3 +650,347 @@ MonoBehaviour:
       value: "\u041F\u0440\u0438\u043C\u0435\u043D\u0438\u0442\u044C / \u041D\u0430\u0437\u0430\u0434"
     - languageCode: en
       value: Apply / Back
+  - key: goal.shore.talk
+    translations:
+    - languageCode: ru
+      value: "\u0420\u0430\u0441\u0441\u043F\u0440\u043E\u0441\u0438\u0442\u044C \u0440\u044B\u0431\u0430\u043A\u0430 \u0443 \u043E\u0433\u043D\u044F"
+    - languageCode: en
+      value: Talk to the fisherman by the fire
+  - key: goal.shore.key
+    translations:
+    - languageCode: ru
+      value: "\u041D\u0430\u0439\u0442\u0438 \u043A\u043B\u044E\u0447 \u043E\u0442 \u0432\u043E\u0440\u043E\u0442"
+    - languageCode: en
+      value: Find the gate key
+  - key: goal.shore.open
+    translations:
+    - languageCode: ru
+      value: "\u041E\u0442\u043F\u0435\u0440\u0435\u0442\u044C \u0432\u043E\u0440\u043E\u0442\u0430 \u043D\u0430 \u0445\u043E\u043B\u043C\u0435"
+    - languageCode: en
+      value: Unlock the gate on the hill
+  - key: goal.shore.exit
+    translations:
+    - languageCode: ru
+      value: "\u041F\u0440\u043E\u0439\u0442\u0438 \u0437\u0430 \u0432\u043E\u0440\u043E\u0442\u0430 \u0432 Ashwick"
+    - languageCode: en
+      value: Go through the gate to Ashwick
+  - key: goal.house.talk
+    translations:
+    - languageCode: ru
+      value: "\u041F\u043E\u0433\u043E\u0432\u043E\u0440\u0438\u0442\u044C \u0441 \u0441\u043E\u0441\u0435\u0434\u043A\u043E\u0439 \u0443 \u0434\u043E\u0440\u043E\u0433\u0438"
+    - languageCode: en
+      value: Speak to the neighbour by the road
+  - key: goal.house.cellar
+    translations:
+    - languageCode: ru
+      value: "\u0421\u043F\u0443\u0441\u0442\u0438\u0442\u044C\u0441\u044F \u0432 \u043F\u043E\u0434\u0432\u0430\u043B \u0441\u043B\u0435\u0432\u0430 \u043E\u0442 \u043A\u0440\u044B\u043B\u044C\u0446\u0430"
+    - languageCode: en
+      value: Descend into the cellar left of the porch
+  - key: goal.house.attic
+    translations:
+    - languageCode: ru
+      value: "\u041D\u0430\u0439\u0442\u0438 \u0432\u0442\u043E\u0440\u0443\u044E \u0447\u0430\u0441\u0442\u044C \u0441\u043D\u0438\u043C\u043A\u0430 \u043D\u0430 \u0447\u0435\u0440\u0434\u0430\u043A\u0435"
+    - languageCode: en
+      value: Find the other half in the attic
+  - key: goal.house.box
+    translations:
+    - languageCode: ru
+      value: "\u0421\u0432\u0435\u0440\u0438\u0442\u044C \u0444\u043E\u0442\u043E [Tab] \u0438 \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0448\u043A\u0430\u0442\u0443\u043B\u043A\u0443 \u0432\u043D\u0438\u0437\u0443"
+    - languageCode: en
+      value: Check the photo [Tab] and open the box downstairs
+  - key: goal.house.gate
+    translations:
+    - languageCode: ru
+      value: "\u041E\u0442\u043F\u0435\u0440\u0435\u0442\u044C \u043A\u0430\u043B\u0438\u0442\u043A\u0443 \u0437\u0430 \u0434\u043E\u043C\u043E\u043C, \u0441\u043F\u0440\u0430\u0432\u0430"
+    - languageCode: en
+      value: Unlock the gate behind the house on the right
+  - key: goal.house.exit
+    translations:
+    - languageCode: ru
+      value: "\u041F\u0440\u043E\u0439\u0442\u0438 \u0447\u0435\u0440\u0435\u0437 \u043A\u0430\u043B\u0438\u0442\u043A\u0443 \u043A \u043C\u0430\u044F\u043A\u0443"
+    - languageCode: en
+      value: Go through the gate to the lighthouse
+  - key: goal.tower.talk
+    translations:
+    - languageCode: ru
+      value: "\u041F\u043E\u0434\u043D\u044F\u0442\u044C\u0441\u044F \u043A \u0441\u043C\u043E\u0442\u0440\u0438\u0442\u0435\u043B\u044E \u043C\u0430\u044F\u043A\u0430"
+    - languageCode: en
+      value: Climb the path to the lighthouse keeper
+  - key: goal.tower.box
+    translations:
+    - languageCode: ru
+      value: "\u0421\u0432\u0435\u0440\u0438\u0442\u044C \u0437\u0430\u043F\u0438\u0441\u043A\u0443 [Tab] \u0438 \u043E\u0442\u043A\u0440\u044B\u0442\u044C \u0442\u0430\u0439\u043D\u0438\u043A \u0443 \u043C\u0430\u044F\u043A\u0430"
+    - languageCode: en
+      value: Check the note [Tab] and unlock the cache
+  - key: goal.tower.letter
+    translations:
+    - languageCode: ru
+      value: "\u0417\u0430\u0431\u0440\u0430\u0442\u044C \u043F\u0438\u0441\u044C\u043C\u043E \u0438\u0437 \u0442\u0430\u0439\u043D\u0438\u043A\u0430"
+    - languageCode: en
+      value: Take the letter from the cache
+  - key: goal.tower.truth
+    translations:
+    - languageCode: ru
+      value: "\u0412\u0441\u043F\u043E\u043C\u043D\u0438\u0442\u044C \u0442\u0443 \u043D\u043E\u0447\u044C"
+    - languageCode: en
+      value: Remember that night
+  - key: goal.tower.choice
+    translations:
+    - languageCode: ru
+      value: "\u0414\u043E\u0439\u0442\u0438 \u0434\u043E \u0444\u043E\u043D\u0430\u0440\u044F \u0432 \u043A\u043E\u043D\u0446\u0435 \u043F\u0440\u0438\u0447\u0430\u043B\u0430"
+    - languageCode: en
+      value: Reach the lantern at the end of the pier
+  - key: story.Neighbour
+    translations:
+    - languageCode: ru
+      value: "\u0421\u0442\u0430\u0440\u0430\u044F \u0441\u043E\u0441\u0435\u0434\u043A\u0430"
+    - languageCode: en
+      value: Old neighbour
+  - key: story.Neighbour.0
+    translations:
+    - languageCode: ru
+      value: "\u041D\u0435 \u043F\u043E\u0434\u0445\u043E\u0434\u0438 \u043A \u043E\u0433\u043D\u044E \u0442\u0430\u043A \u0431\u043B\u0438\u0437\u043A\u043E. \u0412 \u0442\u0443 \u043D\u043E\u0447\u044C \u0437\u0430 \u0441\u0442\u0435\u043D\u043E\u0439 \u0441\u043F\u043E\u0440\u0438\u043B\u0438 \u0434\u0432\u043E\u0435. \u041F\u043E\u0442\u043E\u043C \u0437\u0432\u044F\u043A\u043D\u0443\u043B\u043E \u0441\u0442\u0435\u043A\u043B\u043E. \u041B\u0430\u043C\u043F\u0430."
+    - languageCode: en
+      value: Keep back from the fire. Two voices argued next door that night. Then I heard glass break. A lamp.
+  - key: story.Neighbour.1
+    translations:
+    - languageCode: ru
+      value: "\u0414\u043E \u0440\u0430\u0441\u0441\u0432\u0435\u0442\u0430 \u043A\u0442\u043E-\u0442\u043E \u043F\u043E\u043C\u0447\u0430\u043B\u0441\u044F \u043A \u043F\u0440\u0438\u0441\u0442\u0430\u043D\u0438. \u041D\u0430 \u043F\u043B\u0435\u0447\u0430\u0445 \u043F\u0430\u043B\u044C\u0442\u043E, \u043A\u0430\u043A \u0443 Ansin. \u0415\u0433\u043E \u0441 \u0442\u0435\u0445 \u043F\u043E\u0440 \u043D\u0438\u043A\u0442\u043E \u043D\u0435 \u0432\u0438\u0434\u0435\u043B."
+    - languageCode: en
+      value: "Someone ran to the harbour before dawn, in a coat like Ansin\u2019s. Nobody has seen him since."
+  - key: story.Neighbour.2
+    translations:
+    - languageCode: ru
+      value: "\u042F \u043D\u0430\u0448\u043B\u0430 \u043F\u043E\u043B\u043E\u0432\u0438\u043D\u0443 \u0441\u043D\u0438\u043C\u043A\u0430 \u0432 \u043F\u043E\u0434\u0432\u0430\u043B\u0435. \u0412\u0442\u043E\u0440\u0443\u044E \u0432\u0435\u0442\u0435\u0440 \u0443\u043D\u0451\u0441 \u043F\u043E\u0434 \u043A\u0440\u044B\u0448\u0443."
+    - languageCode: en
+      value: I found half a photograph in the cellar. The wind took the rest up to the attic.
+  - key: story.Neighbour.3
+    translations:
+    - languageCode: ru
+      value: "\u041D\u0430 \u0448\u043A\u0430\u0442\u0443\u043B\u043A\u0435 \u0442\u0440\u0438 \u043A\u043E\u043B\u0451\u0441\u0438\u043A\u0430. \u0421\u043D\u0430\u0447\u0430\u043B\u0430 \u043C\u0435\u0441\u044F\u0446, \u043F\u043E\u0442\u043E\u043C \u0434\u0435\u043D\u044C. \u041A\u0430\u043A \u043D\u0430 \u043E\u0431\u043E\u0440\u043E\u0442\u0435 \u0441\u043D\u0438\u043C\u043A\u0430, \u0431\u0435\u0437 \u0447\u0435\u0440\u0442\u044B."
+    - languageCode: en
+      value: Three wheels on the box. Month first, then day. Just as it reads on the back of the photo, without the slash.
+  - key: story.Keeper
+    translations:
+    - languageCode: ru
+      value: "\u0421\u043C\u043E\u0442\u0440\u0438\u0442\u0435\u043B\u044C \u043C\u0430\u044F\u043A\u0430"
+    - languageCode: en
+      value: Lighthouse keeper
+  - key: story.Keeper.0
+    translations:
+    - languageCode: ru
+      value: "\u041F\u0430\u0440\u0435\u043D\u044C \u0441\u0442\u043E\u044F\u043B \u0443 \u0441\u0430\u043C\u043E\u0439 \u043A\u0440\u043E\u043C\u043A\u0438. \u0412\u0441\u0451 \u0442\u0451\u0440 \u043F\u0440\u0430\u0432\u0443\u044E \u043B\u0430\u0434\u043E\u043D\u044C. \u041E\u0442 \u043F\u0430\u043B\u044C\u0442\u043E \u043F\u0430\u0445\u043B\u043E \u043A\u0435\u0440\u043E\u0441\u0438\u043D\u043E\u043C."
+    - languageCode: en
+      value: The lad stood right at the edge, rubbing his right palm. His coat smelled of kerosene.
+  - key: story.Keeper.1
+    translations:
+    - languageCode: ru
+      value: "\u041F\u0430\u0440\u043E\u0445\u043E\u0434 \u0434\u0430\u043B \u043E\u0434\u0438\u043D \u0433\u0443\u0434\u043E\u043A. \u042F \u043E\u0442\u0432\u0435\u0440\u043D\u0443\u043B\u0441\u044F \u043D\u0430 \u043C\u0438\u0433, \u0430 \u043E\u043D \u0443\u0436\u0435 \u043D\u0430 \u0442\u0440\u0430\u043F\u0435."
+    - languageCode: en
+      value: The ferry sounded its horn once. I looked away for a moment and he was already on the gangway.
+  - key: story.Keeper.2
+    translations:
+    - languageCode: ru
+      value: "\u0422\u0430\u0439\u043D\u0438\u043A \u0443 \u043E\u0441\u043D\u043E\u0432\u0430\u043D\u0438\u044F \u043C\u0430\u044F\u043A\u0430. \u0414\u0432\u0435 \u0446\u0438\u0444\u0440\u044B \u043F\u0440\u0438\u0447\u0430\u043B\u0430 \u0438\u0437 \u0437\u0430\u043F\u0438\u0441\u043A\u0438, \u0434\u0430\u0436\u0435 \u043F\u0435\u0440\u0432\u044B\u0439 \u043D\u043E\u043B\u044C. \u041F\u043E\u0442\u043E\u043C \u0447\u0438\u0441\u043B\u043E \u0433\u0443\u0434\u043A\u043E\u0432."
+    - languageCode: en
+      value: The cache is at the foot of the lighthouse. Both digits of the pier number in the note, even the leading zero. Then the number of blasts.
+  - key: story.Rye
+    translations:
+    - languageCode: ru
+      value: Rye
+    - languageCode: en
+      value: Rye
+  - key: story.Rye.0
+    translations:
+    - languageCode: ru
+      value: "\u042D\u0442\u043E \u0431\u044B\u043B\u0430 \u043C\u043E\u044F \u0440\u0443\u043A\u0430. Ansin \u043F\u0440\u043E\u0441\u0438\u043B \u043C\u0435\u043D\u044F \u043E\u0441\u0442\u0430\u0442\u044C\u0441\u044F \u0441 \u0440\u043E\u0434\u0438\u0442\u0435\u043B\u044F\u043C\u0438. \u0410 \u044F \u0443\u0434\u0430\u0440\u0438\u043B \u0435\u0433\u043E \u043B\u0430\u043C\u043F\u043E\u0439."
+    - languageCode: en
+      value: That was my hand. Ansin begged me to stay with my parents. I struck him with the lamp.
+  - key: story.Rye.1
+    translations:
+    - languageCode: ru
+      value: "\u041E\u043D\u0430 \u0432\u044B\u043F\u0430\u043B\u0430 \u0438\u0437 \u043C\u043E\u0438\u0445 \u0440\u0443\u043A. \u0421\u0442\u0435\u043A\u043B\u043E \u0440\u0430\u0437\u0431\u0438\u043B\u043E\u0441\u044C. \u041A\u0435\u0440\u043E\u0441\u0438\u043D \u043F\u043E\u0442\u0451\u043A \u043F\u043E\u0434 \u0434\u0432\u0435\u0440\u044C."
+    - languageCode: en
+      value: It slipped from my hands. The glass shattered. Kerosene ran under the door.
+  - key: story.Rye.2
+    translations:
+    - languageCode: ru
+      value: "\u042F \u0431\u0435\u0436\u0430\u043B \u0432 \u043F\u043E\u0440\u0442. Ansin \u0442\u0430\u043A \u0438 \u043D\u0435 \u043E\u0447\u043D\u0443\u043B\u0441\u044F. \u041E\u043D \u043F\u043E\u0433\u0438\u0431 \u0432 \u043E\u0433\u043D\u0435, \u043F\u043E\u043A\u0430 \u044F \u0436\u0434\u0430\u043B \u043F\u0430\u0440\u043E\u0445\u043E\u0434."
+    - languageCode: en
+      value: I ran to the harbour. Ansin never woke up. He died in the fire while I waited for the ferry.
+  - key: farewell.title
+    translations:
+    - languageCode: ru
+      value: "\u041F\u0440\u043E\u0449\u0430\u043B\u044C\u043D\u0430\u044F \u0437\u0430\u043F\u0438\u0441\u043A\u0430"
+    - languageCode: en
+      value: Farewell note
+  - key: farewell.body
+    translations:
+    - languageCode: ru
+      value: "Ansin, \u044F \u0432\u0441\u0451-\u0442\u0430\u043A\u0438 \u0443\u0435\u0437\u0436\u0430\u044E. \u0411\u0438\u043B\u0435\u0442 \u0432 \u043E\u0434\u0438\u043D \u043A\u043E\u043D\u0435\u0446. \u041F\u0440\u0438\u0447\u0430\u043B 07.\n\n\u041E\u0441\u0442\u0430\u0432\u044C \u043D\u0430\u0448 \u0441\u043D\u0438\u043C\u043E\u043A \u0443 \u0441\u043C\u043E\u0442\u0440\u0438\u0442\u0435\u043B\u044F. \u0415\u0441\u043B\u0438 \u0432\u0435\u0440\u043D\u0443\u0441\u044C, \u0437\u0430\u0431\u0435\u0440\u0443 \u0441\u0430\u043C.\nR."
+    - languageCode: en
+      value: "Ansin, I\u2019m leaving after all. One-way ticket. Pier 07.\n\nLeave our photograph with the keeper. If I come back, I\u2019ll collect it myself.\nR."
+  - key: lamp.title
+    translations:
+    - languageCode: ru
+      value: "\u0421\u043D\u0438\u043C\u043E\u043A \u0440\u0430\u0437\u0431\u0438\u0442\u043E\u0439 \u043B\u0430\u043C\u043F\u044B"
+    - languageCode: en
+      value: Photograph of the shattered lamp
+  - key: lamp.body
+    translations:
+    - languageCode: ru
+      value: "\u0412 \u043E\u0441\u043A\u043E\u043B\u043A\u0435 \u0441\u0442\u0435\u043A\u043B\u0430 \u2014 \u0441\u0432\u0435\u0442\u043B\u044B\u0439 \u0432\u043E\u0440\u043E\u0442\u043D\u0438\u043A \u043C\u043E\u0435\u0433\u043E \u043F\u0430\u043B\u044C\u0442\u043E. \u041D\u0430 \u043F\u043E\u043B\u0443 \u0440\u0430\u0441\u0442\u0435\u043A\u0430\u0435\u0442\u0441\u044F \u043A\u0435\u0440\u043E\u0441\u0438\u043D."
+    - languageCode: en
+      value: In a shard of glass I see the pale collar of my coat. Kerosene is spreading across the floor.
+  - key: pier.prompt
+    translations:
+    - languageCode: ru
+      value: "\u0420\u0435\u0448\u0438\u0442\u044C \u0441\u0443\u0434\u044C\u0431\u0443 \u043F\u0438\u0441\u044C\u043C\u0430"
+    - languageCode: en
+      value: Decide what to do with the letter
+  - key: pier.title
+    translations:
+    - languageCode: ru
+      value: "\u0427\u0442\u043E \u043E\u0441\u0442\u0430\u043D\u0435\u0442\u0441\u044F \u043D\u0430 \u0431\u0435\u0440\u0435\u0433\u0443?"
+    - languageCode: en
+      value: What will you leave behind?
+  - key: pier.sub
+    translations:
+    - languageCode: ru
+      value: "\u041F\u0438\u0441\u044C\u043C\u043E \u0438 \u0441\u043D\u0438\u043C\u043A\u0438 \u0432 \u043E\u0434\u043D\u043E\u0439 \u0440\u0443\u043A\u0435. \u0417\u0430\u0436\u0438\u0433\u0430\u043B\u043A\u0430 \u0432 \u0434\u0440\u0443\u0433\u043E\u0439."
+    - languageCode: en
+      value: The letter and photographs in one hand. The lighter in the other.
+  - key: pier.accept
+    translations:
+    - languageCode: ru
+      value: "\u041F\u0440\u0438\u043D\u044F\u0442\u044C \u043F\u0440\u0430\u0432\u0434\u0443"
+    - languageCode: en
+      value: Accept the truth
+  - key: pier.burn
+    translations:
+    - languageCode: ru
+      value: "\u0421\u0436\u0435\u0447\u044C \u043F\u0440\u043E\u0448\u043B\u043E\u0435 \u0437\u0430\u0436\u0438\u0433\u0430\u043B\u043A\u043E\u0439"
+    - languageCode: en
+      value: Burn the past with the lighter
+  - key: ending.a
+    translations:
+    - languageCode: ru
+      value: "\u0418\u0441\u043A\u0443\u043F\u043B\u0435\u043D\u0438\u0435"
+    - languageCode: en
+      value: Redemption
+  - key: ending.a.text
+    translations:
+    - languageCode: ru
+      value: "\u042F \u043E\u0441\u0442\u0430\u0432\u0438\u043B \u043F\u0438\u0441\u044C\u043C\u043E \u0438 \u0441\u043D\u0438\u043C\u043A\u0438 \u043D\u0430 \u043F\u0440\u0438\u0447\u0430\u043B\u0435.\n\u041D\u0430 \u0440\u0430\u0441\u0441\u0432\u0435\u0442\u0435 \u0440\u0430\u0441\u0441\u043A\u0430\u0436\u0443 \u0441\u043E\u0441\u0435\u0434\u043A\u0435, \u043A\u0442\u043E \u0442\u043E\u0433\u0434\u0430 \u0443\u0431\u0435\u0436\u0430\u043B."
+    - languageCode: en
+      value: "I left the letter and photographs on the pier.\nAt dawn I\u2019ll tell my neighbour who ran away."
+  - key: ending.b
+    translations:
+    - languageCode: ru
+      value: "\u041F\u043E\u0431\u0435\u0433"
+    - languageCode: en
+      value: Escape
+  - key: ending.b.text
+    translations:
+    - languageCode: ru
+      value: "\u042F \u0441\u0436\u0451\u0433 \u043F\u0438\u0441\u044C\u043C\u043E \u0438 \u0441\u043D\u0438\u043C\u043A\u0438. \u0423 \u0432\u043E\u0434\u044B \u043E\u0441\u0442\u0430\u043B\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0435\u043F\u0435\u043B.\n\u0410 \u043D\u0430 \u0434\u043E\u0440\u043E\u0433\u0435 \u043C\u0435\u043D\u044F \u0441\u043D\u043E\u0432\u0430 \u0436\u0434\u0430\u043B \u0442\u0443\u043C\u0430\u043D."
+    - languageCode: en
+      value: 'I burned the letter and photographs. Only ash remained by the water.
+
+        On the road, the fog was waiting for me again.'
+  - key: ending.credits
+    translations:
+    - languageCode: ru
+      value: "MIST & ECHO     /     \u041A\u043E\u043D\u0435\u0446     \xB7     \u0421\u043F\u0430\u0441\u0438\u0431\u043E \u0437\u0430 \u0438\u0433\u0440\u0443"
+    - languageCode: en
+      value: "MIST & ECHO     /     The end     \xB7     Thank you for playing"
+  - key: ending.menu
+    translations:
+    - languageCode: ru
+      value: "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u0432 \u0433\u043B\u0430\u0432\u043D\u043E\u0435 \u043C\u0435\u043D\u044E"
+    - languageCode: en
+      value: Return to main menu
+  - key: story.talk
+    translations:
+    - languageCode: ru
+      value: "\u041F\u043E\u0433\u043E\u0432\u043E\u0440\u0438\u0442\u044C"
+    - languageCode: en
+      value: Talk
+  - key: story.lock
+    translations:
+    - languageCode: ru
+      value: "\u0412 \u0434\u043E\u043C\u0435 \u043E\u0441\u0442\u0430\u043B\u0430\u0441\u044C \u0448\u043A\u0430\u0442\u0443\u043B\u043A\u0430 \u0441 \u043A\u043B\u044E\u0447\u043E\u043C."
+    - languageCode: en
+      value: The box in the house holds the key.
+  - key: story.reread
+    translations:
+    - languageCode: ru
+      value: "\u041F\u0440\u043E\u0447\u0435\u0441\u0442\u044C \u0432\u0442\u043E\u0440\u0443\u044E \u043F\u043E\u043B\u043E\u0432\u0438\u043D\u0443 \u043F\u0438\u0441\u044C\u043C\u0430"
+    - languageCode: en
+      value: Read the second half of the letter
+  - key: echo.shore.key
+    translations:
+    - languageCode: ru
+      value: "\u0423 \u0441\u0430\u0440\u0430\u044F \u0447\u0442\u043E-\u0442\u043E \u0431\u043B\u0435\u0441\u043D\u0443\u043B\u043E."
+    - languageCode: en
+      value: Something glinted by the shed.
+  - key: echo.neighbour
+    translations:
+    - languageCode: ru
+      value: "\u041A\u0442\u043E-\u0442\u043E \u0433\u0440\u0435\u0435\u0442 \u0440\u0443\u043A\u0438 \u0443 \u043E\u0433\u043D\u044F."
+    - languageCode: en
+      value: Someone is warming their hands by the fire.
+  - key: echo.cellar
+    translations:
+    - languageCode: ru
+      value: "\u041A\u0430\u043C\u0435\u043D\u043D\u044B\u0435 \u0441\u0442\u0443\u043F\u0435\u043D\u0438 \u043F\u0435\u0440\u0435\u0434 \u0434\u043E\u043C\u043E\u043C\u2026 \u0441\u043B\u0435\u0432\u0430."
+    - languageCode: en
+      value: "Stone steps in front of the house\u2026 on the left."
+  - key: echo.attic
+    translations:
+    - languageCode: ru
+      value: "\u0412 \u0434\u043E\u043C\u0435, \u0441\u043F\u0440\u0430\u0432\u0430, \u0443\u0446\u0435\u043B\u0435\u043B\u0430 \u043B\u0435\u0441\u0442\u043D\u0438\u0446\u0430."
+    - languageCode: en
+      value: The staircase inside on the right survived.
+  - key: echo.house.box
+    translations:
+    - languageCode: ru
+      value: "\u041D\u0430 \u0441\u0442\u043E\u043B\u0435 \u0432\u043D\u0438\u0437\u0443. \u041C\u0435\u0441\u044F\u0446, \u043F\u043E\u0442\u043E\u043C \u0434\u0435\u043D\u044C."
+    - languageCode: en
+      value: On the table below. Month, then day.
+  - key: echo.gate
+    translations:
+    - languageCode: ru
+      value: "\u041F\u0440\u043E\u0432\u043E\u0434\u0430 \u043E\u0433\u0438\u0431\u0430\u044E\u0442 \u0434\u043E\u043C \u0441\u043F\u0440\u0430\u0432\u0430."
+    - languageCode: en
+      value: The wires go round the right side of the house.
+  - key: echo.keeper
+    translations:
+    - languageCode: ru
+      value: "\u0422\u0430\u043C, \u043D\u0430 \u043F\u043E\u0434\u044A\u0451\u043C\u0435, \u0441\u0432\u0435\u0442 \u0435\u0433\u043E \u0444\u043E\u043D\u0430\u0440\u044F."
+    - languageCode: en
+      value: Up on the hill, the light of his lantern.
+  - key: echo.tower.box
+    translations:
+    - languageCode: ru
+      value: "\u0423 \u043F\u043E\u0434\u043D\u043E\u0436\u0438\u044F \u043C\u0430\u044F\u043A\u0430. \u041F\u0440\u0438\u0447\u0430\u043B, \u0437\u0430\u0442\u0435\u043C \u0433\u0443\u0434\u043A\u0438."
+    - languageCode: en
+      value: At the foot of the lighthouse. Pier, then horn blasts.
+  - key: echo.letter
+    translations:
+    - languageCode: ru
+      value: "\u041D\u0430 \u0434\u043D\u0435 \u0435\u0449\u0451 \u0447\u0442\u043E-\u0442\u043E \u0435\u0441\u0442\u044C."
+    - languageCode: en
+      value: "There\u2019s something else at the bottom."
+  - key: echo.truth
+    translations:
+    - languageCode: ru
+      value: "\u041B\u0430\u043C\u043F\u0430\u2026 \u042F \u043F\u043E\u043C\u043D\u044E \u044D\u0442\u043E\u0442 \u0437\u0432\u043E\u043D."
+    - languageCode: en
+      value: "The lamp\u2026 I remember that sound."
+  - key: echo.pier
+    translations:
+    - languageCode: ru
+      value: "\u0414\u043E \u043F\u043E\u0441\u043B\u0435\u0434\u043D\u0435\u0433\u043E \u0444\u043E\u043D\u0430\u0440\u044F \u043D\u0430\u0434 \u0432\u043E\u0434\u043E\u0439."
+    - languageCode: en
+      value: To the last lantern over the water.

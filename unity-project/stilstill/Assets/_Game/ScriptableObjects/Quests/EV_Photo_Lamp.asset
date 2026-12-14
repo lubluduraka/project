@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8cea3ec187c2d14287ad4a603d6fba1, type: 3}
+  m_Name: EV_Photo_Lamp
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Evidence.EvidenceItemSO
+  itemId: Photo_Lamp
+  category: 1
+  title: 
+  titleKey: lamp.title
+  description: 
+  descriptionKey: lamp.body
+  iconSprite: {fileID: 21300000, guid: 2d0bdcd4d6c758e46abcafb7ce5e9b84, type: 3}
+  inspectSprite: {fileID: 21300000, guid: 2d0bdcd4d6c758e46abcafb7ce5e9b84, type: 3}
+  inspectTextureKey: 
+  combinePartner: {fileID: 0}
+  combinedResult: {fileID: 0}
+  isKeyItem: 0

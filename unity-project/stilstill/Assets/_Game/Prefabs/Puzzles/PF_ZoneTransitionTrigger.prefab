@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 9069575948904064583}
   - component: {fileID: 5109847368568236626}
   - component: {fileID: 6516646930591611535}
+  - component: {fileID: 7512669230923534093}
   m_Layer: 0
   m_Name: PF_ZoneTransitionTrigger
   m_TagString: Untagged
@@ -63,8 +64,43 @@ MonoBehaviour:
   m_GameObject: {fileID: 7421697325467757752}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 35acfbeed643ef64b9ad9f185753ce80, type: 3}
+  m_Script: {fileID: 11500000, guid: 3930dcbf0af88474f8e8ac54c6be0c5b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Shore.ShoreMarker
-  kind: 3
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Core.ZoneTransitionTrigger
   gate: {fileID: 0}
+  targetScene: Zone_02_House
+  quests: {fileID: 0}
+--- !u!114 &7512669230923534093
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7421697325467757752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab7fa0cac6a6ac44ca07a9aadc5fa518, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Narrative.QuestManager
+  overlay: {fileID: 11400000, guid: 5712ebcefc5735e44ad0e28cd22772e4, type: 2}
+  steps:
+  - {fileID: 11400000, guid: 11c1335391f90b042ace0c69e2e3d766, type: 2}
+  - {fileID: 11400000, guid: 3fdd11ab3be4c154fb758254eb4ecc28, type: 2}
+  - {fileID: 11400000, guid: c1474fbcb09dd194e952c58769ad8f1e, type: 2}
+  - {fileID: 11400000, guid: ba20f73ed51a0d94aa6b05cd08841b6a, type: 2}
+  objectivePrefab: {fileID: 3014865528384089, guid: 09418794d46406c429e61d1c03ca09d2, type: 3}
+  pocket: {fileID: 0}
+  witness: {fileID: 0}
+  pickups: []
+  anchors: []
+  keyAnchorPrefab: {fileID: 7821937198537732230, guid: b4b109a9b655cc0498c201117f6b4bcf, type: 3}
+  box: {fileID: 0}
+  chapterItems: []
+  farewell: {fileID: 0}
+  gate: {fileID: 0}
+  exit: {fileID: 0}
+  confession: {fileID: 0}
+  dialogue: {fileID: 0}
+  flash: {fileID: 0}
+  spawn: {fileID: 0}
+  letterCopy: {fileID: 0}

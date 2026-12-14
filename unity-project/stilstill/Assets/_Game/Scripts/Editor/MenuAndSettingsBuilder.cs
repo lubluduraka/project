@@ -701,7 +701,7 @@ namespace MistAndEcho.Editor
             camData.renderType = CameraRenderType.Base;
             camData.renderPostProcessing = true;
             camData.volumeLayerMask = ~0;
-            camData.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
+            camData.antialiasing = AntialiasingMode.None;
 
             // Overcast Directional Light
             GameObject sunGo = new GameObject("Directional Light");

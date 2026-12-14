@@ -14,5 +14,14 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/_Game/Scenes/Zone_02_House.unity
+    guid: 77e192364831ad44597afd005389bed7
+  - enabled: 1
+    path: Assets/_Game/Scenes/Zone_03_Tower.unity
+    guid: a080f50ff76c91949ad67e5f71d9ab3f
+  - enabled: 1
+    path: Assets/_Game/Scenes/Bootstrap.unity
+    guid: c9a1f60972c39a74b8da7b5474d23262
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
