@@ -61,6 +61,8 @@ dist/
 /vault/.obsidian/workspace.json
 /vault/.obsidian/workspace-mobile.json
 /vault/.obsidian/cache
+/vault/.obsidian/.obsidian/
+/vault/.trash/
 
 # OS generated files
 .DS_Store

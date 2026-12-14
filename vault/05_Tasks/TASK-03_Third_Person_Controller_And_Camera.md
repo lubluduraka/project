@@ -3,11 +3,7 @@ title: TASK-03 — Контроллер 3-го лица и камера Cinemach
 tags:
   - task
   - phase-1
-<<<<<<< Updated upstream
 status: review
-=======
-status: ready
->>>>>>> Stashed changes
 owner: ai
 phase: Phase 1
 area: player
