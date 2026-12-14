@@ -1,11 +1,11 @@
 ---
-title: "TASK-09 — Пиксельный ретро-рендер, облачное небо и атмосфера по референсу"
+title: TASK-09 — Пиксельный ретро-рендер, облачное небо и атмосфера по референсу
 tags:
   - task
   - phase-3
   - art
   - pixel-art
-status: review
+status: ready
 owner: pair
 phase: Phase 3
 area: art
