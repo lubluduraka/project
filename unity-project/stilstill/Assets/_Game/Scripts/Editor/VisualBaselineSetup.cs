@@ -35,6 +35,13 @@ namespace MistAndEcho.EditorTools
             Debug.Log("[VisualBaselineSetup] Setup and verification succeeded.");
         }
 
+        [MenuItem("Tools/Mist & Echo/Verify Visual Baseline (TASK-02)")]
+        public static void VerifyFromMenu()
+        {
+            RunVerification();
+            Debug.Log("[VisualBaselineSetup] Verification succeeded.");
+        }
+
         /// <summary>
         /// Batch-mode entry point:
         /// -executeMethod MistAndEcho.EditorTools.VisualBaselineSetup.BuildAndVerifyBatch
@@ -111,8 +118,8 @@ namespace MistAndEcho.EditorTools
             Material matHeroPrimary = CreateOrUpdateLitMaterial($"{MaterialsFolder}/M_HeroPrimary.mat", urpLit, palette.heroPrimary, 0.18f);
             Material matHeroSecondary = CreateOrUpdateLitMaterial($"{MaterialsFolder}/M_HeroSecondary.mat", urpLit, palette.heroSecondary, 0.18f);
             CreateOrUpdateLitMaterial($"{MaterialsFolder}/M_ShadowCool.mat", urpLit, palette.shadowCool, 0.10f);
-            Material matAccentWarm = CreateOrUpdateEmissiveMaterial($"{MaterialsFolder}/M_AccentWarm_Emissive.mat", urpLit, palette.accentWarm, 2.8f, 0.20f);
-            Material matAccentMemory = CreateOrUpdateEmissiveMaterial($"{MaterialsFolder}/M_AccentMemory_Emissive.mat", urpLit, palette.accentMemory, 2.6f, 0.20f);
+            Material matAccentWarm = CreateOrUpdateEmissiveMaterial($"{MaterialsFolder}/M_AccentWarm_Emissive.mat", urpLit, palette.accentWarm, 4.8f, 0.20f);
+            Material matAccentMemory = CreateOrUpdateEmissiveMaterial($"{MaterialsFolder}/M_AccentMemory_Emissive.mat", urpLit, palette.accentMemory, 5.0f, 0.20f);
 
             // 4. URP Volume Profile (ACES Tonemapping, subtle Bloom for lanterns/memory, soft Vignette)
             VolumeProfile volumeProfile = LoadOrCreateAsset<VolumeProfile>(VolumeProfilePath);
@@ -122,7 +129,14 @@ namespace MistAndEcho.EditorTools
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
 
-            // 5. Build Sandbox_Test.unity
+            // 5. Build or non-destructively update Sandbox_Test.unity
+            if (TryUpdateExistingGameplaySandbox(skyboxMat, volumeProfile, palette))
+            {
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+                return;
+            }
+
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             // RenderSettings: Skybox, ExponentialSquared Fog (#7E878E, 25-60m visibility), Trilight Ambient
@@ -283,11 +297,13 @@ namespace MistAndEcho.EditorTools
             var bloom = GetOrAddVolumeComponent<Bloom>(profile);
             bloom.active = true;
             bloom.threshold.overrideState = true;
-            bloom.threshold.value = 1.0f;
+            bloom.threshold.value = 0.90f;
             bloom.intensity.overrideState = true;
-            bloom.intensity.value = 0.35f;
+            bloom.intensity.value = 0.45f;
             bloom.scatter.overrideState = true;
-            bloom.scatter.value = 0.65f;
+            bloom.scatter.value = 0.72f;
+            bloom.highQualityFiltering.overrideState = true;
+            bloom.highQualityFiltering.value = true;
             bloom.tint.overrideState = true;
             bloom.tint.value = Color.white;
             EditorUtility.SetDirty(bloom);
@@ -365,6 +381,11 @@ namespace MistAndEcho.EditorTools
                 issues.AppendLine($"FogColor mismatch. Expected {Palette.FogMist}, got {RenderSettings.fogColor}.");
             if (RenderSettings.fogDensity < 0.02f || RenderSettings.fogDensity > 0.05f)
                 issues.AppendLine($"FogDensity {RenderSettings.fogDensity} is outside expected 25-60m range [0.02, 0.05].");
+
+            var sun = RenderSettings.sun;
+            if (sun == null || sun.type != LightType.Directional ||
+                sun.shadows != LightShadows.Soft || !Mathf.Approximately(sun.shadowStrength, 0.45f))
+                issues.AppendLine("Expected a directional sun with soft shadows at strength 0.45.");
 
             // 5. Verify Camera & Post-Processing
             Camera cam = Camera.main;
@@ -450,6 +471,105 @@ namespace MistAndEcho.EditorTools
 
             if (issues.Length > 0)
                 throw new InvalidOperationException("Visual Baseline verification failed:\n" + issues);
+
+            VerifyEmissiveAsset($"{MaterialsFolder}/M_AccentWarm_Emissive.mat", issues);
+            VerifyEmissiveAsset($"{MaterialsFolder}/M_AccentMemory_Emissive.mat", issues);
+
+            if (issues.Length > 0)
+                throw new InvalidOperationException("Visual Baseline emissive verification failed:\n" + issues);
+        }
+
+        static void VerifyEmissiveAsset(string assetPath, StringBuilder issues)
+        {
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(assetPath);
+            if (mat == null)
+            {
+                issues.AppendLine($"Missing emissive material '{assetPath}'.");
+                return;
+            }
+
+            if (!mat.IsKeywordEnabled("_EMISSION"))
+                issues.AppendLine($"Emissive material '{assetPath}' does not have '_EMISSION' keyword enabled.");
+
+            if (!mat.HasProperty("_EmissionColor"))
+            {
+                issues.AppendLine($"Emissive material '{assetPath}' has no '_EmissionColor' property.");
+                return;
+            }
+
+            Color em = mat.GetColor("_EmissionColor");
+            if (Mathf.Max(em.r, Mathf.Max(em.g, em.b)) <= 1.0f)
+                issues.AppendLine($"Emissive material '{assetPath}' peak emission {em} is <= 1.0.");
+            if (Mathf.Abs(em.a - 1f) > 0.01f)
+                issues.AppendLine($"Emissive material '{assetPath}' has invalid alpha {em.a} (expected 1.0).");
+        }
+
+        static bool TryUpdateExistingGameplaySandbox(Material skyboxMat, VolumeProfile volumeProfile, PaletteSettingsSO palette)
+        {
+            if (!File.Exists(Path.GetFullPath(SandboxScenePath)))
+                return false;
+
+            Scene scene = EditorSceneManager.OpenScene(SandboxScenePath, OpenSceneMode.Single);
+            bool hasGameplayScene = GameObject.Find("Environment_Sandbox") != null
+                || GameObject.Find("Task04_InteractionTestProps") != null
+                || GameObject.FindGameObjectWithTag("Player") != null;
+
+            if (!hasGameplayScene)
+                return false;
+
+            RenderSettings.skybox = skyboxMat;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = palette.fogMist;
+            RenderSettings.fogDensity = palette.fogDensity;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = palette.overcastSky;
+            RenderSettings.ambientEquatorColor = palette.fogMist;
+            RenderSettings.ambientGroundColor = palette.shadowCool;
+            RenderSettings.reflectionIntensity = 0.45f;
+
+            var sun = RenderSettings.sun;
+            if (sun == null || sun.type != LightType.Directional)
+                throw new InvalidOperationException("Sandbox_Test requires a directional sun.");
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.45f;
+
+            Camera cam = Camera.main;
+            if (cam != null)
+            {
+                cam.clearFlags = CameraClearFlags.Skybox;
+                cam.backgroundColor = palette.fogMist;
+                if (cam.TryGetComponent<UniversalAdditionalCameraData>(out var camData))
+                {
+                    camData.renderPostProcessing = true;
+                    camData.volumeLayerMask = ~0;
+                }
+            }
+
+            var volumes = UnityEngine.Object.FindObjectsByType<Volume>(FindObjectsInactive.Include);
+            if (volumes.Length > 0)
+            {
+                volumes[0].enabled = true;
+                volumes[0].isGlobal = true;
+                volumes[0].sharedProfile = volumeProfile;
+            }
+            else
+            {
+                var volumeGo = new GameObject("Global Volume");
+                volumeGo.layer = 0;
+                var volume = volumeGo.AddComponent<Volume>();
+                volume.isGlobal = true;
+                volume.priority = 0f;
+                volume.weight = 1f;
+                volume.sharedProfile = volumeProfile;
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene, SandboxScenePath))
+                throw new InvalidOperationException($"Failed to save scene at '{SandboxScenePath}'.");
+
+            Debug.Log("[VisualBaselineSetup] Existing gameplay Sandbox_Test.unity detected; synced TASK-02 lighting, fog, skybox, and Volume profile non-destructively.");
+            return true;
         }
 
         static void CreateUtilityPole(string name, Transform parent, Vector3 position, float height, Material mat)
@@ -492,7 +612,8 @@ namespace MistAndEcho.EditorTools
             mat.SetColor("_BaseColor", baseColor);
             mat.SetFloat("_Smoothness", smoothness);
             mat.SetFloat("_Metallic", 0f);
-            mat.DisableKeyword("_EMISSION");
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+            SetEmissionKeyword(mat, false);
             mat.SetColor("_EmissionColor", Color.black);
             EditorUtility.SetDirty(mat);
             return mat;
@@ -509,7 +630,6 @@ namespace MistAndEcho.EditorTools
             mat.SetColor("_BaseColor", baseColor);
             mat.SetFloat("_Smoothness", smoothness);
             mat.SetFloat("_Metallic", 0f);
-            mat.EnableKeyword("_EMISSION");
             Color linearBase = QualitySettings.activeColorSpace == ColorSpace.Linear ? baseColor.linear : baseColor;
             Color hdrEmission = new Color(
                 linearBase.r * emissionIntensity,
@@ -517,9 +637,25 @@ namespace MistAndEcho.EditorTools
                 linearBase.b * emissionIntensity,
                 1f);
             mat.SetColor("_EmissionColor", hdrEmission);
-            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission | MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
+            SetEmissionKeyword(mat, true);
             EditorUtility.SetDirty(mat);
             return mat;
+        }
+
+        static void SetEmissionKeyword(Material mat, bool enabled)
+        {
+            if (mat == null || mat.shader == null)
+                return;
+
+            var kw = new LocalKeyword(mat.shader, "_EMISSION");
+            if (kw.isValid)
+                mat.SetKeyword(kw, enabled);
+
+            if (enabled)
+                mat.EnableKeyword("_EMISSION");
+            else
+                mat.DisableKeyword("_EMISSION");
         }
 
         static Material LoadOrCreateMaterial(string assetPath, Shader shader)

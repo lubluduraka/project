@@ -20,8 +20,16 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 - **Зона 2 (`Zone_02_House.unity`):** сгоревшее поселение Ashwick, полуразрушенный дом с подвалом и чердаком, **Старая соседка**, фрагменты фотографий, записки и первая шкатулка с шифром.
 - **Зона 3 (`Zone_03_Tower.unity`):** возвышенность у причала и маяк/колокольня, **Смотритель маяка**, финальная шкатулка с `BurnedLetter_Part2` и сюжетный твист + **моральный выбор между Концовкой A (Искупление) и Концовкой B (Побег)**.
 
+## Порядок работы и зависимости
+
+1. Сначала соединить берег с домом через [[TASK-14_Shore_Respawn_And_Exit|TASK-14]]. При прямом запуске зоны и при входе через меню должен работать один экземпляр каждого сервиса.
+2. Затем расставить улики из [[TASK-07_Evidence_Viewer_And_Photo_Fragments|TASK-07]] и шкатулки из [[TASK-08_Cipher_Box_And_Memory_Flash|TASK-08]] по решениям [[TASK-15_Cipher_Clues_And_Solutions|TASK-15]]. Дом и башню закрепить за разными авторами либо собирать по очереди.
+3. Проверить загрузку после расходования ключа, получения награды и склейки письма. Хранить отдельно факт подбора и текущий состав кармана. Иначе при загрузке исчезнувшие половины могут появиться снова.
+4. Финальную проверку из меню провести вместе с [[TASK-10_Stylized_Menu_Settings_And_Localization_UI|TASK-10]]. До этого проверять переходы прямым запуском зон.
+
 ## Какие файлы и сцены можно трогать
 
+- `Assets/_Game/Prefabs/Puzzles/PF_ZoneTransitionTrigger.prefab` и `Assets/_Game/Scripts/Core/ZoneTransitionTrigger.cs` для подключения загрузчика, таблицы локализации и список сцен сборки по согласованию с автором меню.
 - `Assets/_Game/Scripts/Core/` (`SceneLoader.cs`, `SaveSystem.cs`, `GameStateManager.cs`, `EndingManager.cs`)
 - `Assets/_Game/Scripts/Narrative/` (`QuestStepSO.cs`, `QuestManager.cs`, `QuestObjectiveUI.cs`)
 - `Assets/_Game/ScriptableObjects/Quests/` и `Dialogue/` (диалоги Соседки и Смотрителя маяка, квестовые шаги)

@@ -11,7 +11,7 @@ status: active
 
 ## Целевой стек Unity
 
-- **Версия Unity:** `Unity 6 (6000.x LTS)` или `2022.3 LTS` (одна и та же минорная версия у обоих участников!).
+- **Версия Unity:** `6000.7.0f1` по `unity-project/stilstill/ProjectSettings/ProjectVersion.txt` (одна и та же минорная версия у обоих участников!).
 - **Render Pipeline:** **URP 3D** (обязательно с самого начала — переходить позже больно).
 - **Ключевые пакеты:**
   - `com.unity.inputsystem` (New Input System)
@@ -20,7 +20,9 @@ status: active
   - `com.unity.probuilder` (опционально, для быстрого левел-дизайна)
 - **Платформа:** Windows x64 (Standalone Desktop).
 
-## Структура папок внутри `unity-project/Assets/_Game/`
+## Структура папок внутри `unity-project/stilstill/Assets/_Game/`
+
+Схема включает запланированные файлы. При прямом запуске зоны из Editor сервисы должны инициализироваться один раз. Порядок сцен билда определяет [[TASK-13_Full_Playtest_Softlock_Audit_And_Win64_Build]].
 
 ```text
 Assets/
@@ -36,6 +38,8 @@ Assets/
       Props/
       UI/              # Субтитры, экран осмотра улик, окно шифра, меню концовок
     Scenes/
+      Sandbox_Test.unity    # Общая песочница, правки по очереди
+      MainMenu.unity        # Стартовая сцена билда по TASK-13
       Bootstrap.unity       # Инициализация сервисов, аудио, менеджер сцен
       Zone_01_Shore.unity   # Берег + туманная окраина
       Zone_02_House.unity   # Сгоревший дом (подвал, чердак) и поселение

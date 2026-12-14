@@ -18,6 +18,10 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 
 Минималистичное, но выразительное стартовое меню и экран паузы из [[01_GDD_Concept]] и [[04_Roadmap/Phase_3_Atmosphere_Audio_UI|Phase 3]], полностью выдержанные в туманной сланцевой палитре [[02_Art_Bible]] (`ShadowCool`, `FogMist`, `HeroSecondary`, `AccentWarm`). Главное меню должно погружать в атмосферу до нажатия «Играть» (на фоне живой туманной сцены с покачивающимся светом фонаря, а не чёрного экрана), а панель настроек должна менять громкость, чувствительность камеры, язык (`ru`/`en`) и графику в реальном времени с сохранением в `PlayerPrefs`.
 
+## Порядок работы и зависимости
+
+Главное меню открывает игру. Пока нет сохранений из [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings|TASK-11]], скрыть «Продолжить». Проверить запуск без файла, с рабочим чекпоинтом и повреждённым файлом. При отмене «Новой игры» сохранить прежний прогресс. Параметры ретро-рендера и звука подключить к [[TASK-09_Pixel_Retro_Atmosphere_And_Visual_Pass|TASK-09]] и [[TASK-12_Audio_Ambience_Footsteps_And_GameFeel|TASK-12]].
+
 ## Какие файлы и сцены можно трогать
 
 - `Assets/_Game/Scripts/UI/` (`MainMenuUI.cs`, `PauseMenuController.cs`, `SettingsMenuUI.cs`, `SettingsManager.cs`, `GameSettingsData.cs`)
@@ -69,7 +73,7 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 - [ ] **Поведение при паузе:**
   - Вызывает `UIOverlayGate.Acquire(onUIOverlayToggled, this)` + сохраняет предыдущий `Time.timeScale` и ставит `Time.timeScale = 0f`, освобождает курсор.
   - Пункты паузы: **Продолжить**, **Настройки** (`PF_SettingsPanel`), **Загрузить чекпоинт / Рестарт зоны**, **В главное меню** (с подтверждением), **Выход**.
-  - При закрытии меню паузы (или в `OnDisable`) гарантированно восстанавливает `Time.timeScale = 1f` и вызывает `UIOverlayGate.Release`.
+  - При закрытии меню паузы (или в `OnDisable`) гарантированно восстанавливает сохранённое значение `Time.timeScale` и вызывает `UIOverlayGate.Release`.
 
 ### 5. Универсальная панель настроек (`PF_SettingsPanel.prefab` + `SettingsMenuUI.cs`)
 - [ ] Сделать единый переиспользуемый префаб `PF_SettingsPanel.prefab`, который открывается как из `MainMenu`, так и поверх `PauseMenu` (со стеком `Back / Esc` только для панели настроек, не закрывая всю паузу сразу!).

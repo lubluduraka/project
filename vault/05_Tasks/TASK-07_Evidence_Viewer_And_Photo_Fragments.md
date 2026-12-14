@@ -15,7 +15,7 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 
 ## Контекст
 
-Ключевая часть детективного цикла из [[01_GDD_Concept]]: у Rye есть компактный карман на **4–8 сюжетных улик** (холодная зажигалка, фрагменты обгоревшего письма, обрывки фотографий, ключи от тайников). Игрок открывает инвентарь по `I` / `Tab`, может детально рассмотреть любую улику (текст + локализованная текстура `T_BurnedLetter_Part1/Part2` или 3D-превью), а когда находит вторую половину разорванного документа/фото — две части автоматически (или по кнопке «Сопоставить») склеиваются в единую улику, открывая правду и подсказки к шифрам.
+Ключевая часть детективного цикла из [[01_GDD_Concept]]: у Rye есть компактный карман на **4–6 сюжетных улик** (холодная зажигалка, фрагменты обгоревшего письма, обрывки фотографий, ключи от тайников). Игрок открывает инвентарь по `I` / `Tab`, может детально рассмотреть любую улику (текст + локализованная текстура `T_BurnedLetter_Part1/Part2` или 3D-превью), а когда находит вторую половину разорванного документа/фото — две части автоматически склеиваются в единую улику, открывая правду и подсказки к шифрам.
 
 > [!tip] Связь с уже готовой системой локализации и улик
 > В проекте уже есть:
@@ -23,10 +23,17 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 > - Координатор оверлеев `UIOverlayGate` поверх `OnUIOverlayToggled.asset` (LIFO-стек, не даёт залипнуть камере и управлению).
 > - Скрипт `LocalizedUIImage` и `LocalizationService.GetText(...)`.
 
+## Порядок работы и зависимости
+
+Для [[TASK-05_Zone1_Greybox_And_First_Puzzle|TASK-05]] сначала подготовить стартовую пару, `EV_Key_ShoreGate` с ID `Key_ShoreGate` и подбор по `E`. Затем добавить осмотр и объединение. Финальную часть письма выдавать на тестовом стенде и в финале [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings|TASK-11]].
+
+Проверить сбор в обоих порядках, повторный подбор и загрузку после склейки. При загрузке целого письма первая половина не выдаётся снова, финальная реплика не повторяется. 4–6 предметов — ориентир объёма MVP. При заполненной сетке сюжетная улика должна оставаться доступной.
+
 ## Какие файлы и сцены можно трогать
 
+- `Assets/_Game/Scenes/Sandbox_Test.unity` (только стенд), `Assets/_Game/Scripts/Player/PlayerInputActions.inputactions`, редакторский сборщик стенда и `LocalizationTools.cs` в `Assets/_Game/Scripts/Editor/`, таблицы `ScriptableObjects/Localization/` внутри `Assets/_Game/`.
 - `Assets/_Game/Scripts/Evidence/` (`EvidenceItemSO.cs`, `EvidenceInventory.cs`, `EvidencePickupInteractable.cs`, `EvidenceViewerUI.cs`, `EvidenceEventChannelSO.cs`)
-- `Assets/_Game/ScriptableObjects/Evidence/` (стартовые и сюжетные SO-улики: `EV_ColdLighter`, `EV_BurnedLetter_Part1`, `EV_BurnedLetter_Part2`, `EV_BurnedLetter_Combined`, `EV_PhotoFragment_A1`, `EV_PhotoFragment_A2`, `EV_Photo_Combined`, `EV_Key_ShoreGate`, `EV_Key_Attic`)
+- `Assets/_Game/ScriptableObjects/Evidence/` (стартовые и сюжетные SO-улики: `EV_ColdLighter`, `EV_BurnedLetter_Part1`, `EV_BurnedLetter_Part2`, `EV_BurnedLetter_Combined`, `EV_Photo_Ashwick_A`, `EV_Photo_Ashwick_B`, `EV_Photo_Ashwick_Full`, `EV_Key_ShoreGate`, `EV_Key_Attic`, `EV_Key_TowerPath`)
 - `Assets/_Game/ScriptableObjects/Events/` (`OnEvidenceInventoryChanged.asset`, `OnEvidenceCombined.asset`)
 - `Assets/_Game/Prefabs/UI/` (`PF_EvidenceViewerUI.prefab` + интеграция в `PF_NarrativeHUD.prefab`)
 - `Assets/_Game/Prefabs/Player/Player.prefab` (добавление `EvidenceInventory`)
@@ -59,8 +66,8 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 ### 3. UI осмотра улик (`PF_EvidenceViewerUI.prefab` + `EvidenceViewerUI.cs`)
 - [ ] **Привязка ввода:** добавить действие `Inventory` (`I` и `Tab`, а на геймпаде `Select/View`) в `PlayerInputActions.inputactions` (или подписаться через `InputActionReference` с fallback-проверкой в `Update`).
 - [ ] **Визуал по [[02_Art_Bible]] (`ShadowCool #1B1F24`):**
-  - Слева: вертикальная или сетчатая колонка из 4–8 слотов улик с иконкой, названием и рамкой подсветки выбранного слота (`AccentWarm` для обычных / `AccentMemory` для писем и фото).
-  - Справа: крупная область осмотра — `Image` (`preserveAspect = true`) со спрайтом улики (поддерживает смену языка через `inspectTextureKey`), прокручиваемый `ScrollRect` с заголовком и полным текстом/описанием, плюс кнопка ручной склейки (если выбрана неавтоматическая склейка) и подсказка `[I / Tab / Esc] Закрыть`.
+  - Слева: вертикальная или сетчатая колонка из 4–6 слотов улик с иконкой, названием и рамкой подсветки выбранного слота (`AccentWarm` для обычных / `AccentMemory` для писем и фото).
+  - Справа: крупная область осмотра — `Image` (`preserveAspect = true`) со спрайтом улики (поддерживает смену языка через `inspectTextureKey`), прокручиваемый `ScrollRect` с заголовком и полным текстом/описанием, плюс подсказка `[I / Tab / Esc] Закрыть`.
   - **Интеграция с `UIOverlayGate`:** при открытии вызывает `UIOverlayGate.Acquire(onUIOverlayToggled, this)` (блокирует движение игрока, `InteractionSensor` и освобождает курсор для кликов по слотам!); при закрытии по `I` / `Tab` / `Esc` / кнопке `Close` вызывает `UIOverlayGate.Release`, корректно передавая управление обратно камере (с учётом `_overlayClosedFrame`!).
   - **Защита от перекрытия с другими окнами:** если открыт диалог или `NoteReaderUI` (`UIOverlayGate.IsLocked` и `EvidenceViewerUI` не владеет стеком), открытие инвентаря по `I`/`Tab` блокируется до закрытия верхнего оверлея.
 

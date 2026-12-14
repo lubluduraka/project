@@ -3,7 +3,7 @@ title: "TASK-02 — Настроить туман, палитру и Visual Base
 tags:
   - task
   - phase-0
-status: todo
+status: review
 owner: ai
 phase: Phase 0
 area: art
@@ -18,7 +18,13 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 До написания геймплея нужно зафиксировать визуальный фундамент из [[02_Art_Bible]]: единую приглушённую палитру (`Palette.cs` / `PaletteSettingsSO`), процедурное пасмурное небо, плотный туман `ExponentialSquared` с видимостью 25–60 м, HDR/ACES-цветокоррекцию и базовые URP-материалы без дефолтных серых примитивов и стандартного голубого неба.
 
 > [!note] Текущее состояние
-> Код и ассеты для TASK-02 уже сгенерированы через `VisualBaselineSetup.cs` и прошли batch-проверку Unity (`EXIT_CODE=0`, 0 ошибок компиляции/шейдеров). Карточка остаётся в `todo` до ручной визуальной приёмки картинки в **Game View** и финальной доводки параметров атмосферы под референс.
+> Техническая часть TASK-02 готова к визуальной приёмке: `Bloom` настроен (`threshold = 0.90`, `intensity = 0.45`, `scatter = 0.72`, `highQualityFiltering = true`), линейные HDR-эмиссивы `M_AccentWarm_Emissive.mat` / `M_AccentMemory_Emissive.mat` усилены и зафиксированы с `MaterialGlobalIlluminationFlags.RealtimeDirectEmission | RealtimeIndirectEmission` (чтобы URP 17 не сбрасывал `_EMISSION`), `VisualBaselineSetup.cs` обновляет `Sandbox_Test.unity` неразрушающим способом поверх `TASK-03`/`TASK-04`. Offscreen-рендеры `1920×1080` и `VisualBaselineSetup.BuildAndVerifyBatch` прошли без ошибок компиляции и предупреждений шейдеров/URP. Живой просмотр командой в окне Unity Editor Game View остаётся на ручную приёмку.
+
+### Проверка 14.12.2026
+
+- Unity 6000.7.0f1, `BuildAndVerifyBatch` — PASSED. В игровой песочнице настроены мягкие тени с силой 0.45. Автопроверка теперь контролирует тип света, тип и силу теней.
+- При первом импорте копии проекта Console показала 0 ошибок и 17 предупреждений. В журнале импорта были предупреждения URP Terrain и TMP. Повторный запуск после импорта — 0 ошибок и 0 предупреждений.
+- На стартовом кадре игровой песочницы видны тестовые стены TASK-03. В отдельной копии восстановлена композиция TASK-02 для рендера 1920×1080. Ближний столб чёткий, средний приглушён, дальний едва различим. Дом виден в дымке, переход на горизонте плавный, общего засвета нет.
 
 ## Какие файлы и сцены можно трогать
 
@@ -42,7 +48,7 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 
 ### 3. Освещение, URP HDR/ACES и Post-Processing Volume
 - [x] Проверить `PC_RPAsset.asset`: `supportsHDR = true` и `colorGradingMode = HighDynamicRange` (без этого URP 17 пропускает 3D LUT и ACES Tonemapping!).
-- [x] Настроить `OvercastVolumeProfile.asset`: `Tonemapping (ACES)`, `Bloom` (`threshold = 1.0`, `intensity = 0.35`, `scatter = 0.65`), `Vignette` цвета `ShadowCool` (`intensity = 0.28`, `smoothness = 0.45`), `ColorAdjustments` (`contrast = +8`, `saturation = -8`).
+- [x] Настроить `OvercastVolumeProfile.asset`: `Tonemapping (ACES)`, `Bloom` (после настройки `threshold = 0.90`, `intensity = 0.45`, `scatter = 0.72`, `highQualityFiltering = true`), `Vignette` цвета `ShadowCool` (`intensity = 0.28`, `smoothness = 0.45`), `ColorAdjustments` (`contrast = +8`, `saturation = -8`).
 - [x] Настроить мягкий `Directional Light` (мягкие тени, `shadowStrength = 0.45`, холодный сланцевый оттенок).
 
 ### 4. Базовые материалы и визуальная приёмка в Game View
@@ -56,6 +62,7 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 
 ## Definition of Done (проверка)
 
-- [ ] В `Sandbox_Test.unity` полностью отсутствуют стандартный голубой URP-скайбокс и `Default-Material`
-- [ ] Команда подтвердила вживую в Game View комфортную читаемость силуэтов на 25–60 м, корректный стык горизонта и мягкий Bloom на акцентах
-- [ ] В Console 0 ошибок и 0 предупреждений шейдеров/URP; `status` обновлён на `done`
+- [x] В `Sandbox_Test.unity` полностью отсутствуют стандартный голубой URP-скайбокс и `Default-Material`
+- [ ] Команда подтвердила вживую в Game View комфортную читаемость силуэтов на 25–60 м, корректный стык горизонта и мягкий Bloom на акцентах (проверено AI через offscreen-рендер `1920×1080`; живое подтверждение командой в Editor ожидается)
+- [x] В Console 0 ошибок и 0 предупреждений шейдеров/URP при повторной проверке после импорта.
+- [ ] После приёмки командой обновить `status` на `done`.

@@ -11,6 +11,10 @@ status: planned
 > [!info] Цель фазы
 > Собрать **играбельный замкнутый цикл (Vertical Slice на серых кубах / грейбоксе)** в духе *Ghost of Tsushima*: игрок ходит в тумане, видит ориентир, взаимодействует с простым триггером, получает реплику и открывает выход.
 
+## Карточки
+
+[[TASK-03_Third_Person_Controller_And_Camera|TASK-03]] — управление, [[TASK-04_Interactable_And_Dialogue_System|TASK-04]] — диалоги и взаимодействия, [[TASK-05_Zone1_Greybox_And_First_Puzzle|TASK-05]] — берег, [[TASK-14_Shore_Respawn_And_Exit|TASK-14]] — возврат и выход. Для первого цикла взять из [[TASK-07_Evidence_Viewer_And_Photo_Fragments|TASK-07]] подбор улик, а из [[TASK-08_Cipher_Box_And_Memory_Flash|TASK-08]] замок и вспышку. Полный осмотр и шкатулки относятся к фазе 2.
+
 ## Шаги
 
 - [ ] **1.1 Контроллер от 3-го лица:** плавная ходьба, бег, прыжок, поворот персонажа по направлению движения (Input System + `CharacterController`).
