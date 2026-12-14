@@ -559,26 +559,7 @@ namespace MistAndEcho.Editor
             if (!Directory.Exists(modelsFullDir))
             {
                 errors.Add($"Models directory missing: '{ModelsFolder}'.");
-                // The letter prefabs have hand-authored UVs and localization. Never regenerate them.
-            for (int part = 1; part <= 2; part++)
-            {
-                string path = $"{PropsPrefabsFolder}/PF_BurnedLetter_Part{part}.prefab";
-                var letter = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                var binding = letter ? letter.GetComponentInChildren<LocalizedRendererTexture>(true) : null;
-                if (!binding)
-                {
-                    errors.Add($"Missing localized letter: {path}");
-                    continue;
-                }
-                var data = new SerializedObject(binding);
-                var renderer = data.FindProperty("targetRenderer").objectReferenceValue as Renderer;
-                if (!renderer || string.IsNullOrEmpty(data.FindProperty("textureKey").stringValue)
-                    || !renderer.sharedMaterials.Any(m => AssetDatabase.GetAssetPath(m) == PaletteModelImporter.MatBurnedLetterPaper))
-                    errors.Add($"Invalid paper material or texture binding: {path}");
-                ValidateRenderers(letter, path, errors);
-            }
-
-            return summary.ToString();
+                return summary.ToString();
             }
 
             long totalBytes = 0;
@@ -669,6 +650,25 @@ namespace MistAndEcho.Editor
                     continue;
                 }
                 ValidateRenderers(prefab, spec.PrefabPath, errors);
+            }
+
+            // The letter prefabs have hand-authored UVs and localization. Never regenerate them.
+            for (int part = 1; part <= 2; part++)
+            {
+                string path = $"{PropsPrefabsFolder}/PF_BurnedLetter_Part{part}.prefab";
+                var letter = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                var binding = letter ? letter.GetComponentInChildren<LocalizedRendererTexture>(true) : null;
+                if (!binding)
+                {
+                    errors.Add($"Missing localized letter: {path}");
+                    continue;
+                }
+                var data = new SerializedObject(binding);
+                var renderer = data.FindProperty("targetRenderer").objectReferenceValue as Renderer;
+                if (!renderer || string.IsNullOrEmpty(data.FindProperty("textureKey").stringValue)
+                    || !renderer.sharedMaterials.Any(m => AssetDatabase.GetAssetPath(m) == PaletteModelImporter.MatBurnedLetterPaper))
+                    errors.Add($"Invalid paper material or texture binding: {path}");
+                ValidateRenderers(letter, path, errors);
             }
 
             return summary.ToString();

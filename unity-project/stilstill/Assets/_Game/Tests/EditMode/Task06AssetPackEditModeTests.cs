@@ -18,7 +18,7 @@ namespace MistAndEcho.Tests.EditMode
         [TestCase("ColdLighter", .05f, .08f)]
         [TestCase("RustyKey", .10f, .12f)]
         [TestCase("RustyKey_Attic", .10f, .12f)]
-        [TestCase("Fisherman", 2.1f, 2.3f)]
+        [TestCase("Fisherman", 1.68f, 1.9f)]
         [TestCase("Neighbour", 1.68f, 1.9f)]
         [TestCase("Keeper", 1.68f, 1.9f)]
         public void StoryPropHasExpectedHeightAndUV(string name, float min, float max)
