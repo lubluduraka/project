@@ -5,7 +5,7 @@ tags:
   - phase-3
   - art
   - pixel-art
-status: todo
+status: review
 owner: pair
 phase: Phase 3
 area: art
@@ -115,15 +115,48 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 
 ## Что сделать (чеклист задачи)
 
-- [ ] Реализовать URP `PixelationRendererFeature` (`270p`/`360p` с `FilterMode.Point` + опциональный лёгкий дитеринг, без затрагивания Screen-Space UI) и добавить тумблер в настройки графики
-- [ ] Обновить `OvercastGradientSkybox.shader` (добавить дрейфующие серые дождевые облака, бесшовно уходящие в `FogMist` у горизонта)
-- [ ] Подкрутить `OvercastVolumeProfile.asset` и `Directional Light` (низкий угол, чёткие тени, сниженная насыщенность, контраст тёмных силуэтов и `AccentWarm` / `AccentMemory`)
-- [ ] Собрать эталонную композицию «поле + тропа + столбы с `LineRenderer`-проводами + пугало с вороном + дымящийся сгоревший дом + покачивающаяся трава» на `Sandbox_Test.unity` / `Zone_01_Shore.unity`
-- [ ] Проверить согласованного персонажа из TASK-06 и сбалансировать камеру (широкий горизонт, провода в верхней трети кадра)
-- [ ] Проверить тихий пианинный эмбиент и ветер из TASK-12 для полной проверки настроения
+- [x] Реализовать URP `PixelationRendererFeature` (`270p`/`360p` с `FilterMode.Point` + опциональный лёгкий дитеринг, без затрагивания Screen-Space UI) и добавить тумблер в настройки графики *(готовы `PixelationRendererFeature.cs`, `PixelationBlit.shader` с перцептивным sRGB 4×4 Bayer-дитерингом, `PixelationRuntimeSettings` с `PlayerPrefs` и API для [[TASK-10_Stylized_Menu_Settings_And_Localization_UI|TASK-10]], а также горячие клавиши `F9`/`F10` в `RetroVisualDebugToggle.cs`; UI-чекбокс в меню паузы/настроек подключается в TASK-10)*
+- [x] Обновить `OvercastGradientSkybox.shader` (добавить дрейфующие серые дождевые облака, бесшовно уходящие в `FogMist` у горизонта)
+- [x] Подкрутить `OvercastVolumeProfile.asset` и `Directional Light` (низкий угол, чёткие тени, сниженная насыщенность, контраст тёмных силуэтов и `AccentWarm` / `AccentMemory`)
+- [x] Собрать эталонную композицию «поле + тропа + столбы с `LineRenderer`-проводами + пугало с вороном + дымящийся сгоревший дом + покачивающаяся трава» на `Sandbox_Test.unity` / `Zone_01_Shore.unity` *(эталонная виста `Environment_Task09_FieldVista` собрана в `Sandbox_Test.unity` с сохранением всех тестовых стендов; `Zone_01_Shore.unity` не редактировалась по правилам владения сценами и проверена через общий `PC_Renderer.asset`)*
+- [x] Проверить согласованного персонажа из TASK-06 и сбалансировать камеру (широкий горизонт, провода в верхней трети кадра)
+- [ ] Проверить тихий пианинный эмбиент и ветер из TASK-12 для полной проверки настроения *(ожидает реализации аудио в [[TASK-12_Audio_Ambience_Footsteps_And_GameFeel|TASK-12]])*
 
 ## Definition of Done (проверка)
 
-- [ ] В Play Mode (и в Standalone-билде) картинка рендерится с чёткой пикселизацией (`270p`/`360p`, `Point`-апскейл), при этом весь UI и субтитры остаются резкими
-- [ ] На тестовом кадре небо с облаками бесшовно переходит в туман, видны длинные тени, силуэт столбов с проводами, дым из трубы и качающаяся трава
+- [x] В Play Mode (и в Standalone-билде) картинка рендерится с чёткой пикселизацией (`270p`/`360p`, `Point`-апскейл), при этом весь UI и субтитры остаются резкими *(подтверждено в Play Mode и автотестах `PixelRetroVisualPlayModeTests` + сравнительных кадрах `Off / 270p / 360p`; проверка Standalone Win64-билда остаётся на [[TASK-13_Full_Playtest_Softlock_Audit_And_Win64_Build|TASK-13]])*
+- [x] На тестовом кадре небо с облаками бесшовно переходит в туман, видны длинные тени, силуэт столбов с проводами, дым из трубы и качающаяся трава
 - [ ] Команда подтвердила вживую в Unity Editor, что атмосфера совпадает с видео-референсом
+
+## Отчёт о выполнении и проверке (2026-12-14)
+
+### Что реализовано
+- **Blender 5.3 (`tools/blender/build_task09_field_assets.py`):** созданы компактные low-poly FBX с запечёнными трансформами, UV-развёрткой (включая маску `uv.y ∈ [0..1]` для ветра) и слотами палитры (~72.6 КиБ суммарно):
+  - `Assets/_Game/Art/Models/Environment/SM_WindGrassTuft_A.fbx` / `SM_WindGrassTuft_B.fbx` → префабы `PF_WindGrassTuft_A/B.prefab` (материал `M_WindGrass.mat` / шейдер `MistAndEcho/WindGrass`, двусторонний рендер, без коллайдеров)
+  - `Assets/_Game/Art/Models/Environment/SM_PathPebbles_A.fbx` → `PF_PathPebbles.prefab` (плоские камни вдоль колеи)
+  - `Assets/_Game/Art/Models/Environment/SM_FogHorizonRidge.fbx` → `PF_FogHorizonRidge.prefab` (дальние холмы на 60–76 м, растворяющиеся в `FogMist`)
+- **URP 6.7 Render Graph пикселизация:**
+  - `Assets/_Game/Art/Shaders/PixelationBlit.shader` (`Hidden/MistAndEcho/PixelationBlit`) — `sampler_PointClamp` + перцептивный sRGB 4×4 Bayer Ordered Dithering (`0.018`, `56` шагов) без артефактов в тенях.
+  - `Assets/_Game/Scripts/Rendering/PixelationRendererFeature.cs` + `PixelationSettings.cs` — даунскейл в низкоразрешённый `TextureHandle` (`480×270` / `640×360` с динамическим aspect ratio, `FilterMode.Point`, `MSAA = None`), подключён в `Assets/Settings/PC_Renderer.asset` (`AfterRenderingPostProcessing`, строго до `Screen Space - Overlay` UI). В `Assets/Settings/PC_RPAsset.asset` выключен `MSAA = 1`, `HDR = true`, 2 каскада теней.
+  - `Assets/_Game/Scripts/Rendering/EndingAtmosphereController.cs` — плавный переход тумана/света/неба между базовым `OvercastBaseline`, `EndingARedemption` (рассвет) и `EndingBEscape` (сгущение тумана).
+  - `Assets/_Game/Scripts/Rendering/PowerLineSpan.cs` — двойные провисающие `LineRenderer`-провода между столбами.
+  - `Assets/_Game/Scripts/Rendering/RetroVisualDebugToggle.cs` — быстрый просмотр `Off / 270p / 360p` (`F9`) и дитеринга (`F10`) в Play Mode.
+- **Небо, свет, пост-обработка и композиция:**
+  - Обновлён `OvercastGradientSkybox.shader` + `M_OvercastSkybox.mat` (4-октавные слоистые дрейфующие облака с плавным уходом в `FogMist #7E878E` у горизонта).
+  - Настроен `OvercastVolumeProfile.asset` (`ACES`, `Saturation -38`, `Contrast +11`, `PostExposure 0`, `Bloom threshold 1.05 / intensity 0.30`, `Vignette ShadowCool 0.26`).
+  - Собрана `Environment_Task09_FieldVista` в `Sandbox_Test.unity` (инструмент `Tools → Mist & Echo → TASK-09 → Apply Pixel Retro Visual Pass`), добавлен `PF_ChimneySmoke.prefab` (`World Space` `ParticleSystem`, текстура `T_SmokePuff.png` 128×128 `Point`), настроены `Directional Light` (`28°`, `Hard Shadows`) и `PlayerCameraRig.prefab` (`FOV 56..61`, `VerticalAxis 10°`, `ScreenPosition (-0.04, 0.14)`).
+
+### Сравнительные кадры Unity URP (270p / 360p)
+
+![[07_Art/Field_01/Task09_Field_270p.png]]
+![[07_Art/Field_01/Task09_Field_360p.png]]
+![[07_Art/Field_01/Task09_RoadPoles_270p.png]]
+
+### Результаты автотестов (Unity 6000.7.0f1)
+- **EditMode:** `40/40` пройдено (`0` ошибок), включая `Task06AssetPackEditModeTests` и 6 новых тестов `Task09VisualPassEditModeTests`.
+- **PlayMode:** `40/40` пройдено (`0` ошибок), включая все тесты движения/камеры/взаимодействий/улик/головоломок/`RyeProof` и 3 новых теста `PixelRetroVisualPlayModeTests` (реальный рендер `Off/270p/360p`, `ScreenSpaceOverlay` RU/EN HUD и переходы концовок).
+
+### Что осталось для закрытия (`review` → `done`)
+1. Живой осмотр командой в Unity Editor (`Sandbox_Test.unity` и `Zone_01_Shore.unity`, клавиши `F9`/`F10` в Play Mode для сравнения `Off / 270p / 360p`).
+2. По согласованию с автором `Zone_01_Shore.unity` (Dev 2) — при желании отключить `SMAA` на камере берега (`AntialiasingMode.None`), чтобы пикселизация в `Zone_01_Shore` была ещё резче.
+3. Подключить чекбокс/пресет `PixelationRuntimeSettings` в UI настроек в [[TASK-10_Stylized_Menu_Settings_And_Localization_UI|TASK-10]] и проверить с пианинным эмбиентом и ветром после [[TASK-12_Audio_Ambience_Footsteps_And_GameFeel|TASK-12]].
