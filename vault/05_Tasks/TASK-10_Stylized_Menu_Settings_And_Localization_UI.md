@@ -108,12 +108,13 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 - `Assets/_Game/Scenes/MainMenu.unity`: собрана живая туманная диорама на ассетах TASK-06 (`PF_Pier`, `PF_KeroseneLantern`, `PF_LanternPost`, `PF_BoatWreck`, `PF_UtilityPole` + `LineRenderer`, `PF_Crow`, `M_OvercastSkybox`, `OvercastVolumeProfile`), подключена первой в `EditorBuildSettings`.
 - `Assets/_Game/ScriptableObjects/Localization/LocalizationStrings.asset` и `LocalizationTools.cs`: добавлены все ключи `menu.*`, `pause.*`, `settings.*` на `ru` и `en`.
 
-**Проверено автоматически (Unity `6000.7.0f1` batchmode):**
-- Сборка `MistAndEcho.Editor.MenuAndSettingsBuilder.BuildAllBatchMode`: `ExitCode = 0`, `0` ошибок компиляции/консоли.
-- EditMode тесты: `40/40 Passed` (включая `Task10SettingsEditModeTests`: PlayerPrefs roundtrip, `LinearToDecibels(0) == -80 dB`, reset, язык, чтение отсутствующего/валидного/повреждённого чекпоинта, валидация префабов/локалей/`MainMenu.unity`).
-- PlayMode тесты: `42/42 Passed` (включая `MenuAndPausePlayModeTests`: пауза по `Esc`, приоритет закрытия `NoteReaderUI` и вложенного `SettingsMenuUI`, чувствительность/инверсия Y/FOV без накопления, сценарии чекпоинтов и отмены «Новой игры», загрузка `MainMenu.unity` и ненулевые размеры UI-layout).
+**Проверено автоматически и визуально (Unity `6000.7.0f1`):**
+- Сборка `MistAndEcho.Editor.MenuAndSettingsBuilder.BuildAllBatchMode`: `ExitCode = 0`, `0` ошибок и `0` предупреждений компиляции на скриптах TASK-10.
+- EditMode тесты: `41/41 Passed` (включая `Task10SettingsEditModeTests`: PlayerPrefs roundtrip, `LinearToDecibels(0) == -80 dB`, reset, язык, чтение отсутствующего/валидного/повреждённого чекпоинта, валидация префабов/локалей/`MainMenu.unity`, проверка белых `targetGraphic` для `ColorTint`-контролов и hit-area тумблеров).
+- PlayMode тесты: `44/44 Passed` (включая `MenuAndPausePlayModeTests`: пауза по `Esc` и повторное открытие с подсветкой `Resume`, приоритет закрытия `NoteReaderUI` и вложенного `SettingsMenuUI`, чувствительность/инверсия Y/FOV без накопления, сценарии чекпоинтов и отмены «Новой игры», мгновенный старт на сохранённом `en`, сохранение `resolutionIndex == -1` и инвариантного формата `1.0x`, 1 строка `MIST & ECHO` без наезда на подзаголовок, динамическая высота янтарной полосы, 1 активный `PointLight` фонаря и ненулевая высота кнопки `RU/EN`).
+- GPU-рендер ревью-проходы (1920×1080): визуально проверены `MainMenu.unity` (без сохранения / с сохранением), `PF_SettingsPanel` и `PF_PauseMenuUI` — устранены перенос заголовка, тройной наложенный свет фонаря и его клиппинг в столб, затемнение `ColorTint`-контролов, схлопывание кнопки `RU/EN` и серый текст кнопок паузы.
 
 **Осталось для ручной приёмки (перед переводом в `done`):**
-1. Открыть `Assets/_Game/Scenes/MainMenu.unity` в Unity Editor (Play Mode): оценить композицию тумана, причала, фонаря, читаемость шрифта `MIST & ECHO`, сдвиг кнопок с янтарным маркером, переключение `RU`/`EN` в углу и открытие «Настроек».
-2. Проверить вживую в `Zone_01_Shore.unity` / `Sandbox_Test.unity` открытие и закрытие паузы по `Esc` (включая отсутствие залипания курсора, работу ползунков чувствительности/FOV/инверсии Y и выход в `MainMenu`).
+1. Открыть `Assets/_Game/Scenes/MainMenu.unity` в Unity Editor (Play Mode): вживую оценить анимацию покачивания камеры/фонаря, hover-сдвиг кнопок с янтарным маркером, переключение `RU`/`EN` и навигацию с клавиатуры/геймпада.
+2. Проверить вживую в `Zone_01_Shore.unity` / `Sandbox_Test.unity` открытие и закрытие паузы по `Esc` с физической мышью (отсутствие залипания курсора, плавный отклик чувствительности/FOV/инверсии Y, переход в `MainMenu`).
 3. При реализации [[TASK-09_Pixel_Retro_Atmosphere_And_Visual_Pass]], [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings]] и [[TASK-12_Audio_Ambience_Footsteps_And_GameFeel]] подключить соответственно `SettingsManager.PixelationToggled`, `SaveSystem` (`save_slot_0.json`) и `SettingsManager.RegisterAudioMixer(mainAudioMixer)`.
