@@ -1,0 +1,532 @@
+using System;
+using System.IO;
+using MistAndEcho.Core;
+using MistAndEcho.Player;
+using Unity.Cinemachine;
+using Unity.Cinemachine.TargetTracking;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+
+namespace MistAndEcho.Editor
+{
+    /// <summary>
+    /// Builds and wires TASK-03 assets: Player prefab, Cinemachine camera rig prefab,
+    /// Art Bible placeholder materials, UI overlay event channel, and Sandbox_Test scene.
+    /// </summary>
+    public static class ThirdPersonSandboxBuilder
+    {
+        private const string InputActionsPath = "Assets/_Game/Scripts/Player/PlayerInputActions.inputactions";
+        private const string EventsFolder = "Assets/_Game/ScriptableObjects/Events";
+        private const string OverlayEventPath = EventsFolder + "/OnUIOverlayToggled.asset";
+        private const string MaterialsFolder = "Assets/_Game/Art/Materials";
+        private const string PlayerPrefabsFolder = "Assets/_Game/Prefabs/Player";
+        private const string PlayerPrefabPath = PlayerPrefabsFolder + "/Player.prefab";
+        private const string CameraRigPrefabPath = PlayerPrefabsFolder + "/PlayerCameraRig.prefab";
+        private const string SandboxScenePath = "Assets/_Game/Scenes/Sandbox_Test.unity";
+
+        private static readonly LayerMask SolidWorldMask = ~((1 << 2) | (1 << 5));
+
+        [MenuItem("Tools/Mist & Echo/Build TASK-03 Player & Sandbox Scene")]
+        public static void BuildAllFromMenu()
+        {
+            BuildAllInternal(exitOnComplete: false);
+        }
+
+        /// <summary>
+        /// Batch-mode entry point: -executeMethod MistAndEcho.Editor.ThirdPersonSandboxBuilder.BuildAllBatchMode
+        /// </summary>
+        public static void BuildAllBatchMode()
+        {
+            BuildAllInternal(exitOnComplete: true);
+        }
+
+        private static void BuildAllInternal(bool exitOnComplete)
+        {
+            try
+            {
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+                InputActionReference moveRef = FindInputActionRef(InputActionsPath, "Player/Move");
+                InputActionReference lookRef = FindInputActionRef(InputActionsPath, "Player/Look");
+                InputActionReference sprintRef = FindInputActionRef(InputActionsPath, "Player/Sprint");
+                InputActionReference jumpRef = FindInputActionRef(InputActionsPath, "Player/Jump");
+                InputActionReference interactRef = FindInputActionRef(InputActionsPath, "Player/Interact");
+
+                BoolEventChannelSO overlayChannel = EnsureOverlayEventChannel();
+
+                Material matHeroPrimary = EnsureLitMaterial("Mat_HeroPrimary", Palette.HeroPrimary, smoothness: 0.15f);
+                Material matHeroSecondary = EnsureLitMaterial("Mat_HeroSecondary", Palette.HeroSecondary, smoothness: 0.12f);
+                Material matGroundMuted = EnsureLitMaterial("Mat_GroundMuted", Palette.GroundMuted, smoothness: 0.08f);
+                Material matFoliageDry = EnsureLitMaterial("Mat_FoliageDry", Palette.FoliageDry, smoothness: 0.10f);
+                Material matTimberDark = EnsureLitMaterial("Mat_TimberDark", Palette.TimberDark, smoothness: 0.10f);
+                Material matAccentWarm = EnsureLitMaterial("Mat_AccentWarm", Palette.AccentWarm, smoothness: 0.25f, emissionColor: Palette.AccentWarm * 1.4f);
+
+                GameObject playerPrefab = BuildPlayerPrefab(
+                    moveRef, sprintRef, jumpRef, interactRef, overlayChannel,
+                    matHeroPrimary, matHeroSecondary, matAccentWarm);
+
+                GameObject cameraRigPrefab = BuildCameraRigPrefab(lookRef, overlayChannel);
+
+                BuildSandboxScene(
+                    playerPrefab, cameraRigPrefab,
+                    matGroundMuted, matFoliageDry, matTimberDark, matAccentWarm);
+
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+                Debug.Log("[ThirdPersonSandboxBuilder] Successfully built TASK-03 prefabs, materials, and Sandbox_Test.unity.");
+
+                if (exitOnComplete)
+                    EditorApplication.Exit(0);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[ThirdPersonSandboxBuilder] Build failed: {ex}");
+                if (exitOnComplete)
+                    EditorApplication.Exit(1);
+            }
+        }
+
+        private static BoolEventChannelSO EnsureOverlayEventChannel()
+        {
+            EnsureFolderExists(EventsFolder);
+            BoolEventChannelSO asset = AssetDatabase.LoadAssetAtPath<BoolEventChannelSO>(OverlayEventPath);
+            if (asset == null)
+            {
+                asset = ScriptableObject.CreateInstance<BoolEventChannelSO>();
+                AssetDatabase.CreateAsset(asset, OverlayEventPath);
+            }
+            return asset;
+        }
+
+        private static Material EnsureLitMaterial(string matName, Color baseColor, float smoothness, Color? emissionColor = null)
+        {
+            EnsureFolderExists(MaterialsFolder);
+            string path = $"{MaterialsFolder}/{matName}.mat";
+            Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit");
+            if (urpLit == null)
+                throw new InvalidOperationException("Shader 'Universal Render Pipeline/Lit' not found.");
+
+            if (mat == null)
+            {
+                mat = new Material(urpLit) { name = matName };
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            else if (mat.shader != urpLit)
+            {
+                mat.shader = urpLit;
+            }
+
+            mat.SetColor("_BaseColor", baseColor);
+            mat.SetFloat("_Smoothness", smoothness);
+            mat.SetFloat("_Metallic", 0f);
+
+            if (emissionColor.HasValue)
+            {
+                mat.EnableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor", emissionColor.Value);
+            }
+            else
+            {
+                mat.DisableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor", Color.black);
+            }
+
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        private static GameObject BuildPlayerPrefab(
+            InputActionReference moveRef,
+            InputActionReference sprintRef,
+            InputActionReference jumpRef,
+            InputActionReference interactRef,
+            BoolEventChannelSO overlayChannel,
+            Material matHeroPrimary,
+            Material matHeroSecondary,
+            Material matAccentWarm)
+        {
+            EnsureFolderExists(PlayerPrefabsFolder);
+
+            GameObject root = new GameObject("Player");
+            try
+            {
+                root.tag = "Player";
+
+                CharacterController cc = root.AddComponent<CharacterController>();
+                cc.height = 1.8f;
+                cc.radius = 0.32f;
+                cc.center = new Vector3(0f, 0.9f, 0f);
+                cc.slopeLimit = 48f;
+                cc.stepOffset = 0.35f;
+                cc.skinWidth = 0.04f;
+                cc.minMoveDistance = 0f;
+
+                ThirdPersonMover mover = root.AddComponent<ThirdPersonMover>();
+                mover.ConfigureInputActions(moveRef, sprintRef, jumpRef, interactRef);
+                mover.SetUIOverlayChannel(overlayChannel);
+
+                GameObject cameraTarget = new GameObject("CameraTarget");
+                cameraTarget.transform.SetParent(root.transform, false);
+                cameraTarget.transform.localPosition = new Vector3(0f, 1.52f, 0f);
+
+                GameObject visualRoot = new GameObject("VisualRoot");
+                visualRoot.transform.SetParent(root.transform, false);
+
+                // Stylized silhouette placeholder in Art Bible colors (easily replaced in TASK-06).
+                CreateVisualPrimitive("LowerCoat", PrimitiveType.Cylinder, visualRoot.transform,
+                    new Vector3(0f, 0.42f, 0f), Vector3.zero, new Vector3(0.50f, 0.42f, 0.46f), matHeroPrimary);
+
+                CreateVisualPrimitive("TorsoCloak", PrimitiveType.Capsule, visualRoot.transform,
+                    new Vector3(0f, 1.02f, 0f), Vector3.zero, new Vector3(0.46f, 0.48f, 0.36f), matHeroPrimary);
+
+                CreateVisualPrimitive("LegAccentLeft", PrimitiveType.Capsule, visualRoot.transform,
+                    new Vector3(-0.11f, 0.22f, 0f), Vector3.zero, new Vector3(0.14f, 0.22f, 0.14f), matHeroSecondary);
+
+                CreateVisualPrimitive("LegAccentRight", PrimitiveType.Capsule, visualRoot.transform,
+                    new Vector3(0.11f, 0.22f, 0f), Vector3.zero, new Vector3(0.14f, 0.22f, 0.14f), matHeroSecondary);
+
+                CreateVisualPrimitive("ScarfCollar", PrimitiveType.Cylinder, visualRoot.transform,
+                    new Vector3(0f, 1.40f, 0.02f), Vector3.zero, new Vector3(0.36f, 0.07f, 0.34f), matHeroSecondary);
+
+                CreateVisualPrimitive("ScarfTail", PrimitiveType.Cube, visualRoot.transform,
+                    new Vector3(0.06f, 1.20f, -0.22f), new Vector3(14f, 0f, -6f), new Vector3(0.12f, 0.38f, 0.05f), matHeroSecondary);
+
+                CreateVisualPrimitive("Head", PrimitiveType.Sphere, visualRoot.transform,
+                    new Vector3(0f, 1.62f, 0.02f), Vector3.zero, new Vector3(0.30f, 0.32f, 0.30f), matHeroSecondary);
+
+                CreateVisualPrimitive("HairHood", PrimitiveType.Sphere, visualRoot.transform,
+                    new Vector3(0f, 1.66f, -0.02f), Vector3.zero, new Vector3(0.32f, 0.28f, 0.31f), matHeroPrimary);
+
+                CreateVisualPrimitive("HipLanternCharm", PrimitiveType.Sphere, visualRoot.transform,
+                    new Vector3(0.24f, 0.86f, 0.12f), Vector3.zero, new Vector3(0.10f, 0.12f, 0.10f), matAccentWarm);
+
+                GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PlayerPrefabPath);
+                if (prefab == null)
+                    throw new InvalidOperationException($"Failed to save prefab at {PlayerPrefabPath}");
+
+                return prefab;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static GameObject BuildCameraRigPrefab(
+            InputActionReference lookRef,
+            BoolEventChannelSO overlayChannel)
+        {
+            EnsureFolderExists(PlayerPrefabsFolder);
+
+            GameObject root = new GameObject("PlayerCameraRig");
+            try
+            {
+                CinemachineCamera cmCam = root.AddComponent<CinemachineCamera>();
+                LensSettings lens = LensSettings.Default;
+                lens.FieldOfView = 55f;
+                lens.NearClipPlane = 0.10f;
+                lens.FarClipPlane = 300f;
+                cmCam.Lens = lens;
+
+                CinemachineOrbitalFollow orbital = root.AddComponent<CinemachineOrbitalFollow>();
+                orbital.OrbitStyle = CinemachineOrbitalFollow.OrbitStyles.Sphere;
+                orbital.Radius = 4.6f;
+                orbital.TargetOffset = Vector3.zero;
+                orbital.TrackerSettings = new TrackerSettings
+                {
+                    BindingMode = BindingMode.WorldSpace,
+                    PositionDamping = new Vector3(0.22f, 0.30f, 0.22f),
+                    AngularDampingMode = AngularDampingMode.Euler,
+                    RotationDamping = Vector3.zero,
+                    QuaternionDamping = 0f
+                };
+                orbital.HorizontalAxis = new InputAxis
+                {
+                    Value = 0f,
+                    Center = 0f,
+                    Range = new Vector2(-180f, 180f),
+                    Wrap = true,
+                    Recentering = new InputAxis.RecenteringSettings { Enabled = false, Wait = 1f, Time = 2f }
+                };
+                orbital.VerticalAxis = new InputAxis
+                {
+                    Value = 16f,
+                    Center = 16f,
+                    Range = new Vector2(-25f, 65f),
+                    Wrap = false,
+                    Recentering = new InputAxis.RecenteringSettings { Enabled = false, Wait = 1f, Time = 2f }
+                };
+                orbital.RadialAxis = new InputAxis
+                {
+                    Value = 1f,
+                    Center = 1f,
+                    Range = new Vector2(1f, 1f),
+                    Wrap = false,
+                    Recentering = new InputAxis.RecenteringSettings { Enabled = false, Wait = 1f, Time = 2f }
+                };
+
+                CinemachineRotationComposer composer = root.AddComponent<CinemachineRotationComposer>();
+                composer.TargetOffset = new Vector3(0f, 0.08f, 0f);
+                composer.Damping = new Vector2(0.15f, 0.20f);
+                ScreenComposerSettings composition = ScreenComposerSettings.Default;
+                composition.ScreenPosition = new Vector2(-0.06f, 0.04f);
+                composition.DeadZone.Enabled = false;
+                composer.Composition = composition;
+
+                CinemachineInputAxisController inputAxis = root.AddComponent<CinemachineInputAxisController>();
+                inputAxis.PlayerIndex = -1;
+                inputAxis.AutoEnableInputs = true;
+                inputAxis.SynchronizeControllers();
+
+                foreach (var controller in inputAxis.Controllers)
+                {
+                    if (controller.Name == "Look Orbit X")
+                    {
+                        controller.Enabled = true;
+                        controller.Input.InputAction = lookRef;
+                        controller.Input.Gain = 1f;
+                        controller.Input.CancelDeltaTime = false;
+                        controller.Driver = new DefaultInputAxisDriver { AccelTime = 0.05f, DecelTime = 0.08f };
+                    }
+                    else if (controller.Name == "Look Orbit Y")
+                    {
+                        controller.Enabled = true;
+                        controller.Input.InputAction = lookRef;
+                        controller.Input.Gain = -1f;
+                        controller.Input.CancelDeltaTime = false;
+                        controller.Driver = new DefaultInputAxisDriver { AccelTime = 0.05f, DecelTime = 0.08f };
+                    }
+                    else
+                    {
+                        controller.Enabled = false;
+                        controller.Input.InputAction = null;
+                    }
+                }
+
+                CinemachineDeoccluder deoccluder = root.AddComponent<CinemachineDeoccluder>();
+                deoccluder.CollideAgainst = SolidWorldMask;
+                deoccluder.IgnoreTag = "Player";
+                deoccluder.TransparentLayers = 0;
+                deoccluder.MinimumDistanceFromTarget = 0.02f;
+                deoccluder.AvoidObstacles = new CinemachineDeoccluder.ObstacleAvoidance
+                {
+                    Enabled = true,
+                    DistanceLimit = 0f,
+                    MinimumOcclusionTime = 0f,
+                    CameraRadius = 0.16f,
+                    UseFollowTarget = new CinemachineDeoccluder.ObstacleAvoidance.FollowTargetSettings
+                    {
+                        Enabled = true,
+                        YOffset = 0f
+                    },
+                    Strategy = CinemachineDeoccluder.ObstacleAvoidance.ResolutionStrategy.PullCameraForward,
+                    MaximumEffort = 4,
+                    SmoothingTime = 0f,
+                    Damping = 0.30f,
+                    DampingWhenOccluded = 0f
+                };
+
+                ThirdPersonCameraController camController = root.AddComponent<ThirdPersonCameraController>();
+                camController.CacheComponentReferences();
+                camController.SetUIOverlayChannel(overlayChannel);
+
+                GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, CameraRigPrefabPath);
+                if (prefab == null)
+                    throw new InvalidOperationException($"Failed to save prefab at {CameraRigPrefabPath}");
+
+                return prefab;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void BuildSandboxScene(
+            GameObject playerPrefab,
+            GameObject cameraRigPrefab,
+            Material matGroundMuted,
+            Material matFoliageDry,
+            Material matTimberDark,
+            Material matAccentWarm)
+        {
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            // Art Bible atmospheric baseline (no default blue skybox or default gray materials).
+            RenderSettings.skybox = null;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = Palette.OvercastSky;
+            RenderSettings.ambientEquatorColor = Palette.FogMist;
+            RenderSettings.ambientGroundColor = Palette.GroundMuted;
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogColor = Palette.FogMist;
+            RenderSettings.fogDensity = 0.025f;
+
+            // Soft overcast Directional Light.
+            GameObject lightGo = new GameObject("Directional Light");
+            Light dirLight = lightGo.AddComponent<Light>();
+            dirLight.type = LightType.Directional;
+            dirLight.color = Color.Lerp(Color.white, Palette.FogMist, 0.35f);
+            dirLight.intensity = 1.15f;
+            dirLight.shadows = LightShadows.Soft;
+            dirLight.shadowStrength = 0.55f;
+            lightGo.transform.rotation = Quaternion.Euler(42f, -35f, 0f);
+
+            // Main Camera driven by CinemachineBrain.
+            GameObject mainCamGo = new GameObject("Main Camera");
+            mainCamGo.tag = "MainCamera";
+            Camera mainCam = mainCamGo.AddComponent<Camera>();
+            mainCam.clearFlags = CameraClearFlags.SolidColor;
+            mainCam.backgroundColor = Palette.FogMist;
+            mainCam.nearClipPlane = 0.10f;
+            mainCam.farClipPlane = 300f;
+            mainCam.fieldOfView = 55f;
+            mainCamGo.AddComponent<AudioListener>();
+            mainCamGo.AddComponent<UniversalAdditionalCameraData>();
+            CinemachineBrain brain = mainCamGo.AddComponent<CinemachineBrain>();
+            brain.UpdateMethod = CinemachineBrain.UpdateMethods.SmartUpdate;
+            mainCamGo.transform.position = new Vector3(0f, 2.8f, -4.6f);
+
+            // Instantiate Player and Camera Rig prefabs and bind them together.
+            GameObject playerInstance = (GameObject)PrefabUtility.InstantiatePrefab(playerPrefab, scene);
+            playerInstance.transform.position = new Vector3(0f, 0.05f, 0f);
+            playerInstance.transform.rotation = Quaternion.identity;
+
+            Transform cameraTarget = playerInstance.transform.Find("CameraTarget");
+            ThirdPersonMover mover = playerInstance.GetComponent<ThirdPersonMover>();
+            mover.SetCameraTransform(mainCamGo.transform);
+
+            GameObject cameraRigInstance = (GameObject)PrefabUtility.InstantiatePrefab(cameraRigPrefab, scene);
+            ThirdPersonCameraController camController = cameraRigInstance.GetComponent<ThirdPersonCameraController>();
+            camController.BindPlayer(mover, cameraTarget);
+
+            // Greybox test arena (ground, walls for deoccluder test, slope/hill, jump platforms, landmark).
+            GameObject envRoot = new GameObject("Environment_Sandbox");
+
+            CreateSolidBlock("Ground", envRoot.transform,
+                new Vector3(0f, -0.5f, 0f), Vector3.zero, new Vector3(80f, 1f, 80f), matGroundMuted);
+
+            // L-shaped walls right next to spawn for immediate camera collision verification.
+            CreateSolidBlock("Wall_CameraTest_West", envRoot.transform,
+                new Vector3(-5.5f, 2.25f, 2f), Vector3.zero, new Vector3(0.8f, 4.5f, 10f), matTimberDark);
+            CreateSolidBlock("Wall_CameraTest_North", envRoot.transform,
+                new Vector3(-1f, 2.25f, 7f), Vector3.zero, new Vector3(9.8f, 4.5f, 0.8f), matTimberDark);
+
+            // Slope and hill plateau aligned flush at both ground (y=0) and plateau top (y=2.6m).
+            CreateSolidBlock("Hill_Ramp", envRoot.transform,
+                new Vector3(8f, 0.95f, 4.10f), new Vector3(-20f, 0f, 0f), new Vector3(5f, 0.6f, 8f), matGroundMuted);
+            CreateSolidBlock("Hill_Plateau", envRoot.transform,
+                new Vector3(8f, 1.3f, 11.2f), Vector3.zero, new Vector3(7f, 2.6f, 7f), matFoliageDry);
+
+            // Jump step platforms and ceiling overhang.
+            CreateSolidBlock("JumpPlatform_Low", envRoot.transform,
+                new Vector3(3.5f, 0.35f, -3f), Vector3.zero, new Vector3(2.4f, 0.7f, 2.4f), matTimberDark);
+            CreateSolidBlock("JumpPlatform_Mid", envRoot.transform,
+                new Vector3(6.5f, 0.70f, -3f), Vector3.zero, new Vector3(2.4f, 1.4f, 2.4f), matTimberDark);
+            CreateSolidBlock("CeilingOverhang", envRoot.transform,
+                new Vector3(-3.2f, 2.35f, 4.5f), Vector3.zero, new Vector3(4.2f, 0.4f, 4.2f), matTimberDark);
+
+            // Mist landmark pillar with warm beacon in distance (~24m).
+            CreateSolidBlock("Landmark_Pillar", envRoot.transform,
+                new Vector3(0f, 3.2f, 24f), Vector3.zero, new Vector3(0.7f, 6.4f, 0.7f), matTimberDark);
+            GameObject lantern = CreateSolidBlock("Landmark_Lantern", envRoot.transform,
+                new Vector3(0f, 6.6f, 24f), Vector3.zero, new Vector3(0.45f, 0.45f, 0.45f), matAccentWarm);
+            Light beaconLight = lantern.AddComponent<Light>();
+            beaconLight.type = LightType.Point;
+            beaconLight.color = Palette.AccentWarm;
+            beaconLight.intensity = 6f;
+            beaconLight.range = 12f;
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EnsureFolderExists(Path.GetDirectoryName(SandboxScenePath));
+            if (!EditorSceneManager.SaveScene(scene, SandboxScenePath))
+                throw new InvalidOperationException($"Failed to save scene at {SandboxScenePath}");
+        }
+
+        private static GameObject CreateVisualPrimitive(
+            string objName,
+            PrimitiveType primitiveType,
+            Transform parent,
+            Vector3 localPos,
+            Vector3 localEuler,
+            Vector3 localScale,
+            Material material)
+        {
+            GameObject go = GameObject.CreatePrimitive(primitiveType);
+            go.name = objName;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localEulerAngles = localEuler;
+            go.transform.localScale = localScale;
+
+            Collider col = go.GetComponent<Collider>();
+            if (col != null)
+                UnityEngine.Object.DestroyImmediate(col);
+
+            MeshRenderer renderer = go.GetComponent<MeshRenderer>();
+            if (renderer != null)
+                renderer.sharedMaterial = material;
+
+            return go;
+        }
+
+        private static GameObject CreateSolidBlock(
+            string objName,
+            Transform parent,
+            Vector3 position,
+            Vector3 eulerAngles,
+            Vector3 scale,
+            Material material)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = objName;
+            go.transform.SetParent(parent, false);
+            go.transform.position = position;
+            go.transform.eulerAngles = eulerAngles;
+            go.transform.localScale = scale;
+
+            MeshRenderer renderer = go.GetComponent<MeshRenderer>();
+            if (renderer != null)
+                renderer.sharedMaterial = material;
+
+            return go;
+        }
+
+        private static InputActionReference FindInputActionRef(string assetPath, string actionName)
+        {
+            UnityEngine.Object[] subAssets = AssetDatabase.LoadAllAssetsAtPath(assetPath);
+            foreach (UnityEngine.Object obj in subAssets)
+            {
+                if (obj is InputActionReference actionRef && actionRef.name == actionName)
+                    return actionRef;
+            }
+
+            throw new InvalidOperationException(
+                $"InputActionReference '{actionName}' not found inside '{assetPath}'. Found {subAssets.Length} sub-assets.");
+        }
+
+        private static void EnsureFolderExists(string assetFolderPath)
+        {
+            string normalized = assetFolderPath.Replace("\\", "/").TrimEnd('/');
+            if (AssetDatabase.IsValidFolder(normalized))
+                return;
+
+            string[] parts = normalized.Split('/');
+            string current = parts[0];
+            for (int i = 1; i < parts.Length; i++)
+            {
+                string next = $"{current}/{parts[i]}";
+                if (!AssetDatabase.IsValidFolder(next))
+                    AssetDatabase.CreateFolder(current, parts[i]);
+                current = next;
+            }
+        }
+    }
+}
