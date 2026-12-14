@@ -16,22 +16,33 @@ namespace MistAndEcho.Player
         private InputAction flash;
         private float nextFlash;
         private Transform spark;
+        private Coroutine guideRoutine;
 
-        private void Awake() => flash = controls.FindAction("Player/MemoryFlash", true).Clone();
-        private void OnEnable() => flash.Enable();
+        private void Awake()
+        {
+            if (controls != null)
+                flash = controls.FindAction("Player/MemoryFlash", true).Clone();
+        }
+
+        private void OnEnable() => flash?.Enable();
+
         private void OnDisable()
         {
-            flash.Disable();
+            flash?.Disable();
             StopAllCoroutines();
+            guideRoutine = null;
             if (spark)
+            {
                 Destroy(spark.gameObject);
+                spark = null;
+            }
         }
 
         private void OnDestroy() => flash?.Dispose();
 
         private void Update()
         {
-            if (flash.WasPressedThisFrame())
+            if (flash != null && flash.WasPressedThisFrame())
                 TriggerFlash(FindBest(transform.position, FindObjectsByType<MemoryAnchor>()));
         }
 
@@ -62,8 +73,18 @@ namespace MistAndEcho.Player
                 return false;
             nextFlash = Time.time + cooldown;
             anchor.TriggerEcho();
+            if (guideRoutine != null)
+            {
+                StopCoroutine(guideRoutine);
+                guideRoutine = null;
+            }
+            if (spark)
+            {
+                Destroy(spark.gameObject);
+                spark = null;
+            }
             if (anchor.glow)
-                StartCoroutine(Guide(anchor.glow));
+                guideRoutine = StartCoroutine(Guide(anchor.glow));
             FindAnyObjectByType<DialogueManager>()?.ShowTransientSubtitle(
                 anchor.Whisper, duration: anchor.pulseDuration, isMemoryWhisper: true);
             onMemoryFlashTriggered?.Raise();
@@ -87,7 +108,12 @@ namespace MistAndEcho.Player
                 light.intensity = 5 * weight;
                 yield return null;
             }
-            Destroy(spark.gameObject);
+            if (spark)
+            {
+                Destroy(spark.gameObject);
+                spark = null;
+            }
+            guideRoutine = null;
         }
     }
 }

@@ -594,6 +594,7 @@ GameObject:
   - component: {fileID: 791548860017196812}
   - component: {fileID: 7609366442837312043}
   - component: {fileID: 4568682288600462853}
+  - component: {fileID: 1542639568132263216}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -749,6 +750,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.PlayerVisuals.PlayerAnimationBridge
   animator: {fileID: 8077116175477549322}
+--- !u!114 &1542639568132263216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6543791376364622067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae13332101e3de74fb51eb62a127a30e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Player.MemoryFlashController
+  controls: {fileID: -944628639613478452, guid: 9a80b7bcaf76fff4eb00cfcbfe2df5e9, type: 3}
+  overlay: {fileID: 11400000, guid: 5712ebcefc5735e44ad0e28cd22772e4, type: 2}
+  onMemoryFlashTriggered: {fileID: 11400000, guid: 7ff45e745877d2749bb73eb8bea7069e, type: 2}
+  cooldown: 5
 --- !u!1 &6929233416831211421
 GameObject:
   m_ObjectHideFlags: 0

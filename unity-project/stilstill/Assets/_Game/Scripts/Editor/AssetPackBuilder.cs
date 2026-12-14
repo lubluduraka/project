@@ -758,10 +758,13 @@ namespace MistAndEcho.Editor
             mat.SetColor("_BaseColor", baseColor);
             mat.SetFloat("_Smoothness", smoothness);
             mat.SetFloat("_Metallic", 0f);
-            mat.EnableKeyword("_EMISSION");
             Color linearBase = QualitySettings.activeColorSpace == ColorSpace.Linear ? baseColor.linear : baseColor;
             mat.SetColor("_EmissionColor", new Color(linearBase.r * intensity, linearBase.g * intensity, linearBase.b * intensity, 1f));
-            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission | MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
+            var kw = new LocalKeyword(urpLit, "_EMISSION");
+            if (kw.isValid)
+                mat.SetKeyword(kw, true);
+            mat.EnableKeyword("_EMISSION");
             AssetDatabase.CreateAsset(mat, assetPath);
         }
 
