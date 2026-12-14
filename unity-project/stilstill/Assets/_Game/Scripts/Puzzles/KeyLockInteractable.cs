@@ -1,0 +1,56 @@
+using MistAndEcho.Evidence;
+using MistAndEcho.Interaction;
+using MistAndEcho.Localization;
+using MistAndEcho.Narrative;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace MistAndEcho.Puzzles
+{
+    public sealed class KeyLockInteractable : MonoBehaviour, IInteractable
+    {
+        public EvidenceItemSO requiredKey;
+        public bool consumeKeyOnUnlock;
+        public Transform doorPivot;
+        public string lockedHintKey = "lock.hint";
+        public string lockedHintText = "Ключ остался у сарая на берегу.";
+        public UnityEvent onUnlocked = new();
+        public VoidEventChannelSO onUnlockedChannel;
+        public bool IsUnlocked { get; private set; }
+
+        private EvidenceInventory inventory;
+
+        public string GetPromptText()
+        {
+            if (!inventory)
+                inventory = FindAnyObjectByType<EvidenceInventory>();
+            return inventory && inventory.HasItem(requiredKey)
+                ? LocalizationService.GetText("lock.open", "Отпереть ключом")
+                : LocalizationService.GetText("lock.closed", "Открыть (нужен ключ)");
+        }
+
+        public bool CanInteract() => isActiveAndEnabled && !IsUnlocked;
+
+        public void Interact(PlayerContext context)
+        {
+            if (!CanInteract() || context?.PlayerObject == null)
+                return;
+            if (!context.PlayerObject.TryGetComponent(out inventory) || !inventory.HasItem(requiredKey))
+            {
+                FindAnyObjectByType<DialogueManager>()?.ShowTransientSubtitle(
+                    LocalizationService.GetText(lockedHintKey, lockedHintText));
+                PuzzleFeedback.Sound(137, .28f);
+                return;
+            }
+
+            IsUnlocked = true;
+            if (consumeKeyOnUnlock)
+                inventory.RemoveItem(requiredKey);
+            if (doorPivot)
+                StartCoroutine(PuzzleFeedback.Rotate(doorPivot, Vector3.up * -90));
+            PuzzleFeedback.Sound(780, .2f);
+            onUnlockedChannel?.Raise();
+            onUnlocked.Invoke();
+        }
+    }
+}

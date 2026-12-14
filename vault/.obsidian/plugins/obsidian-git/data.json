@@ -1,4 +1,19 @@
 {
   "basePath": "..",
-  "limitToVault": true
+  "limitToVault": true,
+  "autoSaveInterval": 5,
+  "differentIntervalCommitAndPush": false,
+  "autoBackupAfterFileChange": false,
+  "setLastSaveToLastCommit": false,
+  "autoPullOnBoot": true,
+  "autoPullInterval": 0,
+  "autoPushInterval": 0,
+  "pullBeforePush": true,
+  "disablePush": false,
+  "syncMethod": "merge",
+  "mergeStrategy": "none",
+  "autoCommitMessage": "docs(vault): sync {{date}}",
+  "disablePopupsForNoChanges": true,
+  "showErrorNotices": true,
+  "showBranchStatusBar": true
 }
