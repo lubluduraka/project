@@ -1,8 +1,11 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.Linq;
 using MistAndEcho.Evidence;
 using MistAndEcho.Interaction;
 using MistAndEcho.Narrative;
+using MistAndEcho.Player;
+using MistAndEcho.Puzzles;
 using MistAndEcho.Shore;
 using NUnit.Framework;
 using UnityEngine;
@@ -90,6 +93,38 @@ namespace MistAndEcho.Tests.PlayMode
             Approach(gate.exit.transform.position);
             yield return new WaitForSeconds(.25f);
             Assert.IsTrue(gate.ending.activeSelf);
+        }
+
+        [UnityTest]
+        public IEnumerator ShoreUsesCuratedModelsAndSingleMemoryFlashController()
+        {
+            var flashControllers = gate.player.GetComponents<MemoryFlashController>();
+            Assert.AreEqual(1, flashControllers.Length);
+            var flash = flashControllers[0];
+            Assert.IsNotNull(flash.controls);
+            Assert.IsNotNull(flash.overlay);
+            Assert.IsNotNull(flash.onMemoryFlashTriggered);
+
+            var fisherman = GameObject.Find("Fisherman");
+            Assert.IsNotNull(fisherman);
+            Assert.IsNotNull(fisherman.transform.Find("ModelVisual"));
+            Assert.IsTrue(fisherman.GetComponentsInChildren<MeshFilter>(true)
+                .Any(mf => mf.sharedMesh != null && mf.sharedMesh.name != "Cube" && mf.sharedMesh.name != "Capsule" && mf.sharedMesh.name != "Cylinder"));
+
+            var scarecrow = GameObject.Find("Scarecrow");
+            Assert.IsNotNull(scarecrow);
+            Assert.IsNotNull(scarecrow.transform.Find("CrowPerch"));
+
+            var pickup = Object.FindAnyObjectByType<EvidencePickupInteractable>();
+            Assert.IsNotNull(pickup);
+            Assert.IsNotNull(pickup.transform.Find("ModelVisual"));
+
+            var anchors = Object.FindObjectsByType<MemoryAnchor>();
+            Assert.GreaterOrEqual(anchors.Length, 3);
+            Assert.IsNull(Object.FindObjectsByType<ShoreMarker>().FirstOrDefault(m => m.kind == ShoreMarker.Kind.Scarecrow));
+
+            yield return Tap(Key.Q);
+            Assert.IsTrue(anchors.Any(a => a.IsPulsing));
         }
     }
 }

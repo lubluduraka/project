@@ -559,26 +559,7 @@ namespace MistAndEcho.Editor
             if (!Directory.Exists(modelsFullDir))
             {
                 errors.Add($"Models directory missing: '{ModelsFolder}'.");
-                // The letter prefabs have hand-authored UVs and localization. Never regenerate them.
-            for (int part = 1; part <= 2; part++)
-            {
-                string path = $"{PropsPrefabsFolder}/PF_BurnedLetter_Part{part}.prefab";
-                var letter = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                var binding = letter ? letter.GetComponentInChildren<LocalizedRendererTexture>(true) : null;
-                if (!binding)
-                {
-                    errors.Add($"Missing localized letter: {path}");
-                    continue;
-                }
-                var data = new SerializedObject(binding);
-                var renderer = data.FindProperty("targetRenderer").objectReferenceValue as Renderer;
-                if (!renderer || string.IsNullOrEmpty(data.FindProperty("textureKey").stringValue)
-                    || !renderer.sharedMaterials.Any(m => AssetDatabase.GetAssetPath(m) == PaletteModelImporter.MatBurnedLetterPaper))
-                    errors.Add($"Invalid paper material or texture binding: {path}");
-                ValidateRenderers(letter, path, errors);
-            }
-
-            return summary.ToString();
+                return summary.ToString();
             }
 
             long totalBytes = 0;
@@ -671,6 +652,25 @@ namespace MistAndEcho.Editor
                 ValidateRenderers(prefab, spec.PrefabPath, errors);
             }
 
+            // The letter prefabs have hand-authored UVs and localization. Never regenerate them.
+            for (int part = 1; part <= 2; part++)
+            {
+                string path = $"{PropsPrefabsFolder}/PF_BurnedLetter_Part{part}.prefab";
+                var letter = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                var binding = letter ? letter.GetComponentInChildren<LocalizedRendererTexture>(true) : null;
+                if (!binding)
+                {
+                    errors.Add($"Missing localized letter: {path}");
+                    continue;
+                }
+                var data = new SerializedObject(binding);
+                var renderer = data.FindProperty("targetRenderer").objectReferenceValue as Renderer;
+                if (!renderer || string.IsNullOrEmpty(data.FindProperty("textureKey").stringValue)
+                    || !renderer.sharedMaterials.Any(m => AssetDatabase.GetAssetPath(m) == PaletteModelImporter.MatBurnedLetterPaper))
+                    errors.Add($"Invalid paper material or texture binding: {path}");
+                ValidateRenderers(letter, path, errors);
+            }
+
             return summary.ToString();
         }
 
@@ -758,10 +758,13 @@ namespace MistAndEcho.Editor
             mat.SetColor("_BaseColor", baseColor);
             mat.SetFloat("_Smoothness", smoothness);
             mat.SetFloat("_Metallic", 0f);
-            mat.EnableKeyword("_EMISSION");
             Color linearBase = QualitySettings.activeColorSpace == ColorSpace.Linear ? baseColor.linear : baseColor;
             mat.SetColor("_EmissionColor", new Color(linearBase.r * intensity, linearBase.g * intensity, linearBase.b * intensity, 1f));
-            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
+            mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeDirectEmission | MaterialGlobalIlluminationFlags.RealtimeIndirectEmission;
+            var kw = new LocalKeyword(urpLit, "_EMISSION");
+            if (kw.isValid)
+                mat.SetKeyword(kw, true);
+            mat.EnableKeyword("_EMISSION");
             AssetDatabase.CreateAsset(mat, assetPath);
         }
 

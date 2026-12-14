@@ -139,22 +139,98 @@ namespace MistAndEcho.Editor
             a.combinedResult = b.combinedResult = whole;
         }
 
+        public static GameObject RebuildPickupPrefab(EvidenceItemSO item)
+        {
+            if (item == null)
+                throw new ArgumentNullException(nameof(item));
+            return Pickup(item);
+        }
+
         static GameObject Pickup(EvidenceItemSO item)
         {
             var go = new GameObject("PF_Pickup_" + item.itemId);
             go.AddComponent<EvidencePickupInteractable>().evidenceItem = item;
             var hit = go.AddComponent<BoxCollider>();
             hit.isTrigger = true;
-            hit.size = new Vector3(0.65f, 0.65f, 0.25f);
-            var art = go.AddComponent<SpriteRenderer>();
-            art.sprite = item.iconSprite;
-            art.sharedMaterial = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
-            float scale = 0.48f / Mathf.Max(art.sprite.bounds.size.x, art.sprite.bounds.size.y);
-            go.transform.localScale = Vector3.one * scale;
-            hit.size /= scale;
+            hit.center = Vector3.zero;
+            hit.size = new Vector3(0.65f, 0.65f, 0.45f);
+
+            if (TryAttachCuratedModelVisual(go.transform, item.itemId))
+            {
+                go.transform.localScale = Vector3.one;
+            }
+            else
+            {
+                hit.size = new Vector3(0.65f, 0.65f, 0.25f);
+                var art = go.AddComponent<SpriteRenderer>();
+                art.sprite = item.iconSprite;
+                art.sharedMaterial = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
+                float scale = 0.48f / Mathf.Max(art.sprite.bounds.size.x, art.sprite.bounds.size.y);
+                go.transform.localScale = Vector3.one * scale;
+                hit.size /= scale;
+            }
+
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, Data + go.name + ".prefab");
             Object.DestroyImmediate(go);
             return prefab;
+        }
+
+        static bool TryAttachCuratedModelVisual(Transform parent, string itemId)
+        {
+            string props = Root + "Prefabs/Props/";
+            string prefabPath;
+            Vector3 localPos = Vector3.zero;
+            Vector3 localEuler = Vector3.zero;
+            float visualScale = 1f;
+
+            switch (itemId)
+            {
+                case "Key_ShoreGate":
+                case "Key_TowerPath":
+                    prefabPath = props + "PF_RustyKey.prefab";
+                    localPos = new Vector3(0f, -0.08f, 0f);
+                    localEuler = new Vector3(-25f, 20f, 35f);
+                    visualScale = 2.8f;
+                    break;
+                case "Key_Attic":
+                    prefabPath = props + "PF_RustyKey_Attic.prefab";
+                    localPos = new Vector3(0f, -0.08f, 0f);
+                    localEuler = new Vector3(-25f, 20f, 35f);
+                    visualScale = 2.8f;
+                    break;
+                case "ColdLighter":
+                    prefabPath = props + "PF_ColdLighter.prefab";
+                    visualScale = 3.0f;
+                    break;
+                case "BurnedLetter_Part1":
+                    prefabPath = props + "PF_BurnedLetter_Part1.prefab";
+                    visualScale = 1.0f;
+                    break;
+                case "BurnedLetter_Part2":
+                    prefabPath = props + "PF_BurnedLetter_Part2.prefab";
+                    visualScale = 1.0f;
+                    break;
+                default:
+                    return false;
+            }
+
+            var modelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            if (modelPrefab == null)
+                return false;
+
+            var visual = (GameObject)PrefabUtility.InstantiatePrefab(modelPrefab, parent);
+            visual.name = "ModelVisual";
+            visual.transform.localPosition = localPos;
+            visual.transform.localRotation = Quaternion.Euler(localEuler);
+            visual.transform.localScale = Vector3.one * visualScale;
+
+            // Remove nested colliders so only the root trigger BoxCollider handles interaction rays.
+            if (PrefabUtility.IsPartOfPrefabInstance(visual))
+                PrefabUtility.UnpackPrefabInstance(visual, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            foreach (var col in visual.GetComponentsInChildren<Collider>(true))
+                Object.DestroyImmediate(col);
+
+            return true;
         }
 
         // The small pixel illustrations share the same palette as the scene.
