@@ -124,27 +124,28 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 
 ## Definition of Done (проверка)
 
-- [x] В Play Mode (и в Standalone-билде) картинка рендерится с чёткой пикселизацией (`270p`/`360p`, `Point`-апскейл), при этом весь UI и субтитры остаются резкими *(подтверждено в Play Mode и автотестах `PixelRetroVisualPlayModeTests` + сравнительных кадрах `Off / 270p / 360p`; проверка Standalone Win64-билда остаётся на [[TASK-13_Full_Playtest_Softlock_Audit_And_Win64_Build|TASK-13]])*
+- [ ] В Play Mode (и в Standalone-билде) картинка рендерится с чёткой пикселизацией (`270p`/`360p`, `Point`-апскейл), при этом весь UI и субтитры остаются резкими *(Play Mode, `renderPostProcessing = false`, нестандартные соотношения `21:9`/`4:3`/`<270p` и разделение `ScreenSpaceOverlay` RU/EN HUD подтверждены автотестами `PixelRetroVisualPlayModeTests` и сравнительными кадрами `Off / 270p / 360p`; остаётся проверка в Standalone Win64-билде в [[TASK-13_Full_Playtest_Softlock_Audit_And_Win64_Build|TASK-13]])*
 - [x] На тестовом кадре небо с облаками бесшовно переходит в туман, видны длинные тени, силуэт столбов с проводами, дым из трубы и качающаяся трава
 - [ ] Команда подтвердила вживую в Unity Editor, что атмосфера совпадает с видео-референсом
 
 ## Отчёт о выполнении и проверке (2026-12-14)
 
 ### Что реализовано
-- **Blender 5.3 (`tools/blender/build_task09_field_assets.py`):** созданы компактные low-poly FBX с запечёнными трансформами, UV-развёрткой (включая маску `uv.y ∈ [0..1]` для ветра) и слотами палитры (~72.6 КиБ суммарно):
-  - `Assets/_Game/Art/Models/Environment/SM_WindGrassTuft_A.fbx` / `SM_WindGrassTuft_B.fbx` → префабы `PF_WindGrassTuft_A/B.prefab` (материал `M_WindGrass.mat` / шейдер `MistAndEcho/WindGrass`, двусторонний рендер, без коллайдеров)
+- **Blender 5.3 (`tools/blender/build_task09_field_assets.py`):** созданы 5 компактных low-poly FBX с запечёнными трансформами, UV-развёрткой (включая маску `uv.y ∈ [0..1]` для ветра) и слотами палитры (~87.4 КиБ суммарно):
+  - `Assets/_Game/Art/Models/Environment/SM_WindGrassTuft_A.fbx` / `SM_WindGrassTuft_B.fbx` → префабы `PF_WindGrassTuft_A/B.prefab` (материал `M_WindGrass.mat` / шейдер `MistAndEcho/WindGrass`, двусторонний рендер, поддержка дополнительных источников света от фонарей, без коллайдеров)
   - `Assets/_Game/Art/Models/Environment/SM_PathPebbles_A.fbx` → `PF_PathPebbles.prefab` (плоские камни вдоль колеи)
-  - `Assets/_Game/Art/Models/Environment/SM_FogHorizonRidge.fbx` → `PF_FogHorizonRidge.prefab` (дальние холмы на 60–76 м, растворяющиеся в `FogMist`)
+  - `Assets/_Game/Art/Models/Environment/SM_BeatenDirtPath.fbx` → `PF_BeatenDirtPath.prefab` (сплошная изогнутая тропа с мягким шейдером `MistAndEcho/FeatheredDirtPath` без резких границ полигонов и с приёмом чётких теней)
+  - `Assets/_Game/Art/Models/Environment/SM_FogHorizonRidge.fbx` → `PF_FogHorizonRidge.prefab` (гладкие дальние холмы на 52–76 м без артефактов на границе `shadowDistance`, растворяющиеся в `FogMist`)
 - **URP 6.7 Render Graph пикселизация:**
   - `Assets/_Game/Art/Shaders/PixelationBlit.shader` (`Hidden/MistAndEcho/PixelationBlit`) — `sampler_PointClamp` + перцептивный sRGB 4×4 Bayer Ordered Dithering (`0.018`, `56` шагов) без артефактов в тенях.
-  - `Assets/_Game/Scripts/Rendering/PixelationRendererFeature.cs` + `PixelationSettings.cs` — даунскейл в низкоразрешённый `TextureHandle` (`480×270` / `640×360` с динамическим aspect ratio, `FilterMode.Point`, `MSAA = None`), подключён в `Assets/Settings/PC_Renderer.asset` (`AfterRenderingPostProcessing`, строго до `Screen Space - Overlay` UI). В `Assets/Settings/PC_RPAsset.asset` выключен `MSAA = 1`, `HDR = true`, 2 каскада теней.
-  - `Assets/_Game/Scripts/Rendering/EndingAtmosphereController.cs` — плавный переход тумана/света/неба между базовым `OvercastBaseline`, `EndingARedemption` (рассвет) и `EndingBEscape` (сгущение тумана).
-  - `Assets/_Game/Scripts/Rendering/PowerLineSpan.cs` — двойные провисающие `LineRenderer`-провода между столбами.
+  - `Assets/_Game/Scripts/Rendering/PixelationRendererFeature.cs` + `PixelationSettings.cs` — `requiresIntermediateTexture = true` (безопасность при выключенном Post-Processing на камере), фильтр `resolveFinalTarget` (совместимость с Camera Stacking), пул `MaterialPropertyBlock`, даунскейл в низкоразрешённый `TextureHandle` (`480×270` / `640×360` с динамическим aspect ratio, `FilterMode.Point`, `MSAA = None`), подключён в `Assets/Settings/PC_Renderer.asset` (`AfterRenderingPostProcessing`, строго до `Screen Space - Overlay` UI). В `Assets/Settings/PC_RPAsset.asset` выключен `MSAA = 1`, `HDR = true`, 2 каскада теней.
+  - `Assets/_Game/Scripts/Rendering/EndingAtmosphereController.cs` — плавный переход тумана/света/неба (включая цвета облаков) между базовым `OvercastBaseline`, `EndingARedemption` (рассвет) и `EndingBEscape` (сгущение тумана) с корректным восстановлением исходного `RenderSettings.skybox` в `OnDestroy`.
+  - `Assets/_Game/Scripts/Rendering/PowerLineSpan.cs` — двойные провисающие `LineRenderer`-провода между столбами, привязанные точно к керамическим изоляторам `M_HeroSecondary`.
   - `Assets/_Game/Scripts/Rendering/RetroVisualDebugToggle.cs` — быстрый просмотр `Off / 270p / 360p` (`F9`) и дитеринга (`F10`) в Play Mode.
 - **Небо, свет, пост-обработка и композиция:**
   - Обновлён `OvercastGradientSkybox.shader` + `M_OvercastSkybox.mat` (4-октавные слоистые дрейфующие облака с плавным уходом в `FogMist #7E878E` у горизонта).
   - Настроен `OvercastVolumeProfile.asset` (`ACES`, `Saturation -38`, `Contrast +11`, `PostExposure 0`, `Bloom threshold 1.05 / intensity 0.30`, `Vignette ShadowCool 0.26`).
-  - Собрана `Environment_Task09_FieldVista` в `Sandbox_Test.unity` (инструмент `Tools → Mist & Echo → TASK-09 → Apply Pixel Retro Visual Pass`), добавлен `PF_ChimneySmoke.prefab` (`World Space` `ParticleSystem`, текстура `T_SmokePuff.png` 128×128 `Point`), настроены `Directional Light` (`28°`, `Hard Shadows`) и `PlayerCameraRig.prefab` (`FOV 56..61`, `VerticalAxis 10°`, `ScreenPosition (-0.04, 0.14)`).
+  - Собрана `Environment_Task09_FieldVista` в `Sandbox_Test.unity` (инструмент `Tools → Mist & Echo → TASK-09 → Apply Pixel Retro Visual Pass`), добавлен `PF_ChimneySmoke.prefab` (`World Space` `ParticleSystem`, текстура `T_SmokePuff.png` 128×128 `Point`, точная привязка к верхнему срезу дымохода `SM_BurnedHouseRuin`), настроены `Directional Light` (`26°` pitch / `134°` yaw, `Hard Shadows` — длинная крестообразная тень пугала ложится на передний план), `Field_RuinLanternPost` + `Field_RuinLantern` и `PlayerCameraRig.prefab` (`FOV 56..61`, `VerticalAxis 10°`, `ScreenPosition (-0.04, 0.14)`).
 
 ### Сравнительные кадры Unity URP (270p / 360p)
 
@@ -153,8 +154,8 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 ![[07_Art/Field_01/Task09_RoadPoles_270p.png]]
 
 ### Результаты автотестов (Unity 6000.7.0f1)
-- **EditMode:** `40/40` пройдено (`0` ошибок), включая `Task06AssetPackEditModeTests` и 6 новых тестов `Task09VisualPassEditModeTests`.
-- **PlayMode:** `40/40` пройдено (`0` ошибок), включая все тесты движения/камеры/взаимодействий/улик/головоломок/`RyeProof` и 3 новых теста `PixelRetroVisualPlayModeTests` (реальный рендер `Off/270p/360p`, `ScreenSpaceOverlay` RU/EN HUD и переходы концовок).
+- **EditMode:** `40/40` пройдено (`0` ошибок), включая `Task06AssetPackEditModeTests` и 6 тестов `Task09VisualPassEditModeTests` (включая геометрическую проверку привязки дыма к трубе, проводов к изоляторам, `FeatheredDirtPath` и отключения теней на дальних холмах).
+- **PlayMode:** `41/41` пройдено (`0` ошибок), включая все тесты движения/камеры/взаимодействий/улик/головоломок/`RyeProof` и 4 теста `PixelRetroVisualPlayModeTests` (реальный рендер `Off/270p/360p`, камера без Post-Processing + вьюпорты `21:9`/`4:3`/`<270p`, `ScreenSpaceOverlay` RU/EN HUD и переходы концовок с восстановлением skybox).
 
 ### Что осталось для закрытия (`review` → `done`)
 1. Живой осмотр командой в Unity Editor (`Sandbox_Test.unity` и `Zone_01_Shore.unity`, клавиши `F9`/`F10` в Play Mode для сравнения `Off / 270p / 360p`).
