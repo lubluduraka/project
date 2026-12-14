@@ -1,4 +1,11 @@
-# Unity generated folders (applies to unity-project/ and any nested Unity folders)
+# Track only .gitignore and unity-project/stilstill/
+/*
+!/.gitignore
+!/unity-project/
+/unity-project/*
+!/unity-project/stilstill/
+
+# Unity generated folders (applies inside unity-project/stilstill/)
 [Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
