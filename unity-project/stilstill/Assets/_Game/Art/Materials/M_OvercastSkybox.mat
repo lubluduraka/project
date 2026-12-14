@@ -25,10 +25,20 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _CloudAltitude: 0.26
+    - _CloudContrast: 0.85
+    - _CloudCoverage: 0.68
+    - _CloudHorizonFadeEnd: 0.22
+    - _CloudHorizonFadeStart: 0.02
+    - _CloudScale: 1.95
+    - _CloudSpeed: 0.008
     - _HorizonHeight: 0
     - _SkyExponent: 1.15
     m_Colors:
     - _BottomColor: {r: 0.43509805, g: 0.46490198, b: 0.47450984, a: 1}
+    - _CloudDarkColor: {r: 0.29858825, g: 0.32956862, b: 0.36141178, a: 1}
+    - _CloudLightColor: {r: 0.60329413, g: 0.6310589, b: 0.6547451, a: 1}
+    - _CloudWindDir: {r: 0.85, g: 0.35, b: 0, a: 0}
     - _HorizonColor: {r: 0.49411765, g: 0.5294118, b: 0.5568628, a: 1}
     - _TopColor: {r: 0.3529412, g: 0.3882353, b: 0.42352942, a: 1}
   m_BuildTextureStacks: []
