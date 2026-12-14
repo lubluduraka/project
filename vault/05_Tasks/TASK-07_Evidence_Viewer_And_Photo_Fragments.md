@@ -1,9 +1,9 @@
 ---
-title: "TASK-07 — Мини-инвентарь улик и склейка фрагментов фото/писем"
+title: TASK-07 — Мини-инвентарь улик и склейка фрагментов фото/писем
 tags:
   - task
   - phase-2
-status: review
+status: ready
 owner: dev-1
 phase: Phase 2
 area: puzzle
