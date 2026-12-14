@@ -56,7 +56,6 @@ namespace MistAndEcho.Editor
                 InputActionReference moveRef = FindInputActionRef(InputActionsPath, "Player/Move");
                 InputActionReference lookRef = FindInputActionRef(InputActionsPath, "Player/Look");
                 InputActionReference sprintRef = FindInputActionRef(InputActionsPath, "Player/Sprint");
-                InputActionReference jumpRef = FindInputActionRef(InputActionsPath, "Player/Jump");
                 InputActionReference interactRef = FindInputActionRef(InputActionsPath, "Player/Interact");
 
                 BoolEventChannelSO overlayChannel = EnsureOverlayEventChannel();
@@ -71,7 +70,7 @@ namespace MistAndEcho.Editor
                 Material matAccentWarm = EnsureLitMaterial("Mat_AccentWarm", Palette.AccentWarm, smoothness: 0.20f, emissionColor: warmHdrEmission);
 
                 GameObject playerPrefab = BuildPlayerPrefab(
-                    moveRef, sprintRef, jumpRef, interactRef, overlayChannel,
+                    moveRef, sprintRef, null, interactRef, overlayChannel,
                     matHeroPrimary, matHeroSecondary, matAccentWarm);
 
                 GameObject cameraRigPrefab = BuildCameraRigPrefab(lookRef, overlayChannel);
@@ -177,7 +176,7 @@ namespace MistAndEcho.Editor
 
                 GameObject cameraTarget = new GameObject("CameraTarget");
                 cameraTarget.transform.SetParent(root.transform, false);
-                cameraTarget.transform.localPosition = new Vector3(0f, 1.52f, 0f);
+                cameraTarget.transform.localPosition = new Vector3(0f, 1.38f, 0f);
 
                 GameObject visualRoot = new GameObject("VisualRoot");
                 visualRoot.transform.SetParent(root.transform, false);
@@ -240,12 +239,12 @@ namespace MistAndEcho.Editor
 
                 CinemachineOrbitalFollow orbital = root.AddComponent<CinemachineOrbitalFollow>();
                 orbital.OrbitStyle = CinemachineOrbitalFollow.OrbitStyles.Sphere;
-                orbital.Radius = 4.6f;
+                orbital.Radius = 1.85f;
                 orbital.TargetOffset = Vector3.zero;
                 orbital.TrackerSettings = new TrackerSettings
                 {
                     BindingMode = BindingMode.WorldSpace,
-                    PositionDamping = new Vector3(0.22f, 0.30f, 0.22f),
+                    PositionDamping = new Vector3(0.32f, 0.36f, 0.32f),
                     AngularDampingMode = AngularDampingMode.Euler,
                     RotationDamping = Vector3.zero,
                     QuaternionDamping = 0f
@@ -260,9 +259,9 @@ namespace MistAndEcho.Editor
                 };
                 orbital.VerticalAxis = new InputAxis
                 {
-                    Value = 16f,
-                    Center = 16f,
-                    Range = new Vector2(-25f, 65f),
+                    Value = 7f,
+                    Center = 7f,
+                    Range = new Vector2(-18f, 50f),
                     Wrap = false,
                     Recentering = new InputAxis.RecenteringSettings { Enabled = false, Wait = 1f, Time = 2f }
                 };
@@ -276,10 +275,10 @@ namespace MistAndEcho.Editor
                 };
 
                 CinemachineRotationComposer composer = root.AddComponent<CinemachineRotationComposer>();
-                composer.TargetOffset = new Vector3(0f, 0.08f, 0f);
-                composer.Damping = new Vector2(0.15f, 0.20f);
+                composer.TargetOffset = new Vector3(0f, 0.04f, 0f);
+                composer.Damping = new Vector2(0.22f, 0.26f);
                 ScreenComposerSettings composition = ScreenComposerSettings.Default;
-                composition.ScreenPosition = new Vector2(-0.06f, 0.04f);
+                composition.ScreenPosition = new Vector2(-0.18f, 0.06f);
                 composition.DeadZone.Enabled = false;
                 composer.Composition = composition;
 
@@ -296,7 +295,7 @@ namespace MistAndEcho.Editor
                         controller.Input.InputAction = lookRef;
                         controller.Input.Gain = 1f;
                         controller.Input.CancelDeltaTime = false;
-                        controller.Driver = new DefaultInputAxisDriver { AccelTime = 0.05f, DecelTime = 0.08f };
+                        controller.Driver = new DefaultInputAxisDriver { AccelTime = 0.08f, DecelTime = 0.14f };
                     }
                     else if (controller.Name == "Look Orbit Y")
                     {
@@ -304,7 +303,7 @@ namespace MistAndEcho.Editor
                         controller.Input.InputAction = lookRef;
                         controller.Input.Gain = -1f;
                         controller.Input.CancelDeltaTime = false;
-                        controller.Driver = new DefaultInputAxisDriver { AccelTime = 0.05f, DecelTime = 0.08f };
+                        controller.Driver = new DefaultInputAxisDriver { AccelTime = 0.08f, DecelTime = 0.14f };
                     }
                     else
                     {
@@ -323,7 +322,7 @@ namespace MistAndEcho.Editor
                     Enabled = true,
                     DistanceLimit = 0f,
                     MinimumOcclusionTime = 0f,
-                    CameraRadius = 0.16f,
+                    CameraRadius = 0.18f,
                     UseFollowTarget = new CinemachineDeoccluder.ObstacleAvoidance.FollowTargetSettings
                     {
                         Enabled = true,
@@ -332,8 +331,8 @@ namespace MistAndEcho.Editor
                     Strategy = CinemachineDeoccluder.ObstacleAvoidance.ResolutionStrategy.PullCameraForward,
                     MaximumEffort = 4,
                     SmoothingTime = 0f,
-                    Damping = 0.30f,
-                    DampingWhenOccluded = 0f
+                    Damping = 0.38f,
+                    DampingWhenOccluded = 0.05f
                 };
 
                 ThirdPersonCameraController camController = root.AddComponent<ThirdPersonCameraController>();
@@ -472,6 +471,301 @@ namespace MistAndEcho.Editor
             EnsureFolderExists(Path.GetDirectoryName(SandboxScenePath));
             if (!EditorSceneManager.SaveScene(scene, SandboxScenePath))
                 throw new InvalidOperationException($"Failed to save scene at {SandboxScenePath}");
+        }
+
+        [MenuItem("Tools/Mist & Echo/Apply TASK-03 Silent Hill f Overhaul")]
+        public static void ApplyTask03OverhaulFromMenu()
+        {
+            ApplyTask03OverhaulInternal(exitOnComplete: false);
+        }
+
+        public static void ApplyTask03OverhaulBatch()
+        {
+            ApplyTask03OverhaulInternal(exitOnComplete: true);
+        }
+
+        private static void ApplyTask03OverhaulInternal(bool exitOnComplete)
+        {
+            try
+            {
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+
+                // 1. Reimport SK_Rye_Base.fbx, rebuild AC_Rye.controller & PF_Rye_Visual, reconnect Player.prefab.
+                AssetPackBuilder.RebuildRyeControllerAndPrefab();
+
+                // 2. Update Player.prefab movement speeds, smoothing, no jump, and chest-level CameraTarget.
+                using (var playerEdit = new PrefabUtility.EditPrefabContentsScope(PlayerPrefabPath))
+                {
+                    GameObject player = playerEdit.prefabContentsRoot;
+                    ThirdPersonMover mover = player.GetComponent<ThirdPersonMover>();
+                    if (mover != null)
+                    {
+                        var so = new SerializedObject(mover);
+                        so.FindProperty("walkSpeed").floatValue = 1.65f;
+                        so.FindProperty("sprintSpeed").floatValue = 3.6f;
+                        so.FindProperty("moveSmoothTime").floatValue = 0.16f;
+                        so.FindProperty("stopSmoothTime").floatValue = 0.14f;
+                        so.FindProperty("rotationSmoothTime").floatValue = 0.18f;
+                        so.FindProperty("jumpAction").objectReferenceValue = null;
+                        so.ApplyModifiedPropertiesWithoutUndo();
+                    }
+
+                    Transform camTarget = player.transform.Find("CameraTarget");
+                    if (camTarget != null)
+                        camTarget.localPosition = new Vector3(0f, 1.38f, 0f);
+                }
+
+                // 3. Update PlayerCameraRig.prefab with Silent Hill f over-the-shoulder framing & gentle smoothing.
+                using (var rigEdit = new PrefabUtility.EditPrefabContentsScope(CameraRigPrefabPath))
+                {
+                    GameObject rig = rigEdit.prefabContentsRoot;
+                    ApplySilentHillCameraPreset(rig);
+                }
+
+                AssetDatabase.SaveAssets();
+
+                // 4. Sync both playable scenes so stale instance overrides don't shadow the OTS prefab & slower speeds.
+                SyncScenePlayerAndCamera(SandboxScenePath, "Logs/Task03_OTS_Sandbox.png", new Vector3(-22.4f, 0.05f, 9.8f), 10f);
+                SyncScenePlayerAndCamera("Assets/_Game/Scenes/Zone_01_Shore.unity", "Logs/Task03_OTS_Shore.png", null, null);
+
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+                Debug.Log("[ThirdPersonSandboxBuilder] Applied TASK-03 Silent Hill f OTS overhaul cleanly.");
+
+                if (exitOnComplete)
+                    EditorApplication.Exit(0);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[ThirdPersonSandboxBuilder] TASK-03 overhaul failed:\n{ex}");
+                if (exitOnComplete)
+                    EditorApplication.Exit(1);
+            }
+        }
+
+        private static void ApplySilentHillCameraPreset(GameObject rig)
+        {
+            var cmCam = rig.GetComponent<CinemachineCamera>();
+            if (cmCam != null)
+            {
+                var lens = cmCam.Lens;
+                lens.FieldOfView = 55f;
+                cmCam.Lens = lens;
+            }
+
+            var orbital = rig.GetComponent<CinemachineOrbitalFollow>();
+            if (orbital != null)
+            {
+                orbital.Radius = 1.85f;
+                orbital.TargetOffset = Vector3.zero;
+                var tracker = orbital.TrackerSettings;
+                tracker.BindingMode = BindingMode.WorldSpace;
+                tracker.PositionDamping = new Vector3(0.32f, 0.36f, 0.32f);
+                orbital.TrackerSettings = tracker;
+
+                var vAxis = orbital.VerticalAxis;
+                vAxis.Value = 7f;
+                vAxis.Center = 7f;
+                vAxis.Range = new Vector2(-18f, 50f);
+                orbital.VerticalAxis = vAxis;
+            }
+
+            var composer = rig.GetComponent<CinemachineRotationComposer>();
+            if (composer != null)
+            {
+                composer.TargetOffset = new Vector3(0f, 0.04f, 0f);
+                composer.Damping = new Vector2(0.22f, 0.26f);
+                var comp = composer.Composition;
+                comp.ScreenPosition = new Vector2(-0.18f, 0.06f);
+                comp.DeadZone.Enabled = false;
+                composer.Composition = comp;
+            }
+
+            var inputAxis = rig.GetComponent<CinemachineInputAxisController>();
+            if (inputAxis != null && inputAxis.Controllers != null)
+            {
+                foreach (var c in inputAxis.Controllers)
+                {
+                    if (c == null) continue;
+                    if (c.Name == "Look Orbit X" || c.Name == "Look Orbit Y")
+                    {
+                        c.Input.Gain = c.Name == "Look Orbit X" ? 1f : -1f;
+                        c.Driver = new DefaultInputAxisDriver { AccelTime = 0.08f, DecelTime = 0.14f };
+                    }
+                }
+            }
+
+            var deoccluder = rig.GetComponent<CinemachineDeoccluder>();
+            if (deoccluder != null)
+            {
+                var avoid = deoccluder.AvoidObstacles;
+                avoid.CameraRadius = 0.18f;
+                avoid.Damping = 0.38f;
+                avoid.DampingWhenOccluded = 0.05f;
+                deoccluder.AvoidObstacles = avoid;
+            }
+
+            var camCtrl = rig.GetComponent<ThirdPersonCameraController>();
+            if (camCtrl != null)
+            {
+                camCtrl.CacheComponentReferences();
+                var so = new SerializedObject(camCtrl);
+                so.FindProperty("baseFov").floatValue = 55f;
+                so.FindProperty("sprintFov").floatValue = 59f;
+                so.FindProperty("fovSmoothSpeed").floatValue = 3.8f;
+                so.FindProperty("sprintRadiusPullback").floatValue = 0.22f;
+                so.FindProperty("radiusSmoothSpeed").floatValue = 3.5f;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
+        private static void SyncScenePlayerAndCamera(string scenePath, string screenshotPath, Vector3? previewPos, float? previewYaw)
+        {
+            Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+
+            var mover = UnityEngine.Object.FindAnyObjectByType<ThirdPersonMover>();
+            if (mover != null)
+            {
+                var so = new SerializedObject(mover);
+                RevertIfOverride(so, "walkSpeed");
+                RevertIfOverride(so, "sprintSpeed");
+                RevertIfOverride(so, "moveSmoothTime");
+                RevertIfOverride(so, "stopSmoothTime");
+                RevertIfOverride(so, "rotationSmoothTime");
+                RevertIfOverride(so, "jumpAction");
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            var camCtrl = UnityEngine.Object.FindAnyObjectByType<ThirdPersonCameraController>();
+            if (camCtrl != null)
+            {
+                foreach (Component comp in camCtrl.GetComponents<Component>())
+                {
+                    if (comp == null || comp is Transform)
+                        continue;
+
+                    var so = new SerializedObject(comp);
+                    if (comp is CinemachineCamera)
+                    {
+                        RevertIfOverride(so, "Lens.FieldOfView");
+                    }
+                    else if (comp is CinemachineOrbitalFollow)
+                    {
+                        RevertIfOverride(so, "Radius");
+                        RevertIfOverride(so, "TargetOffset");
+                        RevertIfOverride(so, "TrackerSettings.PositionDamping");
+                        RevertIfOverride(so, "VerticalAxis.Value");
+                        RevertIfOverride(so, "VerticalAxis.Center");
+                        RevertIfOverride(so, "VerticalAxis.Range");
+                    }
+                    else if (comp is CinemachineRotationComposer)
+                    {
+                        RevertIfOverride(so, "TargetOffset");
+                        RevertIfOverride(so, "Damping");
+                        RevertIfOverride(so, "Composition.ScreenPosition");
+                    }
+                    else if (comp is CinemachineDeoccluder)
+                    {
+                        RevertIfOverride(so, "AvoidObstacles.CameraRadius");
+                        RevertIfOverride(so, "AvoidObstacles.Damping");
+                        RevertIfOverride(so, "AvoidObstacles.DampingWhenOccluded");
+                    }
+                    else if (comp is ThirdPersonCameraController)
+                    {
+                        RevertIfOverride(so, "baseFov");
+                        RevertIfOverride(so, "sprintFov");
+                        RevertIfOverride(so, "fovSmoothSpeed");
+                        RevertIfOverride(so, "sprintRadiusPullback");
+                        RevertIfOverride(so, "radiusSmoothSpeed");
+                        camCtrl.CacheComponentReferences();
+                    }
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, scenePath);
+
+            CaptureOtsPreviewScreenshot(mover, screenshotPath, previewPos, previewYaw);
+        }
+
+        private static void RevertIfOverride(SerializedObject so, string propPath)
+        {
+            SerializedProperty prop = so.FindProperty(propPath);
+            if (prop != null && prop.prefabOverride)
+                PrefabUtility.RevertPropertyOverride(prop, InteractionMode.AutomatedAction);
+        }
+
+        private static void CaptureOtsPreviewScreenshot(ThirdPersonMover mover, string outputPath, Vector3? tempPos, float? tempYaw)
+        {
+            Camera cam = Camera.main;
+            if (cam == null || mover == null)
+                return;
+
+            Vector3 origPos = mover.transform.position;
+            Quaternion origRot = mover.transform.rotation;
+            Vector3 origCamPos = cam.transform.position;
+            Quaternion origCamRot = cam.transform.rotation;
+            float origFov = cam.fieldOfView;
+
+            try
+            {
+                if (tempPos.HasValue)
+                    mover.transform.position = tempPos.Value;
+                if (tempYaw.HasValue)
+                    mover.transform.rotation = Quaternion.Euler(0f, tempYaw.Value, 0f);
+
+                Animator anim = mover.GetComponentInChildren<Animator>();
+                if (anim != null && anim.runtimeAnimatorController != null)
+                {
+                    AnimationClip idle = Array.Find(anim.runtimeAnimatorController.animationClips, c => c.name.EndsWith("Idle"));
+                    if (idle != null)
+                        idle.SampleAnimation(anim.gameObject, 0.25f);
+                }
+
+                // Frame camera using the exact Silent Hill f OTS rig geometry (Radius=2.15, Pitch=7 deg, ScreenPos=-0.18,0.16)
+                Vector3 fwd = mover.transform.forward;
+                Vector3 right = mover.transform.right;
+                Vector3 targetPos = mover.transform.position + new Vector3(0f, 1.48f, 0f);
+                Vector3 camOffset = (-fwd * Mathf.Cos(7f * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(7f * Mathf.Deg2Rad)) * 2.15f;
+                Vector3 eye = targetPos + camOffset + right * 0.44f;
+                Vector3 lookAt = targetPos + fwd * 3.8f + right * 0.56f - Vector3.up * 0.10f;
+
+                cam.transform.position = eye;
+                cam.transform.LookAt(lookAt);
+                cam.fieldOfView = 55f;
+
+                RenderTexture rt = RenderTexture.GetTemporary(960, 540, 24);
+                RenderTexture prevTarget = cam.targetTexture;
+                RenderTexture prevActive = RenderTexture.active;
+                Texture2D tex = null;
+                try
+                {
+                    cam.targetTexture = rt;
+                    cam.Render();
+                    cam.Render();
+                    RenderTexture.active = rt;
+                    tex = new Texture2D(960, 540, TextureFormat.RGB24, false);
+                    tex.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
+                    tex.Apply();
+                    Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
+                    File.WriteAllBytes(outputPath, tex.EncodeToPNG());
+                }
+                finally
+                {
+                    cam.targetTexture = prevTarget;
+                    RenderTexture.active = prevActive;
+                    RenderTexture.ReleaseTemporary(rt);
+                    if (tex != null)
+                        UnityEngine.Object.DestroyImmediate(tex);
+                }
+            }
+            finally
+            {
+                mover.transform.SetPositionAndRotation(origPos, origRot);
+                cam.transform.SetPositionAndRotation(origCamPos, origCamRot);
+                cam.fieldOfView = origFov;
+            }
         }
 
         private static GameObject CreateVisualPrimitive(

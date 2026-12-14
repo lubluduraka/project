@@ -6,8 +6,9 @@ using UnityEngine.InputSystem;
 namespace MistAndEcho.Player
 {
     /// <summary>
-    /// Smooth 3rd-person CharacterController mover with walk/sprint inertia,
-    /// camera-relative orientation, coyote-time jumping, and UI-overlay pause support.
+    /// Grounded, deliberate 3rd-person CharacterController mover tuned for Silent Hill f
+    /// survival-horror pacing: smooth damped acceleration/turning, camera-relative direction,
+    /// slope sticking, no jumping, and smooth interaction facing/slowdown helpers.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class ThirdPersonMover : MonoBehaviour
@@ -22,21 +23,18 @@ namespace MistAndEcho.Player
         [SerializeField] private InputActionReference jumpAction;
         [SerializeField] private InputActionReference interactAction;
 
-        [Header("Movement")]
-        [SerializeField, Min(0.1f)] private float walkSpeed = 3.2f;
-        [SerializeField, Min(0.1f)] private float sprintSpeed = 6.2f;
-        [SerializeField, Min(0.1f)] private float acceleration = 14f;
-        [SerializeField, Min(0.1f)] private float deceleration = 18f;
+        [Header("Movement (Grounded Horror Pacing)")]
+        [SerializeField, Min(0.1f)] private float walkSpeed = 1.65f;
+        [SerializeField, Min(0.1f)] private float sprintSpeed = 3.6f;
+        [SerializeField, Min(0.02f)] private float moveSmoothTime = 0.16f;
+        [SerializeField, Min(0.02f)] private float stopSmoothTime = 0.14f;
         [SerializeField, Range(0f, 1f)] private float airControlFactor = 0.45f;
-        [SerializeField, Min(0.01f)] private float rotationSmoothTime = 0.11f;
+        [SerializeField, Min(0.02f)] private float rotationSmoothTime = 0.18f;
 
-        [Header("Jump & Gravity")]
-        [SerializeField, Min(0.1f)] private float jumpHeight = 1.35f;
+        [Header("Gravity & Grounding (Jump Disabled)")]
         [SerializeField] private float gravity = -22f;
         [SerializeField] private float groundedStickVelocity = -2f;
         [SerializeField] private float terminalFallSpeed = -35f;
-        [SerializeField, Min(0f)] private float coyoteTime = 0.12f;
-        [SerializeField, Min(0f)] private float jumpBufferTime = 0.12f;
 
         [Header("Ground Check")]
         [SerializeField] private LayerMask groundLayers = ~((1 << 2) | (1 << 5));
@@ -50,14 +48,21 @@ namespace MistAndEcho.Player
         private readonly RaycastHit[] _slopeProbeBuffer = new RaycastHit[4];
 
         private Vector3 _planarVelocity;
+        private Vector3 _planarVelocitySmoothing;
         private float _verticalVelocity;
         private float _yawVelocity;
-        private float _coyoteTimer;
-        private float _jumpBufferTimer;
-        private bool _jumpQueued;
+        private float _signedTurnRate;
+        private float _turnRateSmoothing;
+        private float _lastYaw;
         private bool _isGrounded;
         private bool _hadWalkableContactLastMove;
         private bool _isInputPaused;
+
+        private bool _hasFaceTarget;
+        private float _faceTargetYaw;
+        private float _faceTimer;
+        private float _actionSlowdownTimer;
+        private float _actionSlowdownMultiplier = 1f;
 
         // Optional programmatic input overrides (used by cutscenes/tests without interfering with live devices).
         private bool _hasExternalMoveInput;
@@ -71,6 +76,9 @@ namespace MistAndEcho.Player
         public bool IsSprinting { get; private set; }
         public bool IsInputPaused => _isInputPaused;
         public float CurrentHorizontalSpeed => _planarVelocity.magnitude;
+        public float NormalizedSpeed => sprintSpeed > 0.01f ? Mathf.Clamp01(_planarVelocity.magnitude / sprintSpeed) : 0f;
+        public float SignedTurnRate => _signedTurnRate;
+        public bool IsTurningInPlace => _planarVelocity.magnitude < 0.15f && Mathf.Abs(_signedTurnRate) > 25f;
         public Vector3 Velocity => _planarVelocity + Vector3.up * _verticalVelocity;
         public float WalkSpeed => walkSpeed;
         public float SprintSpeed => sprintSpeed;
@@ -79,6 +87,7 @@ namespace MistAndEcho.Player
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
+            _lastYaw = transform.eulerAngles.y;
             ResolveCameraIfNeeded();
         }
 
@@ -94,14 +103,9 @@ namespace MistAndEcho.Player
 
         private void OnEnable()
         {
+            _lastYaw = transform.eulerAngles.y;
             EnableAction(moveAction);
             EnableAction(sprintAction);
-
-            if (jumpAction != null && jumpAction.action != null)
-            {
-                jumpAction.action.Enable();
-                jumpAction.action.performed += HandleJumpPerformed;
-            }
 
             if (interactAction != null && interactAction.action != null)
             {
@@ -115,9 +119,6 @@ namespace MistAndEcho.Player
 
         private void OnDisable()
         {
-            if (jumpAction != null && jumpAction.action != null)
-                jumpAction.action.performed -= HandleJumpPerformed;
-
             if (interactAction != null && interactAction.action != null)
                 interactAction.action.performed -= HandleInteractPerformed;
 
@@ -125,8 +126,9 @@ namespace MistAndEcho.Player
                 onUIOverlayToggled.Raised -= HandleUIOverlayToggled;
 
             IsSprinting = false;
-            _jumpBufferTimer = 0f;
-            _jumpQueued = false;
+            _signedTurnRate = 0f;
+            _hasFaceTarget = false;
+            _actionSlowdownTimer = 0f;
         }
 
         private void Update()
@@ -149,9 +151,8 @@ namespace MistAndEcho.Player
             _isInputPaused = paused;
             if (paused)
             {
-                _jumpBufferTimer = 0f;
-                _jumpQueued = false;
                 IsSprinting = false;
+                _signedTurnRate = 0f;
             }
         }
 
@@ -179,19 +180,43 @@ namespace MistAndEcho.Player
             _externalSprintHeld = false;
         }
 
+        /// <summary>
+        /// Jump is intentionally disabled in TASK-03 rework; retained as a harmless no-op for compatibility.
+        /// </summary>
         public void RequestJump()
         {
-            if (!_isInputPaused)
-            {
-                _jumpQueued = true;
-                _jumpBufferTimer = jumpBufferTime;
-            }
         }
 
         public void TriggerInteract()
         {
             if (!_isInputPaused)
                 InteractPressed?.Invoke();
+        }
+
+        public void FaceTowards(Vector3 worldPosition, float duration = 0.25f)
+        {
+            Vector3 toTarget = worldPosition - transform.position;
+            toTarget.y = 0f;
+            if (toTarget.sqrMagnitude < 0.0025f)
+                return;
+
+            _faceTargetYaw = Mathf.Atan2(toTarget.x, toTarget.z) * Mathf.Rad2Deg;
+            _faceTimer = Mathf.Max(0.05f, duration);
+            _hasFaceTarget = true;
+        }
+
+        public void ApplyActionSlowdown(float duration, float speedMultiplier = 0.25f)
+        {
+            _actionSlowdownTimer = Mathf.Max(_actionSlowdownTimer, duration);
+            _actionSlowdownMultiplier = Mathf.Clamp(speedMultiplier, 0f, 1f);
+        }
+
+        public void ConfigureInputActions(
+            InputActionReference move,
+            InputActionReference sprint,
+            InputActionReference interact)
+        {
+            ConfigureInputActions(move, sprint, null, interact);
         }
 
         public void ConfigureInputActions(
@@ -228,11 +253,6 @@ namespace MistAndEcho.Player
         {
             _isGrounded = EvaluateGrounded();
 
-            if (_isGrounded)
-                _coyoteTimer = coyoteTime;
-            else
-                _coyoteTimer = Mathf.Max(0f, _coyoteTimer - dt);
-
             Vector2 moveInput = _isInputPaused ? Vector2.zero : ReadMoveInput();
             bool sprintHeld = !_isInputPaused && ReadSprintHeld();
 
@@ -240,23 +260,49 @@ namespace MistAndEcho.Player
             float inputMagnitude = Mathf.Clamp01(moveInput.magnitude);
             bool hasMoveInput = inputMagnitude * inputMagnitude > InputDeadzoneSqr;
 
-            bool wantsSprint = hasMoveInput && sprintHeld;
+            if (hasMoveInput)
+                _hasFaceTarget = false;
+
+            float slowdown = 1f;
+            if (_actionSlowdownTimer > 0f)
+            {
+                _actionSlowdownTimer = Mathf.Max(0f, _actionSlowdownTimer - dt);
+                slowdown = _actionSlowdownMultiplier;
+            }
+
+            bool wantsSprint = hasMoveInput && sprintHeld && _actionSlowdownTimer <= 0f;
 
             float targetSpeed = hasMoveInput
-                ? (wantsSprint ? sprintSpeed : walkSpeed) * inputMagnitude
+                ? (wantsSprint ? sprintSpeed : walkSpeed) * inputMagnitude * slowdown
                 : 0f;
 
             Vector3 targetPlanarVelocity = desiredDirection * targetSpeed;
-            float baseRate = hasMoveInput ? acceleration : deceleration;
-            float effectiveRate = _isGrounded ? baseRate : baseRate * airControlFactor;
+            float baseSmoothTime = hasMoveInput ? moveSmoothTime : stopSmoothTime;
+            float effectiveSmoothTime = _isGrounded
+                ? baseSmoothTime
+                : baseSmoothTime / Mathf.Max(0.15f, airControlFactor);
 
-            _planarVelocity = Vector3.MoveTowards(_planarVelocity, targetPlanarVelocity, effectiveRate * dt);
+            _planarVelocity = Vector3.SmoothDamp(
+                _planarVelocity,
+                targetPlanarVelocity,
+                ref _planarVelocitySmoothing,
+                effectiveSmoothTime,
+                Mathf.Infinity,
+                dt);
+
+            if (!hasMoveInput && _planarVelocity.sqrMagnitude < 0.0001f)
+            {
+                _planarVelocity = Vector3.zero;
+                _planarVelocitySmoothing = Vector3.zero;
+            }
+
+            float prevYaw = transform.eulerAngles.y;
 
             if (hasMoveInput && desiredDirection.sqrMagnitude > InputDeadzoneSqr)
             {
                 float targetYaw = Mathf.Atan2(desiredDirection.x, desiredDirection.z) * Mathf.Rad2Deg;
                 float smoothedYaw = Mathf.SmoothDampAngle(
-                    transform.eulerAngles.y,
+                    prevYaw,
                     targetYaw,
                     ref _yawVelocity,
                     rotationSmoothTime,
@@ -264,38 +310,36 @@ namespace MistAndEcho.Player
                     dt);
                 transform.rotation = Quaternion.Euler(0f, smoothedYaw, 0f);
             }
-
-            bool wantsJump = _jumpQueued || _jumpBufferTimer > 0f;
-            bool canJump = _isGrounded || _coyoteTimer > 0f;
-            bool jumpedThisFrame = false;
-
-            if (wantsJump && canJump && !_isInputPaused)
+            else if (_hasFaceTarget)
             {
-                _verticalVelocity = Mathf.Sqrt(2f * jumpHeight * -gravity);
-                _jumpQueued = false;
-                _jumpBufferTimer = 0f;
-                _coyoteTimer = 0f;
-                _isGrounded = false;
-                jumpedThisFrame = true;
+                float smoothedYaw = Mathf.SmoothDampAngle(
+                    prevYaw,
+                    _faceTargetYaw,
+                    ref _yawVelocity,
+                    0.09f,
+                    Mathf.Infinity,
+                    dt);
+                transform.rotation = Quaternion.Euler(0f, smoothedYaw, 0f);
+                _faceTimer -= dt;
+                if (_faceTimer <= 0f || Mathf.Abs(Mathf.DeltaAngle(smoothedYaw, _faceTargetYaw)) < 1.5f)
+                    _hasFaceTarget = false;
+            }
+
+            float instantYawRate = Mathf.DeltaAngle(prevYaw, transform.eulerAngles.y) / dt;
+            _signedTurnRate = Mathf.SmoothDamp(_signedTurnRate, instantYawRate, ref _turnRateSmoothing, 0.08f, Mathf.Infinity, dt);
+            _lastYaw = transform.eulerAngles.y;
+
+            if (_isGrounded && _verticalVelocity <= 0f)
+            {
+                _verticalVelocity = groundedStickVelocity;
             }
             else
             {
-                _jumpQueued = false;
-                if (_jumpBufferTimer > 0f)
-                    _jumpBufferTimer = Mathf.Max(0f, _jumpBufferTimer - dt);
-
-                if (_isGrounded && _verticalVelocity <= 0f)
-                {
-                    _verticalVelocity = groundedStickVelocity;
-                }
-                else
-                {
-                    _verticalVelocity = Mathf.Max(terminalFallSpeed, _verticalVelocity + gravity * dt);
-                }
+                _verticalVelocity = Mathf.Max(terminalFallSpeed, _verticalVelocity + gravity * dt);
             }
 
             float stepVerticalVelocity = _verticalVelocity;
-            if (!jumpedThisFrame && _isGrounded && _planarVelocity.sqrMagnitude > 0.0001f)
+            if (_isGrounded && _planarVelocity.sqrMagnitude > 0.0001f)
             {
                 float slopeStickSpeed = ComputeDownhillStickVelocity(dt);
                 if (slopeStickSpeed < stepVerticalVelocity)
@@ -316,13 +360,16 @@ namespace MistAndEcho.Player
                 Vector3 actualPlanar = transform.position - posBeforeMove;
                 actualPlanar.y = 0f;
                 if (actualPlanar.magnitude / dt < 0.05f)
+                {
                     _planarVelocity = Vector3.zero;
+                    _planarVelocitySmoothing = Vector3.zero;
+                }
             }
 
             if ((flags & CollisionFlags.Below) != 0 && _verticalVelocity <= 0f && _hadWalkableContactLastMove)
                 _isGrounded = true;
 
-            IsSprinting = wantsSprint && _planarVelocity.magnitude > walkSpeed * 0.65f;
+            IsSprinting = wantsSprint && _planarVelocity.magnitude > walkSpeed * 0.85f;
         }
 
         private void OnControllerColliderHit(ControllerColliderHit hit)
@@ -490,11 +537,6 @@ namespace MistAndEcho.Player
         {
             if (cameraTransform == null && Camera.main != null)
                 cameraTransform = Camera.main.transform;
-        }
-
-        private void HandleJumpPerformed(InputAction.CallbackContext _)
-        {
-            RequestJump();
         }
 
         private void HandleInteractPerformed(InputAction.CallbackContext _)

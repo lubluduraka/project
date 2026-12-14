@@ -33,7 +33,7 @@ namespace MistAndEcho.Editor
 
         private static readonly string[] ExpectedAnimationClips =
         {
-            "Idle", "Walk", "Run", "Jump", "Interact"
+            "Idle", "Walk", "Run", "Interact", "PickupLow", "Inspect", "MemoryFlash", "TurnLeft", "TurnRight"
         };
 
         private enum ColliderKind
@@ -233,15 +233,7 @@ namespace MistAndEcho.Editor
                     // Keep existing bindings, including the localized paper and charred edges.
                     if (path == ModelsFolder + "/Characters/SK_Rye_Base.fbx")
                     {
-                        var clips = importer.defaultClipAnimations;
-                        foreach (var clip in clips)
-                        {
-                            string action = clip.name.Split('|').Last();
-                            clip.loopTime = action == "Idle" || action == "Walk" || action == "Run";
-                            clip.lockRootRotation = clip.lockRootHeightY = clip.lockRootPositionXZ = true;
-                            clip.keepOriginalOrientation = clip.keepOriginalPositionXZ = clip.keepOriginalPositionY = true;
-                        }
-                        importer.clipAnimations = clips;
+                        ConfigureRyeModelImporter(importer);
                     }
 
                     // Bind explicit external remaps for every embedded material sub-asset so the Model Inspector reflects Art Bible materials.
@@ -360,7 +352,7 @@ namespace MistAndEcho.Editor
                 if (!animator || !animator.isHuman || !animator.avatar.isValid)
                     throw new InvalidOperationException("Rye needs a valid Humanoid avatar.");
                 animator.applyRootMotion = false;
-                animator.runtimeAnimatorController = EnsureRyeController(ryeModelPath);
+                animator.runtimeAnimatorController = EnsureRyeController(ryeModelPath, forceRebuild: true);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(animator);
                 PrefabUtility.SaveAsPrefabAsset(root, ryePrefabPath);
             }
@@ -370,53 +362,150 @@ namespace MistAndEcho.Editor
             }
         }
 
-        private static AnimatorController EnsureRyeController(string path)
+        private static void ConfigureRyeModelImporter(ModelImporter importer)
+        {
+            var clips = importer.defaultClipAnimations;
+            foreach (var clip in clips)
+            {
+                string action = clip.name.Split('|').Last();
+                clip.loopTime =
+                    action == "Idle" ||
+                    action == "Walk" ||
+                    action == "Run" ||
+                    action == "Inspect" ||
+                    action == "TurnLeft" ||
+                    action == "TurnRight";
+                clip.lockRootRotation = clip.lockRootHeightY = clip.lockRootPositionXZ = true;
+                clip.keepOriginalOrientation = clip.keepOriginalPositionXZ = clip.keepOriginalPositionY = true;
+            }
+            importer.clipAnimations = clips;
+        }
+
+        private static AnimatorController EnsureRyeController(string path, bool forceRebuild = false)
         {
             const string asset = "Assets/_Game/Art/Animations/AC_Rye.controller";
             var existing = AssetDatabase.LoadAssetAtPath<AnimatorController>(asset);
-            if (existing) return existing; // Preserve animator edits across prop rebuilds.
+            if (existing)
+            {
+                if (!forceRebuild)
+                    return existing;
+                AssetDatabase.DeleteAsset(asset);
+            }
+
             var clips = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
                 .Where(c => !c.name.StartsWith("__")).ToDictionary(c => c.name.Split('|').Last());
 
             var ac = AnimatorController.CreateAnimatorControllerAtPath(asset);
             ac.AddParameter("Speed", AnimatorControllerParameterType.Float);
-            ac.AddParameter("IsGrounded", AnimatorControllerParameterType.Bool);
-            ac.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("Turn", AnimatorControllerParameterType.Float);
+            ac.AddParameter("IsInspecting", AnimatorControllerParameterType.Bool);
             ac.AddParameter("Interact", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("PickupLow", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("MemoryFlash", AnimatorControllerParameterType.Trigger);
+
+            var layers = ac.layers;
+            layers[0].iKPass = true;
+            ac.layers = layers;
+
             var sm = ac.layers[0].stateMachine;
-            var move = sm.AddState("Locomotion", new Vector3(280, 100));
-            var jump = sm.AddState("Jump", new Vector3(530, 100));
-            var interact = sm.AddState("Interact", new Vector3(280, 240));
+            var move = sm.AddState("Locomotion", new Vector3(280, 120));
+            var turnLeft = sm.AddState("TurnLeft", new Vector3(40, 20));
+            var turnRight = sm.AddState("TurnRight", new Vector3(40, 220));
+            var interact = sm.AddState("Interact", new Vector3(540, 40));
+            var pickupLow = sm.AddState("PickupLow", new Vector3(540, 140));
+            var inspect = sm.AddState("Inspect", new Vector3(540, 240));
+            var memoryFlash = sm.AddState("MemoryFlash", new Vector3(280, 300));
             sm.defaultState = move;
+
             var blend = new BlendTree
             {
-                name = "Stride", blendType = BlendTreeType.Simple1D,
-                blendParameter = "Speed", useAutomaticThresholds = false
+                name = "Stride",
+                blendType = BlendTreeType.Simple1D,
+                blendParameter = "Speed",
+                useAutomaticThresholds = false
             };
             AssetDatabase.AddObjectToAsset(blend, ac);
-            blend.AddChild(clips["Idle"], 0);
-            blend.AddChild(clips["Walk"], 2.25f);
-            blend.AddChild(clips["Run"], 6.2f);
+            blend.AddChild(clips["Idle"], 0f);
+            blend.AddChild(clips["Walk"], 1.65f);
+            blend.AddChild(clips["Run"], 3.6f);
             move.motion = blend;
-            jump.motion = clips["Jump"];
-            interact.motion = clips["Interact"];
 
-            void Link(AnimatorState from, AnimatorState to, string parameter, float exit = 0)
+            turnLeft.motion = clips["TurnLeft"];
+            turnRight.motion = clips["TurnRight"];
+            interact.motion = clips["Interact"];
+            pickupLow.motion = clips["PickupLow"];
+            inspect.motion = clips["Inspect"];
+            memoryFlash.motion = clips["MemoryFlash"];
+
+            AnimatorStateTransition AddTrans(AnimatorState from, AnimatorState to, float duration = 0.18f, float exit = 0f)
             {
                 var tr = from.AddTransition(to);
                 tr.hasFixedDuration = true;
-                tr.duration = .14f;
-                tr.hasExitTime = exit > 0;
+                tr.duration = duration;
+                tr.hasExitTime = exit > 0f;
                 tr.exitTime = exit;
-                if (parameter != null) tr.AddCondition(AnimatorConditionMode.If, 0, parameter);
+                return tr;
             }
-            Link(move, jump, "Jump");
-            Link(interact, jump, "Jump");
-            Link(jump, move, "IsGrounded", .52f);
-            Link(move, interact, "Interact");
-            Link(interact, move, null, .84f);
+
+            // Turn in place
+            var toTurnL = AddTrans(move, turnLeft, 0.18f);
+            toTurnL.AddCondition(AnimatorConditionMode.Less, 0.12f, "Speed");
+            toTurnL.AddCondition(AnimatorConditionMode.Less, -0.25f, "Turn");
+            AddTrans(turnLeft, move, 0.18f).AddCondition(AnimatorConditionMode.Greater, -0.15f, "Turn");
+            AddTrans(turnLeft, move, 0.16f).AddCondition(AnimatorConditionMode.Greater, 0.15f, "Speed");
+
+            var toTurnR = AddTrans(move, turnRight, 0.18f);
+            toTurnR.AddCondition(AnimatorConditionMode.Less, 0.12f, "Speed");
+            toTurnR.AddCondition(AnimatorConditionMode.Greater, 0.25f, "Turn");
+            AddTrans(turnRight, move, 0.18f).AddCondition(AnimatorConditionMode.Less, 0.15f, "Turn");
+            AddTrans(turnRight, move, 0.16f).AddCondition(AnimatorConditionMode.Greater, 0.15f, "Speed");
+
+            // Interact
+            AddTrans(move, interact, 0.14f).AddCondition(AnimatorConditionMode.If, 0f, "Interact");
+            AddTrans(interact, move, 0.20f, 0.85f);
+            AddTrans(interact, move, 0.18f).AddCondition(AnimatorConditionMode.Greater, 1.8f, "Speed");
+            AddTrans(interact, inspect, 0.18f).AddCondition(AnimatorConditionMode.If, 0f, "IsInspecting");
+
+            // PickupLow
+            AddTrans(move, pickupLow, 0.16f).AddCondition(AnimatorConditionMode.If, 0f, "PickupLow");
+            AddTrans(pickupLow, move, 0.22f, 0.88f);
+            AddTrans(pickupLow, move, 0.18f).AddCondition(AnimatorConditionMode.Greater, 2.2f, "Speed");
+
+            // Inspect loop
+            AddTrans(move, inspect, 0.22f).AddCondition(AnimatorConditionMode.If, 0f, "IsInspecting");
+            AddTrans(inspect, move, 0.22f).AddCondition(AnimatorConditionMode.IfNot, 0f, "IsInspecting");
+
+            // MemoryFlash
+            AddTrans(move, memoryFlash, 0.15f).AddCondition(AnimatorConditionMode.If, 0f, "MemoryFlash");
+            AddTrans(memoryFlash, move, 0.22f, 0.86f);
+
             EditorUtility.SetDirty(ac);
             return ac;
+        }
+
+        public static void RebuildRyeControllerAndPrefab()
+        {
+            const string ryePath = ModelsFolder + "/Characters/SK_Rye_Base.fbx";
+            var importer = AssetImporter.GetAtPath(ryePath) as ModelImporter;
+            if (importer != null)
+            {
+                ConfigureRyeModelImporter(importer);
+                foreach (UnityEngine.Object subAsset in AssetDatabase.LoadAllAssetsAtPath(ryePath))
+                {
+                    if (subAsset is Material embeddedMat)
+                    {
+                        string targetPath = PaletteModelImporter.ResolvePaletteMaterialPath(embeddedMat.name, ryePath);
+                        Material targetMat = AssetDatabase.LoadAssetAtPath<Material>(targetPath);
+                        if (targetMat != null)
+                            importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), embeddedMat.name), targetMat);
+                    }
+                }
+                importer.SaveAndReimport();
+            }
+
+            BuildCharacterVisualPrefab();
+            ConnectRye();
+            AssetDatabase.SaveAssets();
         }
 
         [MenuItem("Tools/Mist & Echo/TASK-06/Connect Rye to Player")]

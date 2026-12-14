@@ -46,6 +46,7 @@ namespace MistAndEcho.Interaction
         private int _overlayClosedFrame = -1;
 
         public event Action<InteractionPromptState> PromptStateChanged;
+        public event Action<IInteractable, Transform> Interacted;
 
         public IInteractable CurrentTarget => IsAlive(_currentTarget) ? _currentTarget : null;
         public InteractionPromptState CurrentPromptState => _publishedState;
@@ -133,6 +134,12 @@ namespace MistAndEcho.Interaction
             }
 
             IInteractable target = _currentTarget;
+            Transform targetTransform = target is Component comp ? comp.transform : null;
+            if (playerMover != null && targetTransform != null)
+                playerMover.FaceTowards(targetTransform.position, 0.25f);
+
+            Interacted?.Invoke(target, targetTransform);
+
             ResolveCameraIfNeeded();
             var context = new PlayerContext(gameObject, cameraTransform, this, playerMover);
             target.Interact(context);
@@ -194,6 +201,19 @@ namespace MistAndEcho.Interaction
                 if (_isOverlayOpen)
                     ClearTargetAndPublishHidden();
             }
+        }
+
+        public bool TryGetCurrentTargetWorldPosition(out Vector3 worldPos)
+        {
+            if (IsAlive(_currentTarget) && _currentTarget is Component comp && comp != null)
+            {
+                Collider col = comp.GetComponentInChildren<Collider>();
+                worldPos = col != null ? col.bounds.center : comp.transform.position + Vector3.up * 0.9f;
+                return true;
+            }
+
+            worldPos = Vector3.zero;
+            return false;
         }
 
         private IInteractable FindBestInteractable()

@@ -26,10 +26,13 @@ namespace MistAndEcho.Player
         [SerializeField] private bool lockCursorOnStart = true;
         [SerializeField] private bool allowEscapeUnlock = true;
 
-        [Header("Sprint FOV")]
+        [Header("Over-the-Shoulder Framing & Dynamics")]
         [SerializeField, Range(30f, 90f)] private float baseFov = 55f;
-        [SerializeField, Range(30f, 95f)] private float sprintFov = 60f;
-        [SerializeField, Min(0.1f)] private float fovSmoothSpeed = 6f;
+        [SerializeField, Range(30f, 95f)] private float sprintFov = 59f;
+        [SerializeField, Min(0.1f)] private float fovSmoothSpeed = 3.8f;
+        [SerializeField, Range(0f, 1f)] private float sprintRadiusPullback = 0.22f;
+        [SerializeField, Min(0.1f)] private float radiusSmoothSpeed = 3.5f;
+        [SerializeField] private CinemachineRotationComposer rotationComposer;
 
         private bool _isUiOverlayOpen;
         private bool _isCursorLocked;
@@ -38,7 +41,14 @@ namespace MistAndEcho.Player
 
         private float _sensitivityMultiplier = GameSettingsData.DefaultMouseSensitivity;
         private bool _invertY;
-        private float _sprintFovDelta = 5f;
+        private float _sprintFovDelta = 4f;
+        private float _baseOrbitRadius = 2.15f;
+        private bool _hasCapturedBaseRadius;
+        private Vector3 _baseComposerOffset = new Vector3(0f, 0.04f, 0f);
+        private bool _hasCapturedBaseOffset;
+        private float _bobPhase;
+        private Vector3 _currentBobOffset;
+        private Vector3 _bobSmoothVelocity;
         private float[] _baseAxisGains;
         private bool[] _isYAxisController;
         private bool _hasCapturedBaseGains;
@@ -57,6 +67,7 @@ namespace MistAndEcho.Player
             CacheComponents();
             _sprintFovDelta = Mathf.Max(0f, sprintFov - baseFov);
             CaptureBaseAxisGainsIfNeeded();
+            CaptureBaseFramingIfNeeded();
         }
 
         private void OnEnable()
@@ -75,6 +86,7 @@ namespace MistAndEcho.Player
         {
             ResolvePlayerIfNeeded();
             CaptureBaseAxisGainsIfNeeded();
+            CaptureBaseFramingIfNeeded();
             ApplySettingsSnapshot(SettingsManager.Current);
 
             if (cinemachineCamera != null)
@@ -116,7 +128,8 @@ namespace MistAndEcho.Player
 
             ResolvePlayerIfNeeded();
             UpdateCursorState();
-            UpdateSprintFov(dt);
+            UpdateSprintFovAndRadius(dt);
+            UpdateMotionBob(dt);
         }
 
         public void BindPlayer(ThirdPersonMover mover, Transform cameraTarget)
@@ -353,18 +366,81 @@ namespace MistAndEcho.Player
             }
         }
 
-        private void UpdateSprintFov(float dt)
+        private void CaptureBaseFramingIfNeeded()
         {
-            if (cinemachineCamera == null || playerMover == null)
+            if (!_hasCapturedBaseRadius && orbitalFollow != null)
+            {
+                _baseOrbitRadius = orbitalFollow.Radius;
+                _hasCapturedBaseRadius = true;
+            }
+
+            if (!_hasCapturedBaseOffset && rotationComposer != null)
+            {
+                _baseComposerOffset = rotationComposer.TargetOffset;
+                _hasCapturedBaseOffset = true;
+            }
+        }
+
+        private void UpdateSprintFovAndRadius(float dt)
+        {
+            if (playerMover == null)
                 return;
 
-            float targetFov = playerMover.IsSprinting ? sprintFov : baseFov;
-            LensSettings lens = cinemachineCamera.Lens;
-            if (Mathf.Abs(lens.FieldOfView - targetFov) > 0.01f)
+            float blend = 1f - Mathf.Exp(-fovSmoothSpeed * dt);
+            bool sprinting = playerMover.IsSprinting;
+
+            if (cinemachineCamera != null)
             {
-                lens.FieldOfView = Mathf.Lerp(lens.FieldOfView, targetFov, 1f - Mathf.Exp(-fovSmoothSpeed * dt));
-                cinemachineCamera.Lens = lens;
+                float targetFov = sprinting ? sprintFov : baseFov;
+                LensSettings lens = cinemachineCamera.Lens;
+                if (Mathf.Abs(lens.FieldOfView - targetFov) > 0.01f)
+                {
+                    lens.FieldOfView = Mathf.Lerp(lens.FieldOfView, targetFov, blend);
+                    cinemachineCamera.Lens = lens;
+                }
             }
+
+            if (orbitalFollow != null && _hasCapturedBaseRadius)
+            {
+                float targetRadius = _baseOrbitRadius + (sprinting ? sprintRadiusPullback : 0f);
+                float radiusBlend = 1f - Mathf.Exp(-radiusSmoothSpeed * dt);
+                orbitalFollow.Radius = Mathf.Lerp(orbitalFollow.Radius, targetRadius, radiusBlend);
+            }
+        }
+
+        private void UpdateMotionBob(float dt)
+        {
+            if (rotationComposer == null || !_hasCapturedBaseOffset)
+                return;
+
+            Vector3 desiredBob = Vector3.zero;
+            if (playerMover != null && !_isUiOverlayOpen && Time.timeScale > 0f)
+            {
+                float speed = playerMover.CurrentHorizontalSpeed;
+                float walkRef = Mathf.Max(0.1f, playerMover.WalkSpeed);
+                float sprintRef = Mathf.Max(walkRef + 0.1f, playerMover.SprintSpeed);
+
+                if (speed < 0.08f)
+                {
+                    // Subtle alive chest breathing while standing still.
+                    _bobPhase += dt * 1.45f;
+                    desiredBob.y = Mathf.Sin(_bobPhase) * 0.007f;
+                    desiredBob.x = Mathf.Cos(_bobPhase * 0.5f) * 0.003f;
+                }
+                else
+                {
+                    float strideFactor = Mathf.InverseLerp(0f, sprintRef, speed);
+                    float freq = Mathf.Lerp(5.8f, 9.4f, strideFactor);
+                    _bobPhase += dt * freq;
+                    float ampY = Mathf.Lerp(0.016f, 0.032f, strideFactor);
+                    float ampX = Mathf.Lerp(0.008f, 0.015f, strideFactor);
+                    desiredBob.y = Mathf.Sin(_bobPhase * 2f) * ampY;
+                    desiredBob.x = Mathf.Cos(_bobPhase) * ampX;
+                }
+            }
+
+            _currentBobOffset = Vector3.SmoothDamp(_currentBobOffset, desiredBob, ref _bobSmoothVelocity, 0.14f, Mathf.Infinity, dt);
+            rotationComposer.TargetOffset = _baseComposerOffset + _currentBobOffset;
         }
 
         private void SetCursorLocked(bool locked)
@@ -385,6 +461,8 @@ namespace MistAndEcho.Player
                 inputAxisController = GetComponent<CinemachineInputAxisController>();
             if (deoccluder == null)
                 deoccluder = GetComponent<CinemachineDeoccluder>();
+            if (rotationComposer == null)
+                rotationComposer = GetComponent<CinemachineRotationComposer>();
         }
     }
 }

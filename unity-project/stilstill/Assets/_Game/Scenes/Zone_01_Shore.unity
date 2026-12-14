@@ -10431,10 +10431,6 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 318260886345331055, guid: 910c01e2a77797942a701213339c68ab, type: 3}
-      propertyPath: walkSpeed
-      value: 2.25
-      objectReference: {fileID: 0}
-    - target: {fileID: 318260886345331055, guid: 910c01e2a77797942a701213339c68ab, type: 3}
       propertyPath: cameraTransform
       value: 
       objectReference: {fileID: 1767579513}
@@ -214431,18 +214427,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 370350886919181118, guid: 655f3e6b87cba3d4b824eb3b7e55dde0, type: 3}
-      propertyPath: Composition.ScreenPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 576357939244226462, guid: 655f3e6b87cba3d4b824eb3b7e55dde0, type: 3}
-      propertyPath: baseFov
-      value: 48
-      objectReference: {fileID: 0}
-    - target: {fileID: 576357939244226462, guid: 655f3e6b87cba3d4b824eb3b7e55dde0, type: 3}
-      propertyPath: sprintFov
-      value: 53
-      objectReference: {fileID: 0}
     - target: {fileID: 576357939244226462, guid: 655f3e6b87cba3d4b824eb3b7e55dde0, type: 3}
       propertyPath: playerMover
       value: 
@@ -214490,18 +214474,6 @@ PrefabInstance:
     - target: {fileID: 3412493448094600967, guid: 655f3e6b87cba3d4b824eb3b7e55dde0, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5347523294025398444, guid: 655f3e6b87cba3d4b824eb3b7e55dde0, type: 3}
-      propertyPath: Radius
-      value: 4.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 5347523294025398444, guid: 655f3e6b87cba3d4b824eb3b7e55dde0, type: 3}
-      propertyPath: VerticalAxis.Value
-      value: 6
-      objectReference: {fileID: 0}
-    - target: {fileID: 5347523294025398444, guid: 655f3e6b87cba3d4b824eb3b7e55dde0, type: 3}
-      propertyPath: VerticalAxis.Center
-      value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 6685072414097054381, guid: 655f3e6b87cba3d4b824eb3b7e55dde0, type: 3}
       propertyPath: m_Name
