@@ -1,9 +1,10 @@
-# Track only .gitignore and unity-project/stilstill/
+# Track only .gitignore, unity-project/stilstill/, and vault/
 /*
 !/.gitignore
 !/unity-project/
 /unity-project/*
 !/unity-project/stilstill/
+!/vault/
 
 # Unity generated folders (applies inside unity-project/stilstill/)
 [Ll]ibrary/
@@ -55,6 +56,11 @@ dist/
 # Logs and local archives
 *.log
 *.rar
+
+# Obsidian local UI state (keep notes, .base, .canvas, and shared settings/plugins tracked)
+/vault/.obsidian/workspace.json
+/vault/.obsidian/workspace-mobile.json
+/vault/.obsidian/cache
 
 # OS generated files
 .DS_Store

@@ -1,0 +1,97 @@
+filters:
+  and:
+    - file.inFolder("05_Tasks")
+    - file.hasTag("task")
+    - file.ext == "md"
+formulas:
+  priority_label: if(priority == 1, "🔴 P1", if(priority == 2, "🟡 P2", "🟢 P3"))
+  owner_badge: if(owner == "ai", "🤖 AI", if(owner == "dev-1", "👤 Dev 1", if(owner == "dev-2", "👤 Dev 2", "🤝 Pair")))
+properties:
+  note.status:
+    displayName: Статус
+  note.owner:
+    displayName: Исполнитель
+  note.phase:
+    displayName: Фаза
+  note.area:
+    displayName: Область
+  note.priority:
+    displayName: Приоритет (число)
+  formula.priority_label:
+    displayName: Приоритет
+  formula.owner_badge:
+    displayName: Кто делает
+views:
+  - type: table
+    name: Active Queue
+    filters:
+      and:
+        - status != "done"
+    order:
+      - file.name
+      - status
+      - formula.owner_badge
+      - phase
+      - area
+      - formula.priority_label
+    sort:
+      - property: phase
+        direction: ASC
+      - property: priority
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: kanban
+    name: Kanban Board
+    groupBy:
+      property: status
+      direction: ASC
+    groupOrder:
+      - ready
+      - in-progress
+      - review
+      - todo
+      - done
+    order:
+      - file.name
+      - phase
+      - formula.owner_badge
+      - formula.priority_label
+      - area
+    sort:
+      - property: priority
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: AI Tasks
+    filters:
+      and:
+        - owner == "ai"
+        - status != "done"
+    order:
+      - file.name
+      - status
+      - phase
+      - area
+      - formula.priority_label
+    sort:
+      - property: priority
+        direction: ASC
+      - property: phase
+        direction: ASC
+  - type: kanban
+    name: By Owner
+    groupBy:
+      property: owner
+      direction: ASC
+    groupOrder:
+      - ai
+      - dev-1
+      - dev-2
+      - pair
+    order:
+      - file.name
+      - status
+      - phase
+      - formula.priority_label
