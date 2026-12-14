@@ -1,4 +1,5 @@
 using System;
+using MistAndEcho.Localization;
 using UnityEngine;
 
 namespace MistAndEcho.Narrative
@@ -58,14 +59,22 @@ namespace MistAndEcho.Narrative
 
         [SerializeField] private string footer = string.Empty;
 
+        [Header("Localization Keys (Optional)")]
+        [SerializeField] private string titleKey = string.Empty;
+        [SerializeField] private string bodyKey = string.Empty;
+        [SerializeField] private string footerKey = string.Empty;
+
         public string NoteId => string.IsNullOrWhiteSpace(noteId) ? name : noteId;
-        public string Title => title;
-        public string Body => body;
-        public string Footer => footer;
+        public string Title => LocalizationService.GetText(titleKey, title);
+        public string Body => LocalizationService.GetText(bodyKey, body);
+        public string Footer => LocalizationService.GetText(footerKey, footer);
+        public string TitleKey => titleKey;
+        public string BodyKey => bodyKey;
+        public string FooterKey => footerKey;
 
         public NoteData ToNoteData()
         {
-            return new NoteData(NoteId, title, body, footer);
+            return new NoteData(NoteId, Title, Body, Footer);
         }
 
         public void Configure(string id, string noteTitle, string noteBody, string noteFooter = "")
@@ -74,6 +83,16 @@ namespace MistAndEcho.Narrative
             title = noteTitle ?? string.Empty;
             body = noteBody ?? string.Empty;
             footer = noteFooter ?? string.Empty;
+        }
+
+        public void SetLocalizationKeys(
+            string titleLocalizationKey,
+            string bodyLocalizationKey,
+            string footerLocalizationKey = "")
+        {
+            titleKey = titleLocalizationKey ?? string.Empty;
+            bodyKey = bodyLocalizationKey ?? string.Empty;
+            footerKey = footerLocalizationKey ?? string.Empty;
         }
     }
 }

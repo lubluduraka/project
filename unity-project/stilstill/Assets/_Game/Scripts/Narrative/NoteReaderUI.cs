@@ -1,5 +1,6 @@
 using System;
 using MistAndEcho.Core;
+using MistAndEcho.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -35,6 +36,7 @@ namespace MistAndEcho.Narrative
         [SerializeField] private bool allowKeyboardAndGamepadClose = true;
         [SerializeField, Min(0f)] private float fadeSpeed = 14f;
         [SerializeField] private string closeHintLabel = "[E / Esc] Закрыть";
+        [SerializeField] private string closeHintKey = "ui.note.close";
 
         [Header("Audio Hook (Optional)")]
         [SerializeField] private AudioSource uiAudioSource;
@@ -151,7 +153,7 @@ namespace MistAndEcho.Narrative
 
             if (closeHintText != null)
             {
-                closeHintText.text = closeHintLabel;
+                closeHintText.text = LocalizationService.GetText(closeHintKey, closeHintLabel);
                 closeHintText.color = Palette.FogMist;
             }
 

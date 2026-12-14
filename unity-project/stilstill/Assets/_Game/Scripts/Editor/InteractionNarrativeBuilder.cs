@@ -894,10 +894,29 @@ namespace MistAndEcho.Editor
 
             CreateChildPrimitive("Crate", PrimitiveType.Cube, noteCrateGo.transform,
                 new Vector3(0f, 0.40f, 0f), new Vector3(0.75f, 0.80f, 0.75f), matTimberDark);
-            CreateChildPrimitive("LetterSheet", PrimitiveType.Cube, noteCrateGo.transform,
-                new Vector3(0f, 0.82f, 0f), new Vector3(0.30f, 0.02f, 0.22f), matHeroSecondary);
-            CreateChildPrimitive("WarmMarker", PrimitiveType.Sphere, noteCrateGo.transform,
-                new Vector3(0.14f, 0.86f, 0.08f), new Vector3(0.08f, 0.08f, 0.08f), matAccentWarm);
+
+            GameObject letterPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(LocalizationTools.LetterPart1PrefabPath);
+            if (letterPrefab != null)
+            {
+                GameObject letterModel = PrefabUtility.InstantiatePrefab(letterPrefab, noteCrateGo.transform) as GameObject;
+                if (letterModel != null)
+                {
+                    letterModel.name = "LetterModel_Part1";
+                    letterModel.transform.localPosition = new Vector3(0f, 0.803f, 0f);
+                    letterModel.transform.localRotation = Quaternion.Euler(0f, 16f, 0f);
+                    letterModel.transform.localScale = new Vector3(1.8f, 1.8f, 1.8f);
+                }
+
+                CreateChildPrimitive("WarmMarker", PrimitiveType.Sphere, noteCrateGo.transform,
+                    new Vector3(0.24f, 0.84f, 0.18f), new Vector3(0.08f, 0.08f, 0.08f), matAccentWarm);
+            }
+            else
+            {
+                CreateChildPrimitive("LetterSheet", PrimitiveType.Cube, noteCrateGo.transform,
+                    new Vector3(0f, 0.82f, 0f), new Vector3(0.30f, 0.02f, 0.22f), matHeroSecondary);
+                CreateChildPrimitive("WarmMarker", PrimitiveType.Sphere, noteCrateGo.transform,
+                    new Vector3(0.14f, 0.86f, 0.08f), new Vector3(0.08f, 0.08f, 0.08f), matAccentWarm);
+            }
 
             ReadableNoteInteractable noteInteractable = noteCrateGo.AddComponent<ReadableNoteInteractable>();
             noteInteractable.Configure(

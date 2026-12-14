@@ -1,5 +1,6 @@
 using System;
 using MistAndEcho.Core;
+using MistAndEcho.Localization;
 using TMPro;
 using UnityEngine;
 
@@ -27,6 +28,8 @@ namespace MistAndEcho.Narrative
         [SerializeField, Min(0f)] private float fadeSpeed = 12f;
         [SerializeField] private string continueHintLabel = "[E] Далее";
         [SerializeField] private string finishHintLabel = "[E] Завершить";
+        [SerializeField] private string continueHintKey = "ui.dialogue.continue";
+        [SerializeField] private string finishHintKey = "ui.dialogue.finish";
 
         [Header("Audio Hook (Optional)")]
         [SerializeField] private AudioSource uiAudioSource;
@@ -153,7 +156,9 @@ namespace MistAndEcho.Narrative
             if (continueHintText != null)
             {
                 continueHintText.gameObject.SetActive(showContinueHint);
-                continueHintText.text = isLastLine ? finishHintLabel : continueHintLabel;
+                continueHintText.text = isLastLine
+                    ? LocalizationService.GetText(finishHintKey, finishHintLabel)
+                    : LocalizationService.GetText(continueHintKey, continueHintLabel);
                 continueHintText.color = Palette.FogMist;
             }
 

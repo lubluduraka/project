@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 542925105922735444}
   - component: {fileID: 4645070741720666074}
   - component: {fileID: 6721511473975823667}
+  - component: {fileID: 5590003400460594382}
   m_Layer: 0
   m_Name: PF_NarrativeHUD
   m_TagString: Untagged
@@ -127,6 +128,22 @@ MonoBehaviour:
   allowKeyboardAndGamepadFallback: 1
   defaultAutoAdvanceDuration: 3.5
   voiceAudioSource: {fileID: 0}
+--- !u!114 &5590003400460594382
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8240641991492166634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46c317251353c0c4093a7e5ef582c209, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Localization.LocalizationBootstrap
+  stringTable: {fileID: 11400000, guid: 266e680a5c9d8b44cb71e407fb29cd66, type: 2}
+  textureTable: {fileID: 11400000, guid: cb138fdf3cc7b6049b49430c9a70299c, type: 2}
+  defaultLanguage: ru
+  loadFromPlayerPrefs: 1
 --- !u!1001 &1622825162710198208
 PrefabInstance:
   m_ObjectHideFlags: 0

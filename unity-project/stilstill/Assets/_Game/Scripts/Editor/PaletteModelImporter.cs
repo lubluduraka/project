@@ -27,6 +27,7 @@ namespace MistAndEcho.Editor
         public const string MatAccentWarm = MaterialsRoot + "M_AccentWarm_Emissive.mat";
         public const string MatAccentMemory = MaterialsRoot + "M_AccentMemory_Emissive.mat";
         public const string MatGlassMist = MaterialsRoot + "M_GlassMist.mat";
+        public const string MatBurnedLetterPaper = MaterialsRoot + "M_BurnedLetter_Paper.mat";
 
         public override uint GetVersion() => 1;
 
@@ -149,6 +150,10 @@ namespace MistAndEcho.Editor
                 lower.Contains("dirt") || lower.Contains("sand") ||
                 lower.Contains("chimney") || lower.Contains("brick"))
                 return MatGroundMuted;
+
+            if ((lower.Contains("burnedletter") || lower.Contains("letter_paper") || lower.Contains("parchment")) &&
+                !lower.Contains("charred") && !lower.Contains("edge"))
+                return MatBurnedLetterPaper;
 
             if (lower.Contains("shadow") || lower.Contains("iron") ||
                 lower.Contains("metal") || lower.Contains("steel") ||

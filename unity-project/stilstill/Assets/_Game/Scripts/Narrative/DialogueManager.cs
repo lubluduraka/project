@@ -1,5 +1,6 @@
 using System;
 using MistAndEcho.Core;
+using MistAndEcho.Localization;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -68,10 +69,14 @@ namespace MistAndEcho.Narrative
                 advanceAction.action.Enable();
                 advanceAction.action.performed += HandleAdvanceActionPerformed;
             }
+
+            LocalizationService.LanguageChanged += HandleLanguageChanged;
         }
 
         private void OnDisable()
         {
+            LocalizationService.LanguageChanged -= HandleLanguageChanged;
+
             if (onDialogueRequested != null)
                 onDialogueRequested.Raised -= HandleDialogueRequested;
 
@@ -252,9 +257,11 @@ namespace MistAndEcho.Narrative
 
             if (subtitleUI != null)
             {
+                string speaker = LocalizationService.GetText(line.speakerKey, line.speakerName);
+                string text = LocalizationService.GetText(line.textKey, line.text);
                 subtitleUI.ShowLine(
-                    line.speakerName,
-                    line.text,
+                    speaker,
+                    text,
                     showContinueHint: showContinueHint,
                     isLastLine: isLastLine,
                     isMemoryWhisper: line.isMemoryWhisper);
@@ -265,6 +272,12 @@ namespace MistAndEcho.Narrative
                 voiceAudioSource.Stop();
                 voiceAudioSource.PlayOneShot(line.voiceClip);
             }
+        }
+
+        private void HandleLanguageChanged(string _)
+        {
+            if (_isDialogueActive && !_isTransientSubtitle && _currentSequence != null)
+                DisplayCurrentLine();
         }
 
         private void EndCurrentDialogueInternal(bool notifyCompletion, bool releaseOverlayIfNotNeeded)

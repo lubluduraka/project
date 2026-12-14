@@ -1,3 +1,4 @@
+using MistAndEcho.Localization;
 using MistAndEcho.Narrative;
 using UnityEngine;
 
@@ -11,6 +12,7 @@ namespace MistAndEcho.Interaction
     {
         [Header("Prompt")]
         [SerializeField] private string promptText = "Поговорить";
+        [SerializeField] private string promptKey = string.Empty;
 
         [Header("Dialogue Data")]
         [SerializeField] private DialogueSequenceSO dialogueSequence;
@@ -27,7 +29,13 @@ namespace MistAndEcho.Interaction
 
         public string GetPromptText()
         {
-            return string.IsNullOrWhiteSpace(promptText) ? "Поговорить" : promptText;
+            string fallback = string.IsNullOrWhiteSpace(promptText) ? "Поговорить" : promptText;
+            return LocalizationService.GetText(promptKey, fallback);
+        }
+
+        public void SetPromptKey(string localizationKey)
+        {
+            promptKey = localizationKey ?? string.Empty;
         }
 
         public bool CanInteract()

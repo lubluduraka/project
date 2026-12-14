@@ -22,3 +22,5 @@ MonoBehaviour:
     displayDuration: 3.5
     isMemoryWhisper: 0
     voiceClip: {fileID: 0}
+    speakerKey: speaker.fisherman
+    textKey: dlg.fisherman.repeat.0
