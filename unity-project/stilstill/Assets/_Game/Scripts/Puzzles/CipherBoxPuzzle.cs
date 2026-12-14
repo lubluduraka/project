@@ -1,0 +1,59 @@
+using MistAndEcho.Evidence;
+using MistAndEcho.Interaction;
+using MistAndEcho.Localization;
+using MistAndEcho.Narrative;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace MistAndEcho.Puzzles
+{
+    public sealed class CipherBoxPuzzle : MonoBehaviour, IInteractable
+    {
+        public string targetCode = "417";
+        public Transform lidPivot;
+        public EvidenceItemSO rewardEvidence;
+        public CipherBoxEventChannelSO requested;
+        public UnityEvent onSolved = new();
+        public VoidEventChannelSO onSolvedChannel;
+        public bool IsSolved { get; private set; }
+        private EvidenceInventory inventory;
+
+        public string GetPromptText() => LocalizationService.GetText("cipher.open", "Осмотреть шкатулку");
+
+        public bool CanInteract() => isActiveAndEnabled && !IsSolved &&
+            targetCode != null && targetCode.Length is 3 or 4 &&
+            IsNumeric(targetCode);
+
+        private static bool IsNumeric(string code)
+        {
+            foreach (char digit in code)
+                if (digit < '0' || digit > '9')
+                    return false;
+            return true;
+        }
+
+        public void Interact(PlayerContext context)
+        {
+            if (!CanInteract() || context?.PlayerObject == null)
+                return;
+            inventory = context.PlayerObject.GetComponent<EvidenceInventory>();
+            requested?.Raise(this);
+        }
+
+        public bool TrySubmitCode(string enteredCode)
+        {
+            if (!CanInteract() || enteredCode != targetCode || (rewardEvidence && !inventory))
+                return false;
+
+            IsSolved = true;
+            if (rewardEvidence)
+                inventory.AddItem(rewardEvidence);
+            if (lidPivot)
+                StartCoroutine(PuzzleFeedback.Rotate(lidPivot, Vector3.right * -100));
+            PuzzleFeedback.Sound(640, .42f);
+            onSolvedChannel?.Raise();
+            onSolved.Invoke();
+            return true;
+        }
+    }
+}

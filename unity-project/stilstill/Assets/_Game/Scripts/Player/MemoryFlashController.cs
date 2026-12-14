@@ -1,0 +1,93 @@
+using System.Collections;
+using MistAndEcho.Core;
+using MistAndEcho.Narrative;
+using MistAndEcho.Puzzles;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace MistAndEcho.Player
+{
+    public sealed class MemoryFlashController : MonoBehaviour
+    {
+        public InputActionAsset controls;
+        public BoolEventChannelSO overlay;
+        public VoidEventChannelSO onMemoryFlashTriggered;
+        public float cooldown = 5;
+        private InputAction flash;
+        private float nextFlash;
+        private Transform spark;
+
+        private void Awake() => flash = controls.FindAction("Player/MemoryFlash", true).Clone();
+        private void OnEnable() => flash.Enable();
+        private void OnDisable()
+        {
+            flash.Disable();
+            StopAllCoroutines();
+            if (spark)
+                Destroy(spark.gameObject);
+        }
+
+        private void OnDestroy() => flash?.Dispose();
+
+        private void Update()
+        {
+            if (flash.WasPressedThisFrame())
+                TriggerFlash(FindBest(transform.position, FindObjectsByType<MemoryAnchor>()));
+        }
+
+        public static MemoryAnchor FindBest(Vector3 origin, MemoryAnchor[] anchors)
+        {
+            MemoryAnchor best = null;
+            float distance = float.PositiveInfinity;
+            foreach (var anchor in anchors)
+            {
+                if (!anchor || !anchor.isActiveAndEnabled || !anchor.isActiveAnchor)
+                    continue;
+                float squared = (anchor.transform.position - origin).sqrMagnitude;
+                if (!best || anchor.priority > best.priority ||
+                    (anchor.priority == best.priority && squared < distance))
+                {
+                    best = anchor;
+                    distance = squared;
+                }
+            }
+            return best;
+        }
+
+        public bool TriggerFlash(MemoryAnchor anchor)
+        {
+            if (!isActiveAndEnabled || !anchor || !anchor.isActiveAndEnabled || !anchor.isActiveAnchor ||
+                Time.time < nextFlash || UIOverlayGate.IsLocked(overlay) ||
+                UIOverlayGate.GetLastReleaseFrame(overlay) == Time.frameCount)
+                return false;
+            nextFlash = Time.time + cooldown;
+            anchor.TriggerEcho();
+            if (anchor.glow)
+                StartCoroutine(Guide(anchor.glow));
+            FindAnyObjectByType<DialogueManager>()?.ShowTransientSubtitle(
+                anchor.Whisper, duration: anchor.pulseDuration, isMemoryWhisper: true);
+            onMemoryFlashTriggered?.Raise();
+            return true;
+        }
+
+        private IEnumerator Guide(Transform target)
+        {
+            Vector3 start = transform.position + Vector3.up * 1.2f;
+            Vector3 offset = Vector3.ClampMagnitude(target.position - start, 10);
+            spark = Instantiate(target, start, Quaternion.identity);
+            spark.gameObject.SetActive(true);
+            var light = spark.gameObject.AddComponent<Light>();
+            light.color = Palette.AccentMemory;
+            light.range = 3;
+            for (float t = 0; t < 1; t += Time.deltaTime / 1.45f)
+            {
+                float weight = Mathf.Sin(t * Mathf.PI);
+                spark.position = start + offset * t + Vector3.up * (.35f * weight);
+                spark.localScale = Vector3.one * (.19f * weight);
+                light.intensity = 5 * weight;
+                yield return null;
+            }
+            Destroy(spark.gameObject);
+        }
+    }
+}
