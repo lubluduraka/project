@@ -1186,8 +1186,6 @@ MonoBehaviour:
   player: {fileID: 0}
   dialogue: {fileID: 0}
   overlay: {fileID: 0}
-  notes: {fileID: 0}
-  letter: {fileID: 0}
   echo: {fileID: 0}
   exit: {fileID: 0}
   ending: {fileID: 0}

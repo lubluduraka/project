@@ -1,23 +1,12 @@
-using MistAndEcho.Interaction;
-using MistAndEcho.Localization;
 using UnityEngine;
 
 namespace MistAndEcho.Shore
 {
-    public sealed class ShoreMarker : MonoBehaviour, IInteractable
+    public sealed class ShoreMarker : MonoBehaviour
     {
-        public enum Kind { Key, Scarecrow, DeepWater, Exit }
+        public enum Kind { Scarecrow = 1, DeepWater = 2, Exit = 3 }
         public Kind kind;
         public ShoreGateDemo gate;
-
-        public string GetPromptText() => LocalizationService.GetText("shore.pick");
-        public bool CanInteract() => kind == Kind.Key && isActiveAndEnabled && !gate.HasKey;
-        public void Interact(PlayerContext context)
-        {
-            if (!CanInteract()) return;
-            gate.TakeKey();
-            gameObject.SetActive(false);
-        }
 
         void OnTriggerEnter(Collider other)
         {

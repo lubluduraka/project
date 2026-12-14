@@ -1,5 +1,6 @@
 using System.Collections;
 using MistAndEcho.Core;
+using MistAndEcho.Evidence;
 using MistAndEcho.Interaction;
 using MistAndEcho.Localization;
 using MistAndEcho.Narrative;
@@ -17,13 +18,12 @@ namespace MistAndEcho.Shore
         public CharacterController player;
         public DialogueManager dialogue;
         public BoolEventChannelSO overlay;
-        public NoteEventChannelSO notes;
-        public ReadableNoteSO letter;
         public Light echo;
         public Collider exit;
         public GameObject ending;
         public Button restart;
-        public bool HasKey { get; private set; }
+        public bool HasKey => player && player.TryGetComponent<EvidenceInventory>(out var inventory) &&
+                              inventory.HasItem("Key_ShoreGate");
         public bool Open { get; private set; }
         bool finished;
 
@@ -43,10 +43,6 @@ namespace MistAndEcho.Shore
             var keyboard = Keyboard.current;
             if (keyboard == null) return;
             if (finished && keyboard.enterKey.wasPressedThisFrame) Restart();
-            if (UIOverlayGate.IsLocked(overlay) || UIOverlayGate.GetLastReleaseFrame(overlay) == Time.frameCount) return;
-            if (keyboard.iKey.wasPressedThisFrame || keyboard.tabKey.wasPressedThisFrame)
-                notes.Raise(new NoteData(letter.NoteId, letter.Title, letter.Body,
-                    Text("pocket") + (HasKey ? " · " + Text("key") : "")));
         }
 
         public void ReturnToShore()
@@ -66,12 +62,6 @@ namespace MistAndEcho.Shore
                 yield return null;
             }
             echo.intensity = 0;
-        }
-
-        public void TakeKey()
-        {
-            HasKey = true;
-            dialogue.ShowTransientSubtitle(Text("taken"), duration: 3);
         }
 
         public string GetPromptText() => Text("gate");

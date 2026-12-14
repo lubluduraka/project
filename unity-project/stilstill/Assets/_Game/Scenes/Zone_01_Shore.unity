@@ -17017,11 +17017,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 354827939}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 35acfbeed643ef64b9ad9f185753ce80, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Shore.ShoreMarker
-  kind: 0
-  gate: {fileID: 1284425008}
+  m_Script: {fileID: 11500000, guid: 2a675bedd10b59b4b85597cd5d464d48, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Evidence.EvidencePickupInteractable
+  evidenceItem: {fileID: 11400000, guid: 672fba566077cce4fafa64f65a49423c, type: 2}
+  pickupWhisperKey: shore.taken
 --- !u!65 &354827942
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -53402,10 +53402,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1336492291}
     - target: {fileID: 5277865059545101584, guid: 336cdfcde8cf1aa438311f4e96cd27fb, type: 3}
-      propertyPath: notes
-      value: 
-      objectReference: {fileID: 11400000, guid: a8d1a55caddeb244e87cbd3c3d3fa9cf, type: 2}
-    - target: {fileID: 5277865059545101584, guid: 336cdfcde8cf1aa438311f4e96cd27fb, type: 3}
       propertyPath: spawn
       value: 
       objectReference: {fileID: 385965085}
@@ -53413,10 +53409,6 @@ PrefabInstance:
       propertyPath: ending
       value: 
       objectReference: {fileID: 915850916}
-    - target: {fileID: 5277865059545101584, guid: 336cdfcde8cf1aa438311f4e96cd27fb, type: 3}
-      propertyPath: letter
-      value: 
-      objectReference: {fileID: 11400000, guid: 086860d8b3d2b884dacb9f33092a9d3a, type: 2}
     - target: {fileID: 5277865059545101584, guid: 336cdfcde8cf1aa438311f4e96cd27fb, type: 3}
       propertyPath: player
       value: 
