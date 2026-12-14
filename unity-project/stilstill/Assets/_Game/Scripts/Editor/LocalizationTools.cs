@@ -123,6 +123,7 @@ namespace MistAndEcho.Editor
 
                 LocalizedStringTableSO stringTable = LoadOrCreateAsset<LocalizedStringTableSO>(StringTablePath);
                 PopulateStringTable(stringTable);
+                PopulateEvidence(stringTable);
                 EditorUtility.SetDirty(stringTable);
 
                 LocalizedTextureTableSO textureTable = LoadOrCreateAsset<LocalizedTextureTableSO>(TextureTablePath);
@@ -148,6 +149,37 @@ namespace MistAndEcho.Editor
                 Debug.LogError($"[LocalizationTools] Build failed:\n{ex}");
                 if (exitOnComplete)
                     EditorApplication.Exit(1);
+            }
+        }
+
+        public static void PopulateEvidence(LocalizedStringTableSO table)
+        {
+            AddBi(table, "evidence.heading", "Улики", "Evidence");
+            AddBi(table, "evidence.empty", "Карман пуст", "Empty pocket");
+            AddBi(table, "evidence.take", "Взять", "Take");
+            AddBi(table, "evidence.close", "[ I / Tab / Esc ]   Закрыть", "[ I / Tab / Esc ]   Close");
+            AddBi(table, "evidence.joined", "Фрагменты сложились воедино", "The pieces fit together");
+            AddBi(table, "evidence.ColdLighter.title", "Холодная металлическая зажигалка", "Cold metal lighter");
+            AddBi(table, "evidence.ColdLighter.body", "Мокрый металл холодит ладонь. На крышке осталась тёмная полоска копоти.", "The wet metal chills my palm. A streak of soot marks the lid.");
+            AddBi(table, "evidence.Photo_Ashwick_A.title", "Фотография · левая часть", "Photograph · left half");
+            AddBi(table, "evidence.Photo_Ashwick_A.body", "Столбы уходят к воде. На обороте видна цифра 4.", "Poles lead down to the water. A 4 is visible on the back.");
+            AddBi(table, "evidence.Photo_Ashwick_B.title", "Фотография · правая часть", "Photograph · right half");
+            AddBi(table, "evidence.Photo_Ashwick_B.body", "В тумане проступает крыша. На обороте две цифры — 17.", "A roof emerges from the fog. Two digits on the back — 17.");
+            AddBi(table, "evidence.Photo_Ashwick_Full.title", "Фотография Ashwick", "Ashwick photograph");
+            AddBi(table, "evidence.Photo_Ashwick_Full.body", "На обороте снимка стоит дата 4 / 17. Слева направо, без черты.", "The date on the back reads 4 / 17. Left to right, without the slash.");
+            AddBi(table, "evidence.Key_ShoreGate.title", "Ключ от ворот", "Gate key");
+            AddBi(table, "evidence.Key_ShoreGate.body", "Соль въелась в бородку. Подойдёт к старым воротам у берега.", "Salt has eaten into the bit. It fits the old shore gate.");
+            AddBi(table, "evidence.Key_Attic.title", "Ключ от чердака", "Attic key");
+            AddBi(table, "evidence.Key_Attic.body", "Отпирает дверь на чердак.", "Unlocks the attic door.");
+            AddBi(table, "evidence.Key_TowerPath.title", "Ключ от калитки", "Tower path key");
+            AddBi(table, "evidence.Key_TowerPath.body", "Открывает путь к маяку.", "Opens the path to the lighthouse.");
+            AddBi(table, "evidence.BurnedLetter_Combined.title", "Письмо от родителей", "Letter from home");
+            foreach (string language in new[] { "ru", "en" })
+            {
+                if (table.TryGet("note.burned_letter_1.body", language, out string first) &&
+                    table.TryGet("note.burned_letter_2.body", language, out string second))
+                    table.SetEntry("evidence.BurnedLetter_Combined.body", language,
+                        first.TrimEnd('»', '"', '.') + " " + second.TrimStart('«', '"', '.'));
             }
         }
 
