@@ -3,7 +3,22 @@ guid: cddcb02302cd6e44fbc575f015095448
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HeroSecondary
+    second: {fileID: 2100000, guid: 33ef1d0975b5c3f44820791469214c3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_ShadowCool
+    second: {fileID: 2100000, guid: 1f0a68743ee8f684992c5035d844fa6a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_TimberDark
+    second: {fileID: 2100000, guid: 86388623ff84bbf49a3629f8d81678c3, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

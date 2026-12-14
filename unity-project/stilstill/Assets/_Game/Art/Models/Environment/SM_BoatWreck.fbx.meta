@@ -3,7 +3,17 @@ guid: ebb348c21589ba94d86ae58b102c6272
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_ShadowCool
+    second: {fileID: 2100000, guid: 1f0a68743ee8f684992c5035d844fa6a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_TimberDark
+    second: {fileID: 2100000, guid: 86388623ff84bbf49a3629f8d81678c3, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

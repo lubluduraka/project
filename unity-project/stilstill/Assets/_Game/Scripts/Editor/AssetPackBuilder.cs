@@ -5,6 +5,8 @@ using System.Linq;
 using System.Text;
 using MistAndEcho.Core;
 using UnityEditor;
+using UnityEditor.Animations;
+using MistAndEcho.Localization;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -65,6 +67,24 @@ namespace MistAndEcho.Editor
 
         private static readonly PropPrefabSpec[] PropSpecs =
         {
+            new PropPrefabSpec(ModelsFolder + "/Environment/SM_Scarecrow.fbx",
+                PropsPrefabsFolder + "/PF_Scarecrow.prefab", ColliderKind.Capsule),
+            new PropPrefabSpec(ModelsFolder + "/Environment/SM_LighthouseTower.fbx",
+                PropsPrefabsFolder + "/PF_LighthouseTower.prefab", ColliderKind.MeshConcave),
+            new PropPrefabSpec(ModelsFolder + "/Environment/SM_Pier.fbx",
+                PropsPrefabsFolder + "/PF_Pier.prefab", ColliderKind.MeshConcave),
+            new PropPrefabSpec(ModelsFolder + "/Props/SM_ColdLighter.fbx",
+                PropsPrefabsFolder + "/PF_ColdLighter.prefab", ColliderKind.Box),
+            new PropPrefabSpec(ModelsFolder + "/Props/SM_RustyKey.fbx",
+                PropsPrefabsFolder + "/PF_RustyKey.prefab", ColliderKind.Box),
+            new PropPrefabSpec(ModelsFolder + "/Props/SM_RustyKey_Attic.fbx",
+                PropsPrefabsFolder + "/PF_RustyKey_Attic.prefab", ColliderKind.Box),
+            new PropPrefabSpec(ModelsFolder + "/Props/SM_Fisherman.fbx",
+                PropsPrefabsFolder + "/PF_Fisherman.prefab", ColliderKind.Capsule),
+            new PropPrefabSpec(ModelsFolder + "/Props/SM_Neighbour.fbx",
+                PropsPrefabsFolder + "/PF_Neighbour.prefab", ColliderKind.Capsule),
+            new PropPrefabSpec(ModelsFolder + "/Props/SM_Keeper.fbx",
+                PropsPrefabsFolder + "/PF_Keeper.prefab", ColliderKind.Capsule),
             new PropPrefabSpec(
                 ModelsFolder + "/Props/SM_KeroseneLantern.fbx",
                 PropsPrefabsFolder + "/PF_KeroseneLantern.prefab",
@@ -209,10 +229,19 @@ namespace MistAndEcho.Editor
                 var importer = AssetImporter.GetAtPath(path) as ModelImporter;
                 if (importer != null)
                 {
-                    foreach (var kvp in importer.GetExternalObjectMap())
+                    // Remapped materials disappear from the embedded sub-assets on the next import.
+                    // Keep existing bindings, including the localized paper and charred edges.
+                    if (path == ModelsFolder + "/Characters/SK_Rye_Base.fbx")
                     {
-                        if (kvp.Key.type == typeof(Material))
-                            importer.RemoveRemap(kvp.Key);
+                        var clips = importer.defaultClipAnimations;
+                        foreach (var clip in clips)
+                        {
+                            string action = clip.name.Split('|').Last();
+                            clip.loopTime = action == "Idle" || action == "Walk" || action == "Run";
+                            clip.lockRootRotation = clip.lockRootHeightY = clip.lockRootPositionXZ = true;
+                            clip.keepOriginalOrientation = clip.keepOriginalPositionXZ = clip.keepOriginalPositionY = true;
+                        }
+                        importer.clipAnimations = clips;
                     }
 
                     // Bind explicit external remaps for every embedded material sub-asset so the Model Inspector reflects Art Bible materials.
@@ -234,15 +263,6 @@ namespace MistAndEcho.Editor
                     AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
                 }
             }
-
-            // Remove any leftover auto-extracted "Materials" folders under Art/Models/
-            string[] subDirs = Directory.GetDirectories(Path.GetFullPath(ModelsFolder), "Materials", SearchOption.AllDirectories);
-            foreach (string dir in subDirs)
-            {
-                string assetRel = MakeProjectRelativePath(dir);
-                if (!string.IsNullOrEmpty(assetRel) && AssetDatabase.IsValidFolder(assetRel))
-                    AssetDatabase.DeleteAsset(assetRel);
-            }
         }
 
         private static void BuildPropPrefabs()
@@ -263,8 +283,7 @@ namespace MistAndEcho.Editor
                     modelInstance.name = "Model";
                     modelInstance.transform.SetParent(root.transform, false);
                     modelInstance.transform.localPosition = Vector3.zero;
-                    modelInstance.transform.localRotation = Quaternion.identity;
-                    modelInstance.transform.localScale = Vector3.one;
+                    // Retain the FBX axis and unit conversion on the child transform.
 
                     EnforcePaletteMaterialsOnHierarchy(modelInstance, spec.ModelPath);
                     AddConfiguredCollider(root, modelInstance, spec.Collider);
@@ -281,6 +300,25 @@ namespace MistAndEcho.Editor
                         pointLight.range = 9.0f;
                         pointLight.shadows = LightShadows.None;
                         lightGo.AddComponent<UniversalAdditionalLightData>();
+                    }
+
+                    if (rootName == "PF_Scarecrow")
+                    {
+                        var perch = new GameObject("CrowPerch").transform;
+                        perch.SetParent(root.transform, false);
+                        perch.localPosition = new Vector3(.82f, 1.96f, 0);
+                        root.GetComponent<CapsuleCollider>().radius = .23f;
+                    }
+                    if (rootName == "PF_LanternPost")
+                    {
+                        var lamp = new GameObject("Wick").AddComponent<Light>();
+                        lamp.transform.SetParent(root.transform, false);
+                        lamp.transform.localPosition = new Vector3(0, 1.94f, .43f);
+                        lamp.type = LightType.Point;
+                        lamp.color = Palette.AccentWarm;
+                        lamp.range = 7f;
+                        lamp.intensity = 5f;
+                        lamp.gameObject.AddComponent<UniversalAdditionalLightData>();
                     }
 
                     GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, spec.PrefabPath);
@@ -311,8 +349,6 @@ namespace MistAndEcho.Editor
                 modelInstance.name = "Rye_Rig";
                 modelInstance.transform.SetParent(root.transform, false);
                 modelInstance.transform.localPosition = Vector3.zero;
-                modelInstance.transform.localRotation = Quaternion.identity;
-                modelInstance.transform.localScale = Vector3.one;
 
                 EnforcePaletteMaterialsOnHierarchy(modelInstance, ryeModelPath);
 
@@ -320,12 +356,86 @@ namespace MistAndEcho.Editor
                 foreach (Collider c in root.GetComponentsInChildren<Collider>(true))
                     UnityEngine.Object.DestroyImmediate(c);
 
+                var animator = modelInstance.GetComponent<Animator>();
+                if (!animator || !animator.isHuman || !animator.avatar.isValid)
+                    throw new InvalidOperationException("Rye needs a valid Humanoid avatar.");
+                animator.applyRootMotion = false;
+                animator.runtimeAnimatorController = EnsureRyeController(ryeModelPath);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(animator);
                 PrefabUtility.SaveAsPrefabAsset(root, ryePrefabPath);
             }
             finally
             {
                 UnityEngine.Object.DestroyImmediate(root);
             }
+        }
+
+        private static AnimatorController EnsureRyeController(string path)
+        {
+            const string asset = "Assets/_Game/Art/Animations/AC_Rye.controller";
+            var existing = AssetDatabase.LoadAssetAtPath<AnimatorController>(asset);
+            if (existing) return existing; // Preserve animator edits across prop rebuilds.
+            var clips = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
+                .Where(c => !c.name.StartsWith("__")).ToDictionary(c => c.name.Split('|').Last());
+
+            var ac = AnimatorController.CreateAnimatorControllerAtPath(asset);
+            ac.AddParameter("Speed", AnimatorControllerParameterType.Float);
+            ac.AddParameter("IsGrounded", AnimatorControllerParameterType.Bool);
+            ac.AddParameter("Jump", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("Interact", AnimatorControllerParameterType.Trigger);
+            var sm = ac.layers[0].stateMachine;
+            var move = sm.AddState("Locomotion", new Vector3(280, 100));
+            var jump = sm.AddState("Jump", new Vector3(530, 100));
+            var interact = sm.AddState("Interact", new Vector3(280, 240));
+            sm.defaultState = move;
+            var blend = new BlendTree
+            {
+                name = "Stride", blendType = BlendTreeType.Simple1D,
+                blendParameter = "Speed", useAutomaticThresholds = false
+            };
+            AssetDatabase.AddObjectToAsset(blend, ac);
+            blend.AddChild(clips["Idle"], 0);
+            blend.AddChild(clips["Walk"], 2.25f);
+            blend.AddChild(clips["Run"], 6.2f);
+            move.motion = blend;
+            jump.motion = clips["Jump"];
+            interact.motion = clips["Interact"];
+
+            void Link(AnimatorState from, AnimatorState to, string parameter, float exit = 0)
+            {
+                var tr = from.AddTransition(to);
+                tr.hasFixedDuration = true;
+                tr.duration = .14f;
+                tr.hasExitTime = exit > 0;
+                tr.exitTime = exit;
+                if (parameter != null) tr.AddCondition(AnimatorConditionMode.If, 0, parameter);
+            }
+            Link(move, jump, "Jump");
+            Link(interact, jump, "Jump");
+            Link(jump, move, "IsGrounded", .52f);
+            Link(move, interact, "Interact");
+            Link(interact, move, null, .84f);
+            EditorUtility.SetDirty(ac);
+            return ac;
+        }
+
+        [MenuItem("Tools/Mist & Echo/TASK-06/Connect Rye to Player")]
+        public static void ConnectRye()
+        {
+            const string path = PlayerPrefabsFolder + "/Player.prefab";
+            var visual = AssetDatabase.LoadAssetAtPath<GameObject>(PlayerPrefabsFolder + "/PF_Rye_Visual.prefab");
+            using var edit = new PrefabUtility.EditPrefabContentsScope(path);
+            var player = edit.prefabContentsRoot;
+            var instance = player.transform.Find("PF_Rye_Visual");
+            if (!instance)
+                instance = ((GameObject)PrefabUtility.InstantiatePrefab(visual, player.transform)).transform;
+            var placeholder = player.transform.Find("VisualRoot");
+            if (placeholder) placeholder.gameObject.SetActive(false);
+            var bridge = player.GetComponent<MistAndEcho.PlayerVisuals.PlayerAnimationBridge>();
+            if (!bridge) bridge = player.AddComponent<MistAndEcho.PlayerVisuals.PlayerAnimationBridge>();
+            var data = new SerializedObject(bridge);
+            data.FindProperty("animator").objectReferenceValue = instance.GetComponentInChildren<Animator>();
+            data.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void EnforcePaletteMaterialsOnHierarchy(GameObject hierarchyRoot, string modelPath)
@@ -449,7 +559,26 @@ namespace MistAndEcho.Editor
             if (!Directory.Exists(modelsFullDir))
             {
                 errors.Add($"Models directory missing: '{ModelsFolder}'.");
-                return summary.ToString();
+                // The letter prefabs have hand-authored UVs and localization. Never regenerate them.
+            for (int part = 1; part <= 2; part++)
+            {
+                string path = $"{PropsPrefabsFolder}/PF_BurnedLetter_Part{part}.prefab";
+                var letter = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                var binding = letter ? letter.GetComponentInChildren<LocalizedRendererTexture>(true) : null;
+                if (!binding)
+                {
+                    errors.Add($"Missing localized letter: {path}");
+                    continue;
+                }
+                var data = new SerializedObject(binding);
+                var renderer = data.FindProperty("targetRenderer").objectReferenceValue as Renderer;
+                if (!renderer || string.IsNullOrEmpty(data.FindProperty("textureKey").stringValue)
+                    || !renderer.sharedMaterials.Any(m => AssetDatabase.GetAssetPath(m) == PaletteModelImporter.MatBurnedLetterPaper))
+                    errors.Add($"Invalid paper material or texture binding: {path}");
+                ValidateRenderers(letter, path, errors);
+            }
+
+            return summary.ToString();
             }
 
             long totalBytes = 0;
@@ -576,6 +705,10 @@ namespace MistAndEcho.Editor
                     {
                         errors.Add($"Asset '{assetPath}' material '{mat.name}' has a broken/error shader.");
                     }
+                    if (mat.shader && mat.shader.name != UrpLitShaderName)
+                        errors.Add($"Non-Lit material {mat.name} on {assetPath}");
+                    if (mat.HasProperty("_Smoothness") && (mat.GetFloat("_Smoothness") < .0499f || mat.GetFloat("_Smoothness") > .2001f))
+                        errors.Add($"Smoothness outside palette: {mat.name} on {assetPath}");
                     if (!matPath.StartsWith(PaletteModelImporter.MaterialsRoot, StringComparison.OrdinalIgnoreCase))
                     {
                         errors.Add($"Asset '{assetPath}' renderer '{r.name}' uses non-palette material '{mat.name}' at '{matPath}'.");
@@ -681,13 +814,5 @@ namespace MistAndEcho.Editor
             }
         }
 
-        private static string MakeProjectRelativePath(string fullPath)
-        {
-            string projectRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "..")).Replace('\\', '/');
-            string normalized = Path.GetFullPath(fullPath).Replace('\\', '/');
-            if (!normalized.StartsWith(projectRoot, StringComparison.OrdinalIgnoreCase))
-                return string.Empty;
-            return normalized.Substring(projectRoot.Length).TrimStart('/');
-        }
     }
 }

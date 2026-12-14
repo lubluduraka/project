@@ -3,7 +3,12 @@ guid: a7930d40519a9c74a8883516edcbb2dd
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_FoliageDry
+    second: {fileID: 2100000, guid: fcf3029f5ece6ac4cbfb1eb787edc3ce, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

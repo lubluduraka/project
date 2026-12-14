@@ -71,26 +71,43 @@ status: active
 | Отдельные low-poly пропы (лодка, вороны, фонари, заборы, камни) | [Poly Pizza](https://poly.pizza/) | CC0 (включить фильтр `CC0`) | Скачивать поштучно в `.fbx` / `.glb`, прогонять через `PaletteModelImporter` |
 | Фотореалистичные рефы / пропы / текстуры (опционально) | [Poly Haven Models](https://polyhaven.com/models) / [Textures](https://polyhaven.com/textures) | CC0 (Public Domain) | **Обязательно:** качать максимум **1K** и децимировать геометрию в Blender до low-poly силуэта перед экспортом в Unity (никаких 4K-текстур в Git!) |
 
-### Модели и ожидаемые префабы
+### Модели и префабы TASK-06
 
-Сверка 14.12.2026 по `Assets/_Game/Art/Models/` — 16 FBX. Ниже перечислены 14 моделей базового набора и имена префабов, которые должен создать `AssetPackBuilder`. В `Prefabs/Props/` при сверке были только `PF_BurnedLetter_Part1` и `PF_BurnedLetter_Part2` для двух дополнительных моделей `Props/SM_BurnedLetter_Part1.fbx` и `Props/SM_BurnedLetter_Part2.fbx`. При повторном импорте проверить смену RU/EN на обеих половинах.
+14.12.2026 команда выбрала вариант Б и согласовала подключение к `Player.prefab` с сохранением управления и инвентаря. В качестве визуального ориентира использован ролик команды `video_2026-12-14_02-02-48 (1).mp4`. На 8–10 с читается силуэт со спины на фоне тумана. На 12–16 с видны поля шляпы, рваный подол пугала и ворон на перекладине.
 
-| Файл в `Assets/_Game/Art/Models/` | Префаб в `Assets/_Game/Prefabs/` | Треугольники | Размер | Материалы палитры | Зона / Назначение |
+**Происхождение.** За основу взяты 16 FBX репозитория. Скелет Rye сохранён, геометрия и пять движений переработаны в [Blender](https://www.blender.org/). В нём же созданы девять моделей — пугало, зажигалка, два ключа, маяк, причал и три NPC. Все они используют общие материалы проекта. Внешние модели, клипы и текстуры не скачивались. Ссылки в таблице кандидатов остаются вариантами на будущее.
+
+**Подключение.** В `Player.prefab` активен `PF_Rye_Visual`, прежний `VisualRoot` отключён. `Art/Animations/AC_Rye.controller` смешивает Idle, Walk и Run по скорости. Jump и Interact запускаются по событиям, переходы длятся 0,14 с. Перемещением управляет ThirdPersonMover. `PlayerAnimationBridge` передаёт состояние в Animator. При повторной сборке пака редактор сохраняет контроллер, обе половины письма и их ссылки на локализованную текстуру. Команда `Connect Rye to Player` нужна только для отдельного согласованного подключения.
+
+**Состав.** В каталоге 25 FBX, около 1,63 МиБ без метаданных. Указаны размеры файлов в КиБ и число треугольников после импорта в Unity. Модели окружения и NPC поставляются отдельными префабами. Расстановка остаётся за авторами сцен.
+
+| Файл в `Assets/_Game/Art/Models/` | Префаб в `Assets/_Game/Prefabs/` | Треугольники | КиБ | Материалы палитры | Назначение |
 |---|---|---:|---:|---|---|
-| `Props/SM_KeroseneLantern.fbx` | `Props/PF_KeroseneLantern.prefab` | 1 184 | 38.1 KB | `M_TimberDark`, `M_ShadowCool`, `M_GlassMist`, `M_AccentWarm_Emissive` | Все зоны — ключевая лампа и ориентир (+ PointLight `AccentWarm`) |
-| `Props/SM_LanternPost.fbx` | `Props/PF_LanternPost.prefab` | 152 | 18.9 KB | `M_TimberDark`, `M_ShadowCool`, `M_GroundMuted` | Зоны 1–3 — дорожные столбики под фонари |
-| `Props/SM_CipherBox.fbx` | `Props/PF_CipherBox.prefab` | 312 | 29.5 KB | `M_TimberDark`, `M_ShadowCool`, `M_HeroSecondary` | Зоны 2–3 — шкатулка с отдельной крышкой и 3 вращаемыми дисками (`TASK-08`) |
-| `Environment/SM_BoatWreck.fbx` | `Props/PF_BoatWreck.prefab` | 488 | 24.5 KB | `M_TimberDark`, `M_ShadowCool` | Зона 1 — обломки лодки на каменистом берегу |
-| `Environment/SM_BurnedHouseRuin.fbx` | `Props/PF_BurnedHouseRuin.prefab` | 456 | 21.4 KB | `M_TimberDark`, `M_GroundMuted`, `M_ShadowCool` | Зона 2 — сгоревший дом с проломом крыши, стропилами и трубой |
-| `Environment/SM_UtilityPole.fbx` | `Props/PF_UtilityPole.prefab` | 452 | 22.0 KB | `M_TimberDark`, `M_ShadowCool`, `M_HeroSecondary` | Зоны 1–3 — силуэтные столбы с изоляторами под `LineRenderer`-провода |
-| `Environment/SM_FenceSection.fbx` | `Props/PF_FenceSection.prefab` | 132 | 18.1 KB | `M_TimberDark`, `M_ShadowCool` | Зоны 1–2 — модульный деревянный забор (3 м) |
-| `Environment/SM_WoodPlanks.fbx` | `Props/PF_WoodPlanks.prefab` | 60 | 16.7 KB | `M_TimberDark`, `M_ShadowCool` | Зоны 1–2 — обломки досок и дрова |
-| `Environment/SM_Rock_A.fbx` | `Props/PF_Rock_A.prefab` | 160 | 20.1 KB | `M_GroundMuted`, `M_ShadowCool` | Зоны 1–3 — крупный прибрежный валун |
-| `Environment/SM_Rock_B.fbx` | `Props/PF_Rock_B.prefab` | 240 | 22.5 KB | `M_GroundMuted`, `M_FoliageDry` | Зоны 1–3 — группа прибрежных камней со мхом |
-| `Environment/SM_GrassTuft_A.fbx` | `Props/PF_GrassTuft_A.prefab` | 77 | 16.8 KB | `M_FoliageDry` | Зоны 1–2 — пучок сухой травы (без коллайдера) |
-| `Environment/SM_GrassTuft_B.fbx` | `Props/PF_GrassTuft_B.prefab` | 63 | 17.4 KB | `M_FoliageDry`, `M_GroundMuted` | Зоны 1–2 — высокий наклонённый ветром тростник/трава |
-| `Wildlife/SM_Crow.fbx` | `Props/PF_Crow.prefab` | 296 | 20.6 KB | `M_HeroPrimary`, `M_ShadowCool` | Зоны 1–3 — ворон для пугала, столбов и крыш |
-| `Characters/SK_Rye_Base.fbx` | `Player/PF_Rye_Visual.prefab` | 874 | 619.5 KB | `M_HeroPrimary`, `M_HeroSecondary`, `M_ShadowCool`, `M_TimberDark` | Герой **Rye** (Humanoid-риг, 21 кость, 5 встроенных клипов `Idle`/`Walk`/`Run`/`Jump`/`Interact`; готов к подмене анимациями с Mixamo) |
+| `Characters/SK_Rye_Base.fbx` | `Player/PF_Rye_Visual.prefab` | 3730 | 720.9 | `M_GroundMuted`, `M_HeroPrimary`, `M_HeroSecondary`, `M_ShadowCool`, `M_TimberDark` | Rye · Humanoid, 21 кость, тёмное пальто, воротник и высокие сапоги |
+| `Environment/SM_BoatWreck.fbx` | `Props/PF_BoatWreck.prefab` | 464 | 24.5 | `M_ShadowCool`, `M_TimberDark` | Зона 1 — обломки лодки на каменистом берегу |
+| `Environment/SM_BurnedHouseRuin.fbx` | `Props/PF_BurnedHouseRuin.prefab` | 452 | 21.4 | `M_GroundMuted`, `M_ShadowCool`, `M_TimberDark` | Зона 2 — сгоревший дом с проломом крыши, стропилами и трубой |
+| `Environment/SM_FenceSection.fbx` | `Props/PF_FenceSection.prefab` | 132 | 18.1 | `M_ShadowCool`, `M_TimberDark` | Зоны 1–2 — модульный деревянный забор (3 м) |
+| `Environment/SM_GrassTuft_A.fbx` | `Props/PF_GrassTuft_A.prefab` | 77 | 16.8 | `M_FoliageDry` | Зоны 1–2 — пучок сухой травы (без коллайдера) |
+| `Environment/SM_GrassTuft_B.fbx` | `Props/PF_GrassTuft_B.prefab` | 63 | 17.4 | `M_FoliageDry`, `M_GroundMuted` | Зоны 1–2 — высокий наклонённый ветром тростник/трава |
+| `Environment/SM_LighthouseTower.fbx` | `Props/PF_LighthouseTower.prefab` | 1608 | 60.9 | `M_AccentWarm_Emissive`, `M_GlassMist`, `M_GroundMuted`, `M_ShadowCool`, `M_TimberDark` | Зона 3 · башня с ограждением, фонарём и шпилем |
+| `Environment/SM_Pier.fbx` | `Props/PF_Pier.prefab` | 1328 | 50.9 | `M_GroundMuted`, `M_ShadowCool`, `M_TimberDark` | Зона 3 · секция причала со сваями |
+| `Environment/SM_Rock_A.fbx` | `Props/PF_Rock_A.prefab` | 160 | 20.1 | `M_GroundMuted`, `M_ShadowCool` | Зоны 1–3 — крупный прибрежный валун |
+| `Environment/SM_Rock_B.fbx` | `Props/PF_Rock_B.prefab` | 240 | 22.5 | `M_FoliageDry`, `M_GroundMuted` | Зоны 1–3 — группа прибрежных камней со мхом |
+| `Environment/SM_Scarecrow.fbx` | `Props/PF_Scarecrow.prefab` | 1138 | 58.4 | `M_HeroPrimary`, `M_HeroSecondary`, `M_ShadowCool`, `M_TimberDark` | Зона 1 · точка CrowPerch для PF_Crow на перекладине |
+| `Environment/SM_UtilityPole.fbx` | `Props/PF_UtilityPole.prefab` | 452 | 22.0 | `M_HeroSecondary`, `M_ShadowCool`, `M_TimberDark` | Зоны 1–3 — силуэтные столбы с изоляторами под `LineRenderer`-провода |
+| `Environment/SM_WoodPlanks.fbx` | `Props/PF_WoodPlanks.prefab` | 60 | 16.7 | `M_ShadowCool`, `M_TimberDark` | Зоны 1–2 — обломки досок и дрова |
+| `Props/SM_BurnedLetter_Part1.fbx` | `Props/PF_BurnedLetter_Part1.prefab` | 4532 | 116.5 | `M_BurnedLetter_Paper`, `M_ShadowCool` | Первая половина письма, локализованная бумага |
+| `Props/SM_BurnedLetter_Part2.fbx` | `Props/PF_BurnedLetter_Part2.prefab` | 5180 | 129.7 | `M_BurnedLetter_Paper`, `M_ShadowCool` | Вторая половина письма, локализованная бумага |
+| `Props/SM_CipherBox.fbx` | `Props/PF_CipherBox.prefab` | 312 | 29.5 | `M_HeroSecondary`, `M_ShadowCool`, `M_TimberDark` | Зоны 2–3 — шкатулка с отдельной крышкой и 3 вращаемыми дисками (`TASK-08`) |
+| `Props/SM_ColdLighter.fbx` | `Props/PF_ColdLighter.prefab` | 652 | 36.8 | `M_AccentWarm_Emissive`, `M_FoliageDry`, `M_GroundMuted`, `M_ShadowCool`, `M_TimberDark` | Зажигалка с шарниром `HingedLid`, колесом и фитилём |
+| `Props/SM_Fisherman.fbx` | `Props/PF_Fisherman.prefab` | 1024 | 50.5 | `M_GroundMuted`, `M_HeroSecondary`, `M_ShadowCool`, `M_TimberDark` | Зона 1 · рыбак с посохом и широкополой шляпой |
+| `Props/SM_Keeper.fbx` | `Props/PF_Keeper.prefab` | 1088 | 52.9 | `M_AccentWarm_Emissive`, `M_GroundMuted`, `M_HeroPrimary`, `M_HeroSecondary`, `M_ShadowCool`, `M_TimberDark` | Зона 3 · смотритель с ручным фонарём |
+| `Props/SM_KeroseneLantern.fbx` | `Props/PF_KeroseneLantern.prefab` | 1184 | 38.1 | `M_AccentWarm_Emissive`, `M_GlassMist`, `M_ShadowCool`, `M_TimberDark` | Все зоны — ключевая лампа и ориентир (+ PointLight `AccentWarm`) |
+| `Props/SM_LanternPost.fbx` | `Props/PF_LanternPost.prefab` | 152 | 18.9 | `M_GroundMuted`, `M_ShadowCool`, `M_TimberDark` | Зоны 1–3 — дорожные столбики под фонари |
+| `Props/SM_Neighbour.fbx` | `Props/PF_Neighbour.prefab` | 1048 | 52.2 | `M_GroundMuted`, `M_HeroPrimary`, `M_HeroSecondary`, `M_ShadowCool`, `M_TimberDark` | Зона 2 · соседка с книгой |
+| `Props/SM_RustyKey.fbx` | `Props/PF_RustyKey.prefab` | 448 | 29.6 | `M_ShadowCool`, `M_TimberDark` | Зона 1 · ключ с круглым ушком |
+| `Props/SM_RustyKey_Attic.fbx` | `Props/PF_RustyKey_Attic.prefab` | 296 | 24.4 | `M_ShadowCool`, `M_TimberDark` | Зона 2 · ключ с ромбовидным ушком |
+| `Wildlife/SM_Crow.fbx` | `Props/PF_Crow.prefab` | 296 | 20.6 | `M_HeroPrimary`, `M_ShadowCool` | Зоны 1–3 — ворон для пугала, столбов и крыш |
 
 ### Правила импорта и проверки в Unity
 

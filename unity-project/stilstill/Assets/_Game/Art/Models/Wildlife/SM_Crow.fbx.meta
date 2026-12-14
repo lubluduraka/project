@@ -3,7 +3,17 @@ guid: 78a3a317f74021d408315634965ddbdd
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_HeroPrimary
+    second: {fileID: 2100000, guid: 5ba9e40bea47cb244a322e6ae8cb2cf6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_ShadowCool
+    second: {fileID: 2100000, guid: 1f0a68743ee8f684992c5035d844fa6a, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

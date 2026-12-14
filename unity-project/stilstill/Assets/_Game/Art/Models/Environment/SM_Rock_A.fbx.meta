@@ -3,7 +3,17 @@ guid: 43fd419fe9f05ab40b61e3bf5423d631
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_GroundMuted
+    second: {fileID: 2100000, guid: 7becbf178c5ff814a8997c201a936caf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_ShadowCool
+    second: {fileID: 2100000, guid: 1f0a68743ee8f684992c5035d844fa6a, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0
