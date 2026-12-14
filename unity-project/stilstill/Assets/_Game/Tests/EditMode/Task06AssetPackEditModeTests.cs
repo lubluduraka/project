@@ -80,7 +80,7 @@ namespace MistAndEcho.Tests.EditMode
         }
 
         [Test]
-        public void RyeKeepsGameplayComponentsAndFiveHumanoidMotions()
+        public void RyeKeepsGameplayComponentsAndHumanoidBaseMotions()
         {
             var player = AssetDatabase.LoadAssetAtPath<GameObject>(Root + "Prefabs/Player/Player.prefab");
             Assert.IsNotNull(player.GetComponent<CharacterController>());
@@ -92,11 +92,16 @@ namespace MistAndEcho.Tests.EditMode
             Assert.AreSame(rig, new SerializedObject(bridge).FindProperty("animator").objectReferenceValue);
             Assert.IsTrue(rig.avatar.isValid && rig.avatar.isHuman);
             Assert.IsFalse(rig.applyRootMotion);
+            var ac = rig.runtimeAnimatorController as UnityEditor.Animations.AnimatorController;
+            Assert.IsNotNull(ac);
+            Assert.IsTrue(ac.layers[0].iKPass, "Base layer IK Pass must be enabled for head Look-At.");
             var clips = rig.runtimeAnimatorController.animationClips.ToDictionary(c => c.name.Split('|').Last());
-            foreach (var name in new[] { "Idle", "Walk", "Run", "Jump", "Interact" })
+            var loopingClips = new HashSet<string> { "Idle", "Walk", "Run", "Inspect", "TurnLeft", "TurnRight" };
+            foreach (var name in new[] { "Idle", "Walk", "Run", "Interact", "PickupLow", "Inspect", "MemoryFlash", "TurnLeft", "TurnRight" })
             {
+                Assert.IsTrue(clips.ContainsKey(name), $"Missing Rye clip '{name}'.");
                 Assert.IsTrue(clips[name].humanMotion, name);
-                Assert.AreEqual(name != "Jump" && name != "Interact", clips[name].isLooping, name);
+                Assert.AreEqual(loopingClips.Contains(name), clips[name].isLooping, name);
             }
         }
 

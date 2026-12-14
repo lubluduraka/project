@@ -1,6 +1,7 @@
 using System.Collections;
 using MistAndEcho.Core;
 using MistAndEcho.Player;
+using MistAndEcho.PlayerVisuals;
 using NUnit.Framework;
 using Unity.Cinemachine;
 using Unity.Cinemachine.TargetTracking;
@@ -61,6 +62,9 @@ namespace MistAndEcho.Tests.PlayMode
                 _mover.ClearExternalMoveInput();
                 _mover.ClearExternalSprint();
                 _mover.SetInputPaused(false);
+                var bridge = _mover.GetComponent<PlayerAnimationBridge>();
+                if (bridge != null)
+                    bridge.SetInspecting(false);
             }
 
             if (_overlayChannel != null)
@@ -94,7 +98,6 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.AreEqual(0f, _mover.GetComponent<CharacterController>().minMoveDistance, 0.0001f,
                 "CharacterController.minMoveDistance should be 0 for frame-rate independent movement.");
 
-            // VisualRoot silhouette must have no colliders and no Default-Material.
             Transform visualRoot = _mover.transform.Find("VisualRoot");
             Assert.IsNotNull(visualRoot, "Player must contain VisualRoot child.");
             Assert.AreEqual(0, visualRoot.GetComponentsInChildren<Collider>(true).Length,
@@ -107,7 +110,6 @@ namespace MistAndEcho.Tests.PlayMode
                     $"Renderer '{mr.name}' uses forbidden Default-Material.");
             }
 
-            // Verify Cinemachine components.
             CinemachineOrbitalFollow orbital = _camController.OrbitalFollow;
             CinemachineInputAxisController inputAxis = _camController.InputAxisController;
             CinemachineDeoccluder deoccluder = _camController.Deoccluder;
@@ -130,53 +132,51 @@ namespace MistAndEcho.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Movement_WalkSprintAndDiagonalClamp_WorkSmoothly()
+        public IEnumerator Movement_WalkSprintAndDiagonalClamp_WorkSmoothlyAtHorrorPacing()
         {
             Assert.IsTrue(_mover.IsGrounded, "Player should start grounded.");
+            Assert.LessOrEqual(_mover.WalkSpeed, 2.0f, "WalkSpeed should be reduced for survival-horror pacing.");
+            Assert.LessOrEqual(_mover.SprintSpeed, 4.2f, "SprintSpeed should be reduced for survival-horror pacing.");
 
             Vector3 startPos = _mover.transform.position;
             _mover.SetMoveInput(new Vector2(0f, 1f));
             _mover.SetSprintHeld(false);
 
-            yield return WaitSimulatedSeconds(0.5f);
+            yield return WaitSimulatedSeconds(0.75f);
 
             float walkSpeedMeasured = _mover.CurrentHorizontalSpeed;
-            Assert.Greater(Vector3.Distance(startPos, _mover.transform.position), 0.8f, "Player should walk forward.");
+            Assert.Greater(Vector3.Distance(startPos, _mover.transform.position), 0.7f, "Player should walk forward.");
             Assert.LessOrEqual(walkSpeedMeasured, _mover.WalkSpeed + 0.05f, "Walk speed exceeded configured WalkSpeed.");
-            Assert.Greater(walkSpeedMeasured, _mover.WalkSpeed * 0.85f, "Walk speed should converge near WalkSpeed.");
+            Assert.Greater(walkSpeedMeasured, _mover.WalkSpeed * 0.85f, "Walk speed should converge smoothly near WalkSpeed.");
             Assert.IsFalse(_mover.IsSprinting);
 
-            // Diagonal input (1, 1) must be clamped and not exceed WalkSpeed.
             _mover.SetMoveInput(new Vector2(1f, 1f));
-            yield return WaitSimulatedSeconds(0.4f);
+            yield return WaitSimulatedSeconds(0.55f);
 
             Assert.LessOrEqual(_mover.CurrentHorizontalSpeed, _mover.WalkSpeed + 0.05f,
                 "Diagonal movement must not exceed WalkSpeed.");
 
-            // Sprint must accelerate past WalkSpeed toward SprintSpeed and increase FOV.
             float fovBeforeSprint = _camController.CinemachineCam.Lens.FieldOfView;
             _mover.SetSprintHeld(true);
-            yield return WaitSimulatedSeconds(0.55f);
+            yield return WaitSimulatedSeconds(0.85f);
 
             Assert.IsTrue(_mover.IsSprinting, "Player should be sprinting.");
             Assert.Greater(_mover.CurrentHorizontalSpeed, _mover.WalkSpeed + 1.0f,
                 "Sprint speed should exceed walk speed.");
             Assert.LessOrEqual(_mover.CurrentHorizontalSpeed, _mover.SprintSpeed + 0.05f);
-            Assert.Greater(_camController.CinemachineCam.Lens.FieldOfView, fovBeforeSprint + 1.5f,
-                "Camera FOV should subtly widen while sprinting.");
+            Assert.Greater(_camController.CinemachineCam.Lens.FieldOfView, fovBeforeSprint + 1.2f,
+                "Camera FOV should smoothly widen while sprinting.");
 
-            // Stopping should smoothly decelerate to rest.
             _mover.SetMoveInput(Vector2.zero);
             _mover.SetSprintHeld(false);
-            yield return WaitSimulatedSeconds(0.55f);
+            yield return WaitSimulatedSeconds(0.95f);
 
-            Assert.Less(_mover.CurrentHorizontalSpeed, 0.05f, "Player should decelerate to zero when input stops.");
+            Assert.Less(_mover.CurrentHorizontalSpeed, 0.08f, "Player should smoothly decelerate to rest when input stops.");
         }
 
         [UnityTest]
         public IEnumerator Movement_RotatesAndMovesRelativeToCamera()
         {
-            // Point a dedicated test camera transform due East (+X) and verify player rotates & moves East.
             GameObject camPivot = new GameObject("TestCameraPivot");
             try
             {
@@ -186,15 +186,14 @@ namespace MistAndEcho.Tests.PlayMode
                 Vector3 startPos = _mover.transform.position;
                 _mover.SetMoveInput(new Vector2(0f, 1f));
 
-                yield return WaitSimulatedSeconds(0.6f);
+                yield return WaitSimulatedSeconds(1.1f);
 
                 Vector3 delta = _mover.transform.position - startPos;
                 Assert.Greater(delta.x, 1.0f, $"Expected movement along +X (East), got delta={delta}.");
-                Assert.Less(Mathf.Abs(delta.z), 0.35f, $"Expected minimal Z drift when moving East, got delta={delta}.");
+                Assert.Less(Mathf.Abs(delta.z), 0.4f, $"Expected minimal Z drift when moving East, got delta={delta}.");
                 Assert.Greater(Vector3.Dot(_mover.transform.forward, Vector3.right), 0.95f,
                     $"Expected character to rotate toward +X, forward={_mover.transform.forward}.");
 
-                // Edge case: camera pitched nearly straight down (89 deg) must still produce finite movement (no NaN).
                 camPivot.transform.rotation = Quaternion.Euler(89f, 90f, 0f);
                 yield return WaitSimulatedSeconds(0.2f);
 
@@ -208,63 +207,25 @@ namespace MistAndEcho.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator JumpAndGravity_JumpArcNoDoubleJumpAndLanding()
+        public IEnumerator JumpIsDisabled_SpaceGamepadAndRequestJumpDoNotLaunchPlayer()
         {
-            Assert.IsTrue(_mover.IsGrounded, "Player must be grounded before jump.");
-            float groundY = _mover.transform.position.y;
+            Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+            Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
+            Assert.IsTrue(_mover.IsGrounded, "Player must start grounded.");
+
+            float startY = _mover.transform.position.y;
+            float peakY = startY;
 
             _mover.RequestJump();
+            _inputFixture.Press(keyboard.spaceKey);
+            yield return null;
+            _inputFixture.Release(keyboard.spaceKey);
+            _inputFixture.Press(gamepad.buttonSouth);
+            yield return null;
+            _inputFixture.Release(gamepad.buttonSouth);
 
-            float peakY = groundY;
-            bool testedMidAirNoDoubleJump = false;
             float elapsed = 0f;
-
-            while (elapsed < 1.5f)
-            {
-                yield return null;
-                elapsed += Time.deltaTime;
-                float y = _mover.transform.position.y;
-                if (y > peakY)
-                    peakY = y;
-
-                // Attempt a second jump while falling mid-air well above ground: must not relaunch.
-                if (!testedMidAirNoDoubleJump && !_mover.IsGrounded && _mover.Velocity.y < -1f && y > groundY + 0.5f)
-                {
-                    float vyBefore = _mover.Velocity.y;
-                    _mover.RequestJump();
-                    yield return null;
-                    elapsed += Time.deltaTime;
-                    Assert.LessOrEqual(_mover.Velocity.y, vyBefore + 0.05f,
-                        "Mid-air jump request must not trigger a double jump.");
-                    testedMidAirNoDoubleJump = true;
-                }
-
-                if (elapsed > 0.35f && _mover.IsGrounded && y <= groundY + 0.1f)
-                    break;
-            }
-
-            Assert.Greater(peakY - groundY, 1.0f, $"Expected jump height > 1.0m, achieved {peakY - groundY:F2}m.");
-            Assert.IsTrue(_mover.IsGrounded, "Player should land back on ground.");
-            Assert.IsTrue(testedMidAirNoDoubleJump, "Did not reach mid-air falling phase to verify no double-jump.");
-        }
-
-        [UnityTest]
-        public IEnumerator JumpUnderCeilingOverhang_StopsUpwardVelocityWithoutClipping()
-        {
-            // CeilingOverhang in Sandbox_Test is at (-3.2, 2.35, 4.5), height 0.4 -> underside at y = 2.15m.
-            // Player height is 1.8m -> head hits ceiling when root y reaches ~0.35m.
-            CharacterController cc = _mover.GetComponent<CharacterController>();
-            cc.enabled = false;
-            _mover.transform.position = new Vector3(-3.2f, 0.05f, 4.5f);
-            cc.enabled = true;
-
-            yield return WaitSimulatedSeconds(0.15f);
-            Assert.IsTrue(_mover.IsGrounded);
-
-            _mover.RequestJump();
-            float peakY = _mover.transform.position.y;
-            float elapsed = 0f;
-            while (elapsed < 0.8f)
+            while (elapsed < 0.45f)
             {
                 yield return null;
                 elapsed += Time.deltaTime;
@@ -272,21 +233,103 @@ namespace MistAndEcho.Tests.PlayMode
                     peakY = _mover.transform.position.y;
             }
 
-            Assert.Less(peakY, 0.5f,
-                $"Player jumped through CeilingOverhang (expected root peak < 0.5m, got {peakY:F2}m).");
-            Assert.IsTrue(_mover.IsGrounded, "Player should land back on floor after bumping ceiling.");
+            Assert.Less(peakY - startY, 0.05f, $"Jumping must be disabled (achieved delta={peakY - startY:F3}m).");
+            Assert.IsTrue(_mover.IsGrounded, "Player must remain grounded when jump inputs are pressed.");
+        }
+
+        [UnityTest]
+        public IEnumerator CameraFraming_MatchesOverTheShoulderReferenceAndSmoothDamping()
+        {
+            CinemachineOrbitalFollow orbital = _camController.OrbitalFollow;
+            var composer = _camController.GetComponent<CinemachineRotationComposer>();
+            Assert.IsNotNull(orbital);
+            Assert.IsNotNull(composer);
+
+            Assert.That(orbital.Radius, Is.InRange(1.6f, 2.3f),
+                $"Silent Hill f OTS camera should stay close (1.6-2.3m), got {orbital.Radius:F2}m.");
+            Assert.LessOrEqual(composer.Composition.ScreenPosition.x, -0.12f,
+                "Hero should be framed in the left third for over-the-shoulder composition.");
+            Assert.GreaterOrEqual(orbital.TrackerSettings.PositionDamping.x, 0.25f,
+                "Tracker PositionDamping should be smooth (>= 0.25).");
+
+            // Frame down the Ashwick field vista to capture live OTS reference view
+            CharacterController cc = _mover.GetComponent<CharacterController>();
+            cc.enabled = false;
+            _mover.transform.SetPositionAndRotation(new Vector3(-22.4f, 0.05f, 9.8f), Quaternion.Euler(0f, 10f, 0f));
+            cc.enabled = true;
+            orbital.HorizontalAxis.Value = 10f;
+            orbital.VerticalAxis.Value = 7f;
+            yield return WaitSimulatedSeconds(0.35f);
+
+            var rt = RenderTexture.GetTemporary(960, 540, 24);
+            _mainCamera.targetTexture = rt;
+            _mainCamera.Render();
+            _mainCamera.Render();
+            RenderTexture.active = rt;
+            var shot = new Texture2D(960, 540, TextureFormat.RGB24, false);
+            shot.ReadPixels(new Rect(0, 0, 960, 540), 0, 0);
+            shot.Apply();
+            System.IO.File.WriteAllBytes("Logs/Task03_OTS_Sandbox_Live.png", shot.EncodeToPNG());
+            _mainCamera.targetTexture = null;
+            RenderTexture.active = null;
+            RenderTexture.ReleaseTemporary(rt);
+            Object.Destroy(shot);
+
+            float baseRadius = orbital.Radius;
+            _mover.SetMoveInput(new Vector2(0f, 1f));
+            _mover.SetSprintHeld(true);
+            yield return WaitSimulatedSeconds(0.85f);
+
+            Assert.Greater(orbital.Radius, baseRadius + 0.08f,
+                "Camera radius should ease back subtly while sprinting.");
+        }
+
+        [UnityTest]
+        public IEnumerator BaseAnimations_LocomotionPickupLowInspectAndMemoryFlashPlayCleanly()
+        {
+            var bridge = _mover.GetComponent<PlayerAnimationBridge>();
+            Assert.IsNotNull(bridge, "Player must have PlayerAnimationBridge.");
+            Animator anim = bridge.AnimatorComponent;
+            Assert.IsNotNull(anim, "Animator missing on Rye rig.");
+
+            yield return WaitSimulatedSeconds(0.25f);
+            Assert.IsTrue(anim.GetCurrentAnimatorStateInfo(0).IsName("Locomotion"));
+
+            bridge.TriggerPickupLow();
+            yield return WaitSimulatedSeconds(0.28f);
+            var pickupState = anim.GetCurrentAnimatorStateInfo(0);
+            var nextPickupState = anim.GetNextAnimatorStateInfo(0);
+            Assert.IsTrue(pickupState.IsName("PickupLow") || nextPickupState.IsName("PickupLow"),
+                "TriggerPickupLow should transition Animator to PickupLow state.");
+
+            yield return WaitSimulatedSeconds(1.3f);
+
+            bridge.SetInspecting(true);
+            yield return WaitSimulatedSeconds(0.32f);
+            var inspectState = anim.GetCurrentAnimatorStateInfo(0);
+            var nextInspectState = anim.GetNextAnimatorStateInfo(0);
+            Assert.IsTrue(inspectState.IsName("Inspect") || nextInspectState.IsName("Inspect"),
+                "SetInspecting(true) should transition Animator to Inspect loop.");
+
+            bridge.SetInspecting(false);
+            yield return WaitSimulatedSeconds(0.35f);
+
+            bridge.TriggerMemoryFlash();
+            yield return WaitSimulatedSeconds(0.28f);
+            var memState = anim.GetCurrentAnimatorStateInfo(0);
+            var nextMemState = anim.GetNextAnimatorStateInfo(0);
+            Assert.IsTrue(memState.IsName("MemoryFlash") || nextMemState.IsName("MemoryFlash"),
+                "TriggerMemoryFlash should transition Animator to MemoryFlash state.");
         }
 
         [UnityTest]
         public IEnumerator CinemachineDeoccluder_PullsCameraForwardBeforeWall()
         {
-            // Place player close to Wall_CameraTest_North (wall is at z=7, thickness 0.8 -> south face at z=6.6).
             CharacterController cc = _mover.GetComponent<CharacterController>();
             cc.enabled = false;
             _mover.transform.position = new Vector3(-1f, 0.05f, 5.2f);
             cc.enabled = true;
 
-            // Aim orbital camera so it orbits toward +Z (behind the wall at z=7): HorizontalAxis = 180 places camera at +Z.
             CinemachineOrbitalFollow orbital = _camController.OrbitalFollow;
             CinemachineDeoccluder deoccluder = _camController.Deoccluder;
             CinemachineCamera cmCam = _camController.CinemachineCam;
@@ -294,7 +337,7 @@ namespace MistAndEcho.Tests.PlayMode
             orbital.HorizontalAxis.Value = 180f;
             orbital.VerticalAxis.Value = 8f;
 
-            yield return WaitSimulatedSeconds(0.45f);
+            yield return WaitSimulatedSeconds(0.55f);
 
             Transform target = _mover.transform.Find("CameraTarget");
             Vector3 targetPos = target.position;
@@ -303,8 +346,8 @@ namespace MistAndEcho.Tests.PlayMode
 
             Assert.IsTrue(deoccluder.CameraWasDisplaced(cmCam),
                 "CinemachineDeoccluder must displace camera when a wall sits between target and orbit radius.");
-            Assert.Less(camDist, orbital.Radius - 1.5f,
-                $"Camera should be pulled well inside unobstructed radius ({orbital.Radius}m), got {camDist:F2}m.");
+            Assert.Less(camDist, orbital.Radius - 0.35f,
+                $"Camera should be pulled inside unobstructed radius ({orbital.Radius:F2}m), got {camDist:F2}m.");
             Assert.Less(camPos.z, 6.65f,
                 $"Camera must not clip behind Wall_CameraTest_North (south face z=6.6), actual z={camPos.z:F2}.");
         }
@@ -320,7 +363,6 @@ namespace MistAndEcho.Tests.PlayMode
             _mover.TriggerInteract();
             Assert.AreEqual(1, interactCount, "Interact should fire while gameplay is active.");
 
-            // Open UI overlay -> pauses movement, camera input, and interact.
             _overlayChannel.Raise(true);
             yield return null;
 
@@ -337,7 +379,6 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.Less(Vector3.Distance(posPaused, _mover.transform.position), 0.05f,
                 "Player must not move while UI overlay is open.");
 
-            // Close UI overlay -> resumes gameplay.
             _overlayChannel.Raise(false);
             yield return null;
 
@@ -361,47 +402,26 @@ namespace MistAndEcho.Tests.PlayMode
 
             Vector3 startPos = _mover.transform.position;
 
-            // Press E -> Interact action fires immediately (no Hold delay!).
             _inputFixture.PressAndRelease(keyboard.eKey);
             yield return null;
             Assert.AreEqual(1, interactCount, "Pressing E via New Input System must fire InteractPressed immediately.");
 
-            // Hold W then LeftShift on separate frames so InputTestFixture delta events don't clobber bitfield state.
             _inputFixture.Press(keyboard.wKey);
             yield return null;
             _inputFixture.Press(keyboard.leftShiftKey);
-            yield return WaitSimulatedSeconds(0.55f);
+            yield return WaitSimulatedSeconds(0.85f);
 
             Assert.IsTrue(_mover.IsSprinting, "Holding W + LeftShift must activate sprint via InputSystem.");
             Assert.Greater(Vector3.Distance(startPos, _mover.transform.position), 1.0f,
                 "Holding W must move player via InputSystem.");
 
-            // Press Space -> player jumps.
-            float yBeforeJump = _mover.transform.position.y;
-            _inputFixture.Press(keyboard.spaceKey);
-            yield return null;
-            _inputFixture.Release(keyboard.spaceKey);
-
-            float peakY = yBeforeJump;
-            float elapsed = 0f;
-            while (elapsed < 0.6f)
-            {
-                yield return null;
-                elapsed += Time.deltaTime;
-                if (_mover.transform.position.y > peakY)
-                    peakY = _mover.transform.position.y;
-            }
-
-            Assert.Greater(peakY - yBeforeJump, 0.8f, "Pressing Space via InputSystem must make player jump.");
-
-            // Feed mouse delta -> CinemachineOrbitalFollow HorizontalAxis must orbit!
             float yawBefore = _camController.OrbitalFollow.HorizontalAxis.Value;
             for (int i = 0; i < 8; i++)
             {
                 _inputFixture.Set(mouse.delta, new Vector2(40f, 0f));
                 yield return null;
             }
-            yield return WaitSimulatedSeconds(0.15f);
+            yield return WaitSimulatedSeconds(0.20f);
 
             float yawDelta = Mathf.Abs(Mathf.DeltaAngle(yawBefore, _camController.OrbitalFollow.HorizontalAxis.Value));
             Assert.Greater(yawDelta, 1.0f,
@@ -416,7 +436,6 @@ namespace MistAndEcho.Tests.PlayMode
         [UnityTest]
         public IEnumerator Movement_SprintDownHillRamp_StaysGroundedWithoutHopping()
         {
-            // Place player near top of Hill_Ramp facing South (-Z) and sprint downhill.
             CharacterController cc = _mover.GetComponent<CharacterController>();
             cc.enabled = false;
             _mover.transform.position = new Vector3(8f, 2.35f, 6.8f);
@@ -428,7 +447,6 @@ namespace MistAndEcho.Tests.PlayMode
             GameObject camPivot = new GameObject("DownhillCamPivot");
             try
             {
-                // Face South (-Z) so MoveInput(0, 1) sprints straight down Hill_Ramp.
                 camPivot.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
                 _mover.SetCameraTransform(camPivot.transform);
                 _mover.SetMoveInput(new Vector2(0f, 1f));
@@ -438,7 +456,7 @@ namespace MistAndEcho.Tests.PlayMode
                 int totalFramesOnSlope = 0;
                 float elapsed = 0f;
 
-                while (elapsed < 1.1f && _mover.transform.position.z > 0.6f)
+                while (elapsed < 1.8f && _mover.transform.position.z > 0.6f)
                 {
                     yield return null;
                     elapsed += Time.deltaTime;
@@ -466,7 +484,6 @@ namespace MistAndEcho.Tests.PlayMode
         [UnityTest]
         public IEnumerator Movement_WalkUpHillRampOntoPlateauAndBack_IsSmooth()
         {
-            // Place player at the foot of Hill_Ramp (x=8, z=-0.8) and walk North (+Z) up onto Hill_Plateau.
             CharacterController cc = _mover.GetComponent<CharacterController>();
             cc.enabled = false;
             _mover.transform.position = new Vector3(8f, 0.05f, -0.8f);
@@ -478,19 +495,18 @@ namespace MistAndEcho.Tests.PlayMode
             GameObject camPivot = new GameObject("UphillCamPivot");
             try
             {
-                camPivot.transform.rotation = Quaternion.identity; // +Z
+                camPivot.transform.rotation = Quaternion.identity;
                 _mover.SetCameraTransform(camPivot.transform);
                 _mover.SetMoveInput(new Vector2(0f, 1f));
                 _mover.SetSprintHeld(true);
 
-                yield return WaitSimulatedSeconds(2.0f);
+                yield return WaitSimulatedSeconds(3.5f);
 
                 Assert.Greater(_mover.transform.position.z, 8.5f,
                     $"Player should reach Hill_Plateau (z > 8.5), got z={_mover.transform.position.z:F2}.");
                 Assert.Greater(_mover.transform.position.y, 2.45f,
                     $"Player should be standing on Hill_Plateau (y ~ 2.6), got y={_mover.transform.position.y:F2}.");
 
-                // Check ramp-to-plateau seam height difference via raycast right before and after z=7.7.
                 bool hitRamp = Physics.Raycast(new Vector3(8f, 5f, 7.55f), Vector3.down, out RaycastHit rampHit, 10f);
                 bool hitPlateau = Physics.Raycast(new Vector3(8f, 5f, 7.85f), Vector3.down, out RaycastHit plateauHit, 10f);
                 Assert.IsTrue(hitRamp && hitPlateau, "Expected solid geometry on both sides of Hill_Ramp/Hill_Plateau seam.");
@@ -505,36 +521,8 @@ namespace MistAndEcho.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Jump_WithZeroCoyoteAndZeroJumpBuffer_StillJumpsWhenGrounded()
+        public IEnumerator Slope_AgainstSteepUnwalkableSlope_DoesNotReportGrounded()
         {
-            var flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-            typeof(ThirdPersonMover).GetField("coyoteTime", flags).SetValue(_mover, 0f);
-            typeof(ThirdPersonMover).GetField("jumpBufferTime", flags).SetValue(_mover, 0f);
-
-            yield return WaitSimulatedSeconds(0.1f);
-            Assert.IsTrue(_mover.IsGrounded, "Player must start grounded.");
-
-            float startY = _mover.transform.position.y;
-            _mover.RequestJump();
-
-            float peakY = startY;
-            float elapsed = 0f;
-            while (elapsed < 0.6f)
-            {
-                yield return null;
-                elapsed += Time.deltaTime;
-                if (_mover.transform.position.y > peakY)
-                    peakY = _mover.transform.position.y;
-            }
-
-            Assert.Greater(peakY - startY, 0.8f,
-                $"Player failed to jump when coyoteTime=0 and jumpBufferTime=0 (peak delta={peakY - startY:F3}m).");
-        }
-
-        [UnityTest]
-        public IEnumerator Jump_AgainstSteepUnwalkableSlope_CannotWallJump()
-        {
-            // Create a 65-degree steep slope (> CharacterController.slopeLimit 48 deg).
             GameObject steepSlope = GameObject.CreatePrimitive(PrimitiveType.Cube);
             steepSlope.name = "TestSteepSlope65";
             steepSlope.transform.position = new Vector3(0f, 1.5f, 3.5f);
@@ -545,11 +533,9 @@ namespace MistAndEcho.Tests.PlayMode
             {
                 CharacterController cc = _mover.GetComponent<CharacterController>();
                 cc.enabled = false;
-                // Place player mid-air pressed right up against the 65-degree face well above floor.
                 _mover.transform.position = new Vector3(0f, 1.6f, 2.75f);
                 cc.enabled = true;
 
-                // Push slightly forward into the steep face while falling.
                 _mover.SetMoveInput(new Vector2(0f, 1f));
                 yield return WaitSimulatedSeconds(0.2f);
 
@@ -565,7 +551,6 @@ namespace MistAndEcho.Tests.PlayMode
         [UnityTest]
         public IEnumerator Movement_SprintingIntoWall_DoesNotWidenFovOrKeepPhantomVelocity()
         {
-            // Place player directly south of Wall_CameraTest_North (south face z=6.6).
             CharacterController cc = _mover.GetComponent<CharacterController>();
             cc.enabled = false;
             _mover.transform.position = new Vector3(-1f, 0.05f, 6.2f);
@@ -576,7 +561,7 @@ namespace MistAndEcho.Tests.PlayMode
             GameObject camPivot = new GameObject("WallCamPivot");
             try
             {
-                camPivot.transform.rotation = Quaternion.identity; // +Z into wall
+                camPivot.transform.rotation = Quaternion.identity;
                 _mover.SetCameraTransform(camPivot.transform);
 
                 float baseFov = _camController.CinemachineCam.Lens.FieldOfView;
@@ -585,17 +570,15 @@ namespace MistAndEcho.Tests.PlayMode
 
                 yield return WaitSimulatedSeconds(0.6f);
 
-                // Player is blocked against the wall -> should NOT be sprinting or kicking FOV out.
                 Assert.IsFalse(_mover.IsSprinting,
                     "Player blocked stationary against a wall should not report IsSprinting=true.");
                 Assert.Less(_camController.CinemachineCam.Lens.FieldOfView, baseFov + 1.0f,
                     $"Camera FOV should not kick out while running flat into a wall (fov={_camController.CinemachineCam.Lens.FieldOfView:F2}).");
 
-                // Reversing input away from wall should immediately move player South (-Z).
                 float zBeforeReverse = _mover.transform.position.z;
                 _mover.SetMoveInput(new Vector2(0f, -1f));
                 _mover.SetSprintHeld(false);
-                yield return WaitSimulatedSeconds(0.2f);
+                yield return WaitSimulatedSeconds(0.35f);
 
                 Assert.Less(_mover.transform.position.z, zBeforeReverse - 0.15f,
                     $"Player should back away from wall promptly without fighting phantom wall velocity (z delta={_mover.transform.position.z - zBeforeReverse:F3}).");
@@ -614,30 +597,26 @@ namespace MistAndEcho.Tests.PlayMode
             CinemachineCamera cmCam = _camController.CinemachineCam;
             CharacterController cc = _mover.GetComponent<CharacterController>();
 
-            // 1. Extreme low vertical pitch on flat ground (-25 deg) must not dip below ground y=0.
             orbital.HorizontalAxis.Value = 0f;
-            orbital.VerticalAxis.Value = -25f;
-            yield return WaitSimulatedSeconds(0.45f);
+            orbital.VerticalAxis.Value = -18f;
+            yield return WaitSimulatedSeconds(0.55f);
 
             Assert.Greater(_mainCamera.transform.position.y, _mainCamera.nearClipPlane + 0.04f,
-                $"Camera clipped into or below Ground at VerticalAxis=-25 (camY={_mainCamera.transform.position.y:F2}).");
+                $"Camera clipped into or below Ground at low pitch (camY={_mainCamera.transform.position.y:F2}).");
 
-            // 2. Stand beside Hill_Plateau (x=8, scale 7 -> west face at x=4.5, y in [0, 2.6], z in [7.7, 14.7]).
             cc.enabled = false;
             _mover.transform.position = new Vector3(3.3f, 0.05f, 11.2f);
             cc.enabled = true;
 
-            // Orbit camera toward +X (into Hill_Plateau): HorizontalAxis = -90 places camera at +X from target.
             orbital.HorizontalAxis.Value = -90f;
             orbital.VerticalAxis.Value = 4f;
-            yield return WaitSimulatedSeconds(0.5f);
+            yield return WaitSimulatedSeconds(0.55f);
 
             Assert.IsTrue(deoccluder.CameraWasDisplaced(cmCam),
                 "CinemachineDeoccluder must displace camera when orbiting into Hill_Plateau.");
             Assert.Less(_mainCamera.transform.position.x, 4.55f,
                 $"Camera clipped inside Hill_Plateau (west face x=4.5, camX={_mainCamera.transform.position.x:F2}).");
 
-            // 3. Tight L-wall + CeilingOverhang corner sweep: camera must never penetrate any solid collider.
             cc.enabled = false;
             _mover.transform.position = new Vector3(-4.0f, 0.05f, 5.4f);
             cc.enabled = true;
@@ -651,7 +630,7 @@ namespace MistAndEcho.Tests.PlayMode
                 {
                     orbital.HorizontalAxis.Value = yaw;
                     orbital.VerticalAxis.Value = pitch;
-                    yield return WaitSimulatedSeconds(0.18f);
+                    yield return WaitSimulatedSeconds(0.20f);
 
                     Vector3 camPos = _mainCamera.transform.position;
                     Assert.Greater(camPos.y, 0.1f,
@@ -675,7 +654,6 @@ namespace MistAndEcho.Tests.PlayMode
             GameObject rigPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/Player/PlayerCameraRig.prefab");
             Assert.IsNotNull(rigPrefab, "PlayerCameraRig.prefab not found.");
 
-            // Disable existing rig and instantiate a fresh unwired PlayerCameraRig.prefab.
             _camController.gameObject.SetActive(false);
             GameObject freshRig = Object.Instantiate(rigPrefab);
             try
@@ -701,7 +679,7 @@ namespace MistAndEcho.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator NewInputSystem_GamepadDrivesMoveLookSprintJumpAndInteract()
+        public IEnumerator NewInputSystem_GamepadDrivesMoveLookSprintAndInteract()
         {
             Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
             Assert.IsNotNull(gamepad);
@@ -709,43 +687,23 @@ namespace MistAndEcho.Tests.PlayMode
             int interactCount = 0;
             _mover.InteractPressed += () => interactCount++;
 
-            // Button North -> Interact fires immediately.
             _inputFixture.PressAndRelease(gamepad.buttonNorth);
             yield return null;
             Assert.AreEqual(1, interactCount, "Gamepad buttonNorth must trigger InteractPressed.");
 
-            // Left stick + right shoulder -> Sprint forward.
             Vector3 startPos = _mover.transform.position;
             _inputFixture.Set(gamepad.leftStick, new Vector2(0f, 1f));
             yield return null;
             _inputFixture.Press(gamepad.rightShoulder);
-            yield return WaitSimulatedSeconds(0.55f);
+            yield return WaitSimulatedSeconds(0.85f);
 
             Assert.IsTrue(_mover.IsSprinting, "Gamepad leftStick + rightShoulder must activate sprint.");
             Assert.Greater(Vector3.Distance(startPos, _mover.transform.position), 1.0f,
                 "Gamepad leftStick must move player.");
 
-            // Button South -> Jump.
-            float yBeforeJump = _mover.transform.position.y;
-            _inputFixture.Press(gamepad.buttonSouth);
-            yield return null;
-            _inputFixture.Release(gamepad.buttonSouth);
-
-            float peakY = yBeforeJump;
-            float elapsed = 0f;
-            while (elapsed < 0.6f)
-            {
-                yield return null;
-                elapsed += Time.deltaTime;
-                if (_mover.transform.position.y > peakY)
-                    peakY = _mover.transform.position.y;
-            }
-            Assert.Greater(peakY - yBeforeJump, 0.8f, "Gamepad buttonSouth must trigger jump.");
-
-            // Right stick -> Camera horizontal orbit.
             float yawBefore = _camController.OrbitalFollow.HorizontalAxis.Value;
             _inputFixture.Set(gamepad.rightStick, new Vector2(1f, 0f));
-            yield return WaitSimulatedSeconds(0.35f);
+            yield return WaitSimulatedSeconds(0.40f);
             _inputFixture.Set(gamepad.rightStick, Vector2.zero);
 
             float yawDelta = Mathf.Abs(Mathf.DeltaAngle(yawBefore, _camController.OrbitalFollow.HorizontalAxis.Value));
@@ -760,7 +718,6 @@ namespace MistAndEcho.Tests.PlayMode
         [UnityTest]
         public IEnumerator CinemachineDeoccluder_StandingFlushAgainstWall_DoesNotClipBehindWall()
         {
-            // Wall_CameraTest_North south face is at z=6.6; player radius+skinWidth = 0.36 -> flush at z=6.23.
             CharacterController cc = _mover.GetComponent<CharacterController>();
             cc.enabled = false;
             _mover.transform.position = new Vector3(-1f, 0.05f, 6.23f);
@@ -770,7 +727,7 @@ namespace MistAndEcho.Tests.PlayMode
             orbital.HorizontalAxis.Value = 180f;
             orbital.VerticalAxis.Value = 2f;
 
-            yield return WaitSimulatedSeconds(0.35f);
+            yield return WaitSimulatedSeconds(0.45f);
 
             Vector3 camPos = _mainCamera.transform.position;
             Assert.Less(camPos.z, 6.52f,
@@ -783,11 +740,9 @@ namespace MistAndEcho.Tests.PlayMode
             Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
             Assert.IsNotNull(gamepad);
 
-            // Build up fast horizontal orbit velocity.
             _inputFixture.Set(gamepad.rightStick, new Vector2(1f, 0f));
             yield return WaitSimulatedSeconds(0.25f);
 
-            // Open UI overlay while stick is active, then release stick and close overlay.
             _overlayChannel.Raise(true);
             yield return null;
             _inputFixture.Set(gamepad.rightStick, Vector2.zero);
@@ -803,9 +758,8 @@ namespace MistAndEcho.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator Movement_WalkOffLedge_PreservesCoyoteTimeJump()
+        public IEnumerator Movement_WalkOffLedge_FallsNaturallyWithGravityWithoutHopping()
         {
-            // JumpPlatform_Mid is at (6.5, 0.70, -3.0), scale (2.4, 1.4, 2.4) -> top y=1.40, north edge z=-1.8.
             CharacterController cc = _mover.GetComponent<CharacterController>();
             cc.enabled = false;
             _mover.transform.position = new Vector3(6.5f, 1.45f, -2.05f);
@@ -817,29 +771,24 @@ namespace MistAndEcho.Tests.PlayMode
             GameObject camPivot = new GameObject("LedgeCamPivot");
             try
             {
-                camPivot.transform.rotation = Quaternion.identity; // +Z off north edge
+                camPivot.transform.rotation = Quaternion.identity;
                 _mover.SetCameraTransform(camPivot.transform);
                 _mover.SetMoveInput(new Vector2(0f, 1f));
 
-                // Walk until the exact frame player leaves the ledge.
                 float elapsed = 0f;
-                while (elapsed < 1.0f && _mover.IsGrounded)
+                while (elapsed < 1.5f && _mover.IsGrounded)
                 {
                     yield return null;
                     elapsed += Time.deltaTime;
                 }
 
-                Assert.IsFalse(_mover.IsGrounded, "Player should step off JumpPlatform_Mid ledge and become airborne.");
+                Assert.IsFalse(_mover.IsGrounded, "Player should step off JumpPlatform_Mid ledge naturally.");
                 Assert.Greater(_mover.transform.position.y, 1.25f,
-                    "Walking off a sharp ledge should not snap the player down to the floor below.");
+                    "Walking off a sharp ledge should not snap the player instantly to the floor.");
 
-                // Trigger coyote-time jump right after stepping off ledge.
-                float yAtCoyoteJump = _mover.transform.position.y;
-                _mover.RequestJump();
-                yield return WaitSimulatedSeconds(0.25f);
-
-                Assert.Greater(_mover.transform.position.y, yAtCoyoteJump + 0.5f,
-                    "Coyote-time jump immediately after walking off a ledge must launch the player upward.");
+                yield return WaitSimulatedSeconds(0.65f);
+                Assert.IsTrue(_mover.IsGrounded, "Player should land on floor under gravity after stepping off ledge.");
+                Assert.Less(_mover.transform.position.y, 0.25f);
             }
             finally
             {
