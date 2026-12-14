@@ -4,7 +4,7 @@ tags:
   - task
   - phase-3
   - ui
-status: todo
+status: review
 owner: ai
 phase: Phase 3
 area: ui
@@ -34,27 +34,27 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 ## Что сделать (подробные шаги)
 
 ### 1. Центральный менеджер настроек (`GameSettingsData.cs` + `SettingsManager.cs`)
-- [ ] Создать структуру/класс `GameSettingsData` с дефолтами и безопасным диапазоном значений:
+- [x] Создать структуру/класс `GameSettingsData` с дефолтами и безопасным диапазоном значений:
   - **Звук:** `masterVolume` (`0.0–1.0`, по умолчанию `0.85`), `musicVolume` (`0.0–1.0`, по умолчанию `0.75`), `sfxVolume` (`0.0–1.0`, по умолчанию `0.85`).
   - **Управление и камера:** `mouseSensitivity` (`0.2–3.0`, по умолчанию `1.0`), `invertY` (`bool`, по умолчанию `false`), `cameraFov` (`45–75`, по умолчанию `55`).
   - **Язык:** `languageCode` (синхронизируется с `LocalizationService.CurrentLanguage` / `PlayerPrefs`).
   - **Графика и экран:** `fullscreenMode` (`Fullscreen` / `Borderless` / `Windowed`), `resolutionIndex`, `vSyncEnabled` (`bool`, по умолчанию `true`), `qualityLevel` (`0..2`), `pixelationEnabled` (подготовка-хук для [[TASK-09_Pixel_Retro_Atmosphere_And_Visual_Pass]]).
-- [ ] Реализовать статический `SettingsManager` (с `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` для чистых перезапусков домена):
+- [x] Реализовать статический `SettingsManager` (с `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]` для чистых перезапусков домена):
   - `LoadAndApplyAll()`: загружает настройки из `PlayerPrefs` при старте игры (до первой сцены), применяет громкость к `AudioMixer` (формула `20f * Mathf.Log10(Mathf.Clamp(v, 0.0001f, 1f))` для `MasterVol`, `MusicVol`, `SFXVol`) + `AudioListener.volume` как безопасный фолбэк.
   - `ApplyGraphics()`: обновляет `Screen.SetResolution`, `QualitySettings.vSyncCount`, `QualitySettings.SetQualityLevel`.
   - Событие `SettingsChanged(GameSettingsData)` для мгновенного обновления активных компонентов в сцене (камера, рендер-пасс).
   - Метод `ResetToDefaults()` для кнопки «Сбросить по умолчанию».
 
 ### 2. Поддержка чувствительности и инверсии в `ThirdPersonCameraController.cs`
-- [ ] Добавить в `ThirdPersonCameraController.cs` методы `SetSensitivityMultiplier(float multiplier)`, `SetInvertY(bool invert)` и `SetBaseFov(float fov)`:
+- [x] Добавить в `ThirdPersonCameraController.cs` методы `SetSensitivityMultiplier(float multiplier)`, `SetInvertY(bool invert)` и `SetBaseFov(float fov)`:
   - В `CinemachineInputAxisController` аккуратно запоминать базовые `Gain` осей Look X / Look Y при `Awake()` и масштабировать их на `multiplier` (а для Look Y умножать на `-1` при `invertY == true`), чтобы повторное применение не перемножало коэффициенты бесконечно!
   - Подписаться в `OnEnable`/`OnDisable` на `SettingsManager.SettingsChanged` и при старте сразу применить `SettingsManager.Current`.
 
 ### 3. Стилизованное Главное меню (`MainMenu.unity` + `MainMenuUI.cs`)
-- [ ] **Живой туманный 3D-фон (как в референсе):**
+- [x] **Живой туманный 3D-фон (как в референсе):**
   - В `MainMenu.unity` собрать атмосферную виньетку без игрока-управления: статичная или плавно покачивающаяся камера смотрит сквозь плотный `FogMist (#7E878E)` на силуэт деревянного причала / столба с проводами, обломки лодки и тёплое пламя `PF_KeroseneLantern` (`AccentWarm #E89B4C`), опционально редкий падающий туман/дым.
   - Без `Default-Material` и синего неба — та же настройка `M_OvercastSkybox` + `OvercastVolumeProfile` (`ACES`, `Bloom`, `Vignette`).
-- [ ] **UI в стилистике `ShadowCool`:**
+- [x] **UI в стилистике `ShadowCool`:**
   - Слева (с асимметричным выравниванием, чтобы не закрывать фонарь в центре/справа):
     - Название игры **`MIST & ECHO`** (и подзаголовок в `FogMist`, шрифт с лёгким трекингом).
     - Вертикальная тонкая разделительная черта цвета `AccentWarm`.
@@ -67,34 +67,53 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
   - Все надписи привязаны к `LocalizedTMPText` (работает моментальный перевод всего меню!).
 
 ### 4. Экран паузы в игре (`PF_PauseMenuUI.prefab` + `PauseMenuController.cs`)
-- [ ] **Безопасная обработка клавиши `Esc` с `UIOverlayGate`:**
+- [x] **Безопасная обработка клавиши `Esc` с `UIOverlayGate`:**
   - Пауза открывается по `Esc` (или `Start` на геймпаде) **только если** в текущем кадре стек `UIOverlayGate` пуст и не освобождался в этом же кадре (`UIOverlayGate.GetLastReleaseFrame(onUIOverlayToggled) != Time.frameCount` и `!UIOverlayGate.IsLocked(onUIOverlayToggled)`).
   - Иначе `Esc` сначала закрывает верхний оверлей (`NoteReaderUI`, `EvidenceViewerUI`, `CipherBoxUI` или `DialogueManager`), и только следующее нажатие `Esc` открывает меню паузы!
-- [ ] **Поведение при паузе:**
+- [x] **Поведение при паузе:**
   - Вызывает `UIOverlayGate.Acquire(onUIOverlayToggled, this)` + сохраняет предыдущий `Time.timeScale` и ставит `Time.timeScale = 0f`, освобождает курсор.
   - Пункты паузы: **Продолжить**, **Настройки** (`PF_SettingsPanel`), **Загрузить чекпоинт / Рестарт зоны**, **В главное меню** (с подтверждением), **Выход**.
   - При закрытии меню паузы (или в `OnDisable`) гарантированно восстанавливает сохранённое значение `Time.timeScale` и вызывает `UIOverlayGate.Release`.
 
 ### 5. Универсальная панель настроек (`PF_SettingsPanel.prefab` + `SettingsMenuUI.cs`)
-- [ ] Сделать единый переиспользуемый префаб `PF_SettingsPanel.prefab`, который открывается как из `MainMenu`, так и поверх `PauseMenu` (со стеком `Back / Esc` только для панели настроек, не закрывая всю паузу сразу!).
-- [ ] Вкладки или чётко сгруппированные секции в стиле `ShadowCool`:
+- [x] Сделать единый переиспользуемый префаб `PF_SettingsPanel.prefab`, который открывается как из `MainMenu`, так и поверх `PauseMenu` (со стеком `Back / Esc` только для панели настроек, не закрывая всю паузу сразу!).
+- [x] Вкладки или чётко сгруппированные секции в стиле `ShadowCool`:
   - **Звук:** слайдеры `Общая громкость`, `Музыка / Эмбиент`, `Эффекты (SFX)` с числовым отображением `%`.
   - **Управление:** слайдер `Чувствительность камеры` (`0.2x – 3.0x`), тумблер `Инверсия оси Y`, слайдер `Поле зрения (FOV)` (`45° – 75°`).
   - **Язык:** переключатель `< Русский | English >` (вызывает `LocalizationService.SetLanguage(...)` — мгновенно переводит все UI-элементы, подсказки и текстуры документов).
   - **Экран и графика:** режим окна, разрешение экрана (`Screen.resolutions` без дублей по `width x height`), `VSync`, качество (`Low / Medium / High`), тумблер `Ретро-пикселизация` (если подключён пасс из [[TASK-09_Pixel_Retro_Atmosphere_And_Visual_Pass]]).
-- [ ] Кнопки **«Применить / Назад»** и **«Сбросить настройки»**, плюс полная навигация с клавиатуры/геймпада (`Navigation = Automatic` + выделенный первый контрол при открытии).
+- [x] Кнопки **«Применить / Назад»** и **«Сбросить настройки»**, плюс полная навигация с клавиатуры/геймпада (`Navigation = Automatic` + выделенный первый контрол при открытии).
 
 ### 6. Локализация и автотесты
-- [ ] Добавить все ключи меню, паузы и настроек (`menu.*`, `pause.*`, `settings.*`) на `ru` и `en` в `LocalizationTools.cs` / `LocalizationStrings.asset`.
-- [ ] **EditMode (`Task10SettingsEditModeTests.cs`):** проверка сохранения/загрузки `GameSettingsData` в `PlayerPrefs`, расчёта `dB` без `-Infinity` при громкости `0`, сброса к дефолтам и переключения языка.
-- [ ] **PlayMode (`MenuAndPausePlayModeTests.cs`):** проверка:
+- [x] Добавить все ключи меню, паузы и настроек (`menu.*`, `pause.*`, `settings.*`) на `ru` и `en` в `LocalizationTools.cs` / `LocalizationStrings.asset`.
+- [x] **EditMode (`Task10SettingsEditModeTests.cs`):** проверка сохранения/загрузки `GameSettingsData` в `PlayerPrefs`, расчёта `dB` без `-Infinity` при громкости `0`, сброса к дефолтам и переключения языка.
+- [x] **PlayMode (`MenuAndPausePlayModeTests.cs`):** проверка:
   1. Открытие/закрытие `PauseMenu` по `Esc` ставит `Time.timeScale = 0` и возвращает `1` + управление камерой.
   2. Если открыта записка (`NoteReaderUI`), нажатие `Esc` закрывает записку, а **не** открывает паузу в том же кадре.
   3. Изменение `mouseSensitivity` и `invertY` в `SettingsMenuUI` корректно меняет коэффициенты `CinemachineInputAxisController` без накопительного умножения.
 
 ## Definition of Done (проверка)
 
-- [ ] Главное меню открывается на живом туманном фоне с тёплым светом фонаря; кнопки «Новая игра», «Продолжить», «Настройки» и «Выход» работают и переведены на `ru` и `en`
-- [ ] В игре нажатие `Esc` (при отсутствии открытой записки/диалога) ставит время на паузу (`Time.timeScale = 0`) и открывает меню паузы; повторный `Esc` возвращает игру и камеру без залипания курсора
-- [ ] Ползунки громкости, чувствительности камеры, инверсии Y, FOV и переключатель языка сразу применяются к игре и сохраняются между перезапусками
-- [ ] Все EditMode и PlayMode тесты проходят (`0` ошибок в Console, все `.meta`-файлы в наличии)
+- [ ] Главное меню открывается на живом туманном фоне с тёплым светом фонаря; кнопки «Новая игра», «Продолжить», «Настройки» и «Выход» работают и переведены на `ru` и `en` *(автотесты пройдены; требуется визуальная приёмка в Unity Game View)*
+- [ ] В игре нажатие `Esc` (при отсутствии открытой записки/диалога) ставит время на паузу (`Time.timeScale = 0`) и открывает меню паузы; повторный `Esc` возвращает игру и камеру без залипания курсора *(автотесты пройдены; требуется ручная проверка курсора в живом окне Game View)*
+- [ ] Ползунки громкости, чувствительности камеры, инверсии Y, FOV и переключатель языка сразу применяются к игре и сохраняются между перезапусками *(автотесты пройдены; `AudioMixer` подключится в TASK-12, сейчас используется фолбэк `AudioListener.volume` + готовый хук `SettingsManager.RegisterAudioMixer`)*
+- [x] Все EditMode и PlayMode тесты проходят (`0` ошибок в Console, все `.meta`-файлы в наличии)
+
+## Результат проверки и оставшиеся шаги (2026-12-14)
+
+**Реализовано:**
+- `Assets/_Game/Scripts/UI/`: `GameSettingsData.cs`, `SettingsManager.cs`, `CheckpointSaveProbe.cs`, `MenuButtonHighlight.cs`, `MainMenuBackdropMotion.cs`, `SettingsMenuUI.cs`, `MainMenuUI.cs`, `PauseMenuController.cs`.
+- `Assets/_Game/Scripts/Player/ThirdPersonCameraController.cs`: добавлен API `SetSensitivityMultiplier`, `SetInvertY`, `SetBaseFov` с однократным захватом базовых `Gain` (без накопительного умножения) и подпиской на `SettingsManager.SettingsChanged`.
+- `Assets/_Game/Prefabs/UI/`: собраны `PF_SettingsPanel.prefab`, `PF_PauseMenuUI.prefab`, `PF_MainMenuUI.prefab`; `PF_PauseMenuUI` подключён верхним слоем в `PF_NarrativeHUD.prefab` (чужие сцены `Zone_01_Shore.unity` и `Sandbox_Test.unity` не редактировались).
+- `Assets/_Game/Scenes/MainMenu.unity`: собрана живая туманная диорама на ассетах TASK-06 (`PF_Pier`, `PF_KeroseneLantern`, `PF_LanternPost`, `PF_BoatWreck`, `PF_UtilityPole` + `LineRenderer`, `PF_Crow`, `M_OvercastSkybox`, `OvercastVolumeProfile`), подключена первой в `EditorBuildSettings`.
+- `Assets/_Game/ScriptableObjects/Localization/LocalizationStrings.asset` и `LocalizationTools.cs`: добавлены все ключи `menu.*`, `pause.*`, `settings.*` на `ru` и `en`.
+
+**Проверено автоматически (Unity `6000.7.0f1` batchmode):**
+- Сборка `MistAndEcho.Editor.MenuAndSettingsBuilder.BuildAllBatchMode`: `ExitCode = 0`, `0` ошибок компиляции/консоли.
+- EditMode тесты: `40/40 Passed` (включая `Task10SettingsEditModeTests`: PlayerPrefs roundtrip, `LinearToDecibels(0) == -80 dB`, reset, язык, чтение отсутствующего/валидного/повреждённого чекпоинта, валидация префабов/локалей/`MainMenu.unity`).
+- PlayMode тесты: `42/42 Passed` (включая `MenuAndPausePlayModeTests`: пауза по `Esc`, приоритет закрытия `NoteReaderUI` и вложенного `SettingsMenuUI`, чувствительность/инверсия Y/FOV без накопления, сценарии чекпоинтов и отмены «Новой игры», загрузка `MainMenu.unity` и ненулевые размеры UI-layout).
+
+**Осталось для ручной приёмки (перед переводом в `done`):**
+1. Открыть `Assets/_Game/Scenes/MainMenu.unity` в Unity Editor (Play Mode): оценить композицию тумана, причала, фонаря, читаемость шрифта `MIST & ECHO`, сдвиг кнопок с янтарным маркером, переключение `RU`/`EN` в углу и открытие «Настроек».
+2. Проверить вживую в `Zone_01_Shore.unity` / `Sandbox_Test.unity` открытие и закрытие паузы по `Esc` (включая отсутствие залипания курсора, работу ползунков чувствительности/FOV/инверсии Y и выход в `MainMenu`).
+3. При реализации [[TASK-09_Pixel_Retro_Atmosphere_And_Visual_Pass]], [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings]] и [[TASK-12_Audio_Ambience_Footsteps_And_GameFeel]] подключить соответственно `SettingsManager.PixelationToggled`, `SaveSystem` (`save_slot_0.json`) и `SettingsManager.RegisterAudioMixer(mainAudioMixer)`.
