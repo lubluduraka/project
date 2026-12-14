@@ -1,4 +1,6 @@
+using System;
 using MistAndEcho.Core;
+using MistAndEcho.UI;
 using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -34,28 +36,46 @@ namespace MistAndEcho.Player
         private bool _wasCursorObservedLocked;
         private int _overlayClosedFrame = -1;
 
+        private float _sensitivityMultiplier = GameSettingsData.DefaultMouseSensitivity;
+        private bool _invertY;
+        private float _sprintFovDelta = 5f;
+        private float[] _baseAxisGains;
+        private bool[] _isYAxisController;
+        private bool _hasCapturedBaseGains;
+
         public CinemachineCamera CinemachineCam => cinemachineCamera;
         public CinemachineOrbitalFollow OrbitalFollow => orbitalFollow;
         public CinemachineInputAxisController InputAxisController => inputAxisController;
         public CinemachineDeoccluder Deoccluder => deoccluder;
         public bool IsCameraInputEnabled => inputAxisController != null && inputAxisController.enabled;
+        public float SensitivityMultiplier => _sensitivityMultiplier;
+        public bool InvertY => _invertY;
+        public float BaseFov => baseFov;
 
         private void Awake()
         {
             CacheComponents();
+            _sprintFovDelta = Mathf.Max(0f, sprintFov - baseFov);
+            CaptureBaseAxisGainsIfNeeded();
         }
 
         private void OnEnable()
         {
             CacheComponents();
+            CaptureBaseAxisGainsIfNeeded();
 
             if (onUIOverlayToggled != null)
                 onUIOverlayToggled.Raised += HandleUIOverlayToggled;
+
+            SettingsManager.SettingsChanged += HandleSettingsChanged;
+            ApplySettingsSnapshot(SettingsManager.Current);
         }
 
         private void Start()
         {
             ResolvePlayerIfNeeded();
+            CaptureBaseAxisGainsIfNeeded();
+            ApplySettingsSnapshot(SettingsManager.Current);
 
             if (cinemachineCamera != null)
             {
@@ -70,6 +90,8 @@ namespace MistAndEcho.Player
 
         private void OnDisable()
         {
+            SettingsManager.SettingsChanged -= HandleSettingsChanged;
+
             if (onUIOverlayToggled != null)
                 onUIOverlayToggled.Raised -= HandleUIOverlayToggled;
 
@@ -135,6 +157,106 @@ namespace MistAndEcho.Player
         public void CacheComponentReferences()
         {
             CacheComponents();
+            CaptureBaseAxisGainsIfNeeded();
+        }
+
+        public void SetSensitivityMultiplier(float multiplier)
+        {
+            if (float.IsNaN(multiplier) || float.IsInfinity(multiplier))
+                multiplier = GameSettingsData.DefaultMouseSensitivity;
+
+            _sensitivityMultiplier = Mathf.Clamp(
+                multiplier,
+                GameSettingsData.MinMouseSensitivity,
+                GameSettingsData.MaxMouseSensitivity);
+
+            ApplyAxisGains();
+        }
+
+        public void SetInvertY(bool invert)
+        {
+            _invertY = invert;
+            ApplyAxisGains();
+        }
+
+        public void SetBaseFov(float fov)
+        {
+            if (float.IsNaN(fov) || float.IsInfinity(fov))
+                fov = GameSettingsData.DefaultCameraFov;
+
+            baseFov = Mathf.Clamp(fov, GameSettingsData.MinCameraFov, GameSettingsData.MaxCameraFov);
+            sprintFov = Mathf.Clamp(baseFov + _sprintFovDelta, baseFov, 95f);
+
+            CacheComponents();
+            if (cinemachineCamera != null && (playerMover == null || !playerMover.IsSprinting))
+            {
+                LensSettings lens = cinemachineCamera.Lens;
+                lens.FieldOfView = baseFov;
+                cinemachineCamera.Lens = lens;
+            }
+        }
+
+        private void HandleSettingsChanged(GameSettingsData settings)
+        {
+            ApplySettingsSnapshot(settings);
+        }
+
+        private void ApplySettingsSnapshot(GameSettingsData settings)
+        {
+            SetSensitivityMultiplier(settings.mouseSensitivity);
+            SetInvertY(settings.invertY);
+            SetBaseFov(settings.cameraFov);
+        }
+
+        private void CaptureBaseAxisGainsIfNeeded()
+        {
+            if (_hasCapturedBaseGains)
+                return;
+
+            CacheComponents();
+            if (inputAxisController == null || inputAxisController.Controllers == null || inputAxisController.Controllers.Count == 0)
+                return;
+
+            int count = inputAxisController.Controllers.Count;
+            _baseAxisGains = new float[count];
+            _isYAxisController = new bool[count];
+
+            for (int i = 0; i < count; i++)
+            {
+                var controller = inputAxisController.Controllers[i];
+                if (controller == null || controller.Input == null)
+                    continue;
+
+                _baseAxisGains[i] = controller.Input.Gain;
+                string axisName = controller.Name ?? string.Empty;
+                _isYAxisController[i] =
+                    axisName.IndexOf("Orbit Y", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    axisName.EndsWith(" Y", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(axisName, "Y", StringComparison.OrdinalIgnoreCase) ||
+                    (i == 1 && axisName.IndexOf("X", StringComparison.OrdinalIgnoreCase) < 0);
+            }
+
+            _hasCapturedBaseGains = true;
+        }
+
+        private void ApplyAxisGains()
+        {
+            CacheComponents();
+            CaptureBaseAxisGainsIfNeeded();
+
+            if (!_hasCapturedBaseGains || inputAxisController == null || inputAxisController.Controllers == null)
+                return;
+
+            int count = Mathf.Min(inputAxisController.Controllers.Count, _baseAxisGains.Length);
+            for (int i = 0; i < count; i++)
+            {
+                var controller = inputAxisController.Controllers[i];
+                if (controller == null || controller.Input == null)
+                    continue;
+
+                float sign = (_isYAxisController[i] && _invertY) ? -1f : 1f;
+                controller.Input.Gain = _baseAxisGains[i] * _sensitivityMultiplier * sign;
+            }
         }
 
         private void HandleUIOverlayToggled(bool isOverlayOpen)
