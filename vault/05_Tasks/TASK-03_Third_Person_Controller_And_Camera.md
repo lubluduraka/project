@@ -1,9 +1,9 @@
 ---
-title: "TASK-03 — Контроллер 3-го лица и камера Cinemachine"
+title: TASK-03 — Контроллер 3-го лица и камера Cinemachine
 tags:
   - task
   - phase-1
-status: todo
+status: ready
 owner: ai
 phase: Phase 1
 area: player
@@ -25,13 +25,13 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 
 ## Что сделать
 
-- [ ] Настроить Input Actions (`Move`, `Sprint`, `Jump`, `Interact`, `Look`) через New Input System
-- [ ] Реализовать `ThirdPersonMover.cs` на `CharacterController`: ходьба, бег, прыжок, гравитация, плавный поворот по направлению камеры
-- [ ] Настроить Cinemachine FreeLook / Orbital Follow камеру с коллизиями (`CinemachineDeoccluder` / `Collider`)
-- [ ] Собрать префаб игрока со стилизованной заглушкой силуэта из палитры [[02_Art_Bible]] (позже подменится на модель из [[TASK-06_Curate_Free_3D_Asset_Pack]])
+- [x] Настроить Input Actions (`Move`, `Sprint`, `Jump`, `Interact`, `Look`) через New Input System
+- [x] Реализовать `ThirdPersonMover.cs` на `CharacterController`: ходьба, бег, прыжок, гравитация, плавный поворот по направлению камеры
+- [x] Настроить Cinemachine FreeLook / Orbital Follow камеру с коллизиями (`CinemachineDeoccluder` / `Collider`)
+- [x] Собрать префаб игрока со стилизованной заглушкой силуэта из палитры [[02_Art_Bible]] (позже подменится на модель из [[TASK-06_Curate_Free_3D_Asset_Pack]])
 
 ## Definition of Done (проверка)
 
-- [ ] Персонаж бегает, прыгает и вращается относительно камеры в Play Mode
-- [ ] Камера не уходит внутрь стен и холмов
-- [ ] Нет ошибок в Console
+- [x] Персонаж бегает, прыгает и вращается относительно камеры в Play Mode
+- [x] Камера не уходит внутрь стен и холмов
+- [x] Нет ошибок в Console
