@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8cea3ec187c2d14287ad4a603d6fba1, type: 3}
+  m_Name: EV_Photo_Ashwick_B
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Evidence.EvidenceItemSO
+  itemId: Photo_Ashwick_B
+  category: 1
+  title: "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F \xB7 \u043F\u0440\u0430\u0432\u0430\u044F \u0447\u0430\u0441\u0442\u044C"
+  titleKey: evidence.Photo_Ashwick_B.title
+  description: "\u0412 \u0442\u0443\u043C\u0430\u043D\u0435 \u043F\u0440\u043E\u0441\u0442\u0443\u043F\u0430\u0435\u0442 \u043A\u0440\u044B\u0448\u0430. \u041D\u0430 \u043E\u0431\u043E\u0440\u043E\u0442\u0435 \u0434\u0432\u0435 \u0446\u0438\u0444\u0440\u044B \u2014 17."
+  descriptionKey: evidence.Photo_Ashwick_B.body
+  iconSprite: {fileID: 21300000, guid: 01e971d06254073459660398d33799de, type: 3}
+  inspectSprite: {fileID: 21300000, guid: 01e971d06254073459660398d33799de, type: 3}
+  inspectTextureKey: 
+  combinePartner: {fileID: 11400000, guid: 7f356a4274e51d04da6427e00f136c0b, type: 2}
+  combinedResult: {fileID: 11400000, guid: f3d94c2a0035d774d998f505331c17aa, type: 2}
+  isKeyItem: 0

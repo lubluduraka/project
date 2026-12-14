@@ -592,6 +592,7 @@ GameObject:
   - component: {fileID: 1431830226981733697}
   - component: {fileID: 318260886345331055}
   - component: {fileID: 791548860017196812}
+  - component: {fileID: 7609366442837312043}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -705,6 +706,34 @@ MonoBehaviour:
     m_Bits: 4294967259
   checkLineOfSight: 1
   keyPromptLabel: E
+--- !u!114 &7609366442837312043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6543791376364622067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f4da52f6c7860a41bb0c49eea6dba32, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Evidence.EvidenceInventory
+  startingItems:
+  - {fileID: 11400000, guid: 08a1034cb01c5054b9c33053f43f4b9e, type: 2}
+  - {fileID: 11400000, guid: ff7f02321a1ecf649881bdb17359a403, type: 2}
+  catalog:
+  - {fileID: 11400000, guid: 08a1034cb01c5054b9c33053f43f4b9e, type: 2}
+  - {fileID: 11400000, guid: ff7f02321a1ecf649881bdb17359a403, type: 2}
+  - {fileID: 11400000, guid: dbaf7099bc581dd47ac5318ab8e87908, type: 2}
+  - {fileID: 11400000, guid: 6346c0eb92b45cd49b945877196bae08, type: 2}
+  - {fileID: 11400000, guid: 7f356a4274e51d04da6427e00f136c0b, type: 2}
+  - {fileID: 11400000, guid: 25def883e578ae14fbcfa1ee73620fda, type: 2}
+  - {fileID: 11400000, guid: f3d94c2a0035d774d998f505331c17aa, type: 2}
+  - {fileID: 11400000, guid: 672fba566077cce4fafa64f65a49423c, type: 2}
+  - {fileID: 11400000, guid: 754aefde5b5cf40459b7474908c792e2, type: 2}
+  - {fileID: 11400000, guid: c10ed8c5dbd73034d867b0f64b3c1bea, type: 2}
+  onInventoryChanged: {fileID: 11400000, guid: 418fd5394c2c2134fa81e5ea1b2b4210, type: 2}
+  onCombined: {fileID: 11400000, guid: 6bc4310114ec9b442849fb5fb05e2ec6, type: 2}
 --- !u!1 &6929233416831211421
 GameObject:
   m_ObjectHideFlags: 0

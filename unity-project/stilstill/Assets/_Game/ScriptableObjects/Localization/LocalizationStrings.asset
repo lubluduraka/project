@@ -176,3 +176,129 @@ MonoBehaviour:
       value: "\u0412\u0435\u0440\u043D\u0443\u0442\u044C\u0441\u044F \u043D\u0430 \u0431\u0435\u0440\u0435\u0433   [Enter]"
     - languageCode: en
       value: 'Return to shore   [Enter]'
+  - key: evidence.heading
+    translations:
+    - languageCode: ru
+      value: "\u0423\u043B\u0438\u043A\u0438"
+    - languageCode: en
+      value: Evidence
+  - key: evidence.empty
+    translations:
+    - languageCode: ru
+      value: "\u041A\u0430\u0440\u043C\u0430\u043D \u043F\u0443\u0441\u0442"
+    - languageCode: en
+      value: Empty pocket
+  - key: evidence.take
+    translations:
+    - languageCode: ru
+      value: "\u0412\u0437\u044F\u0442\u044C"
+    - languageCode: en
+      value: Take
+  - key: evidence.close
+    translations:
+    - languageCode: ru
+      value: "[ I / Tab / Esc ]   \u0417\u0430\u043A\u0440\u044B\u0442\u044C"
+    - languageCode: en
+      value: '[ I / Tab / Esc ]   Close'
+  - key: evidence.joined
+    translations:
+    - languageCode: ru
+      value: "\u0424\u0440\u0430\u0433\u043C\u0435\u043D\u0442\u044B \u0441\u043B\u043E\u0436\u0438\u043B\u0438\u0441\u044C \u0432\u043E\u0435\u0434\u0438\u043D\u043E"
+    - languageCode: en
+      value: The pieces fit together
+  - key: evidence.ColdLighter.title
+    translations:
+    - languageCode: ru
+      value: "\u0425\u043E\u043B\u043E\u0434\u043D\u0430\u044F \u043C\u0435\u0442\u0430\u043B\u043B\u0438\u0447\u0435\u0441\u043A\u0430\u044F \u0437\u0430\u0436\u0438\u0433\u0430\u043B\u043A\u0430"
+    - languageCode: en
+      value: Cold metal lighter
+  - key: evidence.ColdLighter.body
+    translations:
+    - languageCode: ru
+      value: "\u041C\u043E\u043A\u0440\u044B\u0439 \u043C\u0435\u0442\u0430\u043B\u043B \u0445\u043E\u043B\u043E\u0434\u0438\u0442 \u043B\u0430\u0434\u043E\u043D\u044C. \u041D\u0430 \u043A\u0440\u044B\u0448\u043A\u0435 \u043E\u0441\u0442\u0430\u043B\u0430\u0441\u044C \u0442\u0451\u043C\u043D\u0430\u044F \u043F\u043E\u043B\u043E\u0441\u043A\u0430 \u043A\u043E\u043F\u043E\u0442\u0438."
+    - languageCode: en
+      value: The wet metal chills my palm. A streak of soot marks the lid.
+  - key: evidence.Photo_Ashwick_A.title
+    translations:
+    - languageCode: ru
+      value: "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F \xB7 \u043B\u0435\u0432\u0430\u044F \u0447\u0430\u0441\u0442\u044C"
+    - languageCode: en
+      value: "Photograph \xB7 left half"
+  - key: evidence.Photo_Ashwick_A.body
+    translations:
+    - languageCode: ru
+      value: "\u0421\u0442\u043E\u043B\u0431\u044B \u0443\u0445\u043E\u0434\u044F\u0442 \u043A \u0432\u043E\u0434\u0435. \u041D\u0430 \u043E\u0431\u043E\u0440\u043E\u0442\u0435 \u0432\u0438\u0434\u043D\u0430 \u0446\u0438\u0444\u0440\u0430 4."
+    - languageCode: en
+      value: Poles lead down to the water. A 4 is visible on the back.
+  - key: evidence.Photo_Ashwick_B.title
+    translations:
+    - languageCode: ru
+      value: "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F \xB7 \u043F\u0440\u0430\u0432\u0430\u044F \u0447\u0430\u0441\u0442\u044C"
+    - languageCode: en
+      value: "Photograph \xB7 right half"
+  - key: evidence.Photo_Ashwick_B.body
+    translations:
+    - languageCode: ru
+      value: "\u0412 \u0442\u0443\u043C\u0430\u043D\u0435 \u043F\u0440\u043E\u0441\u0442\u0443\u043F\u0430\u0435\u0442 \u043A\u0440\u044B\u0448\u0430. \u041D\u0430 \u043E\u0431\u043E\u0440\u043E\u0442\u0435 \u0434\u0432\u0435 \u0446\u0438\u0444\u0440\u044B \u2014 17."
+    - languageCode: en
+      value: "A roof emerges from the fog. Two digits on the back \u2014 17."
+  - key: evidence.Photo_Ashwick_Full.title
+    translations:
+    - languageCode: ru
+      value: "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F Ashwick"
+    - languageCode: en
+      value: Ashwick photograph
+  - key: evidence.Photo_Ashwick_Full.body
+    translations:
+    - languageCode: ru
+      value: "\u041D\u0430 \u043E\u0431\u043E\u0440\u043E\u0442\u0435 \u0441\u043D\u0438\u043C\u043A\u0430 \u0441\u0442\u043E\u0438\u0442 \u0434\u0430\u0442\u0430 4 / 17. \u0421\u043B\u0435\u0432\u0430 \u043D\u0430\u043F\u0440\u0430\u0432\u043E, \u0431\u0435\u0437 \u0447\u0435\u0440\u0442\u044B."
+    - languageCode: en
+      value: The date on the back reads 4 / 17. Left to right, without the slash.
+  - key: evidence.Key_ShoreGate.title
+    translations:
+    - languageCode: ru
+      value: "\u041A\u043B\u044E\u0447 \u043E\u0442 \u0432\u043E\u0440\u043E\u0442"
+    - languageCode: en
+      value: Gate key
+  - key: evidence.Key_ShoreGate.body
+    translations:
+    - languageCode: ru
+      value: "\u0421\u043E\u043B\u044C \u0432\u044A\u0435\u043B\u0430\u0441\u044C \u0432 \u0431\u043E\u0440\u043E\u0434\u043A\u0443. \u041F\u043E\u0434\u043E\u0439\u0434\u0451\u0442 \u043A \u0441\u0442\u0430\u0440\u044B\u043C \u0432\u043E\u0440\u043E\u0442\u0430\u043C \u0443 \u0431\u0435\u0440\u0435\u0433\u0430."
+    - languageCode: en
+      value: Salt has eaten into the bit. It fits the old shore gate.
+  - key: evidence.Key_Attic.title
+    translations:
+    - languageCode: ru
+      value: "\u041A\u043B\u044E\u0447 \u043E\u0442 \u0447\u0435\u0440\u0434\u0430\u043A\u0430"
+    - languageCode: en
+      value: Attic key
+  - key: evidence.Key_Attic.body
+    translations:
+    - languageCode: ru
+      value: "\u041E\u0442\u043F\u0438\u0440\u0430\u0435\u0442 \u0434\u0432\u0435\u0440\u044C \u043D\u0430 \u0447\u0435\u0440\u0434\u0430\u043A."
+    - languageCode: en
+      value: Unlocks the attic door.
+  - key: evidence.Key_TowerPath.title
+    translations:
+    - languageCode: ru
+      value: "\u041A\u043B\u044E\u0447 \u043E\u0442 \u043A\u0430\u043B\u0438\u0442\u043A\u0438"
+    - languageCode: en
+      value: Tower path key
+  - key: evidence.Key_TowerPath.body
+    translations:
+    - languageCode: ru
+      value: "\u041E\u0442\u043A\u0440\u044B\u0432\u0430\u0435\u0442 \u043F\u0443\u0442\u044C \u043A \u043C\u0430\u044F\u043A\u0443."
+    - languageCode: en
+      value: Opens the path to the lighthouse.
+  - key: evidence.BurnedLetter_Combined.title
+    translations:
+    - languageCode: ru
+      value: "\u041F\u0438\u0441\u044C\u043C\u043E \u043E\u0442 \u0440\u043E\u0434\u0438\u0442\u0435\u043B\u0435\u0439"
+    - languageCode: en
+      value: Letter from home
+  - key: evidence.BurnedLetter_Combined.body
+    translations:
+    - languageCode: ru
+      value: "\xAB\u0421\u044B\u043D\u043E\u043A, \u0435\u0441\u043B\u0438 \u0442\u044B \u043A\u043E\u0433\u0434\u0430-\u043D\u0438\u0431\u0443\u0434\u044C \u0432\u0435\u0440\u043D\u0451\u0448\u044C\u0441\u044F \u043A \u043F\u0440\u0438\u0447\u0430\u043B\u0443... \u041C\u044B \u0434\u043E\u043B\u0433\u043E \u0436\u0434\u0430\u043B\u0438, \u0447\u0442\u043E \u0442\u0443\u043C\u0430\u043D \u0440\u0430\u0441\u0441\u0435\u0435\u0442\u0441\u044F \u0438 \u0442\u044B \u0441\u043D\u043E\u0432\u0430 \u043F\u0435\u0440\u0435\u0441\u0442\u0443\u043F\u0438\u0448\u044C \u043D\u0430\u0448 \u043F\u043E\u0440\u043E\u0433. \u041D\u0438\u043A\u0442\u043E \u0437\u0434\u0435\u0441\u044C \u043D\u0435 \u0437\u0430\u0431\u044B\u043B \u0442\u0443 \u043D\u043E\u0447\u044C \u0443 \u0441\u0442\u0430\u0440\u043E\u0439 \u043F\u0440\u0438\u0441\u0442\u0430\u043D\u0438, \u0438 \u0441\u0432\u0435\u0442 \u0432 \u043E\u043A\u043D\u0435 \u0434\u043E \u0441\u0438\u0445 \u043F\u043E\u0440 \u0433\u043E\u0440\u0438\u0442 \u043B\u0438\u0448\u044C \u043D\u0430 \u043C\u0430\u044F\u043A\u0435 \u2014 \u043E\u0442 \u043D\u0430\u0448\u0435\u0433\u043E \u0434\u043E\u043C\u0430 \u043E\u0441\u0442\u0430\u043B\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0435\u043F\u0435\u043B. \u041C\u044B \u043D\u0435 \u0441\u0440\u0430\u0437\u0443 \u0443\u0437\u043D\u0430\u043B\u0438 \u043F\u0440\u0430\u0432\u0434\u0443 \u043E \u0432\u0430\u0448\u0435\u0439 \u0441\u0441\u043E\u0440\u0435 \u0441 Ansin \u0438 \u0440\u0430\u0437\u0431\u0438\u0442\u043E\u0439 \u043A\u0435\u0440\u043E\u0441\u0438\u043D\u043E\u0432\u043E\u0439 \u043B\u0430\u043C\u043F\u0435. \u041D\u043E \u0431\u0440\u043E\u0441\u0438\u0432 \u043E\u0433\u043E\u043D\u044C \u0438 \u0441\u0431\u0435\u0436\u0430\u0432 \u0432 \u043F\u043E\u0440\u0442 \u0434\u043E \u0440\u0430\u0441\u0441\u0432\u0435\u0442\u0430, \u0442\u044B \u0441\u0430\u043C \u0432\u044B\u043D\u0435\u0441 \u0441\u0435\u0431\u0435 \u043F\u0440\u0438\u0433\u043E\u0432\u043E\u0440 \u2014 \u0438 \u043E\u0441\u0442\u0430\u0432\u0438\u043B \u0431\u043B\u0438\u0437\u043A\u0438\u0445 \u0432 \u0440\u0443\u0438\u043D\u0430\u0445. \u041C\u044B \u0443\u0435\u0437\u0436\u0430\u0435\u043C \u0441 \u0431\u0435\u0440\u0435\u0433\u0430. \u0415\u0441\u043B\u0438 \u043A\u043E\u0433\u0434\u0430-\u043D\u0438\u0431\u0443\u0434\u044C \u0432\u0435\u0440\u043D\u0451\u0448\u044C\u0441\u044F \u0441\u044E\u0434\u0430 \u2014 \u043D\u0435 \u0438\u0449\u0438 \u043E\u043F\u0440\u0430\u0432\u0434\u0430\u043D\u0438\u0439. \u041B\u0438\u0431\u043E \u043F\u0440\u0438\u043C\u0438 \u0442\u043E, \u0447\u0442\u043E \u043D\u0430\u0442\u0432\u043E\u0440\u0438\u043B, \u043B\u0438\u0431\u043E \u043D\u0435 \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0439\u0441\u044F \u0432\u043E\u0432\u0441\u0435.\xBB"
+    - languageCode: en
+      value: "\"Son, if you ever find your way back to the pier... We waited so long for the fog to lift and for you to cross our threshold again. No one here has forgotten that night by the old dock, and the light in the window still burns only in the lighthouse \u2014 nothing remains of our home but ash. We did not learn the truth at once about your fight with Ansin and the shattered kerosene lantern. Yet by leaving the fire behind and fleeing to the harbor before dawn, you passed judgment on yourself \u2014 and left those who loved you in ruins. We are leaving the shore. If you ever return here \u2014 do not look for excuses. Either face what you have done, or do not come back at all.\""
