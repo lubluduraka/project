@@ -53,7 +53,7 @@ namespace MistAndEcho.Editor
             importer.importVisibility = false;
             importer.importBlendShapes = false;
             importer.isReadable = false;
-            importer.meshCompression = ModelImporterMeshCompression.Medium;
+            importer.meshCompression = IsCharacterModel ? ModelImporterMeshCompression.Off : ModelImporterMeshCompression.Medium;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
 
@@ -112,6 +112,11 @@ namespace MistAndEcho.Editor
         {
             string lower = (materialName ?? string.Empty).Trim().ToLowerInvariant();
             string pathLower = (modelAssetPath ?? string.Empty).Replace('\\', '/').ToLowerInvariant();
+
+            // Preserve the character artist's named material slots on reimport.
+            if (lower.StartsWith("m_rye", StringComparison.Ordinal) &&
+                !materialName.Contains("/") && !materialName.Contains("\\"))
+                return MaterialsRoot + materialName + ".mat";
 
             // 1. Exact / canonical Art Bible prefixes
             if (lower.Contains("glass") || lower.Contains("globe") || lower.Contains("window"))

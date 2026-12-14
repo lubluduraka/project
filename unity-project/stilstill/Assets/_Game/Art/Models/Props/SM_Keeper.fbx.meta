@@ -32,6 +32,56 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_RyeBrass
+    second: {fileID: 2100000, guid: ff3c2bc0a1e2de14f8589ba7c50955ca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_RyeHair
+    second: {fileID: 2100000, guid: 243672886f9d59b469e7743ff341e8ba, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_RyeInk
+    second: {fileID: 2100000, guid: c70364bfbf414f54297047b33738b73a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_RyeIris
+    second: {fileID: 2100000, guid: 96dde62c20f690a4f810944739d69355, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_RyeLeather
+    second: {fileID: 2100000, guid: 2257faeb6dfac9141816c06c18410221, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_RyeLip
+    second: {fileID: 2100000, guid: af5095b067451ed47896e32fc1cf5b9f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_RyeLocks
+    second: {fileID: 2100000, guid: 99746884026ac0c4fa23bd60f5e09628, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_RyePants
+    second: {fileID: 2100000, guid: af9128db50934a44e9b4c6fe8aad560e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_RyeSkin
+    second: {fileID: 2100000, guid: c1bc64e4eae5be74eb46accb8788b7b9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_RyeWool
+    second: {fileID: 2100000, guid: 8cd14842041d35c42b39bf04076d0bf6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_ShadowCool
     second: {fileID: 2100000, guid: 1f0a68743ee8f684992c5035d844fa6a, type: 2}
   - first:
