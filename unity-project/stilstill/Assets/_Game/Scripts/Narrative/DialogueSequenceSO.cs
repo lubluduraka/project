@@ -26,18 +26,26 @@ namespace MistAndEcho.Narrative
         [Tooltip("Optional voice or SFX clip played when this line begins.")]
         public AudioClip voiceClip;
 
+        [Header("Localization Keys (Optional)")]
+        public string speakerKey;
+        public string textKey;
+
         public DialogueLine(
             string speakerName,
             string text,
             float displayDuration = 3.5f,
             bool isMemoryWhisper = false,
-            AudioClip voiceClip = null)
+            AudioClip voiceClip = null,
+            string speakerKey = "",
+            string textKey = "")
         {
             this.speakerName = speakerName;
             this.text = text;
             this.displayDuration = Mathf.Max(0f, displayDuration);
             this.isMemoryWhisper = isMemoryWhisper;
             this.voiceClip = voiceClip;
+            this.speakerKey = speakerKey ?? string.Empty;
+            this.textKey = textKey ?? string.Empty;
         }
     }
 

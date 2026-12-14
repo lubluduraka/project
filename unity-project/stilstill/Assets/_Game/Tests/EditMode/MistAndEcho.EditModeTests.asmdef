@@ -4,6 +4,8 @@
     "references": [
         "MistAndEcho.Runtime",
         "MistAndEcho.Editor",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

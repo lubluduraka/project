@@ -1,9 +1,9 @@
 ---
-title: "TASK-03 — Контроллер 3-го лица и камера Cinemachine"
+title: TASK-03 — Контроллер 3-го лица и камера Cinemachine
 tags:
   - task
   - phase-1
-status: todo
+status: ready
 owner: ai
 phase: Phase 1
 area: player

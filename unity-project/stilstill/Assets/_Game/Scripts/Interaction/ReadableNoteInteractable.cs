@@ -1,3 +1,4 @@
+using MistAndEcho.Localization;
 using MistAndEcho.Narrative;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ namespace MistAndEcho.Interaction
     {
         [Header("Prompt")]
         [SerializeField] private string promptText = "Прочитать записку";
+        [SerializeField] private string promptKey = string.Empty;
 
         [Header("Note Data")]
         [Tooltip("Optional ScriptableObject note asset. When assigned, overrides inline fields below.")]
@@ -31,7 +33,13 @@ namespace MistAndEcho.Interaction
 
         public string GetPromptText()
         {
-            return string.IsNullOrWhiteSpace(promptText) ? "Прочитать" : promptText;
+            string fallback = string.IsNullOrWhiteSpace(promptText) ? "Прочитать" : promptText;
+            return LocalizationService.GetText(promptKey, fallback);
+        }
+
+        public void SetPromptKey(string localizationKey)
+        {
+            promptKey = localizationKey ?? string.Empty;
         }
 
         public bool CanInteract()
