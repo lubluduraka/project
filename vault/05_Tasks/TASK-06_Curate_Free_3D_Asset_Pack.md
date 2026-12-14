@@ -1,9 +1,9 @@
 ---
-title: "TASK-06 — Подобрать бесплатные 3D-ассеты под туманный стиль"
+title: "TASK-06 — Подобрать и интегрировать бесплатные 3D-ассеты под туманный стиль"
 tags:
   - task
   - phase-0
-status: in-progress
+status: todo
 owner: dev-2
 phase: Phase 0
 area: art
@@ -11,24 +11,58 @@ priority: 2
 phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 ---
 
-# TASK-06 — Подобрать бесплатные 3D-ассеты под туманный стиль
+# TASK-06 — Подобрать и интегрировать бесплатные 3D-ассеты под туманный стиль
 
 ## Контекст
 
-Чтобы визуал не выглядел как «винегрет из стора», собираем небольшой проверенный набор бесплатных low-poly / стилизованных моделей с простыми силуэтами (похожими на видео-референс).
+Чтобы бесплатные модели из интернета и сгенерированные/смоделированные пропсы не выглядели как «винегрет из стора», в [[02_Art_Bible]] зафиксировано правило одного шейдера (`URP/Lit` в единой приглушённой палитре, `Smoothness 0.05–0.2`) и компактного бюджета в Git.
+
+> [!note] Что уже подготовлено в репозитории
+> - Автоматический импортёр `Assets/_Game/Scripts/Editor/PaletteModelImporter.cs` (отключает embedded камеры/свет, сжимает меши, переводит слоты материалов на палитру `M_*.mat`, настраивает `Characters/*` в `Humanoid`).
+> - Сборщик и валидатор пака `Assets/_Game/Scripts/Editor/AssetPackBuilder.cs` + EditMode-тест `Task06AssetPackEditModeTests`.
+> - Базовые `.fbx` модели уже лежат в `Assets/_Game/Art/Models/` (`SK_Rye_Base.fbx`, `SM_KeroseneLantern.fbx`, `SM_BurnedLetter_Part1.fbx`, `SM_BurnedLetter_Part2.fbx`, `SM_CipherBox.fbx`, `SM_BoatWreck.fbx`, `SM_BurnedHouseRuin.fbx`, `SM_UtilityPole.fbx`, `SM_FenceSection.fbx`, `SM_WoodPlanks.fbx`, `SM_Rock_A/B.fbx`, `SM_GrassTuft_A/B.fbx`, `SM_LanternPost.fbx`, `SM_Crow.fbx`).
 
 ## Какие файлы и сцены можно трогать
 
-- `Assets/_Game/Art/Models/` (только нужные префабы/FBX, без импорта гигабайтов лишних демо-сцен из стора!)
-- Заметка со списком ссылок в `vault/02_Art_Bible.md`
+- `Assets/_Game/Art/Models/` (`Characters/`, `Environment/`, `Props/`, `Wildlife/`)
+- `Assets/_Game/Art/Materials/` (только общие материалы палитры `M_*.mat`, без дублирования стоковых материалов)
+- `Assets/_Game/Prefabs/Props/` и `Assets/_Game/Prefabs/Player/`
+- `Assets/_Game/Scripts/Editor/AssetPackBuilder.cs` и `PaletteModelImporter.cs`
+- `vault/02_Art_Bible.md` (дополнение ссылок и таблицы при замене моделей)
 
-## Что сделать
+## Что сделать (подробные шаги)
 
-- [ ] Выбрать стилизованного персонажа (VRoid / бесплатный пак) + скачать 5 базовых анимаций на Mixamo (`Idle`, `Walk`, `Run`, `Jump`, `Interact`)
-- [ ] Подобрать бесплатные паки для туманных руин: обломки лодки для берега, сгоревший дом, деревянные столбы, доски/заборы, камни, фонари/керосиновая лампа, шкатулка, вороны, трава (Quaternius / Poly Pizza / Asset Store Free)
-- [ ] **Не тащить в Git тяжёлые демо-сцены ассетов** — импортировать в `Assets/_Game/Art/Models/` только используемые меши
+### 1. Сборка префабов и валидация текущего пака (`AssetPackBuilder`)
+- [ ] Открыть Unity Editor и запустить **`Tools → Mist & Echo → TASK-06 → Reimport Models & Build Prop Prefabs`**, чтобы сгенерировать недостающие префабы в `Assets/_Game/Prefabs/Props/` (`PF_KeroseneLantern`, `PF_LanternPost`, `PF_CipherBox`, `PF_BoatWreck`, `PF_BurnedHouseRuin`, `PF_UtilityPole`, `PF_FenceSection`, `PF_WoodPlanks`, `PF_Rock_A/B`, `PF_GrassTuft_A/B`, `PF_Crow`) и `PF_Rye_Visual.prefab`.
+- [ ] Проверить, что `SM_BurnedLetter_Part1.fbx` и `SM_BurnedLetter_Part2.fbx` также учтены в `AssetPackBuilder` (либо пропустить валидацию для `PF_BurnedLetter_Part1/2` с `M_BurnedLetter_Paper`), чтобы **`Task06AssetPackEditModeTests.CuratedAssetPack_PassesFullArtBibleAndCompactBudgetValidation`** проходил полностью (`Passed`, 0 ошибок).
+
+### 2. Персонаж (VRoid / `SK_Rye_Base`) и 5 анимаций Mixamo
+- [ ] Определиться с финальным силуэтом главного героя Rye (оставить доработанный `SK_Rye_Base.fbx` или экспортировать модель из **VRoid Studio** `.vrm` → Blender → `.fbx` в `Assets/_Game/Art/Models/Characters/` с тёмным пальто `M_HeroPrimary` и светлыми акцентами `M_HeroSecondary`).
+- [ ] Скачать с **Mixamo** (или CC0-пака Quaternius) 5 базовых анимаций (`FBX for Unity`, `Without Skin`, галочка **`In Place`** для `Walk` и `Run`):
+  1. `Idle` (спокойная стойка)
+  2. `Walk` (размеренный шаг по туману)
+  3. `Run` (лёгкий бег на `Shift`)
+  4. `Jump` (прыжок + приземление)
+  5. `Interact` (короткий жест рукой для диалога/осмотра/подбора)
+- [ ] Настроить `AnimatorController` (`AC_Rye.controller` в `Assets/_Game/Art/Animations/`) с параметрами `Speed` (float), `IsGrounded` (bool), `Jump` (trigger), `Interact` (trigger) и плавными переходами (`Transition Duration 0.12–0.18s`).
+- [ ] Подключить визуал и `Animator` внутрь `Assets/_Game/Prefabs/Player/Player.prefab` (не ломая `CharacterController`, `ThirdPersonMover` и `InteractionSensor`), добавить лёгкий скрипт-синхронизатор `PlayerAnimationBridge.cs` (`Speed = mover.CurrentHorizontalSpeed`, `IsGrounded = mover.IsGrounded`).
+
+### 3. Точечная доукомплектация пропов и окружения (Quaternius / Poly Pizza / Poly Haven)
+- [ ] **При добавлении моделей из Poly Haven (гибридное правило):**
+  - Скачивать только разрешение **1K** (никаких `.blend` и 4K/8K-текстур в Git!).
+  - В открытом **Blender** (через `blender-direct` MCP или вручную) уменьшать геометрию модификатором `Decimate` до low-poly силуэта (`500–2500` треугольников для крупных пропов), выставлять пивот по низу-центру `(0, 0, 0)`, применять `Scale/Rotation` и экспортировать `.fbx` в `Assets/_Game/Art/Models/`.
+- [ ] Подготовить недостающие сюжетные модели (в Blender или из CC0-паков `Quaternius` / `Poly Pizza`):
+  - **Пугало (`PF_Scarecrow`)** — силуэтная фигура для поля в Зоне 1 (с местом под посадку `PF_Crow`).
+  - **Холодная металлическая зажигалка (`SM_ColdLighter` / `PF_ColdLighter`)** — крупный проп с откидной крышкой и фитилём `AccentWarm` для осмотра в инвентаре/финале.
+  - **Старые ключи (`SM_RustyKey` / `PF_RustyKey`)** — 2 варианта силуэта (ключ от сарая в Зоне 1, ключ от чердака/подвала в Зоне 2).
+  - **Маяк / Колокольня (`SM_LighthouseTower`)** и **причал** — доминанта Зоны 3 на горизонте.
+  - **2–3 силуэтных NPC** (Рыбак-отшельник в дождевике, Старая соседка, Смотритель маяка) — перекрашенные в `HeroPrimary`/`TimberDark`/`HeroSecondary`.
+- [ ] Запрещено импортировать в проект лишние демо-сцены сторонних паков — переносить **только нужные `.fbx` и максимум 1K-текстуры**.
+- [ ] Дополнить список использованных источников и моделей в [[02_Art_Bible]].
 
 ## Definition of Done (проверка)
 
-- [ ] Все модели переведены на материалы палитры из [[02_Art_Bible]]
-- [ ] Размер добавленных ассетов в Git компактный (без мусорных сцен и 4K-текстур)
+- [ ] Все `.fbx` модели в `Assets/_Game/Art/Models/` переведены на материалы палитры из [[02_Art_Bible]] (никаких `Default-Material` или глянцевого пластика)
+- [ ] Суммарный вес `Assets/_Game/Art/Models/` остаётся компактным (`< 15 MB`), в папке нет демо-сцен и текстур крупнее `1024×1024`
+- [ ] EditMode-тест `Task06AssetPackEditModeTests` (включая `CuratedAssetPack_PassesFullArtBibleAndCompactBudgetValidation`) проходит полностью (`0` ошибок)
+- [ ] Главный герой в `Player.prefab` воспроизводит анимации `Idle`, `Walk`, `Run`, `Jump` и `Interact` в Play Mode без проваливания под землю и сломанного рига

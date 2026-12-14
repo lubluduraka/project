@@ -15,22 +15,72 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 
 ## Контекст
 
-Ключевая часть расследования из [[01_GDD_Concept]]: у героя есть карман на 4–6 улик (зажигалка, обрывки писем, фрагменты фотографий, ключи), которые можно открыть и рассмотреть вблизи.
+Ключевая часть детективного цикла из [[01_GDD_Concept]]: у Rye есть компактный карман на **4–8 сюжетных улик** (холодная зажигалка, фрагменты обгоревшего письма, обрывки фотографий, ключи от тайников). Игрок открывает инвентарь по `I` / `Tab`, может детально рассмотреть любую улику (текст + локализованная текстура `T_BurnedLetter_Part1/Part2` или 3D-превью), а когда находит вторую половину разорванного документа/фото — две части автоматически (или по кнопке «Сопоставить») склеиваются в единую улику, открывая правду и подсказки к шифрам.
+
+> [!tip] Связь с уже готовой системой локализации и улик
+> В проекте уже есть:
+> - Текстуры обеих половин письма `T_BurnedLetter_Part1_{ru,en}.png`, `T_BurnedLetter_Part2_{ru,en}.png`, `T_BurnedLetter_Full_{ru,en}.png` (и чистые `Blank`-варианты) в `LocalizationTextures.asset` (`tex.burned_letter.part1`, `tex.burned_letter.part2`, `tex.burned_letter.full`).
+> - Координатор оверлеев `UIOverlayGate` поверх `OnUIOverlayToggled.asset` (LIFO-стек, не даёт залипнуть камере и управлению).
+> - Скрипт `LocalizedUIImage` и `LocalizationService.GetText(...)`.
 
 ## Какие файлы и сцены можно трогать
 
-- `Assets/_Game/Scripts/Evidence/`
-- `Assets/_Game/ScriptableObjects/Evidence/`
-- `Assets/_Game/Prefabs/UI/`
+- `Assets/_Game/Scripts/Evidence/` (`EvidenceItemSO.cs`, `EvidenceInventory.cs`, `EvidencePickupInteractable.cs`, `EvidenceViewerUI.cs`, `EvidenceEventChannelSO.cs`)
+- `Assets/_Game/ScriptableObjects/Evidence/` (стартовые и сюжетные SO-улики: `EV_ColdLighter`, `EV_BurnedLetter_Part1`, `EV_BurnedLetter_Part2`, `EV_BurnedLetter_Combined`, `EV_PhotoFragment_A1`, `EV_PhotoFragment_A2`, `EV_Photo_Combined`, `EV_Key_ShoreGate`, `EV_Key_Attic`)
+- `Assets/_Game/ScriptableObjects/Events/` (`OnEvidenceInventoryChanged.asset`, `OnEvidenceCombined.asset`)
+- `Assets/_Game/Prefabs/UI/` (`PF_EvidenceViewerUI.prefab` + интеграция в `PF_NarrativeHUD.prefab`)
+- `Assets/_Game/Prefabs/Player/Player.prefab` (добавление `EvidenceInventory`)
+- `Assets/_Game/Tests/EditMode/` и `Assets/_Game/Tests/PlayMode/`
 
-## Что сделать
+## Что сделать (подробные шаги)
 
-- [ ] Создать `EvidenceItemSO` (ID, название, описание, иконка/спрайт крупного осмотра, ID пары для склейки)
-- [ ] Создать `EvidenceInventory.cs` (добавление улик, проверка наличия ключа, авто-объединение двух половин фото или письма в целую улику)
-- [ ] Сделать компактный `EvidenceViewerUI` (открывается по клавише `I` или `Tab`, ставит игрока на паузу через `OnUIOverlayToggled`)
-- [ ] Добавить стартовые SO-улики: `ColdLighter` и `BurnedLetter_Part1`
+### 1. Данные улик (`EvidenceItemSO.cs`)
+- [ ] Создать `ScriptableObject` `EvidenceItemSO` (`CreateAssetMenu: "Mist & Echo/Evidence/Evidence Item"`):
+  - `string itemId` (уникальный ID, например `"ColdLighter"`, `"BurnedLetter_Part1"`, `"Key_ShoreGate"`).
+  - `EvidenceCategory category` (`Document`, `PhotoFragment`, `KeyItem`, `Keepsake`).
+  - `string title`, `string titleKey`, `[TextArea] string description`, `string descriptionKey` (резолв через `LocalizationService.GetText` с фолбэком!).
+  - `Sprite iconSprite` (маленькая иконка в слот инвентаря) и `Sprite inspectSprite` (крупное изображение для экрана осмотра) + опциональный `string inspectTextureKey` (например `"tex.burned_letter.part1"`, чтобы `EvidenceViewerUI` брал локализованную версию из `LocalizationService.GetSprite` при смене языка!).
+  - **Поля для склейки парных фрагментов:**
+    - `EvidenceItemSO combinePartner` — ссылка на вторую половину (например, `BurnedLetter_Part1` ↔ `BurnedLetter_Part2`).
+    - `EvidenceItemSO combinedResult` — итоговая целая улика (например, `EV_BurnedLetter_Combined` или `EV_Photo_Combined`).
+  - `bool isKeyItem` (чтобы `KeyLockInteractable` мог проверять наличие нужного ключа по `itemId` или ссылке на `EvidenceItemSO`).
+
+### 2. Инвентарь и авто-склейка (`EvidenceInventory.cs`) и подбор в мире (`EvidencePickupInteractable.cs`)
+- [ ] Реализовать `EvidenceInventory.cs` (на `Player.prefab`, опционально со списком стартовых улик `startingItems`):
+  - `IReadOnlyList<EvidenceItemSO> Items`, методы `AddItem(EvidenceItemSO item)`, `RemoveItem(EvidenceItemSO item)`, `HasItem(string itemId)` / `HasItem(EvidenceItemSO item)`.
+  - **Логика склейки (`TryCombineWithPartner`):** при добавлении предмета, у которого заданы `combinePartner` и `combinedResult`, если `combinePartner` уже есть в инвентаре:
+    - Удалить (или пометить как объединённые) обе половины и добавить `combinedResult` (или сохранить половины и выдать `combinedResult`, не дублируя повторно).
+    - Вызвать событие `InventoryChanged` и `ItemCombined(partA, partB, combinedResult)` (+ `VoidEventChannelSO` / короткое уведомление-субтитр *«Фрагменты сложились воедино»* цветом `AccentMemory`).
+  - Добавить метод сериализации списка `itemId` (`ExportIds()` / `ImportIds(...)`) для будущей системы сохранений в [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings]].
+- [ ] Реализовать `EvidencePickupInteractable.cs : MonoBehaviour, IInteractable`:
+  - Показывает локализуемую подсказку `[E] Взять: <Название>`.
+  - При `Interact(PlayerContext context)` находит `EvidenceInventory` на `context.PlayerObject`, добавляет `evidenceItem`, опционально запускает короткую вспышку-комментарий (`pickupWhisperKey`), отключает/уничтожает объект в мире (или скрывает меш, сохраняя состояние подбора).
+
+### 3. UI осмотра улик (`PF_EvidenceViewerUI.prefab` + `EvidenceViewerUI.cs`)
+- [ ] **Привязка ввода:** добавить действие `Inventory` (`I` и `Tab`, а на геймпаде `Select/View`) в `PlayerInputActions.inputactions` (или подписаться через `InputActionReference` с fallback-проверкой в `Update`).
+- [ ] **Визуал по [[02_Art_Bible]] (`ShadowCool #1B1F24`):**
+  - Слева: вертикальная или сетчатая колонка из 4–8 слотов улик с иконкой, названием и рамкой подсветки выбранного слота (`AccentWarm` для обычных / `AccentMemory` для писем и фото).
+  - Справа: крупная область осмотра — `Image` (`preserveAspect = true`) со спрайтом улики (поддерживает смену языка через `inspectTextureKey`), прокручиваемый `ScrollRect` с заголовком и полным текстом/описанием, плюс кнопка ручной склейки (если выбрана неавтоматическая склейка) и подсказка `[I / Tab / Esc] Закрыть`.
+  - **Интеграция с `UIOverlayGate`:** при открытии вызывает `UIOverlayGate.Acquire(onUIOverlayToggled, this)` (блокирует движение игрока, `InteractionSensor` и освобождает курсор для кликов по слотам!); при закрытии по `I` / `Tab` / `Esc` / кнопке `Close` вызывает `UIOverlayGate.Release`, корректно передавая управление обратно камере (с учётом `_overlayClosedFrame`!).
+  - **Защита от перекрытия с другими окнами:** если открыт диалог или `NoteReaderUI` (`UIOverlayGate.IsLocked` и `EvidenceViewerUI` не владеет стеком), открытие инвентаря по `I`/`Tab` блокируется до закрытия верхнего оверлея.
+
+### 4. Наполнение стартовыми и тестовыми SO-уликами
+- [ ] Создать ScriptableObject-ассеты в `Assets/_Game/ScriptableObjects/Evidence/`:
+  - `EV_ColdLighter.asset` — «Холодная металлическая зажигалка» (стартовая улика в кармане).
+  - `EV_BurnedLetter_Part1.asset` (текстура `tex.burned_letter.part1`, текст из `Note_BurnedLetter_Part1`, партнер `EV_BurnedLetter_Part2`, результат `EV_BurnedLetter_Combined`).
+  - `EV_BurnedLetter_Part2.asset` (текстура `tex.burned_letter.part2`, текст из `Note_BurnedLetter_Part2`, партнер `EV_BurnedLetter_Part1`, результат `EV_BurnedLetter_Combined`).
+  - `EV_BurnedLetter_Combined.asset` (текстура `tex.burned_letter.full`, полный текст письма целиком!).
+  - Тестовый набор фрагментов фотографии `EV_Photo_Ashwick_A.asset` + `EV_Photo_Ashwick_B.asset` → `EV_Photo_Ashwick_Full.asset` (с датой/подсказкой для шифра шкатулки в [[TASK-08_Cipher_Box_And_Memory_Flash]]).
+- [ ] Добавить таблицы RU+EN ключей для всех улик в `LocalizationTools.cs` / `LocalizationStrings.asset`.
+- [ ] Сгенерировать префабы и тестовый стенд через Editor-билдер в `Sandbox_Test.unity` (например, подбор `BurnedLetter_Part2` рядом с ящиком для демонстрации склейки прямо в песочнице!).
+
+### 5. Автотесты (EditMode + PlayMode)
+- [ ] **EditMode (`Task07EvidenceEditModeTests.cs`):** проверка `AddItem`, `HasItem`, защиты от дублей, автоматической склейки `BurnedLetter_Part1 + BurnedLetter_Part2 -> BurnedLetter_Combined` в любом порядке подбора, и локализации описания при переключении `ru` ↔ `en`.
+- [ ] **PlayMode (`EvidenceViewerPlayModeTests.cs`):** проверка открытия инвентаря по `Tab`/`I` (пауза игрока, `UIOverlayGate.IsLocked`), переключения слотов, склейки при подборе второй половины через `InteractionSensor` (`E`), и чистого возврата камеры/курсора по `Esc`.
 
 ## Definition of Done (проверка)
 
-- [ ] Нажатие `I` / `Tab` показывает зажигалку и кусок письма; при подборе 2-го обрывка обе части складываются в полный документ
-- [ ] При закрытии окна управление персонажем сразу возвращается
+- [ ] Нажатие `I` / `Tab` в Play Mode открывает `EvidenceViewerUI` со стартовыми `ColdLighter` и `BurnedLetter_Part1`, а движение и камера ставятся на паузу
+- [ ] При подборе `BurnedLetter_Part2` (или 2-го фрагмента фото) обе части корректно объединяются в целый документ (`BurnedLetter_Combined`), отображаемый в `EvidenceViewerUI` с локализованной текстурой `T_BurnedLetter_Full`
+- [ ] Закрытие окна по `Esc` / `I` / `Tab` / кнопке мгновенно возвращает залоченный курсор и управление без конфликтов с `DialogueManager` и `NoteReaderUI`
+- [ ] Все EditMode и PlayMode тесты проходят (`0` ошибок в Console, все `.meta`-файлы в наличии)

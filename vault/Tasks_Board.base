@@ -35,6 +35,8 @@ views:
       - area
       - formula.priority_label
     sort:
+      - property: formula.priority_label
+        direction: ASC
       - property: status
         direction: ASC
       - property: phase

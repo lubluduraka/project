@@ -1,9 +1,9 @@
 ---
-title: TASK-02 — Настроить туман, палитру и Visual Baseline
+title: "TASK-02 — Настроить туман, палитру и Visual Baseline"
 tags:
   - task
   - phase-0
-status: ready
+status: todo
 owner: ai
 phase: Phase 0
 area: art
@@ -15,23 +15,47 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 
 ## Контекст
 
-До написания геймплея нужно заложить атмосферу из [[02_Art_Bible]] и видео-референса: густой пасмурный туман, единую палитру `Palette.cs` и URP Volume без дефолтных серых материалов.
+До написания геймплея нужно зафиксировать визуальный фундамент из [[02_Art_Bible]]: единую приглушённую палитру (`Palette.cs` / `PaletteSettingsSO`), процедурное пасмурное небо, плотный туман `ExponentialSquared` с видимостью 25–60 м, HDR/ACES-цветокоррекцию и базовые URP-материалы без дефолтных серых примитивов и стандартного голубого неба.
+
+> [!note] Текущее состояние
+> Код и ассеты для TASK-02 уже сгенерированы через `VisualBaselineSetup.cs` и прошли batch-проверку Unity (`EXIT_CODE=0`, 0 ошибок компиляции/шейдеров). Карточка остаётся в `todo` до ручной визуальной приёмки картинки в **Game View** и финальной доводки параметров атмосферы под референс.
 
 ## Какие файлы и сцены можно трогать
 
-- `Assets/_Game/Scripts/Core/Palette.cs`
-- `Assets/_Game/Art/Materials/`
+- `Assets/_Game/Scripts/Core/Palette.cs` и `PaletteSettingsSO.cs`
+- `Assets/_Game/ScriptableObjects/Palette/MistAndEchoPalette.asset`
+- `Assets/_Game/Art/Shaders/OvercastGradientSkybox.shader`
+- `Assets/_Game/Art/Materials/` (`M_*.mat`, `OvercastVolumeProfile.asset`)
+- `Assets/Settings/PC_RPAsset.asset` (проверка `supportsHDR = true` и `ColorGradingMode.HighDynamicRange`)
+- `Assets/_Game/Scripts/Editor/VisualBaselineSetup.cs`
 - `Assets/_Game/Scenes/Sandbox_Test.unity`
 
-## Что сделать
+## Что сделать (подробные шаги)
 
-- [ ] Создать `Palette.cs` (или `PaletteSettingsSO`) со всеми hex-цветами из [[02_Art_Bible]]
-- [ ] Настроить процедурный пасмурный градиентный Skybox (`#5A636C` → `#7E878E`)
-- [ ] Включить `ExponentialSquared` Fog цвета `FogMist` (`#7E878E`), подобрать плотность под видимость 25–60 м
-- [ ] Настроить мягкий `Directional Light` и `Volume` (Tonemapping ACES, лёгкий Bloom для фонарей, мягкий Vignette)
-- [ ] Создать базовые материалы земли, дерева и акцентов в `Assets/_Game/Art/Materials/`
+### 1. Единая палитра проекта (`Palette.cs` и `PaletteSettingsSO.cs`)
+- [x] Зафиксировать в `Palette.cs` все 10 цветов из [[02_Art_Bible]]: `FogMist (#7E878E)`, `OvercastSky (#5A636C)`, `GroundMuted (#535852)`, `FoliageDry (#676E60)`, `TimberDark (#312F2E)`, `HeroPrimary (#222428)`, `HeroSecondary (#D5D8DC)`, `ShadowCool (#1B1F24)`, `AccentWarm (#E89B4C)`, `AccentMemory (#78B7B2)`.
+- [x] Дублировать палитру в `PaletteSettingsSO` (`MistAndEchoPalette.asset`) с базовой плотностью тумана `fogDensity = 0.032f` и методом `ResetToArtBibleDefaults()`, чтобы позже в [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings]] можно было плавно интерполировать плотность/цвет тумана под Концовку A (рассвет) и Концовку B (сгущение).
+
+### 2. Процедурный пасмурный Skybox и туман
+- [x] Настроить шейдер `MistAndEcho/OvercastGradientSkybox` (`OvercastGradientSkybox.shader`) с параметрами `_TopColor` (`OvercastSky`), `_HorizonColor` (`FogMist`), `_BottomColor`, `_SkyExponent = 1.15`, `_HorizonHeight = 0` и защитой от `NaN` при `y <= 0` (`y > 0 ? pow(...) : 0`).
+- [x] В `RenderSettings` сцены `Sandbox_Test.unity` включить `Fog = true`, `FogMode = ExponentialSquared`, `fogColor = FogMist (#7E878E)`, `fogDensity = 0.032f` (обеспечивает ~47% тумана на 25 м и ~97.5% на 60 м), `AmbientMode.Trilight` (`Sky: OvercastSky`, `Equator: FogMist`, `Ground: ShadowCool`).
+
+### 3. Освещение, URP HDR/ACES и Post-Processing Volume
+- [x] Проверить `PC_RPAsset.asset`: `supportsHDR = true` и `colorGradingMode = HighDynamicRange` (без этого URP 17 пропускает 3D LUT и ACES Tonemapping!).
+- [x] Настроить `OvercastVolumeProfile.asset`: `Tonemapping (ACES)`, `Bloom` (`threshold = 1.0`, `intensity = 0.35`, `scatter = 0.65`), `Vignette` цвета `ShadowCool` (`intensity = 0.28`, `smoothness = 0.45`), `ColorAdjustments` (`contrast = +8`, `saturation = -8`).
+- [x] Настроить мягкий `Directional Light` (мягкие тени, `shadowStrength = 0.45`, холодный сланцевый оттенок).
+
+### 4. Базовые материалы и визуальная приёмка в Game View
+- [x] Создать URP/Lit-материалы в `Assets/_Game/Art/Materials/` (`Smoothness` 0.10–0.20, без глянца): `M_GroundMuted`, `M_FoliageDry`, `M_TimberDark`, `M_HeroPrimary`, `M_HeroSecondary`, `M_ShadowCool`, плюс линейные HDR-эмиссивы `M_AccentWarm_Emissive` и `M_AccentMemory_Emissive` (значение альфы `1.0`, интенсивность RGB выше порога `1.0` для Bloom).
+- [ ] **Ручная визуальная проверка в Unity Editor (`Sandbox_Test.unity`):**
+  1. Открыть `Assets/_Game/Scenes/Sandbox_Test.unity` и перейти в **Game View** (`1920×1080`).
+  2. Проверить визуальное затухание столбов на 16 м, 30 м и 46 м: ближний силуэт должен быть чётким, дом на ~36 м — наполовину в дымке, дальние холмы на 48–64 м — мягко растворяться в линии горизонта без резкого шва между землёй и `M_OvercastSkybox`.
+  3. Оценить свечение фонаря (`AccentWarm`) и сферы памяти (`AccentMemory`): убедиться, что виден мягкий тёплый/бирюзовый ореол от `Bloom`, но нет «выжженного» белого засвета на всём экране.
+  4. При необходимости подправить `fogDensity` (в пределах `0.026–0.038`), `Bloom.intensity` (`0.25–0.45`) или `Vignette.intensity` (`0.20–0.32`) в `MistAndEchoPalette.asset` / `OvercastVolumeProfile.asset` и сохранить ассеты.
+  5. Убедиться в меню `Tools → Mist & Echo → Setup Visual Baseline (TASK-02)`, что автопроверка проходит без ошибок.
 
 ## Definition of Done (проверка)
 
-- [ ] На `Sandbox_Test.unity` нет дефолтного синего неба и `Default-Material`
-- [ ] В Console 0 ошибок шейдеров и URP
+- [ ] В `Sandbox_Test.unity` полностью отсутствуют стандартный голубой URP-скайбокс и `Default-Material`
+- [ ] Команда подтвердила вживую в Game View комфортную читаемость силуэтов на 25–60 м, корректный стык горизонта и мягкий Bloom на акцентах
+- [ ] В Console 0 ошибок и 0 предупреждений шейдеров/URP; `status` обновлён на `done`

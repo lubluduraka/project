@@ -9,7 +9,7 @@ status: todo
 owner: pair
 phase: Phase 3
 area: art
-priority: 1
+priority: 2
 phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 ---
 
