@@ -124,6 +124,7 @@ namespace MistAndEcho.Editor
                 LocalizedStringTableSO stringTable = LoadOrCreateAsset<LocalizedStringTableSO>(StringTablePath);
                 PopulateStringTable(stringTable);
                 PopulateEvidence(stringTable);
+                PopulateMenuAndSettings(stringTable);
                 EditorUtility.SetDirty(stringTable);
 
                 LocalizedTextureTableSO textureTable = LoadOrCreateAsset<LocalizedTextureTableSO>(TextureTablePath);
@@ -181,6 +182,75 @@ namespace MistAndEcho.Editor
                     table.SetEntry("evidence.BurnedLetter_Combined.body", language,
                         first.TrimEnd('»', '"', '.') + " " + second.TrimStart('«', '"', '.'));
             }
+        }
+
+        public static void PopulateMenuAndSettings(LocalizedStringTableSO table)
+        {
+            // Main Menu
+            AddBi(table, "menu.title", "MIST & ECHO", "MIST & ECHO");
+            AddBi(table, "menu.subtitle", "Туманы берега Эшвик", "Mists of Ashwick Shore");
+            AddBi(table, "menu.continue", "Продолжить", "Continue");
+            AddBi(table, "menu.new_game", "Новая игра", "New Game");
+            AddBi(table, "menu.settings", "Настройки", "Settings");
+            AddBi(table, "menu.quit", "Выход", "Quit");
+            AddBi(table, "menu.confirm_new_game.title", "Начать заново?", "Start a New Game?");
+            AddBi(table, "menu.confirm_new_game.body",
+                "Текущий чекпоинт будет удалён. Вы уверены, что хотите начать с берега?",
+                "Your current checkpoint will be overwritten. Are you sure you want to start from the shore?");
+            AddBi(table, "menu.confirm_yes", "Подтвердить", "Confirm");
+            AddBi(table, "menu.confirm_no", "Отмена", "Cancel");
+
+            // Pause Menu
+            AddBi(table, "pause.title", "ПАУЗА", "PAUSED");
+            AddBi(table, "pause.hint", "[Esc] Вернуться в игру", "[Esc] Resume");
+            AddBi(table, "pause.resume", "Продолжить", "Resume");
+            AddBi(table, "pause.settings", "Настройки", "Settings");
+            AddBi(table, "pause.restart", "Рестарт зоны", "Restart Zone");
+            AddBi(table, "pause.main_menu", "В главное меню", "Main Menu");
+            AddBi(table, "pause.quit", "Выход", "Quit");
+            AddBi(table, "pause.confirm_menu.title", "Выйти в главное меню?", "Return to Main Menu?");
+            AddBi(table, "pause.confirm_menu.body",
+                "Несохранённый прогресс в текущей зоне может быть потерян.",
+                "Unsaved progress in the current zone may be lost.");
+
+            // Settings Panel
+            AddBi(table, "settings.title", "НАСТРОЙКИ", "SETTINGS");
+            AddBi(table, "settings.section.audio", "ЗВУК", "AUDIO");
+            AddBi(table, "settings.section.controls", "УПРАВЛЕНИЕ И КАМЕРА", "CONTROLS & CAMERA");
+            AddBi(table, "settings.section.language", "ЯЗЫК", "LANGUAGE");
+            AddBi(table, "settings.section.graphics", "ЭКРАН И ГРАФИКА", "DISPLAY & GRAPHICS");
+
+            AddBi(table, "settings.audio.master", "Общая громкость", "Master Volume");
+            AddBi(table, "settings.audio.music", "Музыка / Эмбиент", "Music / Ambience");
+            AddBi(table, "settings.audio.sfx", "Эффекты (SFX)", "Effects (SFX)");
+
+            AddBi(table, "settings.controls.sensitivity", "Чувствительность камеры", "Camera Sensitivity");
+            AddBi(table, "settings.controls.fov", "Поле зрения (FOV)", "Field of View (FOV)");
+            AddBi(table, "settings.controls.invert_y", "Инверсия оси Y", "Invert Y-Axis");
+
+            AddBi(table, "settings.language.label", "Язык интерфейса", "Interface Language");
+            AddBi(table, "settings.lang.ru", "Русский", "Русский");
+            AddBi(table, "settings.lang.en", "English", "English");
+
+            AddBi(table, "settings.graphics.window_mode", "Режим окна", "Window Mode");
+            AddBi(table, "settings.graphics.resolution", "Разрешение экрана", "Resolution");
+            AddBi(table, "settings.graphics.vsync", "Вертикальная синхронизация", "VSync");
+            AddBi(table, "settings.graphics.quality", "Качество графики", "Graphics Quality");
+            AddBi(table, "settings.graphics.pixelation", "Ретро-пикселизация", "Retro Pixelation");
+
+            AddBi(table, "settings.window.fullscreen", "Полноэкранный", "Fullscreen");
+            AddBi(table, "settings.window.borderless", "Без рамки", "Borderless");
+            AddBi(table, "settings.window.windowed", "В окне", "Windowed");
+
+            AddBi(table, "settings.quality.low", "Низкое", "Low");
+            AddBi(table, "settings.quality.medium", "Среднее", "Medium");
+            AddBi(table, "settings.quality.high", "Высокое", "High");
+
+            AddBi(table, "settings.state.on", "Вкл", "On");
+            AddBi(table, "settings.state.off", "Выкл", "Off");
+
+            AddBi(table, "settings.reset", "Сбросить настройки", "Reset Defaults");
+            AddBi(table, "settings.apply_back", "Применить / Назад", "Apply / Back");
         }
 
         private static void PopulateStringTable(LocalizedStringTableSO table)
