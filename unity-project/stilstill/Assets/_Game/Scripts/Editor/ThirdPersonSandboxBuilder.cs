@@ -28,6 +28,8 @@ namespace MistAndEcho.Editor
         private const string PlayerPrefabPath = PlayerPrefabsFolder + "/Player.prefab";
         private const string CameraRigPrefabPath = PlayerPrefabsFolder + "/PlayerCameraRig.prefab";
         private const string SandboxScenePath = "Assets/_Game/Scenes/Sandbox_Test.unity";
+        private const string OvercastSkyboxMatPath = MaterialsFolder + "/M_OvercastSkybox.mat";
+        private const string VolumeProfilePath = MaterialsFolder + "/OvercastVolumeProfile.asset";
 
         private static readonly LayerMask SolidWorldMask = ~((1 << 2) | (1 << 5));
 
@@ -64,7 +66,9 @@ namespace MistAndEcho.Editor
                 Material matGroundMuted = EnsureLitMaterial("Mat_GroundMuted", Palette.GroundMuted, smoothness: 0.08f);
                 Material matFoliageDry = EnsureLitMaterial("Mat_FoliageDry", Palette.FoliageDry, smoothness: 0.10f);
                 Material matTimberDark = EnsureLitMaterial("Mat_TimberDark", Palette.TimberDark, smoothness: 0.10f);
-                Material matAccentWarm = EnsureLitMaterial("Mat_AccentWarm", Palette.AccentWarm, smoothness: 0.25f, emissionColor: Palette.AccentWarm * 1.4f);
+                Color warmLinear = QualitySettings.activeColorSpace == ColorSpace.Linear ? Palette.AccentWarm.linear : Palette.AccentWarm;
+                Color warmHdrEmission = new Color(warmLinear.r * 2.8f, warmLinear.g * 2.8f, warmLinear.b * 2.8f, 1f);
+                Material matAccentWarm = EnsureLitMaterial("Mat_AccentWarm", Palette.AccentWarm, smoothness: 0.20f, emissionColor: warmHdrEmission);
 
                 GameObject playerPrefab = BuildPlayerPrefab(
                     moveRef, sprintRef, jumpRef, interactRef, overlayChannel,
@@ -359,15 +363,17 @@ namespace MistAndEcho.Editor
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             // Art Bible atmospheric baseline (no default blue skybox or default gray materials).
-            RenderSettings.skybox = null;
+            Material overcastSkybox = AssetDatabase.LoadAssetAtPath<Material>(OvercastSkyboxMatPath);
+            RenderSettings.skybox = overcastSkybox;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = Palette.OvercastSky;
             RenderSettings.ambientEquatorColor = Palette.FogMist;
-            RenderSettings.ambientGroundColor = Palette.GroundMuted;
+            RenderSettings.ambientGroundColor = Palette.ShadowCool;
+            RenderSettings.reflectionIntensity = 0.45f;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = Palette.FogMist;
-            RenderSettings.fogDensity = 0.025f;
+            RenderSettings.fogDensity = 0.032f;
 
             // Soft overcast Directional Light.
             GameObject lightGo = new GameObject("Directional Light");
@@ -378,18 +384,36 @@ namespace MistAndEcho.Editor
             dirLight.shadows = LightShadows.Soft;
             dirLight.shadowStrength = 0.55f;
             lightGo.transform.rotation = Quaternion.Euler(42f, -35f, 0f);
+            lightGo.AddComponent<UniversalAdditionalLightData>();
+            RenderSettings.sun = dirLight;
+
+            // Global Post-Processing Volume (TASK-02 OvercastVolumeProfile).
+            VolumeProfile volumeProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
+            if (volumeProfile != null)
+            {
+                GameObject volumeGo = new GameObject("Global Volume");
+                Volume volume = volumeGo.AddComponent<Volume>();
+                volume.isGlobal = true;
+                volume.priority = 0f;
+                volume.weight = 1f;
+                volume.sharedProfile = volumeProfile;
+            }
 
             // Main Camera driven by CinemachineBrain.
             GameObject mainCamGo = new GameObject("Main Camera");
             mainCamGo.tag = "MainCamera";
             Camera mainCam = mainCamGo.AddComponent<Camera>();
-            mainCam.clearFlags = CameraClearFlags.SolidColor;
+            mainCam.clearFlags = overcastSkybox != null ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
             mainCam.backgroundColor = Palette.FogMist;
             mainCam.nearClipPlane = 0.10f;
             mainCam.farClipPlane = 300f;
             mainCam.fieldOfView = 55f;
             mainCamGo.AddComponent<AudioListener>();
-            mainCamGo.AddComponent<UniversalAdditionalCameraData>();
+            UniversalAdditionalCameraData camData = mainCamGo.AddComponent<UniversalAdditionalCameraData>();
+            camData.renderType = CameraRenderType.Base;
+            camData.renderPostProcessing = true;
+            camData.volumeLayerMask = ~0;
+            camData.antialiasing = AntialiasingMode.FastApproximateAntialiasing;
             CinemachineBrain brain = mainCamGo.AddComponent<CinemachineBrain>();
             brain.UpdateMethod = CinemachineBrain.UpdateMethods.SmartUpdate;
             mainCamGo.transform.position = new Vector3(0f, 2.8f, -4.6f);

@@ -1,0 +1,87 @@
+---
+title: "03 Tech & Git Rules — Архитектура и работа вдвоём"
+tags:
+  - architecture
+  - git
+  - unity
+status: active
+---
+
+# 03 — Техническая архитектура и правила Git для двоих
+
+## Целевой стек Unity
+
+- **Версия Unity:** `Unity 6 (6000.x LTS)` или `2022.3 LTS` (одна и та же минорная версия у обоих участников!).
+- **Render Pipeline:** **URP 3D** (обязательно с самого начала — переходить позже больно).
+- **Ключевые пакеты:**
+  - `com.unity.inputsystem` (New Input System)
+  - `com.unity.cinemachine` (камера от 3-го лица и кинематографичные ракурсы в диалогах)
+  - `com.unity.textmeshpro` (субтитры, подсказки взаимодействия, UI)
+  - `com.unity.probuilder` (опционально, для быстрого левел-дизайна)
+- **Платформа:** Windows x64 (Standalone Desktop).
+
+## Структура папок внутри `unity-project/Assets/_Game/`
+
+```text
+Assets/
+  _Game/
+    Art/
+      Materials/       # Общие URP-материалы по Art Bible
+      Models/          # Импортированные бесплатные модели
+      Shaders/         # Кастомные Shader Graph (туман, тоон, ветер)
+      Audio/           # Эмбиент, шаги, реплики/SFX
+    Prefabs/
+      Player/
+      Puzzles/         # Шкатулка с шифром, двери с ключом, триггеры воспоминаний
+      Props/
+      UI/              # Субтитры, экран осмотра улик, окно шифра, меню концовок
+    Scenes/
+      Bootstrap.unity       # Инициализация сервисов, аудио, менеджер сцен
+      Zone_01_Shore.unity   # Берег + туманная окраина
+      Zone_02_House.unity   # Сгоревший дом (подвал, чердак) и поселение
+      Zone_03_Tower.unity   # Колокольня / причал и финальный выбор
+    ScriptableObjects/
+      Events/          # EventChannels (развязка между системами)
+      Evidence/        # Данные улик (зажигалка, фрагменты фото, письма, ключи)
+      Quests/          # Данные квестов и шагов
+      Dialogue/        # Наборы реплик 2–3 жителей и воспоминаний
+      Palette/         # Единая палитра проекта
+    Scripts/
+      Core/            # GameState, EndingManager, SaveSystem, SceneLoader, Palette
+      Player/          # Движение, камера, InteractionSensor, MemoryFlashController
+      Interaction/     # IInteractable, замки, подбираемые улики
+      Evidence/        # EvidenceInventory, EvidenceViewerUI, склейка фрагментов фото
+      Puzzles/         # CipherBoxPuzzle (шкатулка с шифром), KeyLockInteractable
+      Narrative/       # DialogueManager, QuestManager, SubtitleUI, NoteReaderUI
+      Editor/          # Инструменты сборки и проверки сцены
+```
+
+## Паттерны, идеальные для вайбкодинга
+
+> [!note] Главная идея — слабая связанность (Loose Coupling)
+> ИИ часто ломает чужой код, если скрипты жёстко ссылаются друг на друга через `FindObjectOfType` и монолитные синглтоны. Используем **SO-события** и **интерфейсы**.
+
+1. **`IInteractable`:** любой интерактивный объект (рычаг, фонарь, пугало, дверь) реализует один короткий интерфейс (`GetPromptText()`, `CanInteract()`, `Interact(PlayerContext)`).
+2. **`ScriptableObject` Event Channels:**
+   - Например: `StringEventChannelSO` (`OnDialogueRequested`), `VoidEventChannelSO` (`OnPuzzleSolved`), `QuestStepEventChannelSO`.
+   - Головоломка просто вызывает `onPuzzleSolved.Raise()`, а `DialogueManager` и `DoorController` слушают событие независимо.
+3. **Data-driven улики, диалоги и квесты:** тексты писем, фрагменты фотографий (`EvidenceItemSO`), диалоги с жителями и этапы квестов лежат не в C#-скриптах, а в `ScriptableObject`-ассетах — так оба разработчика и ИИ могут добавлять новые записки и загадки без правок кода.
+4. **Изолированные UI-оверлеи:** экран осмотра письма/фото (`EvidenceViewerUI`) и окно ввода кода шкатулки (`CipherBoxUI`) временно ставят управление персонажем на паузу через единое событие `OnUIOverlayToggled(bool)`, не ломая контроллер.
+
+## Git-протокол для двух друзей (чтобы ничего не сломалось)
+
+> [!danger] Золотое правило Unity + Git
+> Файлы `.unity` (сцены) и `.prefab` плохо мержатся при конфликтах. **Никогда не редактируйте одну и ту же сцену вдвоём одновременно!**
+
+### Разделение зон ответственности
+
+- **Сцены:**
+  - `Bootstrap` / `Scripts/Core` / системные префабы — правит один человек (или по очереди по чёткой задаче).
+  - `Zone_01`, `Zone_02`, `Zone_03` — закрепляются за конкретным автором на время работы над задачей.
+  - В идеале: **один работает со скриптами и логикой в тестовой песочнице (`Sandbox_Test.unity`), второй — собирает атмосферу и левел-дизайн в `Zone_XX.unity`**.
+- **Обязательные шаги перед и после сессии:**
+  1. Закрой или сверни чужие изменения: `git pull --rebase` **до** открытия Unity.
+  2. Работай в коротких ветках: `feat/player-movement`, `art/zone1-fog`, `fix/puzzle-plate`.
+  3. Проверяй `git status`: папок `Library/`, `Temp/`, `obj/`, `Build/` в коммите быть не должно.
+  4. **Каждому `.cs`, `.mat`, `.prefab`, `.png`, `.fbx` всегда сопутствует его `.meta`-файл.** Никогда не удаляй и не забывай `.meta` при коммите!
+  5. Установи в Unity: `Edit → Project Settings → Editor → Asset Serialization → Mode: Force Text`, `Version Control → Mode: Visible Meta Files` (в Unity 6 обычно включено по умолчанию, но стоит проверить).

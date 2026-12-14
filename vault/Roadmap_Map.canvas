@@ -1,0 +1,32 @@
+{
+	"nodes":[
+		{"id":"1000000000000001","type":"group","x":0,"y":0,"width":880,"height":640,"label":"1. База и концепт (Obsidian -> AI)","color":"5"},
+		{"id":"1000000000000002","type":"group","x":960,"y":0,"width":1000,"height":640,"label":"2. Дорожная карта сборки (Unity URP 3D)","color":"4"},
+		{"id":"1000000000000003","type":"group","x":0,"y":720,"width":1960,"height":320,"label":"3. Выполнение и вайбкодинг вдвоём","color":"6"},
+		{"id":"2000000000000001","type":"file","x":40,"y":60,"width":380,"height":240,"color":"5","file":"00_AI_Hub.md"},
+		{"id":"2000000000000002","type":"file","x":460,"y":60,"width":380,"height":240,"color":"3","file":"01_GDD_Concept.md"},
+		{"id":"2000000000000003","type":"file","x":40,"y":350,"width":380,"height":240,"color":"2","file":"02_Art_Bible.md"},
+		{"id":"2000000000000004","type":"file","x":460,"y":350,"width":380,"height":240,"color":"4","file":"03_Tech_And_Git_Rules.md"},
+		{"id":"3000000000000001","type":"file","x":1000,"y":60,"width":420,"height":150,"color":"4","file":"04_Roadmap/Phase_0_Bootstrap_And_Git.md"},
+		{"id":"3000000000000002","type":"file","x":1500,"y":60,"width":420,"height":150,"file":"04_Roadmap/Phase_1_Movement_And_First_Loop.md"},
+		{"id":"3000000000000003","type":"file","x":1000,"y":260,"width":420,"height":150,"file":"04_Roadmap/Phase_2_Puzzles_And_Quests.md"},
+		{"id":"3000000000000004","type":"file","x":1500,"y":260,"width":420,"height":150,"file":"04_Roadmap/Phase_3_Atmosphere_Audio_UI.md"},
+		{"id":"3000000000000005","type":"file","x":1250,"y":460,"width":420,"height":150,"color":"6","file":"04_Roadmap/Phase_4_Polish_And_Build.md"},
+		{"id":"4000000000000001","type":"file","x":40,"y":780,"width":440,"height":220,"color":"6","file":"06_AI_Prompts_And_Workflow.md"},
+		{"id":"4000000000000002","type":"file","x":540,"y":780,"width":440,"height":220,"color":"3","file":"Tasks_Board.base"},
+		{"id":"4000000000000003","type":"text","x":1040,"y":780,"width":440,"height":220,"color":"1","text":"### Главное правило Git для двоих\n\n- Не редактировать одну `.unity`-сцену вдвоём\n- Всегда коммитить `.meta`-файлы вместе с ассетами\n- Связывать системы через `ScriptableObject`-события\n- Делать `git pull` до открытия Unity"},
+		{"id":"4000000000000004","type":"text","x":1520,"y":780,"width":400,"height":220,"color":"2","text":"### Цель Vertical Slice (3 зоны)\n\n1. **Зона 1:** Берег (крушение) и туманная окраина\n2. **Зона 2:** Сгоревший дом (подвал, чердак, фото, шкатулка)\n3. **Зона 3:** Колокольня / причал (твист и 2 концовки)"}
+	],
+	"edges":[
+		{"id":"9000000000000001","fromNode":"2000000000000001","fromSide":"right","toNode":"2000000000000002","toSide":"left","toEnd":"arrow","label":"дизайн"},
+		{"id":"9000000000000002","fromNode":"2000000000000001","fromSide":"bottom","toNode":"2000000000000003","toSide":"top","toEnd":"arrow","label":"стиль"},
+		{"id":"9000000000000003","fromNode":"2000000000000001","fromSide":"right","toNode":"2000000000000004","toSide":"left","toEnd":"arrow","label":"код и Git"},
+		{"id":"9000000000000004","fromNode":"2000000000000002","fromSide":"right","toNode":"3000000000000001","toSide":"left","toEnd":"arrow","label":"старт"},
+		{"id":"9000000000000005","fromNode":"3000000000000001","fromSide":"right","toNode":"3000000000000002","toSide":"left","toEnd":"arrow","label":"Restore Point"},
+		{"id":"9000000000000006","fromNode":"3000000000000002","fromSide":"bottom","toNode":"3000000000000003","toSide":"top","toEnd":"arrow","label":"Greybox"},
+		{"id":"9000000000000007","fromNode":"3000000000000003","fromSide":"right","toNode":"3000000000000004","toSide":"left","toEnd":"arrow","label":"Системы"},
+		{"id":"9000000000000008","fromNode":"3000000000000004","fromSide":"bottom","toNode":"3000000000000005","toSide":"top","toEnd":"arrow","label":"Финал"},
+		{"id":"9000000000000009","fromNode":"2000000000000004","fromSide":"bottom","toNode":"4000000000000002","toSide":"top","toEnd":"arrow","label":"задачи"},
+		{"id":"9000000000000010","fromNode":"4000000000000001","fromSide":"right","toNode":"4000000000000002","toSide":"left","toEnd":"arrow","label":"промпты"}
+	]
+}
