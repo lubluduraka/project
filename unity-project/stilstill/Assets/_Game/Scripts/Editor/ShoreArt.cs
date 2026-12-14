@@ -244,6 +244,22 @@ public class ShoreArt
         VerifyShots();
         Object.DestroyImmediate(fill.gameObject);
     }
+    public static void MergeShoreWithTask08(){
+        EditorSceneManager.OpenScene(root+"Scenes/Zone_01_Shore.unity");
+        var man=GameObject.Find("Fisherman");
+        if(man)foreach(var t in man.GetComponentsInChildren<Transform>(true).Where(x=>x!=man.transform&&x.name.Contains("PF_Fisherman")).ToArray())Object.DestroyImmediate(t.gameObject);
+        var art=GameObject.Find("Shore \u2022 coastline");
+        if(art)foreach(var t in art.GetComponentsInChildren<Transform>(true).Where(x=>x!=art.transform&&x.name.Contains("PF_Scarecrow")).ToArray())Object.DestroyImmediate(t.gameObject);
+        EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene());
+        var m=typeof(MistAndEcho.Editor.IntegrateModelsAndPuzzlesTool).GetMethod("IntegrateShoreScene",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic);
+        m.Invoke(null,null);
+        Camera.main.clearFlags=CameraClearFlags.Skybox;
+        Pose();
+        var fill=new GameObject("Overcast").AddComponent<Light>();fill.type=LightType.Directional;fill.intensity=1.4f;fill.transform.rotation=Quaternion.Euler(26,153,0);
+        VerifyShots();
+        Shot(Camera.main,"road",new V(1,2.38f,13),new V(2,3.3f,21));
+        Object.DestroyImmediate(fill.gameObject);
+    }
     public static void OpenShore(){EditorSceneManager.OpenScene(root+"Scenes/Zone_01_Shore.unity");}
     public static void Check(){
 
