@@ -3,7 +3,7 @@ title: "TASK-06 — Подобрать бесплатные 3D-ассеты по
 tags:
   - task
   - phase-0
-status: todo
+status: in-progress
 owner: dev-2
 phase: Phase 0
 area: art

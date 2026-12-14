@@ -54,3 +54,44 @@ status: active
 - **Окружение (руины, дерево, камни, святилища):** *Quaternius*, *KayKit*, *Kenney*, *Poly Pizza* (CC0), бесплатные паки *Unity Asset Store* (Japanese props / Old village / Nature low-poly).
 - **Быстрый грейбоксинг в Unity:** встроенный пакет `ProBuilder` — для прототипов комнат, мостов, плит и стен.
 - **Провода, ленты ветра, трава и дым:** легко делаются процедурно скриптами (`LineRenderer` для проводов между столбами, `ParticleSystem` для дыма и ветра, простой `Terrain` + кисть пучков травы).
+
+## Кураторский каталог бесплатных 3D-ассетов (TASK-06)
+
+### Проверенные внешние источники (CC0 / Free)
+
+| Назначение | Источник | Лицензия | Как использовать в проекте |
+|---|---|---|---|
+| Стилизованный аниме-персонаж (Rye / NPC) | [VRoid Studio](https://vroid.com/en/studio) | Бесплатно (свой персонаж) | Экспорт `.vrm` → Blender (VRM Add-on) → `.fbx` в `Assets/_Game/Art/Models/Characters/`, настройка `Humanoid` + ремап материалов на `M_HeroPrimary` / `M_HeroSecondary` |
+| 5 базовых анимаций (`Idle`, `Walk`, `Run`, `Jump`, `Interact`) | [Mixamo](https://www.mixamo.com) | Бесплатно (Adobe account) | Загрузить `SK_Rye_Base.fbx` (или VRoid FBX), скачать 5 клипов (`FBX for Unity`, `Without Skin`, In-Place для `Walk`/`Run`), поставить `Rig = Humanoid` — ретаргетятся на `SK_Rye_Base` напрямую |
+| CC0 библиотека гуманоидных анимаций (альтернатива без логина) | [Quaternius — Universal Animation Library](https://quaternius.itch.io/universal-animation-library) | CC0 (Public Domain) | Прямая загрузка гуманоидных клипов, совместимых с Unity Humanoid Avatar |
+| Low-poly деревня, руины, природа | [Quaternius](https://quaternius.com) / [quaternius.itch.io](https://quaternius.itch.io) | CC0 (Public Domain) | Паки *Medieval Village MegaKit* и *Stylized Nature MegaKit* — брать **только нужные `.fbx`**, без демо-сцен |
+| Отдельные low-poly пропы (лодка, вороны, фонари, заборы, камни) | [Poly Pizza](https://poly.pizza/) | CC0 (включить фильтр `CC0`) | Скачивать поштучно в `.fbx` / `.glb`, прогонять через `PaletteModelImporter` |
+| Модульные low-poly наборы природы и пропов | [Kenney Assets](https://kenney.nl/assets) | CC0 (Public Domain) | *Nature Kit*, *Graveyard Kit*, *Animated Characters* — чистые силуэты, минимальный вес |
+| Фотореалистичные рефы / пропы / текстуры (опционально) | [Poly Haven Models](https://polyhaven.com/models) / [Textures](https://polyhaven.com/textures) | CC0 (Public Domain) | **Обязательно:** качать максимум **1K** и децимировать геометрию в Blender до low-poly силуэта перед экспортом в Unity (никаких 4K-текстур в Git!) |
+
+### Базовый стартовый пак в репозитории (`Assets/_Game/Art/Models/`, суммарно ~906 KB)
+
+Все 14 базовых моделей собраны в едином low-poly стиле (bottom-center пивот, метрический масштаб 1:1, Z-forward / Y-up) и автоматически переводятся на URP-материалы палитры скриптом `Assets/_Game/Scripts/Editor/PaletteModelImporter.cs`:
+
+| Файл в `Assets/_Game/Art/Models/` | Префаб в `Assets/_Game/Prefabs/` | Треугольники | Размер | Материалы палитры | Зона / Назначение |
+|---|---|---:|---:|---|---|
+| `Props/SM_KeroseneLantern.fbx` | `Props/PF_KeroseneLantern.prefab` | 1 184 | 38.1 KB | `M_TimberDark`, `M_ShadowCool`, `M_GlassMist`, `M_AccentWarm_Emissive` | Все зоны — ключевая лампа и ориентир (+ PointLight `AccentWarm`) |
+| `Props/SM_LanternPost.fbx` | `Props/PF_LanternPost.prefab` | 152 | 18.9 KB | `M_TimberDark`, `M_ShadowCool`, `M_GroundMuted` | Зоны 1–3 — дорожные столбики под фонари |
+| `Props/SM_CipherBox.fbx` | `Props/PF_CipherBox.prefab` | 312 | 29.5 KB | `M_TimberDark`, `M_ShadowCool`, `M_HeroSecondary` | Зоны 2–3 — шкатулка с отдельной крышкой и 3 вращаемыми дисками (`TASK-08`) |
+| `Environment/SM_BoatWreck.fbx` | `Props/PF_BoatWreck.prefab` | 488 | 24.5 KB | `M_TimberDark`, `M_ShadowCool` | Зона 1 — обломки лодки на каменистом берегу |
+| `Environment/SM_BurnedHouseRuin.fbx` | `Props/PF_BurnedHouseRuin.prefab` | 456 | 21.4 KB | `M_TimberDark`, `M_GroundMuted`, `M_ShadowCool` | Зона 2 — сгоревший дом с проломом крыши, стропилами и трубой |
+| `Environment/SM_UtilityPole.fbx` | `Props/PF_UtilityPole.prefab` | 452 | 22.0 KB | `M_TimberDark`, `M_ShadowCool`, `M_HeroSecondary` | Зоны 1–3 — силуэтные столбы с изоляторами под `LineRenderer`-провода |
+| `Environment/SM_FenceSection.fbx` | `Props/PF_FenceSection.prefab` | 132 | 18.1 KB | `M_TimberDark`, `M_ShadowCool` | Зоны 1–2 — модульный деревянный забор (3 м) |
+| `Environment/SM_WoodPlanks.fbx` | `Props/PF_WoodPlanks.prefab` | 60 | 16.7 KB | `M_TimberDark`, `M_ShadowCool` | Зоны 1–2 — обломки досок и дрова |
+| `Environment/SM_Rock_A.fbx` | `Props/PF_Rock_A.prefab` | 160 | 20.1 KB | `M_GroundMuted`, `M_ShadowCool` | Зоны 1–3 — крупный прибрежный валун |
+| `Environment/SM_Rock_B.fbx` | `Props/PF_Rock_B.prefab` | 240 | 22.5 KB | `M_GroundMuted`, `M_FoliageDry` | Зоны 1–3 — группа прибрежных камней со мхом |
+| `Environment/SM_GrassTuft_A.fbx` | `Props/PF_GrassTuft_A.prefab` | 77 | 16.8 KB | `M_FoliageDry` | Зоны 1–2 — пучок сухой травы (без коллайдера) |
+| `Environment/SM_GrassTuft_B.fbx` | `Props/PF_GrassTuft_B.prefab` | 63 | 17.4 KB | `M_FoliageDry`, `M_GroundMuted` | Зоны 1–2 — высокий наклонённый ветром тростник/трава |
+| `Wildlife/SM_Crow.fbx` | `Props/PF_Crow.prefab` | 296 | 20.6 KB | `M_HeroPrimary`, `M_ShadowCool` | Зоны 1–3 — ворон для пугала, столбов и крыш |
+| `Characters/SK_Rye_Base.fbx` | `Player/PF_Rye_Visual.prefab` | 874 | 619.5 KB | `M_HeroPrimary`, `M_HeroSecondary`, `M_ShadowCool`, `M_TimberDark` | Герой **Rye** (Humanoid-риг, 21 кость, 5 встроенных клипов `Idle`/`Walk`/`Run`/`Jump`/`Interact`; готов к подмене анимациями с Mixamo) |
+
+### Правила импорта и проверки в Unity
+
+1. При добавлении любых новых `.fbx` в `Assets/_Game/Art/Models/` `PaletteModelImporter` автоматически отключает встроенные камеры/свет, нажимает сжатие мешей и ремапит материалы в `Assets/_Game/Art/Materials/M_*.mat`.
+2. После добавления новых моделей запусти в меню Unity: **`Tools → Mist & Echo → TASK-06 → Reimport Models & Build Prop Prefabs`**, затем **`Validate Asset Pack`** (или прогони EditMode-тесты `Task06AssetPackEditModeTests`).
+3. **Запрещено** коммитить в `Assets/_Game/Art/Models/` сторонние `.unity` демо-сцены и текстуры крупнее `1024×1024`.

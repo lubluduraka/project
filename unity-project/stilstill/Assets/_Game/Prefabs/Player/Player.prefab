@@ -591,6 +591,7 @@ GameObject:
   - component: {fileID: 2204644834242269197}
   - component: {fileID: 1431830226981733697}
   - component: {fileID: 318260886345331055}
+  - component: {fileID: 791548860017196812}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -675,6 +676,35 @@ MonoBehaviour:
     m_Bits: 4294967259
   groundCheckDistance: 0.08
   groundCheckRadiusScale: 0.9
+--- !u!114 &791548860017196812
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6543791376364622067}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d181cc36d70a6924797ec1fa82a99438, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Interaction.InteractionSensor
+  playerMover: {fileID: 318260886345331055}
+  sensorOrigin: {fileID: 0}
+  cameraTransform: {fileID: 0}
+  onUIOverlayToggled: {fileID: 11400000, guid: 5712ebcefc5735e44ad0e28cd22772e4, type: 2}
+  onPromptChanged: {fileID: 11400000, guid: bf1bfae26924a9541ae7523c7e2458f4, type: 2}
+  interactionRange: 2.6
+  sphereCastRadius: 0.45
+  maxViewAngle: 80
+  originHeightOffset: 1.15
+  interactableLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  occlusionLayers:
+    serializedVersion: 2
+    m_Bits: 4294967259
+  checkLineOfSight: 1
+  keyPromptLabel: E
 --- !u!1 &6929233416831211421
 GameObject:
   m_ObjectHideFlags: 0

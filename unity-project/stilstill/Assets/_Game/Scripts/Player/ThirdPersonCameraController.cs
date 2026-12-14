@@ -32,6 +32,7 @@ namespace MistAndEcho.Player
         private bool _isUiOverlayOpen;
         private bool _isCursorLocked;
         private bool _wasCursorObservedLocked;
+        private int _overlayClosedFrame = -1;
 
         public CinemachineCamera CinemachineCam => cinemachineCamera;
         public CinemachineOrbitalFollow OrbitalFollow => orbitalFollow;
@@ -138,7 +139,11 @@ namespace MistAndEcho.Player
 
         private void HandleUIOverlayToggled(bool isOverlayOpen)
         {
+            bool wasOpen = _isUiOverlayOpen;
             _isUiOverlayOpen = isOverlayOpen;
+            if (wasOpen && !isOverlayOpen)
+                _overlayClosedFrame = Time.frameCount;
+
             SetCameraInputEnabled(!isOverlayOpen);
 
             if (!Application.isBatchMode)
@@ -148,6 +153,10 @@ namespace MistAndEcho.Player
         private void UpdateCursorState()
         {
             if (!allowEscapeUnlock || _isUiOverlayOpen || Application.isBatchMode)
+                return;
+
+            // Prevent the Escape keypress that closed a UI overlay on this frame from immediately unlocking/disabling the camera.
+            if (Time.frameCount == _overlayClosedFrame)
                 return;
 
             Mouse mouse = Mouse.current;

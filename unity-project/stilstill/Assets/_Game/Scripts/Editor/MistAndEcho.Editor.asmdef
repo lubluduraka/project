@@ -5,6 +5,8 @@
         "MistAndEcho.Runtime",
         "Unity.InputSystem",
         "Unity.Cinemachine",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.RenderPipelines.Universal.Runtime"
     ],

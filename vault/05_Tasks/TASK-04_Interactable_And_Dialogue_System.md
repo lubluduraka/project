@@ -3,7 +3,7 @@ title: "TASK-04 — Система взаимодействия (IInteractable),
 tags:
   - task
   - phase-1
-status: todo
+status: done
 owner: ai
 phase: Phase 1
 area: narrative
@@ -26,12 +26,12 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 
 ## Что сделать
 
-- [ ] Создать интерфейс `IInteractable` и `InteractionSensor.cs` на игроке (луч/сфера перед героем)
-- [ ] Создать минималистичный UI подсказки (`[E] ...`) и панель субтитров в палитре `ShadowCool`
-- [ ] Создать событие `OnUIOverlayToggled(bool)` для паузы управления при чтении записок/осмотре улик
-- [ ] Создать `DialogueSequenceSO`, `DialogueManager.cs` и `ReadableNoteInteractable.cs`
+- [x] Создать интерфейс `IInteractable` и `InteractionSensor.cs` на игроке (луч/сфера перед героем)
+- [x] Создать минималистичный UI подсказки (`[E] ...`) и панель субтитров в палитре `ShadowCool`
+- [x] Создать событие `OnUIOverlayToggled(bool)` для паузы управления при чтении записок/осмотре улик
+- [x] Создать `DialogueSequenceSO`, `DialogueManager.cs` и `ReadableNoteInteractable.cs`
 
 ## Definition of Done (проверка)
 
-- [ ] При взаимодействии с NPC или запиской аккуратно открываются субтитры/текст, а управление корректно возвращается
-- [ ] При наведении на тестовый объект показывается и срабатывает `[E]`
+- [x] При взаимодействии с NPC или запиской аккуратно открываются субтитры/текст, а управление корректно возвращается
+- [x] При наведении на тестовый объект показывается и срабатывает `[E]`
