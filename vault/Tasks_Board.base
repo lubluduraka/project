@@ -37,6 +37,8 @@ views:
     sort:
       - property: phase
         direction: ASC
+      - property: area
+        direction: ASC
       - property: priority
         direction: ASC
       - property: file.name

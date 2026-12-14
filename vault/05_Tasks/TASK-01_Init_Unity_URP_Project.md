@@ -33,5 +33,5 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 
 ## Definition of Done (проверка)
 
-- [ ] Оба разработчика открыли `unity-project` без ошибок в Console
-- [ ] Папки `Library/` и `Temp/` не отслеживаются в `git status`
+- [x] Оба разработчика открыли `unity-project` без ошибок в Console
+- [x] Папки `Library/` и `Temp/` не отслеживаются в `git status`

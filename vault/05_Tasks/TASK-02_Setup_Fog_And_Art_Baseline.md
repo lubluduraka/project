@@ -1,9 +1,9 @@
 ---
-title: "TASK-02 — Настроить туман, палитру и Visual Baseline"
+title: TASK-02 — Настроить туман, палитру и Visual Baseline
 tags:
   - task
   - phase-0
-status: todo
+status: ready
 owner: ai
 phase: Phase 0
 area: art
