@@ -206,7 +206,7 @@ namespace MistAndEcho.UI
                 _audioMixer.SetFloat(SfxVolumeParam, LinearToDecibels(_current.sfxVolume));
             }
 
-            AudioListener.volume = Mathf.Clamp01(_current.masterVolume);
+            AudioListener.volume = _audioMixer != null ? 1f : Mathf.Clamp01(_current.masterVolume);
         }
 
         public static void ApplyGraphics(bool savePixelationPref = false)
