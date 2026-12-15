@@ -2,6 +2,8 @@
 title: "TASK-XX — Название задачи"
 tags:
   - task
+summary: "Название задачи"
+depends_on: []
 status: todo
 owner: ai
 phase: Phase 1
@@ -11,6 +13,8 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 ---
 
 # TASK-XX — Название задачи
+
+Для задачи «Десяти секунд» добавь тег `ten-seconds` и поля `chapter`, `sprint`, `sequence`, `source` и `focus_q` по образцу [[TASK-41_Lantern_Reply|TASK-41]]. В `depends_on` укажи ссылки на входящие задачи. Добавь обратную ссылку в [[09_Svet_v_okne]] и эпизод.
 
 ## Контекст
 

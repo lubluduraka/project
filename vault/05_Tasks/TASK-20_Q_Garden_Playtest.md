@@ -1,6 +1,8 @@
 ---
 title: "TASK-20 — Первый проход вдвоём от насыпи до калитки"
-tags: [task, svet-v-okne, memory-q]
+sequence: 5
+chapter: "Проверка основы"
+tags: [task, ten-seconds, svet-v-okne, memory-q]
 status: todo
 owner: pair
 phase: Phase 5
@@ -15,13 +17,13 @@ depends_on: ["[[TASK-17_Gardens_Test_Route]]", "[[TASK-19_Q_Past_Layer]]"]
 
 # TASK-20 — Первый проход вдвоём от насыпи до калитки
 
-[[09_Svet_v_okne|Свет в окне]] · 1. Проверка Q · [[Svet_v_okne_Story|Сюжет и загадки]]
+[[09_Svet_v_okne|Десять секунд]] · 1. Проверка основы · [[Svet_v_okne_Story|Сюжет и загадки]]
 
-Решить, читается ли новая механика до наполнения всех пяти глав.
+Решить, читается ли новая механика до переноса маршрута в основную сцену.
 
 ## Порядок работы и зависимости
 
-Сначала [[TASK-17_Gardens_Test_Route|TASK-17]], [[TASK-19_Q_Past_Layer|TASK-19]]. После приёмки входящих задач перевести в ready. Передать результат в [[TASK-21_Memory_Progress|TASK-21]], [[TASK-22_Shore_First_Light|TASK-22]].
+Сначала [[TASK-17_Gardens_Test_Route|TASK-17]], [[TASK-19_Q_Past_Layer|TASK-19]]. После приёмки входящих задач перевести в ready. Передать результат в [[TASK-21_Memory_Progress|TASK-21]].
 
 ## Какие файлы и сцены можно трогать
 

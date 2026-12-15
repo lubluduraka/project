@@ -1,6 +1,8 @@
 ---
 title: "TASK-17 — Пробный сад и вид на свет в окне"
-tags: [task, svet-v-okne, memory-q]
+sequence: 3
+chapter: "Проверка основы"
+tags: [task, ten-seconds, svet-v-okne, memory-q]
 status: review
 owner: dev-2
 phase: Phase 5
@@ -15,7 +17,7 @@ depends_on: []
 
 # TASK-17 — Пробный сад и вид на свет в окне
 
-[[09_Svet_v_okne|Свет в окне]] · 1. Проверка Q · [[Svet_v_okne_Story|Сюжет и загадки]]
+[[09_Svet_v_okne|Десять секунд]] · 1. Проверка основы · [[Svet_v_okne_Story|Сюжет и загадки]]
 
 За несколько минут проверить, можно ли прочесть парные зарубки сквозь туман и принять огонь маяка за домашнее окно.
 

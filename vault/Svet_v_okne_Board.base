@@ -2,13 +2,19 @@ filters:
   and:
     - file.inFolder("05_Tasks")
     - file.hasTag("task")
-    - file.hasTag("svet-v-okne")
+    - file.hasTag("ten-seconds")
     - file.ext == "md"
 properties:
   file.name:
     displayName: Карточка
   note.summary:
     displayName: Задача
+  note.chapter:
+    displayName: Эпизод
+  note.source:
+    displayName: В сценарии
+  note.sequence:
+    displayName: Порядок
   note.sprint:
     displayName: Этап
   note.owner:
@@ -32,15 +38,17 @@ views:
     order:
       - file.name
       - summary
+      - chapter
       - owner
       - status
       - sprint
       - priority
       - depends_on
+      - source
     sort:
       - property: sprint
         direction: ASC
-      - property: file.name
+      - property: sequence
         direction: ASC
   - type: table
     name: Все по этапам
@@ -50,15 +58,17 @@ views:
     order:
       - file.name
       - summary
+      - chapter
       - owner
       - status
       - sprint
       - priority
       - depends_on
+      - source
     sort:
       - property: sprint
         direction: ASC
-      - property: file.name
+      - property: sequence
         direction: ASC
   - type: table
     name: По статусу
@@ -68,15 +78,17 @@ views:
     order:
       - file.name
       - summary
+      - chapter
       - owner
       - status
       - sprint
       - priority
       - depends_on
+      - source
     sort:
       - property: sprint
         direction: ASC
-      - property: file.name
+      - property: sequence
         direction: ASC
   - type: table
     name: Механика Q
@@ -86,15 +98,17 @@ views:
     order:
       - file.name
       - summary
+      - chapter
       - owner
       - status
       - sprint
       - priority
       - depends_on
+      - source
     sort:
       - property: sprint
         direction: ASC
-      - property: file.name
+      - property: sequence
         direction: ASC
   - type: table
     name: Dev 1
@@ -104,15 +118,17 @@ views:
     order:
       - file.name
       - summary
+      - chapter
       - owner
       - status
       - sprint
       - priority
       - depends_on
+      - source
     sort:
       - property: sprint
         direction: ASC
-      - property: file.name
+      - property: sequence
         direction: ASC
   - type: table
     name: Dev 2
@@ -122,15 +138,17 @@ views:
     order:
       - file.name
       - summary
+      - chapter
       - owner
       - status
       - sprint
       - priority
       - depends_on
+      - source
     sort:
       - property: sprint
         direction: ASC
-      - property: file.name
+      - property: sequence
         direction: ASC
   - type: table
     name: Вдвоём
@@ -140,13 +158,15 @@ views:
     order:
       - file.name
       - summary
+      - chapter
       - owner
       - status
       - sprint
       - priority
       - depends_on
+      - source
     sort:
       - property: sprint
         direction: ASC
-      - property: file.name
+      - property: sequence
         direction: ASC
