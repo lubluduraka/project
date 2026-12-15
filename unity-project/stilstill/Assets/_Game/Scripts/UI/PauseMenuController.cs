@@ -53,6 +53,7 @@ namespace MistAndEcho.UI
         private float _savedTimeScale = 1f;
         private int _openedFrame = -1;
         private int _confirmOpenedFrame = -1;
+        private bool _confirmingRestartZone;
         private string _customSaveFilePath;
 
         public event Action Paused;
@@ -64,6 +65,7 @@ namespace MistAndEcho.UI
         public bool IsPaused => _isPaused;
         public bool IsSettingsOpen => settingsMenuUI != null && settingsMenuUI.IsOpen;
         public bool IsMainMenuConfirmOpen => mainMenuConfirmRoot != null && mainMenuConfirmRoot.activeSelf;
+        public bool IsConfirmingRestartZone => _confirmingRestartZone;
 
         public SettingsMenuUI SettingsPanel => settingsMenuUI;
         public UnityEngine.UI.Button ResumeButton => resumeButton;
@@ -214,15 +216,35 @@ namespace MistAndEcho.UI
             settingsMenuUI.Open();
         }
 
+        public void RequestRestartZone()
+        {
+            if (!_isPaused)
+                return;
+
+            if (mainMenuConfirmRoot != null)
+            {
+                _confirmingRestartZone = true;
+                OpenConfirmDialog(
+                    "pause.confirm_restart.title", "Перезапустить зону?", "Restart current zone?",
+                    "pause.confirm_restart.body", "Несохранённый прогресс в текущей зоне будет сброшен.", "Unsaved progress in the current zone will be reset.");
+                return;
+            }
+
+            RestartZoneOrLoadCheckpoint();
+        }
+
         public void RestartZoneOrLoadCheckpoint()
         {
-            string targetScene = SceneManager.GetActiveScene().name;
+            string activeScene = SceneManager.GetActiveScene().name;
+            string targetScene = activeScene;
             if (CheckpointSaveProbe.TryReadValidCheckpoint(out CheckpointSaveProbe.CheckpointInfo info, _customSaveFilePath) &&
-                info.IsValid)
+                info.IsValid &&
+                string.Equals(info.SceneName, activeScene, StringComparison.Ordinal))
             {
                 targetScene = info.SceneName;
             }
 
+            _confirmingRestartZone = false;
             ResumeInternal(playSound: false, invokeEvent: false);
             LoadTargetScene(targetScene);
         }
@@ -234,20 +256,50 @@ namespace MistAndEcho.UI
 
             if (mainMenuConfirmRoot != null)
             {
-                _confirmOpenedFrame = Time.frameCount;
-                if (pauseCardRoot != null)
-                    pauseCardRoot.SetActive(false);
-                mainMenuConfirmRoot.SetActive(true);
-
-                if (EventSystem.current != null && confirmMainMenuCancelButton != null)
-                {
-                    EventSystem.current.SetSelectedGameObject(null);
-                    EventSystem.current.SetSelectedGameObject(confirmMainMenuCancelButton.gameObject);
-                }
+                _confirmingRestartZone = false;
+                OpenConfirmDialog(
+                    "pause.confirm_menu.title", "Выйти в главное меню?", "Return to Main Menu?",
+                    "pause.confirm_menu.body", "Несохранённый прогресс в текущей зоне может быть потерян.", "Unsaved progress in the current zone may be lost.");
                 return;
             }
 
             ConfirmReturnToMainMenu();
+        }
+
+        private void ConfirmPendingDialog()
+        {
+            if (_confirmingRestartZone)
+            {
+                RestartZoneOrLoadCheckpoint();
+                return;
+            }
+
+            ConfirmReturnToMainMenu();
+        }
+
+        private void OpenConfirmDialog(string titleKey, string titleRu, string titleEn, string bodyKey, string bodyRu, string bodyEn)
+        {
+            _confirmOpenedFrame = Time.frameCount;
+            if (pauseCardRoot != null)
+                pauseCardRoot.SetActive(false);
+
+            bool isRu = string.Equals(LocalizationService.CurrentLanguage, LocalizationService.DefaultLanguage, StringComparison.Ordinal);
+            LocalizedTMPText[] localized = mainMenuConfirmRoot.GetComponentsInChildren<LocalizedTMPText>(true);
+            for (int i = 0; i < localized.Length; i++)
+            {
+                if (localized[i].name == "Title")
+                    localized[i].SetKey(titleKey, isRu ? titleRu : titleEn);
+                else if (localized[i].name == "Body")
+                    localized[i].SetKey(bodyKey, isRu ? bodyRu : bodyEn);
+            }
+
+            mainMenuConfirmRoot.SetActive(true);
+
+            if (EventSystem.current != null && confirmMainMenuCancelButton != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+                EventSystem.current.SetSelectedGameObject(confirmMainMenuCancelButton.gameObject);
+            }
         }
 
         public void ConfirmReturnToMainMenu()
@@ -259,15 +311,18 @@ namespace MistAndEcho.UI
 
         public void CancelMainMenuConfirmation()
         {
+            bool wasRestartConfirm = _confirmingRestartZone;
+            _confirmingRestartZone = false;
             if (mainMenuConfirmRoot != null)
                 mainMenuConfirmRoot.SetActive(false);
             if (pauseCardRoot != null)
                 pauseCardRoot.SetActive(true);
 
-            if (EventSystem.current != null && mainMenuButton != null && mainMenuButton.IsActive())
+            UnityEngine.UI.Button restoreBtn = wasRestartConfirm && restartZoneButton != null ? restartZoneButton : mainMenuButton;
+            if (EventSystem.current != null && restoreBtn != null && restoreBtn.IsActive())
             {
                 EventSystem.current.SetSelectedGameObject(null);
-                EventSystem.current.SetSelectedGameObject(mainMenuButton.gameObject);
+                EventSystem.current.SetSelectedGameObject(restoreBtn.gameObject);
             }
             else
             {
@@ -435,7 +490,8 @@ namespace MistAndEcho.UI
             if (restartZoneButton != null)
             {
                 restartZoneButton.onClick.RemoveListener(RestartZoneOrLoadCheckpoint);
-                restartZoneButton.onClick.AddListener(RestartZoneOrLoadCheckpoint);
+                restartZoneButton.onClick.RemoveListener(RequestRestartZone);
+                restartZoneButton.onClick.AddListener(RequestRestartZone);
             }
 
             if (mainMenuButton != null)
@@ -453,7 +509,8 @@ namespace MistAndEcho.UI
             if (confirmMainMenuYesButton != null)
             {
                 confirmMainMenuYesButton.onClick.RemoveListener(ConfirmReturnToMainMenu);
-                confirmMainMenuYesButton.onClick.AddListener(ConfirmReturnToMainMenu);
+                confirmMainMenuYesButton.onClick.RemoveListener(ConfirmPendingDialog);
+                confirmMainMenuYesButton.onClick.AddListener(ConfirmPendingDialog);
             }
 
             if (confirmMainMenuCancelButton != null)

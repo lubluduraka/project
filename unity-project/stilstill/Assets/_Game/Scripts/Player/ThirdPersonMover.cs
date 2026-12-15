@@ -20,7 +20,7 @@ namespace MistAndEcho.Player
         [Header("Input Actions")]
         [SerializeField] private InputActionReference moveAction;
         [SerializeField] private InputActionReference sprintAction;
-        [SerializeField] private InputActionReference jumpAction;
+        [HideInInspector, SerializeField] private InputActionReference jumpAction;
         [SerializeField] private InputActionReference interactAction;
 
         [Header("Movement (Grounded Horror Pacing)")]

@@ -26,8 +26,11 @@ namespace MistAndEcho.UI
         public const string MouseSensitivityPrefKey = PrefPrefix + "MouseSensitivity";
         public const string InvertYPrefKey = PrefPrefix + "InvertY";
         public const string CameraFovPrefKey = PrefPrefix + "CameraFov";
+        public const string CameraBobPrefKey = PrefPrefix + "CameraBobEnabled";
         public const string FullscreenModePrefKey = PrefPrefix + "FullscreenMode";
         public const string ResolutionIndexPrefKey = PrefPrefix + "ResolutionIndex";
+        public const string ResolutionWidthPrefKey = PrefPrefix + "ResolutionWidth";
+        public const string ResolutionHeightPrefKey = PrefPrefix + "ResolutionHeight";
         public const string VSyncPrefKey = PrefPrefix + "VSync";
         public const string QualityLevelPrefKey = PrefPrefix + "QualityLevel";
         public const string PixelationPrefKey = PrefPrefix + "PixelationEnabled";
@@ -110,9 +113,12 @@ namespace MistAndEcho.UI
                 mouseSensitivity = PlayerPrefs.GetFloat(MouseSensitivityPrefKey, defaults.mouseSensitivity),
                 invertY = PlayerPrefs.GetInt(InvertYPrefKey, defaults.invertY ? 1 : 0) != 0,
                 cameraFov = PlayerPrefs.GetFloat(CameraFovPrefKey, defaults.cameraFov),
+                cameraBobEnabled = PlayerPrefs.GetInt(CameraBobPrefKey, defaults.cameraBobEnabled ? 1 : 0) != 0,
                 languageCode = PlayerPrefs.GetString(LocalizationService.LanguagePrefKey, defaults.languageCode),
                 fullscreenMode = (DisplayWindowMode)PlayerPrefs.GetInt(FullscreenModePrefKey, (int)defaults.fullscreenMode),
                 resolutionIndex = PlayerPrefs.GetInt(ResolutionIndexPrefKey, defaults.resolutionIndex),
+                resolutionWidth = PlayerPrefs.GetInt(ResolutionWidthPrefKey, defaults.resolutionWidth),
+                resolutionHeight = PlayerPrefs.GetInt(ResolutionHeightPrefKey, defaults.resolutionHeight),
                 vSyncEnabled = PlayerPrefs.GetInt(VSyncPrefKey, defaults.vSyncEnabled ? 1 : 0) != 0,
                 qualityLevel = PlayerPrefs.GetInt(QualityLevelPrefKey, defaults.qualityLevel),
                 pixelationEnabled = PlayerPrefs.GetInt(PixelationPrefKey, defaults.pixelationEnabled ? 1 : 0) != 0
@@ -130,9 +136,12 @@ namespace MistAndEcho.UI
             PlayerPrefs.SetFloat(MouseSensitivityPrefKey, clamped.mouseSensitivity);
             PlayerPrefs.SetInt(InvertYPrefKey, clamped.invertY ? 1 : 0);
             PlayerPrefs.SetFloat(CameraFovPrefKey, clamped.cameraFov);
+            PlayerPrefs.SetInt(CameraBobPrefKey, clamped.cameraBobEnabled ? 1 : 0);
             PlayerPrefs.SetString(LocalizationService.LanguagePrefKey, clamped.languageCode);
             PlayerPrefs.SetInt(FullscreenModePrefKey, (int)clamped.fullscreenMode);
             PlayerPrefs.SetInt(ResolutionIndexPrefKey, clamped.resolutionIndex);
+            PlayerPrefs.SetInt(ResolutionWidthPrefKey, clamped.resolutionWidth);
+            PlayerPrefs.SetInt(ResolutionHeightPrefKey, clamped.resolutionHeight);
             PlayerPrefs.SetInt(VSyncPrefKey, clamped.vSyncEnabled ? 1 : 0);
             PlayerPrefs.SetInt(QualityLevelPrefKey, clamped.qualityLevel);
             PlayerPrefs.SetInt(PixelationPrefKey, clamped.pixelationEnabled ? 1 : 0);
@@ -227,9 +236,10 @@ namespace MistAndEcho.UI
             if (!Application.isBatchMode)
             {
                 List<Vector2Int> resolutions = GetUniqueResolutions();
-                if (resolutions.Count > 0 && _current.resolutionIndex >= 0 && _current.resolutionIndex < resolutions.Count)
+                if (resolutions.Count > 0 && (_current.resolutionIndex >= 0 || (_current.resolutionWidth > 0 && _current.resolutionHeight > 0)))
                 {
-                    Vector2Int res = resolutions[_current.resolutionIndex];
+                    int idx = ResolveEffectiveResolutionIndex(_current, resolutions);
+                    Vector2Int res = resolutions[idx];
                     Screen.SetResolution(res.x, res.y, _current.ToUnityFullScreenMode());
                 }
                 else
@@ -293,6 +303,38 @@ namespace MistAndEcho.UI
             return unique;
         }
 
+        public static int ResolveEffectiveResolutionIndex(GameSettingsData data, List<Vector2Int> uniqueResolutions)
+        {
+            if (uniqueResolutions == null || uniqueResolutions.Count == 0)
+                return 0;
+
+            if (data.resolutionWidth > 0 && data.resolutionHeight > 0)
+            {
+                for (int i = 0; i < uniqueResolutions.Count; i++)
+                {
+                    if (uniqueResolutions[i].x == data.resolutionWidth && uniqueResolutions[i].y == data.resolutionHeight)
+                        return i;
+                }
+
+                int bestIdx = 0;
+                long bestDist = long.MaxValue;
+                for (int i = 0; i < uniqueResolutions.Count; i++)
+                {
+                    long dx = uniqueResolutions[i].x - data.resolutionWidth;
+                    long dy = uniqueResolutions[i].y - data.resolutionHeight;
+                    long dist = dx * dx + dy * dy;
+                    if (dist < bestDist)
+                    {
+                        bestDist = dist;
+                        bestIdx = i;
+                    }
+                }
+                return bestIdx;
+            }
+
+            return ResolveEffectiveResolutionIndex(data.resolutionIndex, uniqueResolutions);
+        }
+
         public static int ResolveEffectiveResolutionIndex(int requestedIndex, List<Vector2Int> uniqueResolutions)
         {
             if (uniqueResolutions == null || uniqueResolutions.Count == 0)
@@ -320,8 +362,11 @@ namespace MistAndEcho.UI
             PlayerPrefs.DeleteKey(MouseSensitivityPrefKey);
             PlayerPrefs.DeleteKey(InvertYPrefKey);
             PlayerPrefs.DeleteKey(CameraFovPrefKey);
+            PlayerPrefs.DeleteKey(CameraBobPrefKey);
             PlayerPrefs.DeleteKey(FullscreenModePrefKey);
             PlayerPrefs.DeleteKey(ResolutionIndexPrefKey);
+            PlayerPrefs.DeleteKey(ResolutionWidthPrefKey);
+            PlayerPrefs.DeleteKey(ResolutionHeightPrefKey);
             PlayerPrefs.DeleteKey(VSyncPrefKey);
             PlayerPrefs.DeleteKey(QualityLevelPrefKey);
             PlayerPrefs.DeleteKey(PixelationPrefKey);

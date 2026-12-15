@@ -7,6 +7,7 @@ using MistAndEcho.Rendering;
 using TMPro;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using MistAndEcho.UI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -24,18 +25,34 @@ namespace MistAndEcho.Core
         public Material darkGlass;
         public GameObject papers, lighter, choices, credits;
         public ParticleSystem sparks;
-        public Button accept, burn, menu;
+        public Button accept, burn, menu, replayChoice;
         public TMP_Text title, epilogue;
         public Transform view;
         public AudioSource piano;
         private bool deciding;
         private bool chosen;
+        private int choiceOpenedFrame = -1;
 
         private void Awake()
         {
             accept.onClick.AddListener(() => Choose(true));
             burn.onClick.AddListener(() => Choose(false));
             menu.onClick.AddListener(() => SceneLoader.Request("MainMenu"));
+            EnsureReplayChoiceButton();
+            if (replayChoice != null)
+                replayChoice.onClick.AddListener(ReplayChoice);
+        }
+
+        private void Update()
+        {
+            if (!deciding || chosen || Time.frameCount == choiceOpenedFrame)
+                return;
+
+            var keys = Keyboard.current;
+            var pad = Gamepad.current;
+            if ((keys != null && keys.escapeKey.wasPressedThisFrame) ||
+                (pad != null && pad.buttonEast.wasPressedThisFrame))
+                CancelChoice();
         }
 
         public string GetPromptText() => LocalizationService.GetText("pier.prompt");
@@ -48,8 +65,23 @@ namespace MistAndEcho.Core
         {
             if (!CanInteract() || !UIOverlayGate.Acquire(quests.overlay, this)) return;
             deciding = true;
+            choiceOpenedFrame = Time.frameCount;
             choices.SetActive(true);
             accept.Select();
+        }
+
+        public void CancelChoice()
+        {
+            if (!deciding || chosen) return;
+            deciding = false;
+            if (choices) choices.SetActive(false);
+            if (quests) UIOverlayGate.Release(quests.overlay, this);
+        }
+
+        public void ReplayChoice()
+        {
+            if (quests) UIOverlayGate.Release(quests.overlay, this);
+            SceneLoader.Request(SceneLoader.Tower);
         }
 
         private void Choose(bool truth)
@@ -124,8 +156,47 @@ namespace MistAndEcho.Core
             var id = truth ? "ending.a" : "ending.b";
             title.text = LocalizationService.GetText(id);
             epilogue.text = LocalizationService.GetText(id + ".text");
+            UpdateReplayChoiceLabel();
             credits.SetActive(true);
             menu.Select();
+        }
+
+        private void EnsureReplayChoiceButton()
+        {
+            if (replayChoice != null || menu == null || menu.transform.parent == null)
+                return;
+
+            GameObject clone = Instantiate(menu.gameObject, menu.transform.parent);
+            clone.name = "ReplayChoice";
+            replayChoice = clone.GetComponent<Button>();
+            foreach (var loc in clone.GetComponentsInChildren<LocalizedTMPText>(true))
+                Destroy(loc);
+
+            if (menu.TryGetComponent(out RectTransform menuRect) && clone.TryGetComponent(out RectTransform replayRect))
+            {
+                float y = menuRect.anchoredPosition.y;
+                float h = menuRect.sizeDelta.y;
+                float halfW = 250f;
+                menuRect.sizeDelta = new Vector2(halfW, h);
+                menuRect.anchoredPosition = new Vector2(135f, y);
+                replayRect.sizeDelta = new Vector2(halfW, h);
+                replayRect.anchoredPosition = new Vector2(-135f, y);
+            }
+
+            UpdateReplayChoiceLabel();
+        }
+
+        private void UpdateReplayChoiceLabel()
+        {
+            if (replayChoice == null)
+                return;
+
+            TMP_Text label = replayChoice.GetComponentInChildren<TMP_Text>(true);
+            if (label == null)
+                return;
+
+            bool isRu = string.Equals(LocalizationService.CurrentLanguage, LocalizationService.DefaultLanguage, System.StringComparison.Ordinal);
+            label.text = LocalizationService.GetText("ending.replay_choice", isRu ? "Переиграть выбор" : "Replay Choice");
         }
 
         private void OnDisable()

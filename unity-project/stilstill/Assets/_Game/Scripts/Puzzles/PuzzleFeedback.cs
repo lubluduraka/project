@@ -17,6 +17,12 @@ namespace MistAndEcho.Puzzles
             pivot.localRotation = end;
         }
 
+        internal static void Sound(MistAndEcho.Audio.PuzzleSoundCue cue)
+        {
+            if (Application.isPlaying)
+                MistAndEcho.Audio.AudioManager.PuzzleCue(cue);
+        }
+
         internal static void Sound(float frequency, float duration, bool echo = false)
         {
             if (Application.isPlaying)

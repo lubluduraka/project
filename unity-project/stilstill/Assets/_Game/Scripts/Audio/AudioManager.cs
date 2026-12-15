@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MistAndEcho.Core;
 using MistAndEcho.Evidence;
 using MistAndEcho.Interaction;
@@ -12,6 +13,15 @@ using UnityEngine.UI;
 
 namespace MistAndEcho.Audio
 {
+    public enum PuzzleSoundCue
+    {
+        Locked = 0,
+        Unlock = 1,
+        DialTick = 2,
+        MemoryEcho = 3,
+        CooldownBlocked = 4
+    }
+
     [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class AudioManager : MonoBehaviour
     {
@@ -27,9 +37,11 @@ namespace MistAndEcho.Audio
         private DialogueVoice voice;
         private EvidenceViewerUI viewer;
         private CipherBoxUI box;
+        private InteractionSensor sensor;
+        private EndingManager endingManager;
+        private readonly List<Button> boundButtons = new();
         private EvidenceItemSO selection;
         private int line = -1;
-        private int lastCode = -1;
         private Ambience fallback;
         private double nextPhrase;
         private int previous = -1;
@@ -67,19 +79,56 @@ namespace MistAndEcho.Audio
         private void OnDestroy()
         {
             if (instance != this) return;
+            UnbindCurrentScene();
             SceneManager.sceneLoaded -= Bind;
             instance = null;
         }
 
+        private void UnbindCurrentScene()
+        {
+            if (note != null)
+            {
+                note.NoteOpened -= OnRead;
+                note.NoteClosed -= OnFold;
+                note = null;
+            }
+            if (sensor != null)
+            {
+                sensor.Interacted -= OnInteract;
+                sensor = null;
+            }
+            if (box != null)
+            {
+                box.DialTurned -= OnDialTurned;
+                box = null;
+            }
+            if (endingManager != null && endingManager.burn != null)
+            {
+                endingManager.burn.onClick.RemoveListener(OnLighter);
+            }
+            endingManager = null;
+            for (int i = 0; i < boundButtons.Count; i++)
+            {
+                if (boundButtons[i] != null)
+                    boundButtons[i].onClick.RemoveListener(Click);
+            }
+            boundButtons.Clear();
+            player = null;
+            dialogue = null;
+            viewer = null;
+            pulse = null;
+            ending = null;
+        }
+
         private void Bind(Scene scene, LoadSceneMode mode)
         {
-            if (scene.name == SceneLoader.Shore) ambience.BindCampfire(bank);
             if (mode != LoadSceneMode.Single) return;
+            UnbindCurrentScene();
+            if (scene.name == SceneLoader.Shore) ambience.BindCampfire(bank);
             fallback = scene.name is SceneLoader.Shore or SceneLoader.Tower or "MainMenu"
                 ? Ambience.Surf : Ambience.Field;
             line = -1;
             selection = null;
-            lastCode = -1;
             player = FindAnyObjectByType<FootstepController>();
             note = FindAnyObjectByType<NoteReaderUI>(FindObjectsInactive.Include);
             if (note)
@@ -90,17 +139,22 @@ namespace MistAndEcho.Audio
             dialogue = FindAnyObjectByType<DialogueManager>();
             viewer = FindAnyObjectByType<EvidenceViewerUI>(FindObjectsInactive.Include);
             box = FindAnyObjectByType<CipherBoxUI>(FindObjectsInactive.Include);
-            var sensor = FindAnyObjectByType<InteractionSensor>();
+            if (box)
+                box.DialTurned += OnDialTurned;
+            sensor = FindAnyObjectByType<InteractionSensor>();
             if (sensor) sensor.Interacted += OnInteract;
             var camera = FindAnyObjectByType<ThirdPersonCameraController>();
-            pulse = camera ? camera.gameObject.AddComponent<MemoryFovPulse>() : null;
+            pulse = camera
+                ? (camera.GetComponent<MemoryFovPulse>() ?? camera.gameObject.AddComponent<MemoryFovPulse>())
+                : null;
 
-            var end = FindAnyObjectByType<EndingManager>();
-            ending = end ? end.piano : null;
+            endingManager = FindAnyObjectByType<EndingManager>();
+            ending = endingManager ? endingManager.piano : null;
             if (ending)
             {
                 ending.outputAudioMixerGroup = bank.music;
-                end.burn.onClick.AddListener(OnLighter);
+                endingManager.burn.onClick.RemoveListener(OnLighter);
+                endingManager.burn.onClick.AddListener(OnLighter);
             }
 
             foreach (var button in FindObjectsByType<Button>(FindObjectsInactive.Include))
@@ -108,7 +162,11 @@ namespace MistAndEcho.Audio
                 if (button.GetComponentInParent<MainMenuUI>(true) ||
                     button.GetComponentInParent<PauseMenuController>(true) ||
                     button.GetComponentInParent<SettingsMenuUI>(true))
+                {
+                    button.onClick.RemoveListener(Click);
                     button.onClick.AddListener(Click);
+                    boundButtons.Add(button);
+                }
             }
         }
 
@@ -163,19 +221,6 @@ namespace MistAndEcho.Audio
                 else Play(bank.paper, .42f);
             }
             selection = item;
-
-            // Turn can come from a button, keyboard, gamepad or scroll wheel.
-            if (box && box.panel && box.IsOpen)
-            {
-                // CipherBoxUI.Code allocates a string on every read.
-                int digits = 0;
-                foreach (var dial in box.dials)
-                    if (dial.gameObject.activeSelf)
-                        digits = digits * 10 + (dial.digit.text[0] - '0');
-                if (lastCode >= 0 && digits != lastCode) Play(bank.dial, .45f);
-                lastCode = digits;
-            }
-            else lastCode = -1;
         }
 
         private void OnInteract(IInteractable target, Transform _)
@@ -190,26 +235,48 @@ namespace MistAndEcho.Audio
         }
 
         private void Click() => Play(bank.click);
+        private void OnDialTurned() => Play(bank.dial, .45f);
         private void OnRead(NoteData _) => Play(bank.paper);
         private void OnFold() => Play(bank.fold);
         private void OnLighter() => Play(bank.lighter);
         private void Play(AudioClip clip, float gain = .65f) => effects.PlayOneShot(clip, gain);
 
+        internal static void PuzzleCue(PuzzleSoundCue cue)
+        {
+            if (!instance || !Bank) return;
+            switch (cue)
+            {
+                case PuzzleSoundCue.MemoryEcho:
+                    instance.Play(Bank.memory);
+                    if (instance.pulse) instance.pulse.Trigger();
+                    break;
+                case PuzzleSoundCue.Locked:
+                    instance.Play(Bank.locked);
+                    break;
+                case PuzzleSoundCue.DialTick:
+                    instance.Play(Bank.dial);
+                    break;
+                case PuzzleSoundCue.CooldownBlocked:
+                    instance.Play(Bank.click, .22f);
+                    break;
+                default:
+                    instance.Play(Bank.unlock);
+                    break;
+            }
+        }
+
         internal static void PuzzleCue(float frequency, bool echo)
         {
-            if (!instance) return;
             if (echo)
             {
-                instance.Play(Bank.memory);
-                if (instance.pulse) instance.pulse.Trigger();
+                PuzzleCue(PuzzleSoundCue.MemoryEcho);
                 return;
             }
-            // TASK-08 identifies its placeholder cues by frequency.
-            instance.Play(frequency switch
+            PuzzleCue(frequency switch
             {
-                137 => Bank.locked,
-                235 => Bank.dial,
-                _ => Bank.unlock
+                137 => PuzzleSoundCue.Locked,
+                235 => PuzzleSoundCue.DialTick,
+                _ => PuzzleSoundCue.Unlock
             });
         }
     }

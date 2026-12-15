@@ -41,6 +41,7 @@ namespace MistAndEcho.Player
 
         private float _sensitivityMultiplier = GameSettingsData.DefaultMouseSensitivity;
         private bool _invertY;
+        private bool _cameraBobEnabled = GameSettingsData.DefaultCameraBobEnabled;
         private float _sprintFovDelta = 4f;
         private float _baseOrbitRadius = 2.15f;
         private bool _hasCapturedBaseRadius;
@@ -61,6 +62,7 @@ namespace MistAndEcho.Player
         public float SensitivityMultiplier => _sensitivityMultiplier;
         public bool InvertY => _invertY;
         public float BaseFov => baseFov;
+        public bool CameraBobEnabled => _cameraBobEnabled;
 
         private void Awake()
         {
@@ -192,6 +194,17 @@ namespace MistAndEcho.Player
             ApplyAxisGains();
         }
 
+        public void SetCameraBobEnabled(bool enabledState)
+        {
+            _cameraBobEnabled = enabledState;
+            if (!enabledState && rotationComposer != null && _hasCapturedBaseOffset)
+            {
+                _currentBobOffset = Vector3.zero;
+                _bobSmoothVelocity = Vector3.zero;
+                rotationComposer.TargetOffset = _baseComposerOffset;
+            }
+        }
+
         public void SetBaseFov(float fov)
         {
             if (float.IsNaN(fov) || float.IsInfinity(fov))
@@ -219,6 +232,7 @@ namespace MistAndEcho.Player
             SetSensitivityMultiplier(settings.mouseSensitivity);
             SetInvertY(settings.invertY);
             SetBaseFov(settings.cameraFov);
+            SetCameraBobEnabled(settings.cameraBobEnabled);
         }
 
         private void CaptureBaseAxisGainsIfNeeded()
@@ -414,7 +428,7 @@ namespace MistAndEcho.Player
                 return;
 
             Vector3 desiredBob = Vector3.zero;
-            if (playerMover != null && !_isUiOverlayOpen && Time.timeScale > 0f)
+            if (_cameraBobEnabled && playerMover != null && !_isUiOverlayOpen && Time.timeScale > 0f)
             {
                 float speed = playerMover.CurrentHorizontalSpeed;
                 float walkRef = Mathf.Max(0.1f, playerMover.WalkSpeed);

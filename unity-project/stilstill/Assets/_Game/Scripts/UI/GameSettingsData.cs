@@ -33,6 +33,7 @@ namespace MistAndEcho.UI
         public const int MinQualityLevel = 0;
         public const int MaxQualityLevel = 2;
         public const int DefaultQualityLevel = 1;
+        public const bool DefaultCameraBobEnabled = true;
 
         [Header("Audio")]
         [Range(0f, 1f)] public float masterVolume;
@@ -43,6 +44,7 @@ namespace MistAndEcho.UI
         [Range(MinMouseSensitivity, MaxMouseSensitivity)] public float mouseSensitivity;
         public bool invertY;
         [Range(MinCameraFov, MaxCameraFov)] public float cameraFov;
+        public bool cameraBobEnabled;
 
         [Header("Localization")]
         public string languageCode;
@@ -50,6 +52,8 @@ namespace MistAndEcho.UI
         [Header("Graphics & Display")]
         public DisplayWindowMode fullscreenMode;
         public int resolutionIndex;
+        public int resolutionWidth;
+        public int resolutionHeight;
         public bool vSyncEnabled;
         [Range(MinQualityLevel, MaxQualityLevel)] public int qualityLevel;
         public bool pixelationEnabled;
@@ -64,9 +68,12 @@ namespace MistAndEcho.UI
                 mouseSensitivity = DefaultMouseSensitivity,
                 invertY = false,
                 cameraFov = DefaultCameraFov,
+                cameraBobEnabled = DefaultCameraBobEnabled,
                 languageCode = LocalizationService.DefaultLanguage,
                 fullscreenMode = DisplayWindowMode.Borderless,
                 resolutionIndex = -1,
+                resolutionWidth = 0,
+                resolutionHeight = 0,
                 vSyncEnabled = true,
                 qualityLevel = DefaultQualityLevel,
                 pixelationEnabled = true
@@ -88,6 +95,10 @@ namespace MistAndEcho.UI
 
             if (copy.resolutionIndex < -1)
                 copy.resolutionIndex = -1;
+            if (copy.resolutionWidth < 0)
+                copy.resolutionWidth = 0;
+            if (copy.resolutionHeight < 0)
+                copy.resolutionHeight = 0;
 
             copy.qualityLevel = Mathf.Clamp(copy.qualityLevel, MinQualityLevel, MaxQualityLevel);
             return copy;
@@ -130,9 +141,12 @@ namespace MistAndEcho.UI
                    Mathf.Approximately(mouseSensitivity, other.mouseSensitivity) &&
                    invertY == other.invertY &&
                    Mathf.Approximately(cameraFov, other.cameraFov) &&
+                   cameraBobEnabled == other.cameraBobEnabled &&
                    string.Equals(languageCode, other.languageCode, StringComparison.Ordinal) &&
                    fullscreenMode == other.fullscreenMode &&
                    resolutionIndex == other.resolutionIndex &&
+                   resolutionWidth == other.resolutionWidth &&
+                   resolutionHeight == other.resolutionHeight &&
                    vSyncEnabled == other.vSyncEnabled &&
                    qualityLevel == other.qualityLevel &&
                    pixelationEnabled == other.pixelationEnabled;
@@ -152,9 +166,12 @@ namespace MistAndEcho.UI
             hash.Add(mouseSensitivity);
             hash.Add(invertY);
             hash.Add(cameraFov);
+            hash.Add(cameraBobEnabled);
             hash.Add(languageCode);
             hash.Add((int)fullscreenMode);
             hash.Add(resolutionIndex);
+            hash.Add(resolutionWidth);
+            hash.Add(resolutionHeight);
             hash.Add(vSyncEnabled);
             hash.Add(qualityLevel);
             hash.Add(pixelationEnabled);

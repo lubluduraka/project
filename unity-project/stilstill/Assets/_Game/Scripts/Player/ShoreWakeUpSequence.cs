@@ -3,6 +3,7 @@ using MistAndEcho.Narrative;
 using MistAndEcho.PlayerVisuals;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace MistAndEcho.Player
 {
@@ -24,6 +25,7 @@ namespace MistAndEcho.Player
         [SerializeField] private bool playOnStart = true;
         [SerializeField, Min(1.0f)] private float duration = 5.0f;
         [SerializeField] private float startPitch = 2.0f;
+        [SerializeField, Min(0f)] private float minSkipDelay = 1.0f;
 
         private bool _hasStarted;
         private bool _isPlaying;
@@ -46,6 +48,12 @@ namespace MistAndEcho.Player
             if (!playOnStart || _hasStarted)
                 return;
 
+            if (ShouldSkipForRestoredProgress())
+            {
+                _hasStarted = true;
+                return;
+            }
+
             BeginSequence();
         }
 
@@ -61,6 +69,12 @@ namespace MistAndEcho.Player
             }
 
             _elapsed += Time.deltaTime;
+            if (_elapsed >= minSkipDelay && IsSkipPressedThisFrame())
+            {
+                SkipWakeUp();
+                return;
+            }
+
             float t = Mathf.Clamp01(_elapsed / Mathf.Max(0.1f, duration));
             float ease = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.18f, 0.96f, t));
 
@@ -177,6 +191,29 @@ namespace MistAndEcho.Player
 
             if (cameraController == null)
                 cameraController = FindAnyObjectByType<ThirdPersonCameraController>();
+        }
+
+        private static bool ShouldSkipForRestoredProgress()
+        {
+            QuestManager qm = FindAnyObjectByType<QuestManager>();
+            if (qm == null || qm.State == null)
+                return false;
+
+            if (qm.State.solvedIds != null && qm.State.solvedIds.Count > 0)
+                return true;
+
+            return qm.steps != null && qm.steps.Length > 0 && qm.ActiveStep != null && qm.ActiveStep != qm.steps[0];
+        }
+
+        private static bool IsSkipPressedThisFrame()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && (keyboard.spaceKey.wasPressedThisFrame ||
+                keyboard.eKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame))
+                return true;
+
+            Gamepad gamepad = Gamepad.current;
+            return gamepad != null && gamepad.buttonSouth.wasPressedThisFrame;
         }
     }
 }

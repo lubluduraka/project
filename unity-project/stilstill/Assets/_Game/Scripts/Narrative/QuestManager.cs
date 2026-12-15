@@ -137,6 +137,9 @@ namespace MistAndEcho.Narrative
                 player.enabled = false;
                 player.transform.SetPositionAndRotation(spawn.position, spawn.rotation);
                 player.enabled = true;
+                Physics.SyncTransforms();
+                if (player.TryGetComponent<ThirdPersonMover>(out var mover))
+                    mover.ResetVelocity();
             }
         }
 

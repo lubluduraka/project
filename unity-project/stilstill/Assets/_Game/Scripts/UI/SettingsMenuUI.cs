@@ -36,6 +36,8 @@ namespace MistAndEcho.UI
         [SerializeField] private TMP_Text cameraFovValueText;
         [SerializeField] private UnityEngine.UI.Toggle invertYToggle;
         [SerializeField] private TMP_Text invertYStateText;
+        [SerializeField] private UnityEngine.UI.Toggle cameraBobToggle;
+        [SerializeField] private TMP_Text cameraBobStateText;
 
         [Header("Language")]
         [SerializeField] private UnityEngine.UI.Button languagePrevButton;
@@ -67,6 +69,7 @@ namespace MistAndEcho.UI
 
         private readonly List<Vector2Int> _resolutions = new List<Vector2Int>();
         private GameSettingsData _workingData;
+        private TMP_Text _cameraBobLabelText;
         private bool _isOpen;
         private bool _isRefreshingControls;
         private int _openedFrame = -1;
@@ -83,6 +86,7 @@ namespace MistAndEcho.UI
         public UnityEngine.UI.Slider MouseSensitivitySlider => mouseSensitivitySlider;
         public UnityEngine.UI.Slider CameraFovSlider => cameraFovSlider;
         public UnityEngine.UI.Toggle InvertYToggle => invertYToggle;
+        public UnityEngine.UI.Toggle CameraBobToggle => cameraBobToggle;
         public UnityEngine.UI.Button LanguagePrevButton => languagePrevButton;
         public UnityEngine.UI.Button LanguageNextButton => languageNextButton;
         public TMP_Text LanguageValueText => languageValueText;
@@ -107,6 +111,7 @@ namespace MistAndEcho.UI
             if (canvasGroup == null)
                 canvasGroup = GetComponent<CanvasGroup>();
 
+            EnsureCameraBobToggleRow();
             WireControlListeners();
             ConfigureAutomaticNavigation();
             SetPanelVisible(false);
@@ -308,6 +313,12 @@ namespace MistAndEcho.UI
                 invertYToggle.onValueChanged.AddListener(HandleInvertYChanged);
             }
 
+            if (cameraBobToggle != null)
+            {
+                cameraBobToggle.onValueChanged.RemoveListener(HandleCameraBobChanged);
+                cameraBobToggle.onValueChanged.AddListener(HandleCameraBobChanged);
+            }
+
             if (languagePrevButton != null)
             {
                 languagePrevButton.onClick.RemoveListener(CycleLanguage);
@@ -453,6 +464,17 @@ namespace MistAndEcho.UI
             UpdateValueLabels();
         }
 
+        private void HandleCameraBobChanged(bool value)
+        {
+            if (_isRefreshingControls)
+                return;
+
+            PlayClick();
+            _workingData.cameraBobEnabled = value;
+            SettingsManager.ApplySettings(_workingData, saveToPrefs: true, applyGraphics: false);
+            UpdateValueLabels();
+        }
+
         private void CycleLanguage()
         {
             PlayClick();
@@ -488,8 +510,11 @@ namespace MistAndEcho.UI
             if (_resolutions.Count == 0)
                 return;
 
-            int current = SettingsManager.ResolveEffectiveResolutionIndex(_workingData.resolutionIndex, _resolutions);
-            _workingData.resolutionIndex = (current + delta + _resolutions.Count) % _resolutions.Count;
+            int current = SettingsManager.ResolveEffectiveResolutionIndex(_workingData, _resolutions);
+            int next = (current + delta + _resolutions.Count) % _resolutions.Count;
+            _workingData.resolutionIndex = next;
+            _workingData.resolutionWidth = _resolutions[next].x;
+            _workingData.resolutionHeight = _resolutions[next].y;
             SettingsManager.ApplySettings(_workingData, saveToPrefs: true, applyGraphics: true);
             UpdateValueLabels();
         }
@@ -552,6 +577,8 @@ namespace MistAndEcho.UI
                     cameraFovSlider.SetValueWithoutNotify(_workingData.cameraFov);
                 if (invertYToggle != null)
                     invertYToggle.SetIsOnWithoutNotify(_workingData.invertY);
+                if (cameraBobToggle != null)
+                    cameraBobToggle.SetIsOnWithoutNotify(_workingData.cameraBobEnabled);
                 if (vSyncToggle != null)
                     vSyncToggle.SetIsOnWithoutNotify(_workingData.vSyncEnabled);
                 if (pixelationToggle != null)
@@ -585,6 +612,12 @@ namespace MistAndEcho.UI
             {
                 invertYStateText.text = _workingData.invertY ? onLabel : offLabel;
                 invertYStateText.color = _workingData.invertY ? Palette.AccentWarm : Palette.FogMist;
+            }
+
+            if (cameraBobStateText != null)
+            {
+                cameraBobStateText.text = _workingData.cameraBobEnabled ? onLabel : offLabel;
+                cameraBobStateText.color = _workingData.cameraBobEnabled ? Palette.AccentWarm : Palette.FogMist;
             }
 
             if (vSyncStateText != null)
@@ -628,7 +661,7 @@ namespace MistAndEcho.UI
                 if (_resolutions.Count == 0)
                     _resolutions.AddRange(SettingsManager.GetUniqueResolutions());
 
-                int idx = SettingsManager.ResolveEffectiveResolutionIndex(_workingData.resolutionIndex, _resolutions);
+                int idx = SettingsManager.ResolveEffectiveResolutionIndex(_workingData, _resolutions);
                 if (idx >= 0 && idx < _resolutions.Count)
                 {
                     Vector2Int res = _resolutions[idx];
@@ -670,6 +703,36 @@ namespace MistAndEcho.UI
             LocalizedTMPText[] labels = GetComponentsInChildren<LocalizedTMPText>(true);
             for (int i = 0; i < labels.Length; i++)
                 labels[i].Refresh();
+
+            if (_cameraBobLabelText != null)
+            {
+                bool isRu = string.Equals(LocalizationService.CurrentLanguage, LocalizationService.DefaultLanguage, StringComparison.Ordinal);
+                _cameraBobLabelText.text = LocalizationService.GetText(
+                    "settings.controls.camera_bob",
+                    isRu ? "Покачивание камеры" : "Camera Bob");
+            }
+        }
+
+        private void EnsureCameraBobToggleRow()
+        {
+            if (cameraBobToggle != null || invertYToggle == null)
+                return;
+
+            Transform invertRow = invertYToggle.transform.parent;
+            if (invertRow == null || invertRow.parent == null)
+                return;
+
+            GameObject rowClone = Instantiate(invertRow.gameObject, invertRow.parent);
+            rowClone.name = "CameraBobRow";
+            rowClone.transform.SetSiblingIndex(invertRow.GetSiblingIndex() + 1);
+
+            foreach (LocalizedTMPText loc in rowClone.GetComponentsInChildren<LocalizedTMPText>(true))
+                Destroy(loc);
+
+            cameraBobToggle = rowClone.GetComponentInChildren<UnityEngine.UI.Toggle>(true);
+            cameraBobStateText = cameraBobToggle != null ? cameraBobToggle.GetComponentInChildren<TMP_Text>(true) : null;
+            Transform labelTransform = rowClone.transform.Find("Label");
+            _cameraBobLabelText = labelTransform != null ? labelTransform.GetComponent<TMP_Text>() : null;
         }
 
         private void SetPanelVisible(bool visible)

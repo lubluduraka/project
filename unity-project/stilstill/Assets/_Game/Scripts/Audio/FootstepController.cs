@@ -11,7 +11,7 @@ namespace MistAndEcho.Audio
         private CharacterController body;
         private Collider floor;
         private Vector3 lastPoint;
-        private bool eventPending, walkEvents, runEvents;
+        private bool eventPending, walkEvents, runEvents, pausedOnTimeScale;
         private Animator animator;
         private static readonly int Locomotion = Animator.StringToHash("Locomotion");
         private bool hasLocomotion;
@@ -50,6 +50,7 @@ namespace MistAndEcho.Audio
             lastContact = int.MinValue;
             airborne = stride = 0;
             eventPending = false;
+            pausedOnTimeScale = false;
         }
 
         private void OnDisable()
@@ -90,7 +91,27 @@ namespace MistAndEcho.Audio
             bool running = mover.IsSprinting;
             // Keep the phase current even while movement is muted, so resuming cannot replay a step.
             bool due = StepDue(contact, running, speed);
-            if (!mover.isActiveAndEnabled || !body.enabled || Time.timeScale == 0 ||
+            if (Time.timeScale == 0)
+            {
+                if (source && source.isPlaying)
+                {
+                    source.Pause();
+                    pausedOnTimeScale = true;
+                }
+                return;
+            }
+
+            if (pausedOnTimeScale)
+            {
+                pausedOnTimeScale = false;
+                if (source && mover.isActiveAndEnabled && body.enabled &&
+                    !mover.IsInputPaused && !mover.IsSequenceLocked && mover.IsGrounded)
+                    source.UnPause();
+                else if (source)
+                    source.Stop();
+            }
+
+            if (!mover.isActiveAndEnabled || !body.enabled ||
                 mover.IsInputPaused || mover.IsSequenceLocked)
             {
                 stride = airborne = 0;

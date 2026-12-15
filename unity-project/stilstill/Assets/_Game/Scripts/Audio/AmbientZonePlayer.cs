@@ -32,7 +32,8 @@ namespace MistAndEcho.Audio
             // The shore's smoke emitter sits at the centre of the fisherman's fire.
             var smoke = GameObject.Find("Peat smoke");
             if (!smoke) return;
-            fire = smoke.AddComponent<AudioSource>();
+            if (!smoke.TryGetComponent(out fire))
+                fire = smoke.AddComponent<AudioSource>();
             fire.outputAudioMixerGroup = bank.ambience;
             fire.clip = bank.embers;
             fire.spatialBlend = 1;

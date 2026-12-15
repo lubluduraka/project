@@ -1,3 +1,4 @@
+using MistAndEcho.Audio;
 using MistAndEcho.Evidence;
 using MistAndEcho.Interaction;
 using MistAndEcho.Localization;
@@ -16,6 +17,7 @@ namespace MistAndEcho.Puzzles
         public UnityEvent onSolved = new();
         public VoidEventChannelSO onSolvedChannel;
         public bool IsSolved { get; private set; }
+        internal string LastEnteredCode { get; set; }
         private EvidenceInventory inventory;
 
         public string GetPromptText() => LocalizationService.GetText("cipher.open", "Осмотреть шкатулку");
@@ -46,11 +48,12 @@ namespace MistAndEcho.Puzzles
                 return false;
 
             IsSolved = true;
+            LastEnteredCode = null;
             if (rewardEvidence)
                 inventory.AddItem(rewardEvidence);
             if (lidPivot)
                 StartCoroutine(PuzzleFeedback.Rotate(lidPivot, Vector3.right * -100));
-            PuzzleFeedback.Sound(640, .42f);
+            PuzzleFeedback.Sound(PuzzleSoundCue.Unlock);
             onSolvedChannel?.Raise();
             onSolved.Invoke();
             return true;

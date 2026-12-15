@@ -90,7 +90,7 @@ namespace MistAndEcho.Puzzles
             StopPulse();
             StartCoroutine(Pulse());
             if (!SuppressDefaultEchoAudio)
-                PuzzleFeedback.Sound(528, 1.8f, true);
+                PuzzleFeedback.Sound(PuzzleSoundCue.MemoryEcho);
             else if (Application.isPlaying)
                 FindAnyObjectByType<MemoryFovPulse>()?.Trigger();
         }

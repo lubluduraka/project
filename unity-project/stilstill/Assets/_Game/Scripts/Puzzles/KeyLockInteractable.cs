@@ -1,3 +1,4 @@
+using MistAndEcho.Audio;
 using MistAndEcho.Evidence;
 using MistAndEcho.Interaction;
 using MistAndEcho.Localization;
@@ -39,7 +40,7 @@ namespace MistAndEcho.Puzzles
             {
                 FindAnyObjectByType<DialogueManager>()?.ShowTransientSubtitle(
                     LocalizationService.GetText(lockedHintKey, lockedHintText));
-                PuzzleFeedback.Sound(137, .28f);
+                PuzzleFeedback.Sound(PuzzleSoundCue.Locked);
                 return;
             }
 
@@ -48,7 +49,7 @@ namespace MistAndEcho.Puzzles
                 inventory.RemoveItem(requiredKey);
             if (doorPivot)
                 StartCoroutine(PuzzleFeedback.Rotate(doorPivot, Vector3.up * -90));
-            PuzzleFeedback.Sound(780, .2f);
+            PuzzleFeedback.Sound(PuzzleSoundCue.Unlock);
             onUnlockedChannel?.Raise();
             onUnlocked.Invoke();
         }

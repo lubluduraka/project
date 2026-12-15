@@ -1,4 +1,5 @@
 using System.Collections;
+using MistAndEcho.Audio;
 using MistAndEcho.Core;
 using MistAndEcho.Narrative;
 using MistAndEcho.Puzzles;
@@ -15,6 +16,7 @@ namespace MistAndEcho.Player
         public float cooldown = 5;
         private InputAction flash;
         private float nextFlash;
+        private float nextCooldownCue;
         private Transform spark;
         private Coroutine guideRoutine;
 
@@ -88,9 +90,17 @@ namespace MistAndEcho.Player
         public bool TriggerFlash(MemoryAnchor anchor)
         {
             if (!isActiveAndEnabled || !anchor || !anchor.isActiveAndEnabled || !anchor.isActiveAnchor ||
-                Time.time < nextFlash || UIOverlayGate.IsLocked(overlay) ||
-                UIOverlayGate.GetLastReleaseFrame(overlay) == Time.frameCount)
+                UIOverlayGate.IsLocked(overlay) || UIOverlayGate.GetLastReleaseFrame(overlay) == Time.frameCount)
                 return false;
+            if (Time.time < nextFlash)
+            {
+                if (Time.time >= nextCooldownCue)
+                {
+                    nextCooldownCue = Time.time + 0.35f;
+                    PuzzleFeedback.Sound(PuzzleSoundCue.CooldownBlocked);
+                }
+                return false;
+            }
             nextFlash = Time.time + cooldown;
             anchor.TriggerEcho();
             if (guideRoutine != null)
