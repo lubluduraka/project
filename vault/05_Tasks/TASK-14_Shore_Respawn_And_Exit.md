@@ -3,7 +3,7 @@ title: "TASK-14 — Возврат на берег и выход из перво
 tags:
   - task
   - phase-1
-status: review
+status: done
 owner: ai
 phase: Phase 1
 area: level
@@ -60,3 +60,9 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
    - `demoCompletePrefab` (`DemoCompleteUI`) — `Assets/_Game/Prefabs/UI/PF_DemoCompleteUI.prefab` (уже прописан в префабе).
    - `playerTag` (`string`, `"Player"`).
    - Поля `gate` (`ShoreGateDemo`) и `quests` (`QuestManager`) оставлены для совместимости с существующими сценами `Zone_01_Shore` / `Zone_02_House`; для отдельного триггера оставлять пустыми.
+
+## Результат проверки · шаг 0
+
+15–16.12.2026 · Unity 6000.7.0f1 · `e569d4c` и локальные правки · [[step 0|Общий отчёт и сценарий приёмки]]
+
+Прошли четыре Task14ShoreRespawnAndExitPlayModeTests. Проверены пробуждение, падение, сохранность ключа и замка, повторный вход и запасной экран RU/EN. В обоих пеших проходах выход за створкой загрузил Zone_02_House.

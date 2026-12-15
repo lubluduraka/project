@@ -3,7 +3,7 @@ title: TASK-07 — Мини-инвентарь улик и склейка фра
 tags:
   - task
   - phase-2
-status: in-progress
+status: review
 owner: dev-1
 phase: Phase 2
 area: puzzle
@@ -95,7 +95,7 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 - [x] Нажатие `I` / `Tab` в Play Mode открывает `EvidenceViewerUI` со стартовыми `ColdLighter` и `BurnedLetter_Part1`, а движение и камера ставятся на паузу
 - [x] При подборе `BurnedLetter_Part2` (или 2-го фрагмента фото) обе части корректно объединяются в целый документ (`BurnedLetter_Combined`), отображаемый в `EvidenceViewerUI` с локализованной текстурой `T_BurnedLetter_Full`
 - [ ] Закрытие окна по `Esc` / `I` / `Tab` / кнопке мгновенно возвращает залоченный курсор и управление без конфликтов с `DialogueManager` и `NoteReaderUI`
-- [ ] Все EditMode и PlayMode тесты проходят (`0` ошибок в Console, все `.meta`-файлы в наличии)
+- [x] Все EditMode и PlayMode тесты проходят (`0` ошибок в Console, все `.meta`-файлы в наличии)
 
 ## Проверка 14.12.2026
 
@@ -105,3 +105,9 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 - Unity 6000.7.0f1, отдельная копия проекта. Play Mode 30/30, Edit Mode 13/14. Все пять Edit Mode проверок улик и Play Mode сценарий TASK-07 прошли. Проверены блокировка движения и камеры, возврат ввода, закрытие кнопкой и клавишами, подбор ключа и письма, RU/EN, обе последовательности склейки и загрузка без повторного события.
 - Console при открытии стенда — 0 ошибок, 2 предупреждения UAL0010 и UAL0013 в `AssetPackBuilder.cs`. Падает `CuratedAssetPack_PassesFullArtBibleAndCompactBudgetValidation` из [[TASK-06_Curate_Free_3D_Asset_Pack]] из-за отсутствующих префабов окружения.
 - До закрытия проверить захват курсора в живом Game View после закрытия окна (камера пропускает управление курсором в batch mode) и повторить общий Edit Mode после TASK-06.
+
+## Результат проверки · шаг 0
+
+15–16.12.2026 · Unity 6000.7.0f1 · `e569d4c` и локальные правки · [[step 0|Общий отчёт и сценарий приёмки]]
+
+Оба порядка подбора фото, склейка, единый инвентарь, закрытие просмотра и возврат ввода проверены. Общие тесты прошли, .meta на месте. Обновлён поиск DialogueManager при подборе. В живом окне проверить захват мыши после Esc, I, Tab и кнопки закрытия.

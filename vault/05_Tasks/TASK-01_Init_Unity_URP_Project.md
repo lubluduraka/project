@@ -3,7 +3,7 @@ title: TASK-01 — Инициализировать Unity URP 3D и Git
 tags:
   - task
   - phase-0
-status: in-progress
+status: review
 owner: dev-1
 phase: Phase 0
 area: setup
@@ -35,3 +35,9 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 
 - [x] Оба разработчика открыли `unity-project/stilstill` без ошибок в Console
 - [x] Папки `Library/` и `Temp/` не отслеживаются в `git status`
+
+## Результат проверки · шаг 0
+
+15–16.12.2026 · Unity 6000.7.0f1 · `e569d4c` и локальные правки · [[step 0|Общий отчёт и сценарий приёмки]]
+
+Версия 6000.7.0f1, URP, пакеты, Force Text, Visible Meta Files и игнорирование Library и Temp проверены. Все восемь отметок уже стояли. По шагу 0 требуется подтверждение актуального запуска от второго разработчика.

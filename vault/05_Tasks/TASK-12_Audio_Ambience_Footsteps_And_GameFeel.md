@@ -87,3 +87,9 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 - Чтение `dial.digit.text[0]` в `LateUpdate` и разбор звуков по частотам `137`/`235` заменены на событие `CipherBoxUI.DialTurned` и явный `enum PuzzleSoundCue` (`Locked`, `Unlock`, `DialTick`, `MemoryEcho`, `CooldownBlocked`).
 - В `FootstepController.cs` на паузе (`Time.timeScale == 0`) шаг корректно ставится на `Pause()` и продолжает `UnPause()` без щелчка от резкого `Stop()`.
 - Проверено в полном прогоне (`Unity 6000.7.0f1`, изолированная копия): PlayMode **67/67 Passed** (`Review5PolishPlayModeTests` + все аудио- и игровые тесты), EditMode **60/61 Passed** (1 стороннее падение в `Task06AssetPackEditModeTests` на `AshwickProps`).
+
+## Результат проверки · шаг 0
+
+15–16.12.2026 · Unity 6000.7.0f1 · `e569d4c` и локальные правки · [[step 0|Общий отчёт и сценарий приёмки]]
+
+На четырёх тестовых поверхностях на берегу контроллер выбрал нужные клипы. За две игровые секунды отмечены четыре смены клипа шагом и пять бегом. Проверены ссылки на атмосферу и фортепиано. Audio занимает 1 431 922 байта. Нужна проверка на слух в зонах, включая паузы и отклик E и Q.

@@ -3,7 +3,7 @@ title: TASK-02 — Настроить туман, палитру и Visual Basel
 tags:
   - task
   - phase-0
-status: in-progress
+status: review
 owner: ai
 phase: Phase 0
 area: art
@@ -44,16 +44,16 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 - [x] Дублировать палитру в `PaletteSettingsSO` (`MistAndEchoPalette.asset`) с базовой плотностью тумана `fogDensity = 0.032f` и методом `ResetToArtBibleDefaults()`, чтобы позже в [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings]] можно было плавно интерполировать плотность/цвет тумана под Концовку A (рассвет) и Концовку B (сгущение).
 
 ### 2. Процедурный пасмурный Skybox и туман
-- [ ] Настроить шейдер `MistAndEcho/OvercastGradientSkybox` (`OvercastGradientSkybox.shader`) с параметрами `_TopColor` (`OvercastSky`), `_HorizonColor` (`FogMist`), `_BottomColor`, `_SkyExponent = 1.15`, `_HorizonHeight = 0` и защитой от `NaN` при `y <= 0` (`y > 0 ? pow(...) : 0`).
+- [x] Настроить шейдер `MistAndEcho/OvercastGradientSkybox` (`OvercastGradientSkybox.shader`) с параметрами `_TopColor` (`OvercastSky`), `_HorizonColor` (`FogMist`), `_BottomColor`, `_SkyExponent = 1.15`, `_HorizonHeight = 0` и защитой от `NaN` при `y <= 0` (`y > 0 ? pow(...) : 0`).
 - [x] В `RenderSettings` сцены `Sandbox_Test.unity` включить `Fog = true`, `FogMode = ExponentialSquared`, `fogColor = FogMist (#7E878E)`, `fogDensity = 0.032f` (обеспечивает ~47% тумана на 25 м и ~97.5% на 60 м), `AmbientMode.Trilight` (`Sky: OvercastSky`, `Equator: FogMist`, `Ground: ShadowCool`).
 
 ### 3. Освещение, URP HDR/ACES и Post-Processing Volume
 - [x] Проверить `PC_RPAsset.asset`: `supportsHDR = true` и `colorGradingMode = HighDynamicRange` (без этого URP 17 пропускает 3D LUT и ACES Tonemapping!).
-- [ ] Настроить `OvercastVolumeProfile.asset`: `Tonemapping (ACES)`, `Bloom` (после настройки `threshold = 0.90`, `intensity = 0.45`, `scatter = 0.72`, `highQualityFiltering = true`), `Vignette` цвета `ShadowCool` (`intensity = 0.28`, `smoothness = 0.45`), `ColorAdjustments` (`contrast = +8`, `saturation = -8`).
-- [ ] Настроить мягкий `Directional Light` (мягкие тени, `shadowStrength = 0.45`, холодный сланцевый оттенок).
+- [x] Настроить `OvercastVolumeProfile.asset`: `Tonemapping (ACES)`, `Bloom` (после настройки `threshold = 0.90`, `intensity = 0.45`, `scatter = 0.72`, `highQualityFiltering = true`), `Vignette` цвета `ShadowCool` (`intensity = 0.28`, `smoothness = 0.45`), `ColorAdjustments` (`contrast = +8`, `saturation = -8`).
+- [x] Настроить мягкий `Directional Light` (мягкие тени, `shadowStrength = 0.45`, холодный сланцевый оттенок).
 
 ### 4. Базовые материалы и визуальная приёмка в Game View
-- [ ] Создать URP/Lit-материалы в `Assets/_Game/Art/Materials/` (`Smoothness` 0.10–0.20, без глянца): `M_GroundMuted`, `M_FoliageDry`, `M_TimberDark`, `M_HeroPrimary`, `M_HeroSecondary`, `M_ShadowCool`, плюс линейные HDR-эмиссивы `M_AccentWarm_Emissive` и `M_AccentMemory_Emissive` (значение альфы `1.0`, интенсивность RGB выше порога `1.0` для Bloom).
+- [x] Создать URP/Lit-материалы в `Assets/_Game/Art/Materials/` (`Smoothness` 0.10–0.20, без глянца): `M_GroundMuted`, `M_FoliageDry`, `M_TimberDark`, `M_HeroPrimary`, `M_HeroSecondary`, `M_ShadowCool`, плюс линейные HDR-эмиссивы `M_AccentWarm_Emissive` и `M_AccentMemory_Emissive` (значение альфы `1.0`, интенсивность RGB выше порога `1.0` для Bloom).
 - [ ] **Ручная визуальная проверка в Unity Editor (`Sandbox_Test.unity`):**
   1. Открыть `Assets/_Game/Scenes/Sandbox_Test.unity` и перейти в **Game View** (`1920×1080`).
   2. Проверить визуальное затухание столбов на 16 м, 30 м и 46 м: ближний силуэт должен быть чётким, дом на ~36 м — наполовину в дымке, дальние холмы на 48–64 м — мягко растворяться в линии горизонта без резкого шва между землёй и `M_OvercastSkybox`.
@@ -67,3 +67,9 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 - [ ] Команда подтвердила вживую в Game View комфортную читаемость силуэтов на 25–60 м, корректный стык горизонта и мягкий Bloom на акцентах (проверено AI через offscreen-рендер `1920×1080`; живое подтверждение командой в Editor ожидается)
 - [ ] В Console 0 ошибок и 0 предупреждений шейдеров/URP при повторной проверке после импорта.
 - [ ] После приёмки командой обновить `status` на `done`.
+
+## Результат проверки · шаг 0
+
+15–16.12.2026 · Unity 6000.7.0f1 · `e569d4c` и локальные правки · [[step 0|Общий отчёт и сценарий приёмки]]
+
+В отдельной копии Sandbox_Test прошёл VisualBaselineSetup.BuildAndVerifyBatch. Для исходной постановки подтверждены Bloom 0,90 / 0,45 / 0,72 и мягкие тени 0,45. Проверены шейдер, палитра и материалы. В рабочем проекте сохранён более поздний профиль TASK-09. Остались оценка горизонта, силуэтов, свечения и приёмка командой.

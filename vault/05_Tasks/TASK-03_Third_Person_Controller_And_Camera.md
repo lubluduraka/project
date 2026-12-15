@@ -3,7 +3,7 @@ title: TASK-03 — Контроллер 3-го лица и камера Cinemach
 tags:
   - task
   - phase-1
-status: review
+status: done
 owner: ai
 phase: Phase 1
 area: player
@@ -49,3 +49,9 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 - В `ThirdPersonCameraController.cs` добавлен переключаемый параметр `cameraBobEnabled` (`SetCameraBobEnabled`) с мгновенным обнулением `TargetOffset` (подключён к `SettingsManager` / `SettingsMenuUI`).
 - В `ThirdPersonMover.cs` неиспользуемое сериализованное поле `jumpAction` скрыто в Inspector атрибутом `[HideInInspector]`.
 - Проверено в полном прогоне (`Unity 6000.7.0f1`, изолированная копия): PlayMode **67/67 Passed** (`Review5PolishPlayModeTests` + `ThirdPersonControllerPlayModeTests`), EditMode **60/61 Passed** (единственное не относящееся падение — `Task06AssetPackEditModeTests` по `Smoothness` у `AshwickProps`).
+
+## Результат проверки · шаг 0
+
+15–16.12.2026 · Unity 6000.7.0f1 · `e569d4c` и локальные правки · [[step 0|Общий отчёт и сценарий приёмки]]
+
+В Sandbox_Test и на берегу проверены управление, камера у стены, повороты к предметам, разные высоты подбора и возврат управления. Все 20 тестов ThirdPersonControllerPlayModeTests прошли. Обе сюжетные ветки пройдены пешком через контроллер.
