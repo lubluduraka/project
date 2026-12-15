@@ -1,7 +1,7 @@
 ---
 title: "TASK-19 — Q показывает прошлое и даёт услышать его"
 tags: [task, svet-v-okne, memory-q]
-status: todo
+status: in-progress
 owner: dev-1
 phase: Phase 5
 area: mechanic
