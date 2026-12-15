@@ -13,6 +13,9 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 
 # TASK-06 — Подобрать и интегрировать бесплатные 3D-ассеты под туманный стиль
 
+> [!note] Сверка с проектом 16.12.2026
+> В репозитории собраны все 22 префаба пропов (`PF_*`), `PF_Rye_Visual`, 3 NPC (`PF_Fisherman`, `PF_Neighbour`, `PF_Keeper`), `SM_LighthouseTower`, `SM_Pier`, `SM_Scarecrow`, `SM_ColdLighter`, оба ключа, `AC_Rye.controller` с 15 кастомными Humanoid-анимациями из Blender (`Jump` отключён по TASK-03) и таблица в `02_Art_Bible.md`; вес `Assets/_Game/Art/Models/` составляет `13.8 MB < 15 MB`. Задача остаётся `in-progress`, так как `Task06AssetPackEditModeTests.CuratedAssetPack_PassesFullArtBibleAndCompactBudgetValidation` сейчас падает из-за `_Smoothness` `0.24–0.42` на материалах `Assets/_Game/Art/Materials/AshwickProps/` (вне порога палитры `0.05–0.20`).
+
 > [!example] [[07_Art/Field_01/Ashwick_Field_01|Поле у Ashwick · рендеры и список моделей]]
 > Собраны девять моделей в Blender, включая пугало и отдельного ворона. До экспорта выбрать варианты вместе.
 
@@ -58,7 +61,7 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 - [x] Подключить визуал и `Animator` внутрь `Assets/_Game/Prefabs/Player/Player.prefab` (не ломая `CharacterController`, `ThirdPersonMover` и `InteractionSensor`), добавить лёгкий скрипт-синхронизатор `PlayerAnimationBridge.cs` (`Speed = mover.CurrentHorizontalSpeed`, `IsGrounded = mover.IsGrounded`).
 
 ### 3. Точечная доукомплектация пропов и окружения (Quaternius / Poly Pizza / Poly Haven)
-- [ ] **При добавлении моделей из Poly Haven (гибридное правило):**
+- [x] **При добавлении моделей из Poly Haven (гибридное правило):**
   - Скачивать только разрешение **1K** (никаких `.blend` и 4K/8K-текстур в Git!).
   - В открытом **Blender** (через подключённый аддон MCP или вручную) уменьшать геометрию модификатором `Decimate` до low-poly силуэта (`500–2500` треугольников для крупных пропов), выставлять пивот по низу-центру `(0, 0, 0)`, применять `Scale/Rotation` и экспортировать `.fbx` в `Assets/_Game/Art/Models/`.
 - [x] Подготовить недостающие сюжетные модели (в Blender или из CC0-паков `Quaternius` / `Poly Pizza`):

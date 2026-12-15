@@ -13,6 +13,9 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 
 # TASK-02 — Настроить туман, палитру и Visual Baseline
 
+> [!note] Сверка с проектом 16.12.2026
+> Проверены `Palette.cs`, `MistAndEchoPalette.asset`, `OvercastGradientSkybox.shader` (есть защита от `NaN`), 6 базовых материалов и 2 HDR-эмиссива, `OvercastVolumeProfile.asset` (ACES, Bloom, Vignette, ColorAdjustments — позднее дополнительно подкручены в TASK-09) и `Directional Light` в `Sandbox_Test.unity` (позднее переведён на Hard Shadows в TASK-09). Остаётся ручная визуальная приёмка в Unity Editor Game View.
+
 ## Контекст
 
 До написания геймплея нужно зафиксировать визуальный фундамент из [[02_Art_Bible]]: единую приглушённую палитру (`Palette.cs` / `PaletteSettingsSO`), процедурное пасмурное небо, плотный туман `ExponentialSquared` с видимостью 25–60 м, HDR/ACES-цветокоррекцию и базовые URP-материалы без дефолтных серых примитивов и стандартного голубого неба.
@@ -65,7 +68,7 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 
 - [x] В `Sandbox_Test.unity` полностью отсутствуют стандартный голубой URP-скайбокс и `Default-Material`
 - [ ] Команда подтвердила вживую в Game View комфортную читаемость силуэтов на 25–60 м, корректный стык горизонта и мягкий Bloom на акцентах (проверено AI через offscreen-рендер `1920×1080`; живое подтверждение командой в Editor ожидается)
-- [ ] В Console 0 ошибок и 0 предупреждений шейдеров/URP при повторной проверке после импорта.
+- [x] В Console 0 ошибок и 0 предупреждений шейдеров/URP при повторной проверке после импорта.
 - [ ] После приёмки командой обновить `status` на `done`.
 
 ## Результат проверки · шаг 0

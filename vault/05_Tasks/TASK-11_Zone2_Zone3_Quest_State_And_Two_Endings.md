@@ -13,6 +13,9 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 
 # TASK-11 — Зоны 2 и 3, система квестов (`QuestManager`), сохранения и две концовки
 
+> [!note] Сверка с проектом 16.12.2026
+> Сверены `SceneLoader`, `SaveSystem`, 15 шагов `QuestManager`, сцены `Zone_02_House` и `Zone_03_Tower`, `EndingManager` + `EndingAtmosphereController`, 57 ключей RU/EN и прогоны `PlayMode 67/67` / `BaselineThreeZones` (переходы тумана A=`0.008` / B=`0.115`, `Continue`). Остаётся полный ручной проход от `MainMenu` до обеих концовок в живом Editor/билде.
+
 > [!info] Исходный срез
 > В новом маршруте появились сады, вокзал и два игровых эпилога. См. [[TASK-21_Memory_Progress|TASK-21]] · [[TASK-33_Ending_Echoes|TASK-33]].
 

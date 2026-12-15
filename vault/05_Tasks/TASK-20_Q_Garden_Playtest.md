@@ -3,7 +3,7 @@ title: "TASK-20 — Первый проход вдвоём от насыпи д�
 sequence: 5
 chapter: "Проверка основы"
 tags: [task, ten-seconds, svet-v-okne, memory-q]
-status: todo
+status: in-progress
 owner: pair
 phase: Phase 5
 area: playtest

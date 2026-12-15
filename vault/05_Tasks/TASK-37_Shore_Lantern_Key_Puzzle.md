@@ -4,7 +4,7 @@ tags:
   - task
   - phase-1
   - puzzle
-status: review
+status: todo
 owner: ai
 phase: Phase 1
 area: puzzle
@@ -13,6 +13,9 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 ---
 
 # TASK-37 — Головоломка «Три береговых фонаря» (`Key_ShoreGate`)
+
+> [!note] Частичная сверка 16.12.2026
+> На b46fa88 отсутствуют скрипты ShoreLanternPuzzle, их тесты и объекты TASK-37 в Shore и Sandbox. Старый отчёт ниже относится к другой копии. Перед восстановлением сверить TASK-41 и TASK-43.
 
 > [!info] Исходный срез
 > Для новой версии сохранить стенд как исходную проверку. На основном пути использовать спички и ответ катера. Ключ выдаёт рыбак утром. См. [[TASK-41_Lantern_Reply|TASK-41]] · [[TASK-43_Morning_Key|TASK-43]].
@@ -47,11 +50,11 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 
 ## Что сделать
 
-- [x] Добавить `PuzzleSoundCue.LighterIgnite` в `AudioManager.cs`
-- [x] Реализовать `ShoreClueTree.cs`, `ShoreLanternPuzzle.cs`, `ShoreLanternNode.cs`, `ShoreLanternCacheInteractable.cs` (последовательная подсветка 3 деревьев и тайника по `Q`, осмотр деревьев по `E`, таблички ориентиров на фонарях, зажигание `ColdLighter` в порядке `2 → 0 → 1`, сброс при ошибке, открытие тайника с активацией `Key_ShoreGate`)
-- [x] Обновить `QuestManager.cs` для корректного save/load состояния `ShoreLanternPuzzle` и скрытого до решения `Key_ShoreGate`
-- [x] Развернуть 3 дерева (`Task37_ShoreClueTrees`) и стойку фонарей (`Task37_ShoreLanternPuzzle`) в `Zone_01_Shore.unity` и обновить стенд в `Sandbox_Test.unity` (`revealRadius = 8.5f`) без `Default-Material`
-- [x] Обновить `Task37ShoreLanternPuzzleEditModeTests`, `Task37ShoreLanternPuzzlePlayModeTests` (прямая проверка в `Zone_01_Shore.unity`) и `ShoreInventoryPlayModeTests`, выполнить визуальный рендер-контроль (`01_tree1_beach`..`05_lanterns_solved`) и прогон тестов без ошибок
+- [ ] Добавить `PuzzleSoundCue.LighterIgnite` в `AudioManager.cs`
+- [ ] Реализовать `ShoreClueTree.cs`, `ShoreLanternPuzzle.cs`, `ShoreLanternNode.cs`, `ShoreLanternCacheInteractable.cs` (последовательная подсветка 3 деревьев и тайника по `Q`, осмотр деревьев по `E`, таблички ориентиров на фонарях, зажигание `ColdLighter` в порядке `2 → 0 → 1`, сброс при ошибке, открытие тайника с активацией `Key_ShoreGate`)
+- [ ] Обновить `QuestManager.cs` для корректного save/load состояния `ShoreLanternPuzzle` и скрытого до решения `Key_ShoreGate`
+- [ ] Развернуть 3 дерева (`Task37_ShoreClueTrees`) и стойку фонарей (`Task37_ShoreLanternPuzzle`) в `Zone_01_Shore.unity` и обновить стенд в `Sandbox_Test.unity` (`revealRadius = 8.5f`) без `Default-Material`
+- [ ] Обновить `Task37ShoreLanternPuzzleEditModeTests`, `Task37ShoreLanternPuzzlePlayModeTests` (прямая проверка в `Zone_01_Shore.unity`) и `ShoreInventoryPlayModeTests`, выполнить визуальный рендер-контроль (`01_tree1_beach`..`05_lanterns_solved`) и прогон тестов без ошибок
 
 ## Как открыть и проверить в `Zone_01_Shore.unity`
 
@@ -61,10 +64,10 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 
 ## Definition of Done
 
-- [x] В `Zone_01_Shore.unity` расставлены 3 ели с читаемыми русскоязычными метками (`1 · У РЫБАКА`, `2 · У ПРИЧАЛА`, `3 · У ДОМА`) и стойка `PF_ShoreLanternPuzzle.prefab` без `Default-Material` и пересечений с кронами/объектами
-- [x] Вспышка `Q` последовательно подсвечивает только следующее ещё не осмотренное дерево (3 раза), а после осмотра всех трёх — сам тайник с фонарями
-- [x] `Key_ShoreGate` скрыт внутри закрытого тайника до решения; ошибочный порядок гасит фонари через `0.45 с`, верный (`У РЫБАКА → У ПРИЧАЛА → У ДОМА`) открывает крышку и активирует подбор ключа
-- [x] EditMode и PlayMode тесты проходят (`0` ошибок), включая `ShoreInventoryPlayModeTests` и `PuzzlesAndMemoryFlashPlayModeTests`
+- [ ] В `Zone_01_Shore.unity` расставлены 3 ели с читаемыми русскоязычными метками (`1 · У РЫБАКА`, `2 · У ПРИЧАЛА`, `3 · У ДОМА`) и стойка `PF_ShoreLanternPuzzle.prefab` без `Default-Material` и пересечений с кронами/объектами
+- [ ] Вспышка `Q` последовательно подсвечивает только следующее ещё не осмотренное дерево (3 раза), а после осмотра всех трёх — сам тайник с фонарями
+- [ ] `Key_ShoreGate` скрыт внутри закрытого тайника до решения; ошибочный порядок гасит фонари через `0.45 с`, верный (`У РЫБАКА → У ПРИЧАЛА → У ДОМА`) открывает крышку и активирует подбор ключа
+- [ ] EditMode и PlayMode тесты проходят (`0` ошибок), включая `ShoreInventoryPlayModeTests` и `PuzzlesAndMemoryFlashPlayModeTests`
 
 ## Результат проверки
 

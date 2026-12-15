@@ -13,6 +13,9 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 
 # TASK-05 — Сборка грейбокса Зоны 1 (`Zone_01_Shore`) и первого цикла
 
+> [!note] Сверка с проектом 16.12.2026
+> В `Zone_01_Shore.unity` реализованы и проверены автотестами (`ShoreInventoryPlayModeTests`, `Task14ShoreRespawnAndExitPlayModeTests`, `BaselineThreeZones`) рельеф и туман (`FogMist`, `Exp2`, `0.032`, `OvercastVolumeProfile`, 0 `Default-Material`), секции A/B/C (берег, обломки лодки, тропа со столбами/проводами, пугало с вороном, лагерь рыбака, сарай, `Key_ShoreGate`, ворота `ShoreGateDemo`, `PF_ZoneTransitionTrigger`), стартовые улики и реплика пробуждения, якоря памяти (`Task08_ShoreMemoryAnchors`), `OutOfBounds` и подключение в `EditorBuildSettings` после `MainMenu`. Остаются ручная проверка коллайдеров/уклонов и живой проход 2–4 мин в Play Mode.
+
 > [!info] Исходный срез
 > В новом сценарии путь «ключ первым» заменяет утренний разговор. См. [[TASK-43_Morning_Key|TASK-43]] · [[TASK-44_Field_Call|TASK-44]].
 
@@ -40,7 +43,7 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 ## Что сделать (подробные шаги)
 
 ### 1. Рельеф, маршрут и визуальные ориентиры в тумане (`Zone_01_Shore.unity`)
-- [ ] **Настроить сцену по стандарту [[TASK-02_Setup_Fog_And_Art_Baseline]]:**
+- [x] **Настроить сцену по стандарту [[TASK-02_Setup_Fog_And_Art_Baseline]]:**
   - Назначить `M_OvercastSkybox`, `ExponentialSquared` Fog цвета `FogMist (#7E878E)` с плотностью ~`0.030–0.034`, `Global Volume` с `OvercastVolumeProfile.asset` и мягкий `Directional Light`.
   - Проверить отсутствие `Default-Material` на всех `ProBuilder`-мешах и террейне (назначать `M_GroundMuted`, `M_TimberDark`, `M_FoliageDry`).
 - [x] **Секция A — Каменистый берег (точка старта):**

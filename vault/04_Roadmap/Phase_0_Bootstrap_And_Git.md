@@ -3,7 +3,7 @@ title: "Phase 0 — Bootstrap, Git и Visual Baseline"
 tags:
   - roadmap
   - phase-0
-status: active
+status: done
 ---
 
 # Phase 0 — Фундамент и Visual Baseline
@@ -16,15 +16,15 @@ status: active
 
 ## Шаги
 
-- [ ] **0.1 Инициализация Unity-проекта:** создать проект **URP 3D** в `unity-project/stilstill`, убедиться, что у обоих друзей совпадает версия Unity Editor.
-- [ ] **0.2 Настройка Serialization & Packages:**
+- [x] **0.1 Инициализация Unity-проекта:** создать проект **URP 3D** в `unity-project/stilstill`, убедиться, что у обоих друзей совпадает версия Unity Editor.
+- [x] **0.2 Настройка Serialization & Packages:**
   - Проверить `Force Text` + `Visible Meta Files`.
   - Установить пакеты: `Input System`, `Cinemachine`, `TextMeshPro` (импортировать TMP Essentials), `ProBuilder` (по желанию).
-- [ ] **0.3 Visual Baseline (до первых скриптов геймплея):**
+- [x] **0.3 Visual Baseline (до первых скриптов геймплея):**
   - Создать `Palette.cs` / `PaletteSettings` с hex-цветами из [[02_Art_Bible]].
   - Настроить пасмурный градиентный Skybox, `ExponentialSquared` Fog (`#7E878E`), мягкий Directional Light + URP Volume (Tonemapping, легкий Bloom, Vignette).
   - Убедиться, что на тестовой сцене нет `Default-Material` и дефолтного голубого неба.
-- [ ] **0.4 Restore Point в Git:** сделать чистый коммит со всеми `.meta`-файлами (без `Library/` и `Temp/`), чтобы всегда можно было откатиться к чистому шаблону.
+- [x] **0.4 Restore Point в Git:** сделать чистый коммит со всеми `.meta`-файлами (без `Library/` и `Temp/`), чтобы всегда можно было откатиться к чистому шаблону.
 
 ## Критерий выхода из фазы
 
