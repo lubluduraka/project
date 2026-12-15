@@ -25,7 +25,7 @@ namespace MistAndEcho.Editor
     ///   in PF_GardenTrial.prefab (each bound ONLY to its nearest PastBoards segment)
     /// - Adds distant Story exit anchor MemorySockets/garden.exit
     /// - Ensures EventSystem and PF_NarrativeHUD exist in Dev_GardenTrial.unity
-    /// - Captures paired before/during-Q screenshots at the same camera angle into vault/07_Art/TASK-20/
+    /// - Captures paired before/during-Q screenshots at the same camera angle into vault/Devs/07_Art/TASK-20/
     /// </summary>
     public static class GardenQPlaytestSetupTool
     {
@@ -377,7 +377,7 @@ namespace MistAndEcho.Editor
 
         private static void CaptureGardenComparisonFrames()
         {
-            string vaultOutDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../../vault/07_Art/TASK-20"));
+            string vaultOutDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../../vault/Devs/07_Art/TASK-20"));
             Directory.CreateDirectory(vaultOutDir);
 
             Scene scene = EditorSceneManager.OpenScene(GardenScenePath, OpenSceneMode.Single);
