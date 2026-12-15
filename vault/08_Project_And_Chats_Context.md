@@ -116,6 +116,7 @@ repo: https://github.com/lubluduraka/project
 | [[TASK-100_Full_Playtest_Softlock_Audit_And_Win64_Build\|TASK-100]] | `todo` | Phase 4 | `pair` | Слепой плейтест, аудит софт-локов и релизный билд Windows x64 |
 | [[TASK-14_Shore_Respawn_And_Exit\|TASK-14]] | `todo` | Phase 1 | `ai` | Возврат на берег после падения и выход из первой зоны |
 | [[TASK-15_Cipher_Clues_And_Solutions\|TASK-15]] | `review` | Phase 2 | `pair` | Подсказки и решения шкатулок (`417` и `071`), проверка напарником |
+| [[TASK-36_Inventory_Visual_And_3D_Inspect\|TASK-36]] | `todo` | Phase 3 | `ai` | Визуальный редизайн инвентаря и 3D-осмотр улик с вращением (цифры на обороте) |
 
 ### Последние коммиты и состояние рабочей копии
 - **Последние коммиты (`main`):**
