@@ -49,13 +49,13 @@ namespace MistAndEcho.Narrative
                 shore = GetComponent<ZoneTransitionTrigger>().gate;
                 pocket = shore.player.GetComponent<EvidenceInventory>();
                 witness = FindAnyObjectByType<DialogueInteractable>();
-                anchors = FindObjectsByType<MemoryAnchor>();
                 pickups = FindObjectsByType<EvidencePickupInteractable>();
                 var source = pickups.First(p => p.evidenceItem.itemId == "Key_ShoreGate");
                 var key = Instantiate(keyAnchorPrefab, source.transform.position, Quaternion.identity);
                 key.anchorId = "shore.key";
                 key.whisperKey = "echo.shore.key";
-                anchors = anchors.Append(key).ToArray();
+                anchors = FindObjectsByType<MemoryAnchor>()
+                    .Where(anchor => anchor.mode == MemoryAnchorMode.Story).ToArray();
             }
             player = pocket.GetComponent<CharacterController>();
             objective = Instantiate(objectivePrefab);
@@ -154,13 +154,19 @@ namespace MistAndEcho.Narrative
             if (current != ActiveStep)
             {
                 ActiveStep = current;
-                foreach (var anchor in anchors)
-                    anchor.SetAnchorActive(anchor.anchorId == current.anchorId);
+                SetStoryAnchor(current.anchorId);
                 objective.Show(current);
             }
             if (letterCopy) letterCopy.SetActive(State.Solved("truth"));
             if (exit) exit.enabled = current.stepId == "house.exit";
             SaveSystem.Write(State);
+        }
+
+        public void SetStoryAnchor(string anchorId)
+        {
+            foreach (var anchor in anchors)
+                if (anchor && anchor.mode == MemoryAnchorMode.Story)
+                    anchor.SetAnchorActive(anchor.anchorId == anchorId);
         }
 
         public bool CanLeave(Collider other) =>

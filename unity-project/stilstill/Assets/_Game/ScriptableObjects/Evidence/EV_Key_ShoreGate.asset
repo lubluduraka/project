@@ -24,3 +24,10 @@ MonoBehaviour:
   combinePartner: {fileID: 0}
   combinedResult: {fileID: 0}
   isKeyItem: 1
+  inspectPrefab: {fileID: 1546463624529141155, guid: 7903d01c7cb7bd041ac43980a44251e9, type: 3}
+  backInspectSprite: {fileID: 0}
+  backInspectTextureKey: 
+  inspectInitialEuler: {x: 16, y: -24, z: 22}
+  inspectDefaultDistance: 0.64
+  inspectScale: 0.95
+  canFlip: 1

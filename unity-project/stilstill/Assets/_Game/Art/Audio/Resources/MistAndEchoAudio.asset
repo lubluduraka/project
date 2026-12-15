@@ -15,6 +15,7 @@ MonoBehaviour:
   music: {fileID: 24300001, guid: 8abdeae3634770541b79209b698a969f, type: 2}
   ambience: {fileID: 24300002, guid: 8abdeae3634770541b79209b698a969f, type: 2}
   sfx: {fileID: 24300003, guid: 8abdeae3634770541b79209b698a969f, type: 2}
+  mistTheme: {fileID: 8300000, guid: 1bd6f502b33e53548a64fb42b6a7673b, type: 3}
   phrases:
   - {fileID: 8300000, guid: 7c78369db98fd174dafff1afda15f3e0, type: 3}
   - {fileID: 8300000, guid: ae27b6b235630a3419a3d841da842e66, type: 3}
@@ -22,8 +23,8 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 3159f57e40fc1924b9931295dd8d7d6f, type: 3}
   surf: {fileID: 8300000, guid: 78384e5aab515ba4ea432d6adad77a19, type: 3}
   field: {fileID: 8300000, guid: 67833242e425d8447bd3f8f9cfee94d7, type: 3}
-  embers: {fileID: 8300000, guid: aad4a994174f49b0a4fca80086660c74, type: 3}
   house: {fileID: 8300000, guid: 114c4c19f86f40e49b3559b9f3f6950b, type: 3}
+  embers: {fileID: 8300000, guid: aad4a994174f49b0a4fca80086660c74, type: 3}
   voiceFisherman: {fileID: 8300000, guid: 5eda348c6ad84276888cd6f5b46c0f09, type: 3}
   voiceKeeper: {fileID: 8300000, guid: c4cfb5e9ab9b476bae9ccdf3992835ea, type: 3}
   voiceNeighbour: {fileID: 8300000, guid: 13dd539e2682483f9f18cbcb78fe9036, type: 3}

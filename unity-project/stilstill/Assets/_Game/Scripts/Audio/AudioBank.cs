@@ -6,6 +6,7 @@ namespace MistAndEcho.Audio
     public sealed class AudioBank : ScriptableObject
     {
         public AudioMixerGroup music, ambience, sfx;
+        public AudioClip mistTheme;
         public AudioClip[] phrases;
         public AudioClip surf, field, house, embers;
         public AudioClip voiceFisherman, voiceKeeper, voiceNeighbour, voiceRye;

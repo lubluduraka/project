@@ -80,7 +80,13 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.IsFalse(rig.IsCameraInputEnabled);
             Canvas.ForceUpdateCanvases();
             var firstSlot = (RectTransform)viewer.list.content.GetChild(1);
-            Assert.Greater(firstSlot.rect.width, viewer.list.viewport.rect.width * .9f);
+            Assert.IsTrue(viewer.list.horizontal);
+            Assert.IsFalse(viewer.list.vertical);
+            Assert.Greater(firstSlot.rect.width, 0);
+            Assert.Less(firstSlot.rect.width, viewer.list.viewport.rect.width * .5f);
+            var secondSlot = (RectTransform)viewer.list.content.GetChild(2);
+            Assert.Greater(secondSlot.position.x, firstSlot.position.x);
+            Assert.AreEqual(firstSlot.position.y, secondSlot.position.y, .1f);
             Assert.Greater(firstSlot.rect.height, 0);
             yield return Tap(Key.DownArrow);
             Assert.AreEqual("BurnedLetter_Part1", viewer.Selected.itemId);

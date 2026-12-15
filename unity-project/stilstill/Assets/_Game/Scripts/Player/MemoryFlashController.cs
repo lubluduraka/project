@@ -42,11 +42,18 @@ namespace MistAndEcho.Player
 
         private void Update()
         {
-            if (flash != null && flash.WasPressedThisFrame())
-                TriggerFlash(FindBest(transform.position, FindObjectsByType<MemoryAnchor>()));
+            if (flash == null || !flash.WasPressedThisFrame())
+                return;
+
+            var view = TryGetComponent<ThirdPersonMover>(out var mover) ? mover.CameraTransform : null;
+            TriggerFlash(FindBest(transform.position, FindObjectsByType<MemoryAnchor>(),
+                view ? view.forward : transform.forward));
         }
 
-        public static MemoryAnchor FindBest(Vector3 origin, MemoryAnchor[] anchors)
+        public static MemoryAnchor FindBest(Vector3 origin, MemoryAnchor[] anchors) =>
+            FindBest(origin, anchors, Vector3.zero);
+
+        public static MemoryAnchor FindBest(Vector3 origin, MemoryAnchor[] anchors, Vector3 viewForward)
         {
             MemoryAnchor best = null;
             float distance = float.PositiveInfinity;
@@ -54,15 +61,28 @@ namespace MistAndEcho.Player
             {
                 if (!anchor || !anchor.isActiveAndEnabled || !anchor.isActiveAnchor)
                     continue;
-                float squared = (anchor.transform.position - origin).sqrMagnitude;
-                if (!best || anchor.priority > best.priority ||
-                    (anchor.priority == best.priority && squared < distance))
+                var offset = anchor.transform.position - origin;
+                if (anchor.mode == MemoryAnchorMode.Local && !anchor.IsInLocalRange(offset, viewForward))
+                    continue;
+                float squared = offset.sqrMagnitude;
+                if (!best || IsBetter(anchor, squared, best, distance))
                 {
                     best = anchor;
                     distance = squared;
                 }
             }
             return best;
+        }
+
+        private static bool IsBetter(MemoryAnchor candidate, float distance, MemoryAnchor best, float bestDistance)
+        {
+            if (candidate.mode != best.mode)
+                return candidate.mode == MemoryAnchorMode.Local;
+            if (candidate.priority != best.priority)
+                return candidate.priority > best.priority;
+            if (distance != bestDistance)
+                return distance < bestDistance;
+            return string.CompareOrdinal(candidate.anchorId, best.anchorId) < 0;
         }
 
         public bool TriggerFlash(MemoryAnchor anchor)

@@ -1,5 +1,6 @@
 using MistAndEcho.Core;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace MistAndEcho.Rendering
 {
@@ -8,7 +9,7 @@ namespace MistAndEcho.Rendering
     /// </summary>
     public enum AtmosphereMood
     {
-        /// <summary>Default bleak overcast mist (FogMist #7E878E, density ~0.032).</summary>
+        /// <summary>Default bleak overcast mist (FogMist #7E878E).</summary>
         OvercastBaseline = 0,
         /// <summary>Ending A (Redemption): fog softens and directional light warms subtly into dawn.</summary>
         EndingARedemption = 1,
@@ -22,6 +23,26 @@ namespace MistAndEcho.Rendering
     /// </summary>
     public sealed class EndingAtmosphereController : MonoBehaviour
     {
+        private const float GameplayFogDensity = .048f;
+
+        // Existing scenes and their controllers serialize the old art baseline.
+        // Leave custom densities and both ending presets alone.
+        private static float GameplayDensity(float density) =>
+            Mathf.Approximately(density, .032f) ? GameplayFogDensity : density;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        private static void RegisterGameplayFog()
+        {
+            SceneManager.activeSceneChanged -= ApplyGameplayFog;
+            SceneManager.activeSceneChanged += ApplyGameplayFog;
+        }
+
+        private static void ApplyGameplayFog(Scene previous, Scene scene)
+        {
+            if (scene.name is SceneLoader.Shore or SceneLoader.House or SceneLoader.Tower or "Sandbox_Test")
+                RenderSettings.fogDensity = GameplayDensity(RenderSettings.fogDensity);
+        }
+
         private static readonly int TopColorId = Shader.PropertyToID("_TopColor");
         private static readonly int HorizonColorId = Shader.PropertyToID("_HorizonColor");
         private static readonly int BottomColorId = Shader.PropertyToID("_BottomColor");
@@ -32,7 +53,7 @@ namespace MistAndEcho.Rendering
         [SerializeField] private Light directionalLight;
 
         [Header("Baseline Overcast")]
-        [SerializeField, Range(0.01f, 0.08f)] private float baselineFogDensity = 0.032f;
+        [SerializeField, Range(0.01f, 0.08f)] private float baselineFogDensity = GameplayFogDensity;
         [SerializeField, Range(0.5f, 1.6f)] private float baselineLightIntensity = 1.15f;
 
         [Header("Ending A — Redemption / Dawn")]
@@ -80,7 +101,7 @@ namespace MistAndEcho.Rendering
             if (!_hasCapturedBaseline)
             {
                 _baselineSnapshot = CaptureCurrentSnapshot();
-                _baselineSnapshot.FogDensity = baselineFogDensity;
+                _baselineSnapshot.FogDensity = GameplayDensity(baselineFogDensity);
                 _baselineSnapshot.LightIntensity = directionalLight != null ? directionalLight.intensity : baselineLightIntensity;
                 _hasCapturedBaseline = true;
             }
@@ -186,7 +207,7 @@ namespace MistAndEcho.Rendering
                     return new AtmosphereSnapshot
                     {
                         FogColor = Palette.FogMist,
-                        FogDensity = baselineFogDensity,
+                        FogDensity = GameplayDensity(baselineFogDensity),
                         LightColor = Color.Lerp(Color.white, Palette.FogMist, 0.45f),
                         LightIntensity = baselineLightIntensity,
                         AmbientSky = Color.Lerp(Palette.OvercastSky, Palette.HeroSecondary, 0.35f),

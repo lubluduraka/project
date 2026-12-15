@@ -18,8 +18,18 @@ namespace MistAndEcho.Evidence
         public EvidenceItemSO combinePartner, combinedResult;
         public bool isKeyItem;
 
+        [Header("3D / Double-Sided Inspect (TASK-36)")]
+        public GameObject inspectPrefab;
+        public Sprite backInspectSprite;
+        public string backInspectTextureKey;
+        public Vector3 inspectInitialEuler;
+        public float inspectDefaultDistance = 0.65f;
+        public float inspectScale = 1f;
+        public bool canFlip = true;
+
         public string Title => LocalizationService.GetText(titleKey, title);
         public string Description => LocalizationService.GetText(descriptionKey, description);
         public Sprite Preview => LocalizationService.GetSprite(inspectTextureKey, inspectSprite);
+        public Sprite BackPreview => LocalizationService.GetSprite(backInspectTextureKey, backInspectSprite);
     }
 }

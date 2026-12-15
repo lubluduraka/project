@@ -33,6 +33,7 @@ namespace MistAndEcho.Audio
         private Ambience fallback;
         private double nextPhrase;
         private int previous = -1;
+        private int phrasesUntilTheme;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Bootstrap()
@@ -60,7 +61,7 @@ namespace MistAndEcho.Audio
         {
             SettingsManager.RegisterAudioMixer(bank.music.audioMixer);
             ambience.Initialize(bank);
-            nextPhrase = AudioSettings.dspTime + Random.Range(4f, 8f);
+            nextPhrase = AudioSettings.dspTime + 1.5;
         }
 
         private void OnDestroy()
@@ -120,8 +121,10 @@ namespace MistAndEcho.Audio
             // A transient whisper already has its own cue (e.g. a flash or a locked door).
             bool talking = dialogue && dialogue.IsDialogueActive && dialogue.CurrentSequence;
             var zone = player && player.CurrentZone != Ambience.Automatic ? player.CurrentZone : fallback;
-            ambience.Blend(zone, paused || talking || (note && note.IsOpen));
-            piano.volume = Mathf.MoveTowards(piano.volume, paused ? 0 : .44f, Time.unscaledDeltaTime);
+            bool reading = talking || (note && note.IsOpen);
+            ambience.Blend(zone, paused || reading);
+            float musicGain = paused ? 0f : reading ? .22f : .44f;
+            piano.volume = Mathf.MoveTowards(piano.volume, musicGain, Time.unscaledDeltaTime);
             if (ending && ending.isPlaying)
             {
                 // EndingManager sets linear music gain on Play. The mixer now supplies it.
@@ -129,12 +132,21 @@ namespace MistAndEcho.Audio
                 if (piano.isPlaying) piano.Stop();
                 nextPhrase = AudioSettings.dspTime + 5;
             }
-            else if (!paused && !piano.isPlaying && AudioSettings.dspTime >= nextPhrase)
+            else if (!paused && !reading && !piano.isPlaying && AudioSettings.dspTime >= nextPhrase)
             {
-                int index = Random.Range(0, bank.phrases.Length);
-                if (index == previous) index = (index + 1) % bank.phrases.Length;
-                piano.clip = bank.phrases[index];
-                previous = index;
+                if (bank.mistTheme && phrasesUntilTheme == 0)
+                {
+                    piano.clip = bank.mistTheme;
+                    phrasesUntilTheme = 2;
+                }
+                else
+                {
+                    int index = Random.Range(0, bank.phrases.Length);
+                    if (index == previous) index = (index + 1) % bank.phrases.Length;
+                    piano.clip = bank.phrases[index];
+                    previous = index;
+                    if (phrasesUntilTheme > 0) phrasesUntilTheme--;
+                }
                 piano.Play();
                 nextPhrase = AudioSettings.dspTime + piano.clip.length + Random.Range(4f, 8f);
             }

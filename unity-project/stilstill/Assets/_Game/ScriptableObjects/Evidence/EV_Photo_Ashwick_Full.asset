@@ -16,11 +16,18 @@ MonoBehaviour:
   category: 1
   title: "\u0424\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044F Ashwick"
   titleKey: evidence.Photo_Ashwick_Full.title
-  description: "\u041D\u0430 \u043E\u0431\u043E\u0440\u043E\u0442\u0435 \u0441\u043D\u0438\u043C\u043A\u0430 \u0441\u0442\u043E\u0438\u0442 \u0434\u0430\u0442\u0430 4 / 17. \u0421\u043B\u0435\u0432\u0430 \u043D\u0430\u043F\u0440\u0430\u0432\u043E, \u0431\u0435\u0437 \u0447\u0435\u0440\u0442\u044B."
+  description: "\u0421\u043B\u043E\u0436\u0435\u043D\u043D\u044B\u0439 \u0441\u043D\u0438\u043C\u043E\u043A Ashwick. \u041F\u0435\u0440\u0435\u0432\u0435\u0440\u043D\u0438 \u0444\u043E\u0442\u043E\u0433\u0440\u0430\u0444\u0438\u044E, \u0447\u0442\u043E\u0431\u044B \u0440\u0430\u0441\u0441\u043C\u043E\u0442\u0440\u0435\u0442\u044C \u043F\u043E\u043C\u0435\u0442\u043A\u0443 \u043D\u0430 \u043E\u0431\u043E\u0440\u043E\u0442\u0435."
   descriptionKey: evidence.Photo_Ashwick_Full.body
-  iconSprite: {fileID: 21300000, guid: bdba577ab252adf4ba9cea15244efe49, type: 3}
-  inspectSprite: {fileID: 21300000, guid: bdba577ab252adf4ba9cea15244efe49, type: 3}
+  iconSprite: {fileID: 21300000, guid: a653a56a3d15f1f4c8e84a5d1528f692, type: 3}
+  inspectSprite: {fileID: 21300000, guid: a653a56a3d15f1f4c8e84a5d1528f692, type: 3}
   inspectTextureKey: 
   combinePartner: {fileID: 0}
   combinedResult: {fileID: 0}
   isKeyItem: 0
+  inspectPrefab: {fileID: 3791912961688964596, guid: 73d031a169cf9584f94991a617758fd7, type: 3}
+  backInspectSprite: {fileID: 21300000, guid: e026594f2d70b8c42b22a080e41b4b98, type: 3}
+  backInspectTextureKey: 
+  inspectInitialEuler: {x: 0, y: 0, z: 0}
+  inspectDefaultDistance: 0.64
+  inspectScale: 1
+  canFlip: 1

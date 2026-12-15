@@ -6,9 +6,12 @@ using UnityEngine;
 
 namespace MistAndEcho.Puzzles
 {
+    public enum MemoryAnchorMode { Story = 0, Local = 1 }
+
     public sealed class MemoryAnchor : MonoBehaviour
     {
         public string anchorId;
+        public MemoryAnchorMode mode = MemoryAnchorMode.Story;
         public bool isActiveAnchor = true;
         public int priority;
         public string whisperText, whisperKey;
@@ -16,9 +19,30 @@ namespace MistAndEcho.Puzzles
         public Light pulseLight;
         public Transform glow;
         public bool triggerOnceOnEntry;
+
+        [Header("Local memory")]
+        [Min(0)] public float localRadius = 3f;
+        [Tooltip("Optional. The local memory is available while this object is active in the hierarchy.")]
+        public GameObject requiredActiveObject;
+        [Tooltip("Horizontal field of view in degrees. 360 allows any direction.")]
+        [Range(0, 360)] public float viewAngle = 360f;
+
         public bool IsPulsing { get; private set; }
         public string Whisper => LocalizationService.GetText(whisperKey, whisperText);
         private bool entered;
+
+        internal bool IsInLocalRange(Vector3 toAnchor, Vector3 viewForward)
+        {
+            if (localRadius <= 0 || toAnchor.sqrMagnitude > localRadius * localRadius ||
+                (requiredActiveObject && !requiredActiveObject.activeInHierarchy))
+                return false;
+            if (viewAngle >= 360f)
+                return true;
+
+            toAnchor.y = viewForward.y = 0;
+            return toAnchor == Vector3.zero ||
+                (viewForward != Vector3.zero && Vector3.Angle(viewForward, toAnchor) <= viewAngle * .5f);
+        }
 
         public void SetAnchorActive(bool active)
         {
@@ -29,7 +53,7 @@ namespace MistAndEcho.Puzzles
 
         private void OnTriggerStay(Collider other)
         {
-            if (!triggerOnceOnEntry || entered || !isActiveAnchor)
+            if (mode != MemoryAnchorMode.Story || !triggerOnceOnEntry || entered || !isActiveAnchor)
                 return;
             var player = other.GetComponentInParent<MemoryFlashController>();
             if (player && player.TriggerFlash(this))

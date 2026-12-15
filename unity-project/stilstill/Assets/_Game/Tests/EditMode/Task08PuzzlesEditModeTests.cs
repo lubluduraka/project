@@ -1,5 +1,6 @@
 using MistAndEcho.Evidence;
 using MistAndEcho.Interaction;
+using MistAndEcho.Narrative;
 using MistAndEcho.Player;
 using MistAndEcho.Puzzles;
 using NUnit.Framework;
@@ -80,10 +81,85 @@ namespace MistAndEcho.Tests.EditMode
             Assert.AreEqual(1, opened);
         }
 
+        private MemoryAnchor Anchor(string id, Vector3 position, MemoryAnchorMode mode)
+        {
+            var anchor = new GameObject(id).AddComponent<MemoryAnchor>();
+            anchor.transform.SetParent(player.transform);
+            anchor.transform.position = position;
+            anchor.anchorId = id;
+            anchor.mode = mode;
+            return anchor;
+        }
+
+        [Test]
+        public void OverlapUsesLocalThenPriorityDistanceAndOrdinalId()
+        {
+            var story = Anchor("story", Vector3.zero, MemoryAnchorMode.Story);
+            story.priority = 100;
+            var cart = Anchor("garden.turn.cart", Vector3.left * 2, MemoryAnchorMode.Local);
+            var swing = Anchor("garden.turn.swing", Vector3.right, MemoryAnchorMode.Local);
+            cart.localRadius = swing.localRadius = 2;
+            var anchors = new[] { story, cart, swing };
+            Assert.AreSame(swing, MemoryFlashController.FindBest(Vector3.zero, anchors));
+            cart.priority = 1;
+            Assert.AreSame(cart, MemoryFlashController.FindBest(Vector3.zero, anchors));
+            cart.priority = 0;
+            swing.transform.position = Vector3.right * 2;
+            Assert.AreSame(cart, MemoryFlashController.FindBest(Vector3.zero, anchors));
+            System.Array.Reverse(anchors);
+            Assert.AreSame(cart, MemoryFlashController.FindBest(Vector3.zero, anchors));
+        }
+
+        [Test]
+        public void OnlyAvailableLocalInRadiusAndViewCanReplaceStory()
+        {
+            var story = Anchor("story", Vector3.back * 20, MemoryAnchorMode.Story);
+            var local = Anchor("cart", Vector3.forward * 2, MemoryAnchorMode.Local);
+            local.localRadius = 2;
+            local.viewAngle = 90;
+            local.requiredActiveObject = new GameObject("Route open");
+            local.requiredActiveObject.transform.SetParent(player.transform);
+            var anchors = new[] { local, story };
+            MemoryAnchor Pick(Vector3 view) => MemoryFlashController.FindBest(Vector3.zero, anchors, view);
+            Assert.AreSame(local, Pick(Vector3.forward));
+            Assert.AreSame(story, Pick(Vector3.right));
+            local.requiredActiveObject.SetActive(false);
+            Assert.AreSame(story, Pick(Vector3.forward));
+            local.requiredActiveObject.SetActive(true);
+            local.SetAnchorActive(false);
+            Assert.AreSame(story, Pick(Vector3.forward));
+            local.SetAnchorActive(true);
+            local.transform.position = Vector3.forward * 2.01f;
+            Assert.AreSame(story, Pick(Vector3.forward));
+            story.enabled = false;
+            Assert.IsNull(Pick(Vector3.forward));
+        }
+
+        [Test]
+        public void ChangingStoryTargetLeavesLocalAvailabilityAlone()
+        {
+            var quest = player.AddComponent<QuestManager>();
+            var first = Anchor("first", Vector3.zero, MemoryAnchorMode.Story);
+            var next = Anchor("next", Vector3.right, MemoryAnchorMode.Story);
+            var local = Anchor("swing", Vector3.forward, MemoryAnchorMode.Local);
+            var locked = Anchor("next", Vector3.left, MemoryAnchorMode.Local);
+            locked.SetAnchorActive(false);
+            quest.anchors = new[] { first, next, local, locked };
+            quest.SetStoryAnchor("first");
+            Assert.IsFalse(next.isActiveAnchor);
+            Assert.IsTrue(local.isActiveAnchor);
+            quest.SetStoryAnchor("next");
+            Assert.IsFalse(first.isActiveAnchor);
+            Assert.IsTrue(next.isActiveAnchor);
+            Assert.IsTrue(local.isActiveAnchor);
+            Assert.IsFalse(locked.isActiveAnchor);
+        }
+
         [Test]
         public void PriorityThenDistanceAmongActiveAnchors()
         {
             var near = player.AddComponent<MemoryAnchor>();
+            Assert.AreEqual(MemoryAnchorMode.Story, near.mode);
             var far = new GameObject("Far").AddComponent<MemoryAnchor>();
             far.transform.SetParent(player.transform);
             far.transform.position = Vector3.forward * 30;

@@ -160,14 +160,29 @@ namespace MistAndEcho.Editor
             AddBi(table, "evidence.take", "Взять", "Take");
             AddBi(table, "evidence.close", "[ I / Tab / Esc ]   Закрыть", "[ I / Tab / Esc ]   Close");
             AddBi(table, "evidence.joined", "Фрагменты сложились воедино", "The pieces fit together");
+            AddBi(table, "evidence.inspect.controls",
+                "ЛКМ — вращать    ·    Колесо — масштаб    ·    ПКМ — сдвиг",
+                "LMB — rotate    ·    Wheel — zoom    ·    RMB — pan");
+            AddBi(table, "evidence.inspect.read", "[T] Текст", "[T] Text");
+            AddBi(table, "evidence.inspect.hide", "[T] Скрыть текст", "[T] Hide text");
+            AddBi(table, "evidence.inspect.flip", "[F] Перевернуть", "[F] Flip");
+            AddBi(table, "evidence.inspect.reset", "[R] Сброс", "[R] Reset");
+            AddBi(table, "evidence.side.front", "ЛИЦЕВАЯ СТОРОНА", "FRONT SIDE");
+            AddBi(table, "evidence.side.back", "ОБРАТНАЯ СТОРОНА", "BACK SIDE");
+            AddBi(table, "evidence.cat.document", "Документ", "Document");
+            AddBi(table, "evidence.cat.photo", "Фотоснимок", "Photograph");
+            AddBi(table, "evidence.cat.key", "Ключ", "Key");
+            AddBi(table, "evidence.cat.keepsake", "Личная вещь", "Keepsake");
+            AddBi(table, "evidence.tag.fragment", "Фрагмент", "Fragment");
+            AddBi(table, "evidence.tag.combined", "Собрано", "Combined");
             AddBi(table, "evidence.ColdLighter.title", "Холодная металлическая зажигалка", "Cold metal lighter");
             AddBi(table, "evidence.ColdLighter.body", "Мокрый металл холодит ладонь. На крышке осталась тёмная полоска копоти.", "The wet metal chills my palm. A streak of soot marks the lid.");
             AddBi(table, "evidence.Photo_Ashwick_A.title", "Фотография · левая часть", "Photograph · left half");
-            AddBi(table, "evidence.Photo_Ashwick_A.body", "Столбы уходят к воде. На обороте видна цифра 4.", "Poles lead down to the water. A 4 is visible on the back.");
+            AddBi(table, "evidence.Photo_Ashwick_A.body", "Старый снимок со столбами у воды. На потёртом обороте проступают выцветшие чернила.", "An old snapshot of poles leading toward the water. Faded ink shows through on the worn back.");
             AddBi(table, "evidence.Photo_Ashwick_B.title", "Фотография · правая часть", "Photograph · right half");
-            AddBi(table, "evidence.Photo_Ashwick_B.body", "В тумане проступает крыша. На обороте две цифры — 17.", "A roof emerges from the fog. Two digits on the back — 17.");
+            AddBi(table, "evidence.Photo_Ashwick_B.body", "В тумане проступает силуэт крыши. Похоже, на обратной стороне что-то записано от руки.", "A roof silhouette emerges from the fog. Something appears to be handwritten on the reverse.");
             AddBi(table, "evidence.Photo_Ashwick_Full.title", "Фотография Ashwick", "Ashwick photograph");
-            AddBi(table, "evidence.Photo_Ashwick_Full.body", "На обороте снимка стоит дата 4 / 17. Слева направо, без черты.", "The date on the back reads 4 / 17. Left to right, without the slash.");
+            AddBi(table, "evidence.Photo_Ashwick_Full.body", "Сложенный снимок Ashwick. Переверни фотографию, чтобы рассмотреть пометку на обороте.", "The joined photograph of Ashwick. Flip the photograph to inspect the note written on the back.");
             AddBi(table, "evidence.Key_ShoreGate.title", "Ключ от ворот", "Gate key");
             AddBi(table, "evidence.Key_ShoreGate.body", "Соль въелась в бородку. Подойдёт к старым воротам у берега.", "Salt has eaten into the bit. It fits the old shore gate.");
             AddBi(table, "evidence.Key_Attic.title", "Ключ от чердака", "Attic key");
@@ -337,6 +352,10 @@ namespace MistAndEcho.Editor
             RegisterTextureVariant(table, "tex.burned_letter.blank_full", "ru", EvidenceTexFolder + "/T_BurnedLetter_Blank_Full.png");
             RegisterTextureVariant(table, "tex.burned_letter.blank_part1", "ru", EvidenceTexFolder + "/T_BurnedLetter_Blank_Part1.png");
             RegisterTextureVariant(table, "tex.burned_letter.blank_part2", "ru", EvidenceTexFolder + "/T_BurnedLetter_Blank_Part2.png");
+
+            // Double-sided inspect cards (TASK-36)
+            RegisterTextureVariant(table, "tex.farewell.front", "ru", EvidenceTexFolder + "/Localized/ru/T_Farewell_Front_ru.png");
+            RegisterTextureVariant(table, "tex.farewell.front", "en", EvidenceTexFolder + "/Localized/en/T_Farewell_Front_en.png");
         }
 
         private static void WireExistingDialogueAndNotes()

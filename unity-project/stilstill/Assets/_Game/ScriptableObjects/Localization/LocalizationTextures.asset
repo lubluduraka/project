@@ -53,3 +53,11 @@ MonoBehaviour:
     - languageCode: ru
       texture: {fileID: 2800000, guid: 095be1733ea52d74682e5b40fe0af80d, type: 3}
       sprite: {fileID: 21300000, guid: 095be1733ea52d74682e5b40fe0af80d, type: 3}
+  - key: tex.farewell.front
+    variants:
+    - languageCode: ru
+      texture: {fileID: 2800000, guid: bd0e363351c82094183713771d129265, type: 3}
+      sprite: {fileID: 0}
+    - languageCode: en
+      texture: {fileID: 2800000, guid: 374c67c3c407c6440bfd07c2074199ae, type: 3}
+      sprite: {fileID: 0}
