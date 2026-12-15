@@ -97,7 +97,7 @@ depends_on: ["[[TASK-34_Five_Chapters_QA]]"]
 ## Что сделать (подробный чек-лист)
 
 - [ ] **Подготовка и проверка конфигурации сборки:**
-  - [ ] До сборки решить судьбу F2. Либо убрать горячую клавишу и счётчик из релиза, либо добавить в настройки опцию «Показывать FPS и время кадра» (по умолчанию выключена). Во втором случае F2 и настройка должны переключать один счётчик в правом верхнем углу. Проверить выбранное поведение в Windows x64.
+  - [ ] Отдельно согласовать состав Windows-сборки. Пока F2 и счётчик FPS доступны только в редакторе. Если команда решит включить их в релиз, добавить выключенную по умолчанию опцию «Показывать FPS и время кадра» и проверить её вместе с F2.
   - [ ] Зафиксировать точную Git-ревизию и версию Unity (`6000.7.0f1`).
   - [ ] Проверить `ProjectSettings/EditorBuildSettings.asset` и `ReleaseBuildPipeline.cs`: включены `MainMenu`, (при необходимости `Bootstrap`), `Zone_01_Shore`, `Zone_02_House`, `Zone_03_Tower`; **исключены** `SampleScene.unity`, `Sandbox_Test.unity` и `Dev_GardenTrial.unity`.
   - [ ] Собрать Windows x64 билд через `Tools → Mist & Echo → Build → Build Windows x64` (или CLI `-batchmode -quit -executeMethod MistAndEcho.Editor.ReleaseBuildPipeline.BuildWindows64`) в отдельную папку вне Git, не заменяя чужую сборку.
