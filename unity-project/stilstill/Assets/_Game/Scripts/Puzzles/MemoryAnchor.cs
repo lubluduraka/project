@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using MistAndEcho.Audio;
 using MistAndEcho.Core;
 using MistAndEcho.Localization;
 using MistAndEcho.Player;
@@ -28,7 +30,28 @@ namespace MistAndEcho.Puzzles
         [Range(0, 360)] public float viewAngle = 360f;
 
         public bool IsPulsing { get; private set; }
-        public string Whisper => LocalizationService.GetText(whisperKey, whisperText);
+        public event Action<MemoryAnchor> EchoStarted;
+        public event Action<MemoryAnchor> EchoEnded;
+        public bool SuppressDefaultEchoAudio =>
+            SuppressDefaultEchoAudioProvider != null && SuppressDefaultEchoAudioProvider();
+
+        internal Func<bool> SuppressDefaultEchoAudioProvider { get; set; }
+        internal Func<string> SoundCaptionProvider { get; set; }
+
+        public string Whisper
+        {
+            get
+            {
+                string baseWhisper = LocalizationService.GetText(whisperKey, whisperText);
+                string caption = SoundCaptionProvider != null ? SoundCaptionProvider() : string.Empty;
+                if (string.IsNullOrWhiteSpace(caption))
+                    return baseWhisper;
+                if (string.IsNullOrWhiteSpace(baseWhisper))
+                    return caption;
+                return $"{baseWhisper}\n{caption}";
+            }
+        }
+
         private bool entered;
 
         internal bool IsInLocalRange(Vector3 toAnchor, Vector3 viewForward)
@@ -66,12 +89,16 @@ namespace MistAndEcho.Puzzles
                 return;
             StopPulse();
             StartCoroutine(Pulse());
-            PuzzleFeedback.Sound(528, 1.8f, true);
+            if (!SuppressDefaultEchoAudio)
+                PuzzleFeedback.Sound(528, 1.8f, true);
+            else if (Application.isPlaying)
+                FindAnyObjectByType<MemoryFovPulse>()?.Trigger();
         }
 
         private IEnumerator Pulse()
         {
             IsPulsing = true;
+            EchoStarted?.Invoke(this);
             if (pulseLight)
             {
                 pulseLight.color = Palette.AccentMemory;
@@ -93,11 +120,14 @@ namespace MistAndEcho.Puzzles
 
         private void ClearPulse()
         {
+            bool wasPulsing = IsPulsing;
             IsPulsing = false;
             if (pulseLight)
                 pulseLight.enabled = false;
             if (glow)
                 glow.gameObject.SetActive(false);
+            if (wasPulsing)
+                EchoEnded?.Invoke(this);
         }
 
         private void StopPulse()
