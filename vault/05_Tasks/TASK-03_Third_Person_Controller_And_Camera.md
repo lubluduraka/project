@@ -42,3 +42,10 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 - [x] Персонаж плавно ходит и бегает с пониженной скоростью, поворачивается относительно камеры и при взаимодействии, прыжок полностью отключён (`EditMode 48/48`, `PlayMode 50/50`)
 - [x] Камера держит плотный OTS-ракурс из-за правого плеча, плавно реагирует на шаг и бег и не уходит внутрь стен и холмов
 - [x] Расслабленные кисти/ладони, вступление `WakeUpShore` на берегу, все 6 индивидуальных анимаций взаимодействий + точный Hand IK контакт (`HAND_IK_PROOF: weight=1.00, dist=0.049m`), осмотр (`Inspect`), вспышка памяти (`MemoryFlash`) и повороты на месте (`TurnLeft` / `TurnRight`) проверены автотестами и визуально по рендерам (`Logs/RyeHandsCloseup.png`, `Logs/RyeWakeUpStart.png`, `Logs/RyeWakeUpMid.png`, `Logs/RyeHandIKContact.png`, `Logs/RyeTalkListen.png`, `Logs/RyeOperatePuzzle.png`, `Logs/RyeWalk.png`) без ошибок в Console
+
+## Доработка по ревью (15.12.2026)
+
+- В `ShoreWakeUpSequence.cs` добавлен автопропуск вступительной анимации при загрузке сохранения с уже начатым прогрессом (`solvedIds` или шаг дальше стартового) и мягкий ручной пропуск через `1.0 с` (`Space` / `E` / `Enter` / нижняя кнопка геймпада).
+- В `ThirdPersonCameraController.cs` добавлен переключаемый параметр `cameraBobEnabled` (`SetCameraBobEnabled`) с мгновенным обнулением `TargetOffset` (подключён к `SettingsManager` / `SettingsMenuUI`).
+- В `ThirdPersonMover.cs` неиспользуемое сериализованное поле `jumpAction` скрыто в Inspector атрибутом `[HideInInspector]`.
+- Проверено в полном прогоне (`Unity 6000.7.0f1`, изолированная копия): PlayMode **67/67 Passed** (`Review5PolishPlayModeTests` + `ThirdPersonControllerPlayModeTests`), EditMode **60/61 Passed** (единственное не относящееся падение — `Task06AssetPackEditModeTests` по `Smoothness` у `AshwickProps`).

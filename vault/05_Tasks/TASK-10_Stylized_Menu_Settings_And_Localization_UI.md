@@ -96,7 +96,7 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 
 - [ ] Главное меню открывается на живом туманном фоне с тёплым светом фонаря; кнопки «Новая игра», «Продолжить», «Настройки» и «Выход» работают и переведены на `ru` и `en` *(автотесты пройдены; требуется визуальная приёмка в Unity Game View)*
 - [ ] В игре нажатие `Esc` (при отсутствии открытой записки/диалога) ставит время на паузу (`Time.timeScale = 0`) и открывает меню паузы; повторный `Esc` возвращает игру и камеру без залипания курсора *(автотесты пройдены; требуется ручная проверка курсора в живом окне Game View)*
-- [ ] Ползунки громкости, чувствительности камеры, инверсии Y, FOV и переключатель языка сразу применяются к игре и сохраняются между перезапусками *(автотесты пройдены; `AudioMixer` подключится в TASK-12, сейчас используется фолбэк `AudioListener.volume` + готовый хук `SettingsManager.RegisterAudioMixer`)*
+- [ ] Ползунки громкости, чувствительности камеры, инверсии Y, FOV, тумблер покачивания камеры и переключатель языка сразу применяются к игре и сохраняются между перезапусками *(автотесты пройдены; `AudioMixer` из TASK-12 подключён через `AudioManager` → `SettingsManager.RegisterAudioMixer`)*
 - [x] Все EditMode и PlayMode тесты проходят (`0` ошибок в Console, все `.meta`-файлы в наличии)
 
 ## Результат проверки и оставшиеся шаги (2026-12-14)
@@ -117,4 +117,10 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 **Осталось для ручной приёмки (перед переводом в `done`):**
 1. Открыть `Assets/_Game/Scenes/MainMenu.unity` в Unity Editor (Play Mode): вживую оценить анимацию покачивания камеры/фонаря, hover-эффекты кнопок с янтарным маркером, переключение `RU`/`EN` и навигацию клавиатурой/геймпадом.
 2. Проверить вживую в `Zone_01_Shore.unity` / `Sandbox_Test.unity` открытие и закрытие паузы по `Esc` с физической мышью (отсутствие залипания курсора, плавный отклик чувствительности/FOV/инверсии Y, тумблер ретро-пикселизации и переход в `MainMenu`).
-3. При реализации [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings]] и [[TASK-12_Audio_Ambience_Footsteps_And_GameFeel]] подключить соответственно `SaveSystem` (`save_slot_0.json`) и `SettingsManager.RegisterAudioMixer(mainAudioMixer)`.
+3. В [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings]] и [[TASK-12_Audio_Ambience_Footsteps_And_GameFeel]] интеграция `SaveSystem` (`save_slot_0.json`) и `MainAudioMixer` подключена и проверена автотестами.
+
+## Доработка по ревью (15.12.2026)
+
+- В `PauseMenuController.cs` для кнопки «Рестарт зоны» добавлено окно подтверждения, а `RestartZoneOrLoadCheckpoint()` теперь использует чекпоинт только при совпадении сцены с текущей активной сценой (исключён тихий перенос в другую сцену из `save_slot_0.json`).
+- В `GameSettingsData.cs`, `SettingsManager.cs` и `SettingsMenuUI.cs` добавлено сохранение и поиск разрешения по паре `resolutionWidth × resolutionHeight` (устойчиво к смене монитора/порядка списка) и настройка `cameraBobEnabled` («Покачивание камеры» / `Camera Bob`).
+- Проверено в полном прогоне (`Unity 6000.7.0f1`, изолированная копия): PlayMode **67/67 Passed** (`MenuAndPausePlayModeTests` + `Review5PolishPlayModeTests`), EditMode **60/61 Passed** (все тесты `Task10SettingsEditModeTests` и `Review5PolishEditModeTests` пройдены; 1 стороннее падение `Task06AssetPackEditModeTests` на `AshwickProps`).

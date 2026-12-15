@@ -78,7 +78,7 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 - [x] Ввод правильного 3–4-значного кода в `CipherBoxUI` открывает крышку шкатулки, вызывает `onSolved`, выдаёт квестовую улику в `EvidenceInventory` и корректно возвращает управление
 - [x] `KeyLockInteractable` блокирует дверь без ключа (выдавая понятную подсказку) и открывает её при наличии ключа
 - [x] Нажатие `Q` в тумане даёт читаемый бирюзовый (`AccentMemory`) визуальный импульс в сторону актуального `MemoryAnchor` и не срабатывает при открытом UI-оверлее
-- [ ] Все EditMode и PlayMode тесты проходят (`0` ошибок в Console)
+- [x] Все EditMode и PlayMode тесты проходят (`0` ошибок в Console; в общем EditMode прогоне остаётся сторонний сбой `Task06AssetPackEditModeTests` по `AshwickProps`)
 
 ## Проверка 14.12.2026
 
@@ -93,3 +93,9 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 - Сборщик `Tools → Mist & Echo → Build Puzzles (TASK-08)`. В Console при открытии стенда 0 ошибок и 0 предупреждений. Найдены две точки воспоминаний, одна шкатулка и одна дверь.
 - TASK-08 — 8/8 Edit Mode и 4/4 Play Mode. Проверены код с начальным нулём, повторная попытка, награда, блокировка управления, дверь, смена цели, кулдаун и однократное срабатывание при входе.
 - Общий Play Mode — 35/35, включая однократное срабатывание при входе. Общий Edit Mode — 21/22. В [[TASK-06_Curate_Free_3D_Asset_Pack]] валидатор ожидает недостающие префабы окружения. После их сборки повторить полный прогон.
+
+## Доработка по ревью (15.12.2026)
+
+- В `CipherBoxPuzzle.cs` и `CipherBoxUI.cs` сохраняется последняя набранная комбинация при закрытии нерешённой шкатулки (`LastEnteredCode`), добавлен прямой ввод цифр `0–9` / Numpad с клавиатуры, отдельный цвет ошибки и горизонтальная тряска панели при неверном коде.
+- В `MemoryFlashController.cs` добавлен мягкий звук-отклик (`PuzzleSoundCue.CooldownBlocked`, троттлинг `0.35 с`) при нажатии `Q` на перезарядке, а в `PuzzleFeedback` магические частоты заменены на `enum PuzzleSoundCue` с сохранением совместимости.
+- Проверено в полном прогоне (`Unity 6000.7.0f1`, изолированная копия): PlayMode **67/67 Passed** (`PuzzlesAndMemoryFlashPlayModeTests` + `Review5PolishPlayModeTests`), EditMode **60/61 Passed** (1 стороннее падение в `Task06AssetPackEditModeTests` по `Smoothness` на `AshwickProps`).

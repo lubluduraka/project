@@ -80,3 +80,10 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 
 1. В наушниках пройти от прибоя до поля и костра, затем проверить дом, подвал и причал. Оценить треск дров с разных расстояний, баланс пианино и окружения, стыки петель и совпадение шагов с движением ног при разгоне.
 2. Проверить в Game View отклик на E и Q, различимость четырёх голосов и комфорт их ритма на длинных репликах, громкость при чтении и паузе, комфорт импульса камеры. После ручной приёмки отметить два оставшихся критерия и поставить `done`. Если в контроллер вернут прыжок, повторить проверку с вводом игрока.
+
+## Доработка по ревью (15.12.2026)
+
+- В `AudioManager.cs` и `AmbientZonePlayer.cs` устранено накопление подписок и дублирующих компонентов при перезагрузке сцен: добавлен `UnbindCurrentScene()`, `TryGetComponent` для источника костра `Peat smoke` (только для `LoadSceneMode.Single` и берега) и `GetComponent ?? AddComponent` для `MemoryFovPulse`.
+- Чтение `dial.digit.text[0]` в `LateUpdate` и разбор звуков по частотам `137`/`235` заменены на событие `CipherBoxUI.DialTurned` и явный `enum PuzzleSoundCue` (`Locked`, `Unlock`, `DialTick`, `MemoryEcho`, `CooldownBlocked`).
+- В `FootstepController.cs` на паузе (`Time.timeScale == 0`) шаг корректно ставится на `Pause()` и продолжает `UnPause()` без щелчка от резкого `Stop()`.
+- Проверено в полном прогоне (`Unity 6000.7.0f1`, изолированная копия): PlayMode **67/67 Passed** (`Review5PolishPlayModeTests` + все аудио- и игровые тесты), EditMode **60/61 Passed** (1 стороннее падение в `Task06AssetPackEditModeTests` на `AshwickProps`).
