@@ -1,6 +1,7 @@
 ---
 title: "TASK-16 — Q рядом с воспоминанием и вдали от него"
-tags: [task, svet-v-okne, memory-q]
+chapter: "Проверка основы"
+tags: [task, ten-seconds, svet-v-okne, memory-q]
 status: review
 owner: dev-1
 phase: Phase 5
@@ -15,7 +16,7 @@ depends_on: []
 
 # TASK-16 — Q рядом с воспоминанием и вдали от него
 
-[[09_Svet_v_okne|Свет в окне]] · 1. Проверка Q · [[Svet_v_okne_Story|Сюжет и загадки]]
+[[09_Svet_v_okne|Десять секунд]] · 1. Проверка основы · [[Svet_v_okne_Story|Сюжет и загадки]]
 
 У качелей Q вызывает местное воспоминание. Выйдя на тропу, игрок снова получает подсказку по текущей цели.
 

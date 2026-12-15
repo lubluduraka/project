@@ -1,6 +1,7 @@
 ---
 title: "TASK-19 — Q показывает прошлое и даёт услышать его"
-tags: [task, svet-v-okne, memory-q]
+chapter: "Проверка основы"
+tags: [task, ten-seconds, svet-v-okne, memory-q]
 status: review
 owner: dev-1
 phase: Phase 5
@@ -15,7 +16,7 @@ depends_on: ["[[TASK-16_Q_Local_Anchors]]"]
 
 # TASK-19 — Q показывает прошлое и даёт услышать его
 
-[[09_Svet_v_okne|Свет в окне]] · 1. Проверка Q · [[Svet_v_okne_Story|Сюжет и загадки]]
+[[09_Svet_v_okne|Десять секунд]] · 1. Проверка основы · [[Svet_v_okne_Story|Сюжет и загадки]]
 
 Одна вспышка на короткое время возвращает фрагмент прежнего мира. Этот приём пригодится для досок, силуэта, лампы и старой улицы.
 
