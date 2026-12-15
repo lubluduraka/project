@@ -3,7 +3,7 @@ title: "TASK-19 — Q показывает прошлое и даёт услыш
 sequence: 2
 chapter: "Проверка основы"
 tags: [task, ten-seconds, svet-v-okne, memory-q]
-status: review
+status: in-progress
 owner: dev-1
 phase: Phase 5
 area: mechanic

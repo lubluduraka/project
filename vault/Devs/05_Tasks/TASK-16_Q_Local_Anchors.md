@@ -3,7 +3,7 @@ title: "TASK-16 — Q рядом с воспоминанием и вдали о�
 sequence: 1
 chapter: "Проверка основы"
 tags: [task, ten-seconds, svet-v-okne, memory-q]
-status: review
+status: in-progress
 owner: dev-1
 phase: Phase 5
 area: code
