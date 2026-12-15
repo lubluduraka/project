@@ -29,10 +29,10 @@ namespace MistAndEcho.Rendering
         public const string PrefKeyDitherIntensity = "MistAndEcho.Graphics.PixelationDitherIntensity";
         public const string PrefKeyColorSteps = "MistAndEcho.Graphics.PixelationColorSteps";
 
-        public const PixelationPreset DefaultPreset = PixelationPreset.Retro270p;
+        public const PixelationPreset DefaultPreset = PixelationPreset.Retro360p;
         public const bool DefaultDitheringEnabled = true;
-        public const float DefaultDitherIntensity = 0.018f;
-        public const int DefaultColorSteps = 56;
+        public const float DefaultDitherIntensity = 0.008f;
+        public const int DefaultColorSteps = 64;
 
         private static bool _initialized;
         private static PixelationPreset _preset = DefaultPreset;

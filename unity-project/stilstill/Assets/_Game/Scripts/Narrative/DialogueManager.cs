@@ -164,7 +164,10 @@ namespace MistAndEcho.Narrative
             _autoAdvanceTimer = duration > 0f ? duration : defaultAutoAdvanceDuration;
 
             if (subtitleUI != null)
+            {
+                subtitleUI.SetLineProgress(0, 0);
                 subtitleUI.ShowLine(speaker, text, showContinueHint: false, isLastLine: true, isMemoryWhisper: isMemoryWhisper);
+            }
 
             return true;
         }
@@ -259,6 +262,7 @@ namespace MistAndEcho.Narrative
             {
                 string speaker = LocalizationService.GetText(line.speakerKey, line.speakerName);
                 string text = LocalizationService.GetText(line.textKey, line.text);
+                subtitleUI.SetLineProgress(_currentLineIndex + 1, _currentSequence.Lines.Count);
                 subtitleUI.ShowLine(
                     speaker,
                     text,

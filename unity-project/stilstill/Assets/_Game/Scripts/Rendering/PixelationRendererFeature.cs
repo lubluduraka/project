@@ -8,10 +8,14 @@ using UnityEngine.Rendering.Universal;
 namespace MistAndEcho.Rendering
 {
     /// <summary>
-    /// Unity 6 URP Render Graph feature implementing TASK-09 PS1/PS2 retro pixelation:
-    /// downsamples the 3D camera color buffer to 270p/360p (aspect-preserving, Point filter, MSAA=1)
-    /// and upscales back with Nearest-Neighbor filtering plus optional 4x4 Bayer ordered dithering.
-    /// Screen Space - Overlay UI renders afterward at native crisp resolution.
+    /// Unity 6 URP Render Graph feature implementing TASK-09 retro pixelation with anti-shimmer
+    /// area downsampling and depth-progressive smooth pixelation transitions:
+    /// - Downsamples 3D color through a 4-tap bilinear box filter (source -> 2x mid-res -> low-res)
+    ///   so thin wires, spruce needles, and fences do not flicker on camera motion.
+    /// - Upscales with C1-continuous sharp-bilinear interpolation and depth-based transition:
+    ///   blends subtle mid-res detail near the player (3m-14m) and gradually softens pixel edges
+    ///   into the fog in the distance (16m-52m).
+    /// - Screen Space - Overlay UI renders afterward at native crisp resolution.
     /// </summary>
     public sealed class PixelationRendererFeature : ScriptableRendererFeature
     {
@@ -20,7 +24,7 @@ namespace MistAndEcho.Rendering
         [Serializable]
         public sealed class Settings
         {
-            [Tooltip("Fullscreen Point-upscale + 4x4 Bayer dithering shader (Hidden/MistAndEcho/PixelationBlit).")]
+            [Tooltip("Fullscreen anti-shimmer downsample + sharp-bilinear upscale shader (Hidden/MistAndEcho/PixelationBlit).")]
             public Shader blitShader;
 
             [Tooltip("Injection point before Screen Space - Overlay UI. AfterRenderingPostProcessing preserves crisp pixels & LDR Bayer dithering.")]
@@ -30,7 +34,7 @@ namespace MistAndEcho.Rendering
             public bool respectRuntimeSettings = true;
 
             [Tooltip("Fallback preset when respectRuntimeSettings is false.")]
-            public PixelationPreset fallbackPreset = PixelationPreset.Retro270p;
+            public PixelationPreset fallbackPreset = PixelationPreset.Retro360p;
 
             [Tooltip("Enable subtle PS1/PS2 4x4 Bayer ordered dithering when respectRuntimeSettings is false.")]
             public bool fallbackDitheringEnabled = true;
@@ -43,6 +47,34 @@ namespace MistAndEcho.Rendering
 
             [Tooltip("Keep false so Unity Scene View stays sharp while Game View / Play Mode / Standalone builds are pixelated.")]
             public bool applyInSceneView = false;
+
+            [Header("Anti-Shimmer & Depth Transition")]
+            [Tooltip("Uses scene depth to blend near mid-res detail and progressively soften distant pixel edges into fog.")]
+            public bool smoothTransitionEnabled = true;
+
+            [Range(0f, 0.85f)]
+            [Tooltip("Maximum blend weight of 2x mid-res detail close to the camera (fades out between NearDetailStart and NearDetailEnd).")]
+            public float nearMidResBlend = 0.32f;
+
+            [Min(0f)]
+            public float nearDetailStart = 2f;
+
+            [Min(0.5f)]
+            public float nearDetailEnd = 8.5f;
+
+            [Min(1f)]
+            public float farSoftenStart = 16f;
+
+            [Min(2f)]
+            public float farSoftenEnd = 52f;
+
+            [Range(0.01f, 0.48f)]
+            [Tooltip("Sharp-bilinear edge softness in the foreground/midground (lower = crisper pixel blocks).")]
+            public float baseEdgeSoftness = 0.16f;
+
+            [Range(0.01f, 0.49f)]
+            [Tooltip("Sharp-bilinear edge softness in the distance/sky (higher = smoother anti-shimmer transition into fog).")]
+            public float farEdgeSoftness = 0.32f;
         }
 
         [SerializeField] private Settings settings = new Settings();
@@ -70,6 +102,9 @@ namespace MistAndEcho.Rendering
             _renderPass ??= new PixelationRenderPass();
             _renderPass.renderPassEvent = settings.renderPassEvent;
             _renderPass.requiresIntermediateTexture = true;
+            _renderPass.ConfigureInput(settings.smoothTransitionEnabled
+                ? ScriptableRenderPassInput.Depth
+                : ScriptableRenderPassInput.None);
         }
 
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
@@ -108,7 +143,10 @@ namespace MistAndEcho.Rendering
 
             _renderPass.renderPassEvent = settings.renderPassEvent;
             _renderPass.requiresIntermediateTexture = true;
-            _renderPass.Setup(_blitMaterial, activePreset, ditherIntensity, colorSteps);
+            _renderPass.ConfigureInput(settings.smoothTransitionEnabled
+                ? ScriptableRenderPassInput.Depth
+                : ScriptableRenderPassInput.None);
+            _renderPass.Setup(_blitMaterial, activePreset, ditherIntensity, colorSteps, settings);
             renderer.EnqueuePass(_renderPass);
         }
 
@@ -124,39 +162,89 @@ namespace MistAndEcho.Rendering
 
         private sealed class PixelationRenderPass : ScriptableRenderPass
         {
-            private const string DownsamplePassName = "MistAndEcho Pixelation Downsample";
-            private const string UpscalePassName = "MistAndEcho Pixelation Upscale & Dither";
+            private const string MidDownsamplePassName = "MistAndEcho Pixelation Mid-Res Downsample";
+            private const string LowDownsamplePassName = "MistAndEcho Pixelation Low-Res Downsample";
+            private const string UpscalePassName = "MistAndEcho Pixelation Smooth Upscale";
 
+            private static readonly int BlitTextureId = Shader.PropertyToID("_BlitTexture");
+            private static readonly int BlitScaleBiasId = Shader.PropertyToID("_BlitScaleBias");
+            private static readonly int MidResTextureId = Shader.PropertyToID("_MidResTexture");
+            private static readonly int DownsampleOffsetId = Shader.PropertyToID("_DownsampleOffset");
             private static readonly int PixelGridSizeId = Shader.PropertyToID("_PixelGridSize");
+            private static readonly int MidGridSizeId = Shader.PropertyToID("_MidGridSize");
             private static readonly int DitherIntensityId = Shader.PropertyToID("_DitherIntensity");
             private static readonly int ColorStepsId = Shader.PropertyToID("_ColorSteps");
+            private static readonly int DepthParamsId = Shader.PropertyToID("_DepthParams");
+            private static readonly int SmoothParamsId = Shader.PropertyToID("_SmoothParams");
 
-            private const int PropertyBlockPoolSize = 4;
-            private readonly MaterialPropertyBlock[] _propertyBlockPool =
-            {
-                new MaterialPropertyBlock(),
-                new MaterialPropertyBlock(),
-                new MaterialPropertyBlock(),
-                new MaterialPropertyBlock(),
-            };
+            private const int PropertyBlockPoolSize = 12;
+            private readonly MaterialPropertyBlock[] _propertyBlockPool = CreatePropertyBlockPool(PropertyBlockPoolSize);
             private int _propertyBlockCursor;
 
             private Material _blitMaterial;
-            private PixelationPreset _preset = PixelationPreset.Retro270p;
+            private PixelationPreset _preset = PixelationPreset.Retro360p;
             private float _ditherIntensity;
             private int _colorSteps;
+            private bool _smoothTransitionEnabled = true;
+            private float _nearMidResBlend = 0.32f;
+            private Vector4 _depthParams = new Vector4(2f, 8.5f, 16f, 52f);
+            private float _baseEdgeSoftness = 0.16f;
+            private float _farEdgeSoftness = 0.32f;
+
+            private sealed class DownsamplePassData
+            {
+                internal Material material;
+                internal MaterialPropertyBlock propertyBlock;
+                internal TextureHandle source;
+                internal TextureHandle destination;
+                internal Vector4 downsampleOffset;
+            }
+
+            private sealed class UpscalePassData
+            {
+                internal Material material;
+                internal MaterialPropertyBlock propertyBlock;
+                internal TextureHandle lowRes;
+                internal TextureHandle midRes;
+                internal TextureHandle depthTexture;
+                internal TextureHandle destination;
+                internal Vector4 pixelGridSize;
+                internal Vector4 midGridSize;
+                internal float ditherIntensity;
+                internal float colorSteps;
+                internal Vector4 depthParams;
+                internal Vector4 smoothParams;
+            }
 
             public PixelationRenderPass()
             {
                 requiresIntermediateTexture = true;
+                ConfigureInput(ScriptableRenderPassInput.Depth);
             }
 
-            public void Setup(Material blitMaterial, PixelationPreset preset, float ditherIntensity, int colorSteps)
+            public void Setup(
+                Material blitMaterial,
+                PixelationPreset preset,
+                float ditherIntensity,
+                int colorSteps,
+                Settings featureSettings)
             {
                 _blitMaterial = blitMaterial;
                 _preset = preset;
                 _ditherIntensity = Mathf.Clamp(ditherIntensity, 0f, 0.05f);
                 _colorSteps = colorSteps;
+
+                _smoothTransitionEnabled = featureSettings.smoothTransitionEnabled;
+                _nearMidResBlend = Mathf.Clamp(featureSettings.nearMidResBlend, 0f, 0.85f);
+
+                float nearStart = Mathf.Max(0f, featureSettings.nearDetailStart);
+                float nearEnd = Mathf.Max(nearStart + 0.25f, featureSettings.nearDetailEnd);
+                float farStart = Mathf.Max(1f, featureSettings.farSoftenStart);
+                float farEnd = Mathf.Max(farStart + 0.5f, featureSettings.farSoftenEnd);
+                _depthParams = new Vector4(nearStart, nearEnd, farStart, farEnd);
+
+                _baseEdgeSoftness = Mathf.Clamp(featureSettings.baseEdgeSoftness, 0.01f, 0.48f);
+                _farEdgeSoftness = Mathf.Clamp(featureSettings.farEdgeSoftness, _baseEdgeSoftness, 0.49f);
             }
 
             public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
@@ -181,72 +269,217 @@ namespace MistAndEcho.Rendering
                 if (lowRes.x <= 0 || lowRes.y <= 0 || (lowRes.x == sourceWidth && lowRes.y == sourceHeight))
                     return;
 
-                // 1. Low-resolution offscreen texture (Point, MSAA=None, no mipmaps)
-                TextureDesc lowResDesc = sourceDesc;
-                lowResDesc.name = "_MistAndEchoPixelationLowRes";
-                lowResDesc.sizeMode = TextureSizeMode.Explicit;
-                lowResDesc.width = lowRes.x;
-                lowResDesc.height = lowRes.y;
-                lowResDesc.filterMode = FilterMode.Point;
-                lowResDesc.msaaSamples = MSAASamples.None;
-                lowResDesc.useMipMap = false;
-                lowResDesc.autoGenerateMips = false;
-                lowResDesc.depthBufferBits = 0;
-                lowResDesc.clearBuffer = false;
+                Vector2Int midRes = new Vector2Int(
+                    Mathf.Min(lowRes.x * 2, sourceWidth),
+                    Mathf.Min(lowRes.y * 2, sourceHeight));
 
-                TextureHandle lowResHandle = renderGraph.CreateTexture(lowResDesc);
-
-                // Downsample camera color -> low-res texture with Point sampling
-                renderGraph.AddBlitPass(
-                    sourceColor,
-                    lowResHandle,
-                    Vector2.one,
-                    Vector2.zero,
-                    filterMode: RenderGraphUtils.BlitFilterMode.ClampNearest,
-                    passName: DownsamplePassName);
-
-                // 2. Upscale back to full resolution and swap resourceData.cameraColor (avoids extra copy-back)
+                // Prepare output descriptor
                 TextureDesc outputDesc = sourceDesc;
                 outputDesc.name = "_MistAndEchoPixelationOutput";
                 outputDesc.sizeMode = TextureSizeMode.Explicit;
                 outputDesc.width = sourceWidth;
                 outputDesc.height = sourceHeight;
+                outputDesc.filterMode = FilterMode.Bilinear;
                 outputDesc.msaaSamples = MSAASamples.None;
+                outputDesc.useMipMap = false;
+                outputDesc.autoGenerateMips = false;
                 outputDesc.depthBufferBits = 0;
                 outputDesc.clearBuffer = false;
                 TextureHandle destinationHandle = renderGraph.CreateTexture(outputDesc);
 
-                if (_blitMaterial != null)
-                {
-                    MaterialPropertyBlock mpb = _propertyBlockPool[_propertyBlockCursor];
-                    _propertyBlockCursor = (_propertyBlockCursor + 1) % PropertyBlockPoolSize;
-                    mpb.Clear();
-                    mpb.SetVector(PixelGridSizeId, new Vector4(lowRes.x, lowRes.y, 1f / lowRes.x, 1f / lowRes.y));
-                    mpb.SetFloat(DitherIntensityId, _ditherIntensity);
-                    mpb.SetFloat(ColorStepsId, _colorSteps);
+                TextureDesc lowResDesc = sourceDesc;
+                lowResDesc.name = "_MistAndEchoPixelationLowRes";
+                lowResDesc.sizeMode = TextureSizeMode.Explicit;
+                lowResDesc.width = lowRes.x;
+                lowResDesc.height = lowRes.y;
+                lowResDesc.filterMode = FilterMode.Bilinear;
+                lowResDesc.msaaSamples = MSAASamples.None;
+                lowResDesc.useMipMap = false;
+                lowResDesc.autoGenerateMips = false;
+                lowResDesc.depthBufferBits = 0;
+                lowResDesc.clearBuffer = false;
+                TextureHandle lowResHandle = renderGraph.CreateTexture(lowResDesc);
 
-                    var blitParams = new RenderGraphUtils.BlitMaterialParameters(
+                if (_blitMaterial == null)
+                {
+                    renderGraph.AddBlitPass(
+                        sourceColor,
                         lowResHandle,
-                        destinationHandle,
-                        _blitMaterial,
-                        0,
-                        mpb,
-                        RenderGraphUtils.FullScreenGeometryType.ProceduralTriangle);
-
-                    renderGraph.AddBlitPass(blitParams, UpscalePassName);
-                }
-                else
-                {
+                        Vector2.one,
+                        Vector2.zero,
+                        filterMode: RenderGraphUtils.BlitFilterMode.ClampBilinear,
+                        passName: LowDownsamplePassName);
                     renderGraph.AddBlitPass(
                         lowResHandle,
                         destinationHandle,
                         Vector2.one,
                         Vector2.zero,
-                        filterMode: RenderGraphUtils.BlitFilterMode.ClampNearest,
+                        filterMode: RenderGraphUtils.BlitFilterMode.ClampBilinear,
                         passName: UpscalePassName);
+                    resourceData.cameraColor = destinationHandle;
+                    return;
+                }
+
+                // 1. Optional 2x mid-res area-averaged intermediate for crisp foreground transition
+                TextureHandle midSource = sourceColor;
+                if (midRes.x < sourceWidth || midRes.y < sourceHeight)
+                {
+                    TextureDesc midResDesc = sourceDesc;
+                    midResDesc.name = "_MistAndEchoPixelationMidRes";
+                    midResDesc.sizeMode = TextureSizeMode.Explicit;
+                    midResDesc.width = midRes.x;
+                    midResDesc.height = midRes.y;
+                    midResDesc.filterMode = FilterMode.Bilinear;
+                    midResDesc.msaaSamples = MSAASamples.None;
+                    midResDesc.useMipMap = false;
+                    midResDesc.autoGenerateMips = false;
+                    midResDesc.depthBufferBits = 0;
+                    midResDesc.clearBuffer = false;
+                    TextureHandle midResHandle = renderGraph.CreateTexture(midResDesc);
+
+                    AddAreaDownsamplePass(
+                        renderGraph,
+                        MidDownsamplePassName,
+                        sourceColor,
+                        midResHandle,
+                        midRes.x,
+                        midRes.y);
+                    midSource = midResHandle;
+                }
+
+                // 2. Area-averaged downsample into target low-res buffer
+                AddAreaDownsamplePass(
+                    renderGraph,
+                    LowDownsamplePassName,
+                    midSource,
+                    lowResHandle,
+                    lowRes.x,
+                    lowRes.y);
+
+                // 3. Sharp-bilinear upscale + depth-progressive near/far transition + gentle Bayer dithering
+                bool useDepth = _smoothTransitionEnabled && resourceData.cameraDepthTexture.IsValid();
+                TextureHandle depthHandle = useDepth ? resourceData.cameraDepthTexture : TextureHandle.nullHandle;
+
+                using (var builder = renderGraph.AddRasterRenderPass<UpscalePassData>(UpscalePassName, out UpscalePassData passData))
+                {
+                    passData.material = _blitMaterial;
+                    passData.propertyBlock = AcquirePropertyBlock();
+                    passData.lowRes = lowResHandle;
+                    passData.midRes = midSource;
+                    passData.depthTexture = depthHandle;
+                    passData.destination = destinationHandle;
+                    passData.pixelGridSize = new Vector4(lowRes.x, lowRes.y, 1f / lowRes.x, 1f / lowRes.y);
+                    passData.midGridSize = new Vector4(midRes.x, midRes.y, 1f / midRes.x, 1f / midRes.y);
+                    passData.ditherIntensity = _ditherIntensity;
+                    passData.colorSteps = _colorSteps;
+                    passData.depthParams = _depthParams;
+                    passData.smoothParams = new Vector4(
+                        useDepth ? _nearMidResBlend : 0f,
+                        _baseEdgeSoftness,
+                        _farEdgeSoftness,
+                        useDepth ? 1f : 0f);
+
+                    builder.UseTexture(passData.lowRes, AccessFlags.Read);
+                    builder.UseTexture(passData.midRes, AccessFlags.Read);
+                    if (useDepth)
+                        builder.UseTexture(passData.depthTexture, AccessFlags.Read);
+
+                    builder.SetRenderAttachment(passData.destination, 0, AccessFlags.Write);
+                    builder.SetRenderFunc(static (UpscalePassData data, RasterGraphContext rgContext) =>
+                    {
+                        MaterialPropertyBlock mpb = data.propertyBlock;
+                        mpb.Clear();
+                        mpb.SetTexture(BlitTextureId, data.lowRes);
+                        mpb.SetTexture(MidResTextureId, data.midRes);
+                        mpb.SetVector(BlitScaleBiasId, ComputeScaleBias(rgContext, in data.lowRes, in data.destination));
+                        mpb.SetVector(PixelGridSizeId, data.pixelGridSize);
+                        mpb.SetVector(MidGridSizeId, data.midGridSize);
+                        mpb.SetFloat(DitherIntensityId, data.ditherIntensity);
+                        mpb.SetFloat(ColorStepsId, data.colorSteps);
+                        mpb.SetVector(DepthParamsId, data.depthParams);
+                        mpb.SetVector(SmoothParamsId, data.smoothParams);
+
+                        rgContext.cmd.DrawProcedural(
+                            Matrix4x4.identity,
+                            data.material,
+                            1,
+                            MeshTopology.Triangles,
+                            3,
+                            1,
+                            mpb);
+                    });
                 }
 
                 resourceData.cameraColor = destinationHandle;
+            }
+
+            private void AddAreaDownsamplePass(
+                RenderGraph renderGraph,
+                string passName,
+                TextureHandle source,
+                TextureHandle destination,
+                int dstWidth,
+                int dstHeight)
+            {
+                using (var builder = renderGraph.AddRasterRenderPass<DownsamplePassData>(passName, out DownsamplePassData passData))
+                {
+                    passData.material = _blitMaterial;
+                    passData.propertyBlock = AcquirePropertyBlock();
+                    passData.source = source;
+                    passData.destination = destination;
+                    passData.downsampleOffset = new Vector4(1f / Mathf.Max(1, dstWidth), 1f / Mathf.Max(1, dstHeight), 0f, 0f);
+
+                    builder.UseTexture(passData.source, AccessFlags.Read);
+                    builder.SetRenderAttachment(passData.destination, 0, AccessFlags.Write);
+                    builder.SetRenderFunc(static (DownsamplePassData data, RasterGraphContext rgContext) =>
+                    {
+                        MaterialPropertyBlock mpb = data.propertyBlock;
+                        mpb.Clear();
+                        mpb.SetTexture(BlitTextureId, data.source);
+                        mpb.SetVector(BlitScaleBiasId, ComputeScaleBias(rgContext, in data.source, in data.destination));
+                        mpb.SetVector(DownsampleOffsetId, data.downsampleOffset);
+
+                        rgContext.cmd.DrawProcedural(
+                            Matrix4x4.identity,
+                            data.material,
+                            0,
+                            MeshTopology.Triangles,
+                            3,
+                            1,
+                            mpb);
+                    });
+                }
+            }
+
+            private MaterialPropertyBlock AcquirePropertyBlock()
+            {
+                MaterialPropertyBlock mpb = _propertyBlockPool[_propertyBlockCursor];
+                _propertyBlockCursor = (_propertyBlockCursor + 1) % PropertyBlockPoolSize;
+                return mpb;
+            }
+
+            private static Vector4 ComputeScaleBias(
+                RasterGraphContext rgContext,
+                in TextureHandle source,
+                in TextureHandle destination)
+            {
+                RTHandle srcRt = source;
+                Vector2 scale = srcRt is { useScaling: true }
+                    ? new Vector2(srcRt.rtHandleProperties.rtHandleScale.x, srcRt.rtHandleProperties.rtHandleScale.y)
+                    : Vector2.one;
+
+                bool yflip = rgContext.GetTextureUVOrigin(in source) != rgContext.GetTextureUVOrigin(in destination);
+                return yflip
+                    ? new Vector4(scale.x, -scale.y, 0f, scale.y)
+                    : new Vector4(scale.x, scale.y, 0f, 0f);
+            }
+
+            private static MaterialPropertyBlock[] CreatePropertyBlockPool(int size)
+            {
+                var pool = new MaterialPropertyBlock[size];
+                for (int i = 0; i < size; i++)
+                    pool[i] = new MaterialPropertyBlock();
+                return pool;
             }
         }
     }

@@ -76,11 +76,19 @@ MonoBehaviour:
     blitShader: {fileID: 4800000, guid: 9a81a5bafee35384c810826a78d3a9ba, type: 3}
     renderPassEvent: 600
     respectRuntimeSettings: 1
-    fallbackPreset: 270
+    fallbackPreset: 360
     fallbackDitheringEnabled: 1
-    fallbackDitherIntensity: 0.018
-    fallbackColorSteps: 56
+    fallbackDitherIntensity: 0.008
+    fallbackColorSteps: 64
     applyInSceneView: 0
+    smoothTransitionEnabled: 1
+    nearMidResBlend: 0.32
+    nearDetailStart: 2
+    nearDetailEnd: 8.5
+    farSoftenStart: 16
+    farSoftenEnd: 52
+    baseEdgeSoftness: 0.16
+    farEdgeSoftness: 0.32
 --- !u!114 &7833122117494664109
 MonoBehaviour:
   m_ObjectHideFlags: 1
