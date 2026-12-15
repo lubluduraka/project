@@ -29,8 +29,8 @@ Dev 2 подключает готовый компонент в Dev_GardenTrial 
 
 ## Что сделать
 
-- [ ] До интеграции снять исходный результат трёх сцен от меню до A и B. Записать ревизию, где остановились и уже известные сбои. Не считать непроверенные участки успешными.
-- [ ] Привязать к каждой развилке только ближайший отрезок настила. На выходе оставить обычную дальнюю цель. Не показывать весь маршрут одной вспышкой.
+- [x] До интеграции снять исходный результат трёх сцен от меню до A и B. Записать ревизию, где остановились и уже известные сбои. Не считать непроверенные участки успешными.
+- [x] Привязать к каждой развилке только ближайший отрезок настила. На выходе оставить обычную дальнюю цель. Не показывать весь маршрут одной вспышкой.
 - [ ] Дать напарнику пройти без подсказок автора. Записать, куда пошёл, когда нажал Q и где застрял. Если оба знают маршрут, пометить тест как повторный.
 - [ ] Повторить без Q, затем без звука и с частыми нажатиями. Открыть инвентарь во время вспышки. Проверить действие у границы радиуса.
 - [ ] Спросить, откуда свет и что именно менялось при Q. Сохранить два кадра одного ракурса, время и решение о поправках.
@@ -41,10 +41,35 @@ Dev 2 подключает готовый компонент в Dev_GardenTrial 
 - [ ] После выхода работает сюжетное эхо. Обоими участниками записан результат и повторно проверены исправленные места.
 - [ ] Выполнены применимые [[09_Svet_v_okne#Как закрыть карточку|общие проверки]] и записан результат.
 
+## Подготовка к парному плейтесту (выполнено поверх `9bfda6e`)
+
+### 1. Исходный срез трёх сцен (до интеграции на `9bfda6e`)
+
+- **EditMode (`Unity 6000.7.0f1 -batchmode -nographics`):** `60/61 Passed`, `1 Failed` — известный сторонний сбой `Task06AssetPackEditModeTests.CuratedAssetPack_PassesFullArtBibleAndCompactBudgetValidation` (`Smoothness outside palette` на `AshwickProps` — в `ProjectSettings/EditorBuildSettings.asset` также остаётся лишняя `Assets/Scenes/SampleScene.unity` под индексом 2).
+- **PlayMode:** при запуске с `-nographics` падали 7 графических тестов рендер-пайплайна; при запуске с GPU (`-batchmode` без `-nographics`) прошли **67/67** (`Failed=0`).
+- **Сквозной автопроход меню и трёх сцен (`BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork`):** подтверждены `MainMenu` (`NewGame -> Zone_01_Shore`), `Zone_01_Shore` (`QuestManager`, `ShoreGateDemo`, переход в `Zone_02_House`), `Zone_02_House` (шкатулка `417`), `Zone_03_Tower` (шкатулка `071` -> `Photo_Lamp` -> `BurnedLetter_Part2` / `BurnedLetter_Combined` -> `tower.choice` -> выбор `EndingManager` A/B и переключение тумана `EndingARedemption < EndingBEscape`). Непроверенный участок: полный ручной проход от начала до финальных титров игроком на живой сборке.
+
+### 2. Интеграция `MemoryPastLayer` в `PF_GardenTrial` и `Dev_GardenTrial.unity`
+
+- `MemorySockets/garden.turn.cart` (`(0, 1.10, 10.45)`, `localRadius = 3.5`, `priority = 10`, `Mode = Local`) → `MemoryPastLayer` привязан **только** к `PastBoards/Cart_Left` (14 досок, 0 коллайдеров), `SoundSource` в `(-2.4, -0.75, 0)`, `Wood0.ogg`, ключ подписи `echo.past.boards.sound`.
+- `MemorySockets/garden.turn.swing` (`(-9.50, 1.10, 10.45)`, `localRadius = 3.5`, `priority = 10`, `Mode = Local`) → `MemoryPastLayer` привязан **только** к `PastBoards/Swing_Right` (14 досок, 0 коллайдеров), `SoundSource` в `(0, -0.75, 2.4)`, `Wood0.ogg`, ключ подписи `echo.past.boards.sound`.
+- `MemorySockets/garden.exit` (`(-9.50, 1.10, 23.0)`, `Mode = Story`, `priority = 0`) → без `MemoryPastLayer`, остаётся дальней сюжетной целью.
+- В `Dev_GardenTrial.unity` добавлены `PF_NarrativeHUD` и `EventSystem` (`InputSystemUIInputModule`), в `LocalizationStrings.asset` — ключи `echo.past.boards.sound`, `echo.garden.cart`, `echo.garden.swing`, `echo.garden.exit` (RU/EN). Сцена не включена в `EditorBuildSettings.asset`, базовые сцены и `Player.prefab` не тронуты.
+
+### 3. Снимки одного ракурса (`vault/07_Art/TASK-20/`)
+
+- **Развилка у телеги (`garden.turn.cart`):**
+  ![[07_Art/TASK-20/CartJunction_BeforeQ_360p.png]]
+  ![[07_Art/TASK-20/CartJunction_DuringQ_360p.png]]
+  ![[07_Art/TASK-20/CartJunction_DuringQ_270p.png]]
+- **Развилка у качелей (`garden.turn.swing`):**
+  ![[07_Art/TASK-20/SwingJunction_BeforeQ_360p.png]]
+  ![[07_Art/TASK-20/SwingJunction_DuringQ_360p.png]]
+
 ## Результат проверки
 
-Пока не проверено. Заполнить при передаче.
+Техническая сборка, тесты и сравнительные кадры готовы; для закрытия карточки остаётся живой парный проход без подсказок (плюс ручной проход без звука) и фиксация наблюдений напарника.
 
 | Дата и ревизия | Сценарий | Что получилось | Что осталось и кому передать |
 | --- | --- | --- | --- |
-| — | — | — | — |
+| 15.12.2026 · working tree поверх `9bfda6e` | `Task20GardenPlaytestPlayModeTests` + полный EditMode (`-nographics`) и PlayMode (GPU) | EditMode **61/62** (1 сторонний сбой `Task06`); PlayMode **71/71** (`Failed=0`), включая `GardenPrefabAndScene_IsolateJunctionsExcludeFromBuildAndWireHud`, `GardenPlaytest_QRevealsOnlyNearestStretch_BoundaryCooldownAndInventoryWork` (граница `localRadius`, изоляция сегментов, кулдаун, `Tab`-инвентарь во время Q, проход маршрута без Q до `garden.exit`) и `BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork`. На рендер-кадрах `360p`/`270p` свет маячка и призрачные доски `AccentMemory` различимы в `FogMist`. | Перевести `TASK-20` в `ready` после приёмки `TASK-17` и `TASK-19` в `done`; провести слепой проход с напарником без подсказок (включая проход без звука), записать ответы и решение о поправках. |
