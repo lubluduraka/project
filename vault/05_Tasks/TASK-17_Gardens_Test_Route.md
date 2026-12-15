@@ -1,7 +1,7 @@
 ---
 title: "TASK-17 — Пробный сад и вид на свет в окне"
 tags: [task, svet-v-okne, memory-q]
-status: ready
+status: in-progress
 owner: dev-2
 phase: Phase 5
 area: level
