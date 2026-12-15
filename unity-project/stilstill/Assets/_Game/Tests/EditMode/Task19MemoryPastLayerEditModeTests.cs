@@ -144,6 +144,62 @@ namespace MistAndEcho.Tests.EditMode
             layer.enabled = false;
             Assert.IsFalse(anchor.SuppressDefaultEchoAudio);
         }
+
+        [Test]
+        public void PreviewPast_RestoresBeaconScaleIntensityMaterialAndLeavesNoSaveableHelpers()
+        {
+            GameObject pastGo = new GameObject("PastPlank");
+            pastGo.transform.SetParent(testRoot.transform, false);
+            var mf = pastGo.AddComponent<MeshFilter>();
+            mf.sharedMesh = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
+            var mr = pastGo.AddComponent<MeshRenderer>();
+            Material oakMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Materials/M_RyeOak.mat");
+            Assert.IsNotNull(oakMat);
+            mr.sharedMaterial = oakMat;
+            pastGo.SetActive(false);
+
+            GameObject beaconGo = new GameObject("Beacon");
+            beaconGo.transform.SetParent(testRoot.transform, false);
+            beaconGo.transform.localScale = new Vector3(0.25f, 0.25f, 0.25f);
+            beaconGo.SetActive(false);
+
+            GameObject lightGo = new GameObject("BeaconLight");
+            lightGo.transform.SetParent(testRoot.transform, false);
+            Light light = lightGo.AddComponent<Light>();
+            light.color = Color.red;
+            light.intensity = 2.25f;
+            light.enabled = false;
+
+            MemoryAnchor anchor = testRoot.AddComponent<MemoryAnchor>();
+            MemoryPastLayer layer = testRoot.AddComponent<MemoryPastLayer>();
+            layer.anchor = anchor;
+            layer.pastObjects = new[] { pastGo };
+            layer.soundBeaconVisual = beaconGo;
+            layer.soundBeaconLight = light;
+            layer.applyGhostHighlight = true;
+            layer.playLocalSound = false;
+
+            for (int i = 0; i < 3; i++)
+            {
+                layer.PreviewPast();
+                Assert.IsTrue(layer.IsShowingPast);
+                Assert.IsTrue(pastGo.activeSelf);
+                Assert.IsTrue(beaconGo.activeSelf);
+                Assert.IsTrue(light.enabled);
+                Assert.AreNotSame(oakMat, mr.sharedMaterial, "Non-emissive material should receive runtime emissive ghost variant.");
+                Assert.IsTrue(mr.sharedMaterial.IsKeywordEnabled("_EMISSION"));
+
+                layer.RestoreAll();
+                Assert.IsFalse(layer.IsShowingPast);
+                Assert.IsFalse(pastGo.activeSelf);
+                Assert.IsFalse(beaconGo.activeSelf);
+                Assert.IsFalse(light.enabled);
+                Assert.AreEqual(new Vector3(0.25f, 0.25f, 0.25f), beaconGo.transform.localScale);
+                Assert.AreEqual(2.25f, light.intensity, 0.001f);
+                Assert.AreEqual(Color.red, light.color);
+                Assert.AreSame(oakMat, mr.sharedMaterial, "Original sharedMaterial must be restored cleanly.");
+            }
+        }
     }
 }
 #endif

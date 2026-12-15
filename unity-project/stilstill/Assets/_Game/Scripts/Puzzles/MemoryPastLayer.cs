@@ -85,13 +85,21 @@ namespace MistAndEcho.Puzzles
             public bool OriginalEnabled;
         }
 
+        private struct SavedRendererMaterials
+        {
+            public Renderer Target;
+            public Material[] OriginalMaterials;
+        }
+
         private readonly List<SavedGameObjectState> savedPastStates = new();
         private readonly List<SavedGameObjectState> savedPresentStates = new();
         private readonly List<SavedColliderState> savedColliders = new();
         private readonly List<SavedRigidbodyState> savedRigidbodies = new();
         private readonly List<SavedBehaviourState> savedBehaviours = new();
+        private readonly List<SavedRendererMaterials> savedRendererMaterials = new();
         private readonly List<Renderer> trackedPastRenderers = new();
         private readonly List<GameObject> spawnedGhosts = new();
+        private readonly Dictionary<Material, Material> ghostMaterialCache = new();
 
         private AudioSource localAudioSource;
         private GameObject createdAudioObject;
@@ -102,8 +110,11 @@ namespace MistAndEcho.Puzzles
 
         private bool savedBeaconVisualValid;
         private bool savedBeaconVisualActive;
+        private Vector3 savedBeaconVisualScale;
         private bool savedBeaconLightValid;
         private bool savedBeaconLightEnabled;
+        private float savedBeaconLightIntensity;
+        private Color savedBeaconLightColor;
         private Vector3 baseBeaconScale = Vector3.one * 0.18f;
         private bool pausedAudio;
         private float elapsed;
@@ -159,6 +170,13 @@ namespace MistAndEcho.Puzzles
                 DestroySafe(autoBeaconMaterial);
                 autoBeaconMaterial = null;
             }
+
+            foreach (Material ghostMat in ghostMaterialCache.Values)
+            {
+                if (ghostMat != null)
+                    DestroySafe(ghostMat);
+            }
+            ghostMaterialCache.Clear();
         }
 
         public void BindAnchor()
@@ -359,12 +377,30 @@ namespace MistAndEcho.Puzzles
             }
             trackedPastRenderers.Clear();
 
+            for (int i = savedRendererMaterials.Count - 1; i >= 0; i--)
+            {
+                SavedRendererMaterials state = savedRendererMaterials[i];
+                if (state.Target != null)
+                    state.Target.sharedMaterials = state.OriginalMaterials;
+            }
+            savedRendererMaterials.Clear();
+
             for (int i = 0; i < spawnedGhosts.Count; i++)
             {
                 if (spawnedGhosts[i] != null)
                     DestroySafe(spawnedGhosts[i]);
             }
             spawnedGhosts.Clear();
+
+            // Deactivate scene past objects before restoring behaviours/colliders/rigidbodies
+            // so playOnAwake AudioSources and OnEnable hooks never fire during teardown.
+            for (int i = savedPastStates.Count - 1; i >= 0; i--)
+            {
+                SavedGameObjectState state = savedPastStates[i];
+                if (state.Target != null)
+                    state.Target.SetActive(state.OriginalActive);
+            }
+            savedPastStates.Clear();
 
             for (int i = savedColliders.Count - 1; i >= 0; i--)
             {
@@ -393,14 +429,6 @@ namespace MistAndEcho.Puzzles
             }
             savedBehaviours.Clear();
 
-            for (int i = savedPastStates.Count - 1; i >= 0; i--)
-            {
-                SavedGameObjectState state = savedPastStates[i];
-                if (state.Target != null)
-                    state.Target.SetActive(state.OriginalActive);
-            }
-            savedPastStates.Clear();
-
             for (int i = savedPresentStates.Count - 1; i >= 0; i--)
             {
                 SavedGameObjectState state = savedPresentStates[i];
@@ -414,15 +442,41 @@ namespace MistAndEcho.Puzzles
             pausedAudio = false;
 
             if (savedBeaconVisualValid && soundBeaconVisual != null)
+            {
+                soundBeaconVisual.transform.localScale = savedBeaconVisualScale;
                 soundBeaconVisual.SetActive(savedBeaconVisualActive);
+            }
             if (createdBeaconObject != null)
+            {
+                createdBeaconObject.transform.localScale = Vector3.one * 0.18f;
                 createdBeaconObject.SetActive(false);
+            }
             savedBeaconVisualValid = false;
 
             if (savedBeaconLightValid && soundBeaconLight != null)
+            {
+                soundBeaconLight.color = savedBeaconLightColor;
+                soundBeaconLight.intensity = savedBeaconLightIntensity;
                 soundBeaconLight.enabled = savedBeaconLightEnabled;
+            }
             savedBeaconLightValid = false;
 
+            if (!Application.isPlaying)
+            {
+                if (createdAudioObject != null)
+                {
+                    DestroySafe(createdAudioObject);
+                    createdAudioObject = null;
+                    localAudioSource = null;
+                }
+                if (createdBeaconObject != null)
+                {
+                    DestroySafe(createdBeaconObject);
+                    createdBeaconObject = null;
+                }
+            }
+
+            activeBeaconVisual = soundBeaconVisual != null ? soundBeaconVisual : createdBeaconObject;
             IsShowingPast = false;
         }
 
@@ -434,7 +488,8 @@ namespace MistAndEcho.Puzzles
             {
                 savedBeaconVisualValid = true;
                 savedBeaconVisualActive = soundBeaconVisual.activeSelf;
-                baseBeaconScale = soundBeaconVisual.transform.localScale;
+                savedBeaconVisualScale = soundBeaconVisual.transform.localScale;
+                baseBeaconScale = savedBeaconVisualScale;
                 soundBeaconVisual.SetActive(true);
                 activeBeaconVisual = soundBeaconVisual;
             }
@@ -453,6 +508,8 @@ namespace MistAndEcho.Puzzles
             {
                 savedBeaconLightValid = true;
                 savedBeaconLightEnabled = soundBeaconLight.enabled;
+                savedBeaconLightIntensity = soundBeaconLight.intensity;
+                savedBeaconLightColor = soundBeaconLight.color;
                 soundBeaconLight.color = Palette.AccentMemory;
                 soundBeaconLight.enabled = true;
             }
@@ -480,7 +537,10 @@ namespace MistAndEcho.Puzzles
                 return;
             }
 
-            createdAudioObject = new GameObject("LocalEchoAudioSource");
+            createdAudioObject = new GameObject("LocalEchoAudioSource")
+            {
+                hideFlags = HideFlags.DontSave
+            };
             createdAudioObject.transform.SetParent(origin, false);
             createdAudioObject.transform.localPosition = Vector3.zero;
             localAudioSource = createdAudioObject.AddComponent<AudioSource>();
@@ -502,6 +562,7 @@ namespace MistAndEcho.Puzzles
 
             createdBeaconObject = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             createdBeaconObject.name = "LocalEchoBeacon";
+            createdBeaconObject.hideFlags = HideFlags.DontSave;
             createdBeaconObject.transform.SetParent(origin, false);
             createdBeaconObject.transform.localPosition = Vector3.zero;
             baseBeaconScale = Vector3.one * 0.18f;
@@ -616,9 +677,66 @@ namespace MistAndEcho.Puzzles
         {
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
             {
-                if (r != null)
-                    trackedPastRenderers.Add(r);
+                if (r == null)
+                    continue;
+
+                if (applyGhostHighlight)
+                    EnsureEmissiveVariantForGhost(r);
+
+                trackedPastRenderers.Add(r);
             }
+        }
+
+        private void EnsureEmissiveVariantForGhost(Renderer r)
+        {
+            Material[] current = r.sharedMaterials;
+            if (current == null || current.Length == 0)
+                return;
+
+            bool needsSwap = false;
+            for (int i = 0; i < current.Length; i++)
+            {
+                Material mat = current[i];
+                if (mat != null && !mat.IsKeywordEnabled("_EMISSION"))
+                {
+                    needsSwap = true;
+                    break;
+                }
+            }
+
+            if (!needsSwap)
+                return;
+
+            Material[] swapped = new Material[current.Length];
+            for (int i = 0; i < current.Length; i++)
+            {
+                Material mat = current[i];
+                if (mat == null || mat.IsKeywordEnabled("_EMISSION"))
+                {
+                    swapped[i] = mat;
+                    continue;
+                }
+
+                if (!ghostMaterialCache.TryGetValue(mat, out Material variant) || variant == null)
+                {
+                    variant = new Material(mat)
+                    {
+                        hideFlags = HideFlags.DontSave
+                    };
+                    variant.EnableKeyword("_EMISSION");
+                    variant.SetColor(EmissionColorId, Color.black);
+                    ghostMaterialCache[mat] = variant;
+                }
+
+                swapped[i] = variant;
+            }
+
+            savedRendererMaterials.Add(new SavedRendererMaterials
+            {
+                Target = r,
+                OriginalMaterials = current
+            });
+            r.sharedMaterials = swapped;
         }
 
         private static void DestroySafe(UnityEngine.Object obj)

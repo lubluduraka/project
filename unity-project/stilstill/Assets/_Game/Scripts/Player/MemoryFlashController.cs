@@ -44,7 +44,7 @@ namespace MistAndEcho.Player
 
         private void Update()
         {
-            if (flash == null || !flash.WasPressedThisFrame())
+            if (Time.timeScale <= 0f || flash == null || !flash.WasPressedThisFrame())
                 return;
 
             var view = TryGetComponent<ThirdPersonMover>(out var mover) ? mover.CameraTransform : null;
@@ -127,7 +127,10 @@ namespace MistAndEcho.Player
             Vector3 offset = Vector3.ClampMagnitude(target.position - start, 10);
             spark = Instantiate(target, start, Quaternion.identity);
             spark.gameObject.SetActive(true);
-            var light = spark.gameObject.AddComponent<Light>();
+            foreach (var col in spark.GetComponentsInChildren<Collider>(true))
+                col.enabled = false;
+            if (!spark.TryGetComponent<Light>(out var light))
+                light = spark.gameObject.AddComponent<Light>();
             light.color = Palette.AccentMemory;
             light.range = 3;
             for (float t = 0; t < 1; t += Time.deltaTime / 1.45f)
