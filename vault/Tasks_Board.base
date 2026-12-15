@@ -4,7 +4,7 @@ filters:
     - file.hasTag("task")
     - file.ext == "md"
 formulas:
-  priority_label: if(priority == 1, "🔴 P1", if(priority == 2, "🟡 P2", "🟢 P3"))
+  priority_label: if(priority == 100, "⚪ P100", if(priority == 1, "🔴 P1", if(priority == 2, "🟡 P2", "🟢 P3")))
   owner_badge: if(owner == "ai", "🤖 AI", if(owner == "dev-1", "👤 Dev 1", if(owner == "dev-2", "👤 Dev 2", "🤝 Pair")))
 properties:
   note.status:

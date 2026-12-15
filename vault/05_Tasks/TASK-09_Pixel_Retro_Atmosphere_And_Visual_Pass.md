@@ -124,7 +124,7 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 
 ## Definition of Done (проверка)
 
-- [ ] В Play Mode (и в Standalone-билде) картинка рендерится с чёткой пикселизацией (`270p`/`360p`, `Point`-апскейл), при этом весь UI и субтитры остаются резкими *(Play Mode, `renderPostProcessing = false`, нестандартные соотношения `21:9`/`4:3`/`<270p` и разделение `ScreenSpaceOverlay` RU/EN HUD подтверждены автотестами `PixelRetroVisualPlayModeTests` и сравнительными кадрами `Off / 270p / 360p`; остаётся проверка в Standalone Win64-билде в [[TASK-13_Full_Playtest_Softlock_Audit_And_Win64_Build|TASK-13]])*
+- [ ] В Play Mode (и в Standalone-билде) картинка рендерится с чёткой пикселизацией (`270p`/`360p`, `Point`-апскейл), при этом весь UI и субтитры остаются резкими *(Play Mode, `renderPostProcessing = false`, нестандартные соотношения `21:9`/`4:3`/`<270p` и разделение `ScreenSpaceOverlay` RU/EN HUD подтверждены автотестами `PixelRetroVisualPlayModeTests` и сравнительными кадрами `Off / 270p / 360p`; остаётся проверка в Standalone Win64-билде в [[TASK-100_Full_Playtest_Softlock_Audit_And_Win64_Build|TASK-100]])*
 - [x] На тестовом кадре небо с облаками бесшовно переходит в туман, видны длинные тени, силуэт столбов с проводами, дым из трубы и качающаяся трава
 - [ ] Команда подтвердила вживую в Unity Editor, что атмосфера совпадает с видео-референсом
 

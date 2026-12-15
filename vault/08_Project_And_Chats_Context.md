@@ -113,7 +113,7 @@ repo: https://github.com/lubluduraka/project
 | [[TASK-10_Stylized_Menu_Settings_And_Localization_UI\|TASK-10]] | `review` | Phase 3 | `ai` | Главное меню, пауза, настройки громкости/камеры/графики, RU/EN |
 | [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings\|TASK-11]] | `review` | Phase 2 | `pair` | Зоны 2 и 3, система квестов, твист и две концовки (A / B) |
 | [[TASK-12_Audio_Ambience_Footsteps_And_GameFeel\|TASK-12]] | `review` | Phase 3 | `ai` | Звуковая атмосфера, шаги по поверхностям и Game Feel |
-| [[TASK-13_Full_Playtest_Softlock_Audit_And_Win64_Build\|TASK-13]] | `todo` | Phase 4 | `pair` | Слепой плейтест, аудит софт-локов и релизный билд Windows x64 |
+| [[TASK-100_Full_Playtest_Softlock_Audit_And_Win64_Build\|TASK-100]] | `todo` | Phase 4 | `pair` | Слепой плейтест, аудит софт-локов и релизный билд Windows x64 |
 | [[TASK-14_Shore_Respawn_And_Exit\|TASK-14]] | `todo` | Phase 1 | `ai` | Возврат на берег после падения и выход из первой зоны |
 | [[TASK-15_Cipher_Clues_And_Solutions\|TASK-15]] | `review` | Phase 2 | `pair` | Подсказки и решения шкатулок (`417` и `071`), проверка напарником |
 
@@ -184,7 +184,7 @@ repo: https://github.com/lubluduraka/project
   - Созданы тестовая low-poly керосиновая лампа и 3D-модели разорванного письма (`SM_BurnedLetter_Part1.fbx`, `SM_BurnedLetter_Part2.fbx`) с органическим обгоревшим краем; добавлен генератор мультиязычных текстур `tools/localized_textures/` (RU/EN).
   - Реализован и закрыт в `done` **`TASK-04`** (система `IInteractable`, Event Channels, диалоги и записки).
   - Неудачная первая попытка `TASK-06` (массовый импорт паков Kenney + box-UV) была полностью откатана; в [[00_AI_Hub]] записаны строгие правила против этого.
-  - Детализированы все `todo`-таски, добавлены `TASK-10`–`TASK-13` и пересмотрены приоритеты по зависимостям.
+  - Детализированы все `todo`-таски, добавлены `TASK-10`–`TASK-12` и задача финального плейтеста (теперь `TASK-100`) и пересмотрены приоритеты по зависимостям.
 
 ### 8. Слияние веток, разделение работы и `TASK-10` (`3431fca8-7940-471d-a19d-b7fa62b299f5`)
 - **Когда:** 14 декабря 2026

@@ -1,18 +1,18 @@
 ---
-title: "TASK-13 — Слепой плейтест, аудит софт-локов и релизный билд Windows x64"
+title: TASK-100 — Слепой плейтест, аудит софт-локов и релизный билд Windows x64
 tags:
   - task
   - phase-4
   - build
 status: todo
 owner: pair
-phase: Phase 4
+phase: Phase 100
 area: build
-priority: 3
+priority: 100
 phase_doc: "[[Phase_4_Polish_And_Build]]"
 ---
 
-# TASK-13 — Финальный плейтест, аудит софт-локов и сборка `.exe` (Windows x64)
+# TASK-100 — Финальный плейтест, аудит софт-локов и сборка `.exe` (Windows x64)
 
 ## Контекст
 
