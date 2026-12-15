@@ -173,6 +173,7 @@ namespace MistAndEcho.Tests.PlayMode
             sensor.RefreshTargetNow();
             Assert.AreSame(box, sensor.CurrentTarget);
             yield return Tap(Key.E);
+            yield return InteractionAndDialoguePlayModeTests.WaitForContact(sensor);
             Assert.IsTrue(ui.IsOpen);
             Assert.IsFalse(rig.IsCameraInputEnabled);
             yield return Tap(Key.Q);
@@ -181,6 +182,7 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.IsFalse(ui.IsOpen);
             Assert.IsTrue(rig.IsCameraInputEnabled);
             yield return Tap(Key.E);
+            yield return InteractionAndDialoguePlayModeTests.WaitForContact(sensor);
             yield return Tap(Key.W);
             yield return Tap(Key.Enter);
             Assert.AreEqual("100", ui.Code);
@@ -229,12 +231,15 @@ namespace MistAndEcho.Tests.PlayMode
             Approach(door.transform);
             Assert.AreSame(door, sensor.CurrentTarget);
             yield return Tap(Key.E);
+            yield return InteractionAndDialoguePlayModeTests.WaitForContact(sensor);
             Assert.IsFalse(door.IsUnlocked);
             Approach(pickup.transform);
             yield return Tap(Key.E);
+            yield return InteractionAndDialoguePlayModeTests.WaitForContact(sensor);
             Assert.IsTrue(inventory.HasItem(door.requiredKey));
             Approach(door.transform);
             yield return Tap(Key.E);
+            yield return InteractionAndDialoguePlayModeTests.WaitForContact(sensor);
             Assert.IsTrue(door.IsUnlocked);
             yield return new WaitForSeconds(.8f);
             Assert.AreEqual(90, Quaternion.Angle(Quaternion.identity, door.doorPivot.localRotation), .1f);

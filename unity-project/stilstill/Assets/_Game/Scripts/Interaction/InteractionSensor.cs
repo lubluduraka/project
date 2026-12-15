@@ -41,6 +41,14 @@ namespace MistAndEcho.Interaction
         private readonly HashSet<IInteractable> _directRayHits = new HashSet<IInteractable>();
 
         private IInteractable _currentTarget;
+        private IInteractable _pending;
+        private Vector2 _heldAtStart;
+        private Collider _selectedCollider;
+        private Collider _approachCollider;
+        private float _deadline;
+        private float _contactTime;
+        public bool IsApproaching => _pending != null;
+        public event Action ReachCancelled;
         private InteractionPromptState _publishedState = InteractionPromptState.Hidden;
         private bool _isOverlayOpen;
         private int _overlayClosedFrame = -1;
@@ -95,11 +103,13 @@ namespace MistAndEcho.Interaction
 
         private void Update()
         {
-            RefreshTargetNow();
+            if (IsApproaching) AdvanceInteraction();
+            else RefreshTargetNow();
         }
 
         public void RefreshTargetNow()
         {
+            if (IsApproaching) return;
             if (_isOverlayOpen)
             {
                 ClearTargetAndPublishHidden();
@@ -123,40 +133,116 @@ namespace MistAndEcho.Interaction
             }
         }
 
+        /// <summary>Accepts one request. The target receives Interact only at contact.</summary>
         public bool TryInteract()
         {
-            if (_isOverlayOpen)
+            if (IsApproaching || _isOverlayOpen || !isActiveAndEnabled || !CanMove())
                 return false;
 
-            if (!IsAlive(_currentTarget) || !_currentTarget.CanInteract())
+            RefreshTargetNow();
+            if (!IsAlive(_currentTarget) || !_selectedCollider)
+                return false;
+
+            _heldAtStart = playerMover.InteractionMoveInput;
+            _pending = _currentTarget;
+            _approachCollider = _selectedCollider;
+            _deadline = Time.time + 3.5f;
+            _contactTime = -1f;
+            PublishState(InteractionPromptState.Hidden);
+            AdvanceInteraction();
+            return IsApproaching;
+        }
+
+        private bool CanMove() => playerMover && playerMover.isActiveAndEnabled &&
+            !playerMover.IsInputPaused && !playerMover.IsSequenceLocked;
+
+        private void StopApproach()
+        {
+            if (!IsApproaching) return;
+            bool reaching = _contactTime >= 0f;
+            _pending = null;
+            _approachCollider = null;
+            if (playerMover) playerMover.EndInteractionGuide();
+            if (reaching) ReachCancelled?.Invoke();
+        }
+
+        private bool MovementInterrupted()
+        {
+            // Keep approaching if E was pressed while walking. New input takes control back.
+            Vector2 move = playerMover.InteractionMoveInput;
+            if (move.sqrMagnitude < 0.04f) _heldAtStart = Vector2.zero;
+            return move.sqrMagnitude > 0.12f &&
+                (_heldAtStart.sqrMagnitude < 0.04f || Vector2.Dot(move.normalized, _heldAtStart.normalized) < 0.6f);
+        }
+
+        private void AdvanceInteraction()
+        {
+            // Pin the original collider. Turning the camera must never switch the recipient.
+            if (!CanMove() || _isOverlayOpen || MovementInterrupted() || Time.time > _deadline ||
+                !TryExtractInteractable(_approachCollider, out var target, out Transform root) ||
+                !_approachCollider.enabled || !_approachCollider.gameObject.activeInHierarchy ||
+                !ReferenceEquals(target, _pending) || !target.CanInteract())
             {
-                RefreshTargetNow();
-                if (!IsAlive(_currentTarget) || !_currentTarget.CanInteract())
-                    return false;
+                ClearTargetAndPublishHidden();
+                return;
             }
 
-            IInteractable target = _currentTarget;
-            Transform targetTransform = target is Component comp ? comp.transform : null;
-            Vector3 contactPoint = ComputeHandContactPoint(target, targetTransform);
-            LastInteractionContactPoint = contactPoint;
+            Vector3 origin = GetOriginPosition();
+            Vector3 point = SafeClosestPoint(_approachCollider, origin);
+            if ((point - origin).sqrMagnitude > interactionRange * interactionRange ||
+                (checkLineOfSight && !HasLineOfSight(origin, _approachCollider, root, point)))
+            {
+                ClearTargetAndPublishHidden();
+                return;
+            }
 
-            if (playerMover != null && targetTransform != null)
-                playerMover.FaceTowards(contactPoint, 0.25f);
+            Vector3 horizontal = Vector3.ProjectOnPlane(point - transform.position, Vector3.up);
+            if (horizontal.sqrMagnitude < 0.0025f)
+                horizontal = Vector3.ProjectOnPlane(_approachCollider.bounds.center - transform.position, Vector3.up);
 
-            Interacted?.Invoke(target, targetTransform);
-            InteractedWithPoint?.Invoke(target, targetTransform, contactPoint);
+            float gap = horizontal.magnitude;
+            bool talking = target is DialogueInteractable;
+            float stop = talking ? 0.92f : 0.43f;
+            bool aligned = gap < 0.05f || Vector3.Dot(transform.forward, horizontal.normalized) > 0.963f;
+            bool close = gap <= stop + 0.065f;
+            playerMover.GuideInteraction(transform.position + horizontal, close ? 0f : gap - stop);
+            if (!aligned || !close || !playerMover.IsGrounded || playerMover.CurrentHorizontalSpeed > 0.24f)
+            {
+                if (_contactTime >= 0f) ClearTargetAndPublishHidden();
+                return;
+            }
 
-            ResolveCameraIfNeeded();
-            var context = new PlayerContext(gameObject, cameraTransform, this, playerMover);
-            target.Interact(context);
+            if (_contactTime < 0f)
+            {
+                // Animation leads inventory, sound and UI. A low reach needs time for the knees to bend.
+                Vector3 contact = ContactOnCollider(_approachCollider);
+                LastInteractionContactPoint = contact;
+                _contactTime = Time.time + (talking ? 0.06f : contact.y < transform.position.y + 0.72f ? 0.43f : 0.29f);
+                InteractedWithPoint?.Invoke(target, root, contact);
+                return;
+            }
 
-            // Re-evaluate immediately in case the target opened an overlay or became non-interactable.
+            if (Time.time < _contactTime) return;
+            _contactTime = -1f;
+            StopApproach();
+            Interacted?.Invoke(target, root);
+            if (IsAlive(target) && target.CanInteract())
+                target.Interact(new PlayerContext(gameObject, cameraTransform, this, playerMover));
             RefreshTargetNow();
-            return true;
+        }
+
+        private Vector3 ContactOnCollider(Collider col)
+        {
+            Vector3 shoulder = transform.position + Vector3.up * 1.28f + transform.right * 0.16f;
+            Vector3 point = SafeClosestPoint(col, shoulder);
+            if (col.bounds.size.y > 1.35f)
+                point.y = Mathf.Clamp(point.y, transform.position.y + 0.88f, transform.position.y + 1.25f);
+            return point;
         }
 
         public void SetPlayerMover(ThirdPersonMover mover)
         {
+            StopApproach();
             bool shouldRebind = Application.isPlaying && isActiveAndEnabled;
             if (shouldRebind && playerMover != null)
                 playerMover.InteractPressed -= HandleInteractPressed;
@@ -193,6 +279,7 @@ namespace MistAndEcho.Interaction
             BoolEventChannelSO overlayChannel,
             InteractionPromptEventChannelSO promptChannel)
         {
+            StopApproach();
             bool shouldRebind = Application.isPlaying && isActiveAndEnabled;
             if (shouldRebind && onUIOverlayToggled != null)
                 onUIOverlayToggled.Raised -= HandleUIOverlayToggled;
@@ -223,6 +310,9 @@ namespace MistAndEcho.Interaction
 
         public Vector3 ComputeHandContactPoint(IInteractable target, Transform targetTransform)
         {
+            if (ReferenceEquals(target, _currentTarget) && _selectedCollider)
+                return ContactOnCollider(_selectedCollider);
+
             Vector3 shoulderRef = transform.position + Vector3.up * 1.28f + transform.right * 0.16f;
             if (targetTransform == null)
                 return transform.position + transform.forward * 0.55f + Vector3.up * 1.0f;
@@ -261,6 +351,7 @@ namespace MistAndEcho.Interaction
 
         private IInteractable FindBestInteractable()
         {
+            _selectedCollider = null;
             _seenColliders.Clear();
             _directRayHits.Clear();
 
@@ -370,6 +461,7 @@ namespace MistAndEcho.Interaction
 
             if (score < bestScore)
             {
+                _selectedCollider = col;
                 bestScore = score;
                 bestTarget = candidate;
             }
@@ -498,6 +590,7 @@ namespace MistAndEcho.Interaction
 
         private void ClearTargetAndPublishHidden()
         {
+            StopApproach();
             _currentTarget = null;
             PublishState(InteractionPromptState.Hidden);
         }

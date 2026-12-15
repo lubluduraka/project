@@ -55,10 +55,14 @@ namespace MistAndEcho.Tests.PlayMode
             }
         }
 
+        private float _previousStep;
+
         [UnitySetUp]
         public IEnumerator SetUp()
         {
             UIOverlayGate.ResetAll();
+            _previousStep = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / 60f;
 
             _inputFixture = new InputTestFixture();
             _inputFixture.Setup();
@@ -95,6 +99,7 @@ namespace MistAndEcho.Tests.PlayMode
             _playerGo.transform.rotation = Quaternion.identity;
 
             CharacterController cc = _playerGo.AddComponent<CharacterController>();
+            cc.minMoveDistance = 0f;
             cc.height = 1.8f;
             cc.radius = 0.32f;
             cc.center = new Vector3(0f, 0.9f, 0f);
@@ -119,6 +124,7 @@ namespace MistAndEcho.Tests.PlayMode
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            Time.captureDeltaTime = _previousStep;
             UIOverlayGate.ResetAll();
 
             for (int i = _spawned.Count - 1; i >= 0; i--)
@@ -130,6 +136,82 @@ namespace MistAndEcho.Tests.PlayMode
 
             _inputFixture?.TearDown();
             yield return null;
+        }
+
+        internal static IEnumerator WaitForContact(InteractionSensor sensor)
+        {
+            // Give the Input System its next update before polling the queued request.
+            yield return null;
+            float deadline = Time.time + 4f;
+            while (sensor.IsApproaching && Time.time < deadline) yield return null;
+            Assert.IsFalse(sensor.IsApproaching, "Interaction did not finish in time");
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Approach_CanStartWhileWalkingAndCancelOnNewDirection()
+        {
+            var prop = Track(GameObject.CreatePrimitive(PrimitiveType.Cube));
+            prop.transform.position = new Vector3(0, 1, 2);
+            var target = prop.AddComponent<SpyInteractable>();
+            Physics.SyncTransforms();
+            _mover.SetMoveInput(Vector2.up);
+            yield return null;
+            Assert.IsTrue(_sensor.TryInteract());
+            yield return new WaitForSeconds(.1f);
+            Assert.IsTrue(_sensor.IsApproaching);
+            _mover.SetMoveInput(Vector2.left);
+            yield return new WaitForSeconds(.2f);
+            Assert.IsFalse(_sensor.IsApproaching);
+            Assert.AreEqual(0, target.InteractCount);
+            Assert.Less(_playerGo.transform.position.x, -.04f);
+        }
+
+        [UnityTest]
+        public IEnumerator Approach_TurnsBeforeWalkingAndUsesOriginalTargetOnlyOnce()
+        {
+            var prop = Track(GameObject.CreatePrimitive(PrimitiveType.Cube));
+            prop.transform.position = new Vector3(0, 1, 2);
+            prop.transform.localScale = Vector3.one * 0.2f;
+            var target = prop.AddComponent<SpyInteractable>();
+            _playerGo.transform.rotation = Quaternion.Euler(0, 180, 0);
+            Physics.SyncTransforms();
+            yield return null;
+            _mover.TriggerInteract();
+            Assert.IsTrue(_sensor.IsApproaching);
+            Assert.AreEqual(0, target.InteractCount);
+            Assert.IsFalse(_sensor.TryInteract());
+            _cameraGo.transform.rotation = Quaternion.Euler(0, 90, 0);
+            yield return WaitForContact(_sensor);
+            Assert.AreEqual(1, target.InteractCount);
+            Assert.Greater(_playerGo.transform.position.z, 1.32f);
+            Assert.Greater(Vector3.Dot(_playerGo.transform.forward, Vector3.forward), 0.96f);
+        }
+
+        [UnityTest]
+        public IEnumerator Approach_NewObstacleOrLostTargetCancelsAndReturnsControl()
+        {
+            var prop = Track(GameObject.CreatePrimitive(PrimitiveType.Cube));
+            prop.transform.position = new Vector3(0, 1, 2);
+            var target = prop.AddComponent<SpyInteractable>();
+            Physics.SyncTransforms();
+            yield return null;
+            Assert.IsTrue(_sensor.TryInteract());
+            var wall = Track(GameObject.CreatePrimitive(PrimitiveType.Cube));
+            wall.transform.position = new Vector3(0, 1, 1);
+            wall.transform.localScale = new Vector3(3, 2, 0.1f);
+            Physics.SyncTransforms();
+            yield return WaitForContact(_sensor);
+            Assert.AreEqual(0, target.InteractCount);
+            wall.SetActive(false);
+            Physics.SyncTransforms();
+            Assert.IsTrue(_sensor.TryInteract());
+            prop.SetActive(false);
+            yield return WaitForContact(_sensor);
+            Assert.AreEqual(0, target.InteractCount);
+            _mover.SetMoveInput(Vector2.right);
+            yield return new WaitForSeconds(0.35f);
+            Assert.Greater(_playerGo.transform.position.x, 0.12f);
         }
 
         [UnityTest]
@@ -155,7 +237,7 @@ namespace MistAndEcho.Tests.PlayMode
 
             // Press E via New Input System -> triggers Interact(PlayerContext)
             _inputFixture.PressAndRelease(keyboard.eKey);
-            yield return null;
+            yield return WaitForContact(_sensor);
 
             Assert.AreEqual(1, spy.InteractCount, "Pressing E must invoke IInteractable.Interact.");
             Assert.IsNotNull(spy.LastContext, "PlayerContext must be populated.");
@@ -280,7 +362,7 @@ namespace MistAndEcho.Tests.PlayMode
 
             // Press E -> starts dialogue on line 0 (same-frame E must NOT skip line 0!)
             _inputFixture.PressAndRelease(keyboard.eKey);
-            yield return null;
+            yield return WaitForContact(_sensor);
 
             Assert.IsTrue(_dialogueManager.IsDialogueActive, "Dialogue should start when interacting with NPC.");
             Assert.AreEqual(0, _dialogueManager.CurrentLineIndex, "Same-frame E press must not skip line 0.");
@@ -332,7 +414,7 @@ namespace MistAndEcho.Tests.PlayMode
 
             // Press E to open note
             _inputFixture.PressAndRelease(keyboard.eKey);
-            yield return null;
+            yield return WaitForContact(_sensor);
 
             Assert.IsTrue(_noteReaderUI.IsOpen, "NoteReaderUI must open on E.");
             Assert.AreEqual("Обгоревший кусок письма", _noteReaderUI.TitleText.text);
@@ -353,7 +435,7 @@ namespace MistAndEcho.Tests.PlayMode
 
             // Re-open with E, then close with E (must NOT immediately re-open on same frame!)
             _inputFixture.PressAndRelease(keyboard.eKey);
-            yield return null;
+            yield return WaitForContact(_sensor);
             Assert.IsTrue(_noteReaderUI.IsOpen);
             Assert.IsTrue(_mover.IsInputPaused);
 
@@ -364,7 +446,7 @@ namespace MistAndEcho.Tests.PlayMode
 
             // Re-open once more and verify UI CloseButton click closes cleanly
             _inputFixture.PressAndRelease(keyboard.eKey);
-            yield return null;
+            yield return WaitForContact(_sensor);
             Assert.IsTrue(_noteReaderUI.IsOpen);
 
             _noteReaderUI.CloseButton.onClick.Invoke();

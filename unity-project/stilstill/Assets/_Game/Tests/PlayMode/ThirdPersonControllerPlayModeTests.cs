@@ -846,10 +846,14 @@ namespace MistAndEcho.Tests.PlayMode
                 sensor.RefreshTargetNow();
                 Assert.AreSame(midPickup, sensor.CurrentTarget, "Sensor should detect mid-height pickup.");
                 Vector3 expectedMidPoint = sensor.ComputeHandContactPoint(midPickup, midObj.transform);
+                var finger = rightHand.Find("Grip_Right_1_0/Grip_Right_1_1");
+                Assert.IsNotNull(finger);
+                var relaxedFinger = finger.localRotation;
                 Assert.IsTrue(sensor.TryInteract());
                 Assert.AreEqual("PickupMid", bridge.LastTriggeredInteractionState);
 
                 yield return WaitSimulatedSeconds(0.45f);
+                Assert.Greater(Quaternion.Angle(relaxedFinger, finger.localRotation), 18f, "Finger closes on contact.");
                 var stMid = anim.GetCurrentAnimatorStateInfo(0);
                 var nextMid = anim.GetNextAnimatorStateInfo(0);
                 Assert.IsTrue(stMid.IsName("PickupMid") || nextMid.IsName("PickupMid"), "Expected PickupMid state.");
@@ -859,6 +863,8 @@ namespace MistAndEcho.Tests.PlayMode
 
                 midObj.SetActive(false);
                 yield return WaitSimulatedSeconds(0.95f);
+
+                Assert.Less(Quaternion.Angle(relaxedFinger, finger.localRotation), 5f, "Grip releases after pickup.");
 
                 // 2. Low-height Pickup -> PickupLow
                 GameObject lowObj = GameObject.CreatePrimitive(PrimitiveType.Cube);
