@@ -97,9 +97,22 @@ namespace MistAndEcho.Tests.PlayMode
             if (!Application.isBatchMode)
                 Assert.AreEqual(CursorLockMode.Locked, Cursor.lockState);
 
+            // The camera sees the letter while Rye is facing away.
+            var view = new GameObject("View towards letter");
+            spawned.Add(view);
+            sensor.SetCameraTransform(view.transform);
+            player.transform.rotation = Quaternion.Euler(0, 180f, 0);
+            Physics.SyncTransforms();
             sensor.RefreshTargetNow();
             Assert.AreSame(pickup.GetComponent<EvidencePickupInteractable>(), sensor.CurrentTarget);
             yield return Tap(Key.E);
+            Assert.IsTrue(sensor.IsApproaching);
+            Assert.IsTrue(pickup.activeSelf);
+            Assert.IsFalse(pocket.HasItem("BurnedLetter_Combined"));
+            yield return InteractionAndDialoguePlayModeTests.WaitForContact(sensor);
+            Assert.Greater(Vector3.Dot(player.transform.forward, Vector3.forward), .96f);
+            Assert.Greater(player.transform.position.z, .55f);
+            sensor.SetCameraTransform(player.transform);
             Assert.IsFalse(pickup.activeSelf);
             Assert.IsTrue(pocket.HasItem("BurnedLetter_Combined"));
             yield return Tap(Key.I);
@@ -120,6 +133,7 @@ namespace MistAndEcho.Tests.PlayMode
             Physics.SyncTransforms();
             sensor.RefreshTargetNow();
             yield return Tap(Key.E);
+            yield return InteractionAndDialoguePlayModeTests.WaitForContact(sensor);
             Assert.IsTrue(pocket.HasItem("Key_ShoreGate"));
             Assert.IsFalse(key.activeSelf);
 

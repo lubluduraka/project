@@ -63,6 +63,7 @@ namespace MistAndEcho.Tests.PlayMode
         [UnityTest]
         public IEnumerator ShoreUsesOneInventoryForReadingAndUnlocking()
         {
+            var sensor = gate.player.GetComponent<InteractionSensor>();
             var inventory = gate.player.GetComponent<EvidenceInventory>();
             var viewer = Object.FindAnyObjectByType<EvidenceViewerUI>();
             var pickup = Object.FindAnyObjectByType<EvidencePickupInteractable>();
@@ -78,9 +79,11 @@ namespace MistAndEcho.Tests.PlayMode
             Approach(gate.transform.position);
             Assert.AreSame(gate, gate.player.GetComponent<InteractionSensor>().CurrentTarget);
             yield return Tap(Key.E);
+            yield return InteractionAndDialoguePlayModeTests.WaitForContact(sensor);
             Assert.IsFalse(gate.Open);
             Approach(pickup.transform.position);
             yield return Tap(Key.E);
+            yield return InteractionAndDialoguePlayModeTests.WaitForContact(sensor);
             Assert.IsTrue(inventory.HasItem("Key_ShoreGate"));
             Assert.IsFalse(pickup.gameObject.activeSelf);
             gate.ReturnToShore();
@@ -88,6 +91,7 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.IsTrue(gate.HasKey);
             Approach(gate.transform.position);
             yield return Tap(Key.E);
+            yield return InteractionAndDialoguePlayModeTests.WaitForContact(sensor);
             yield return new WaitForSeconds(1.7f);
             Assert.IsTrue(gate.Open && gate.exit.enabled);
             Approach(gate.exit.transform.position);

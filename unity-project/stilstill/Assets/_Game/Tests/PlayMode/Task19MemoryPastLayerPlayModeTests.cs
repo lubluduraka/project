@@ -322,6 +322,75 @@ namespace MistAndEcho.Tests.PlayMode
             yield return Tap(Key.Q);
             Assert.IsTrue(fog.IsPulsing);
         }
+
+        [UnityTest]
+        public IEnumerator PlayOnAwakePastAudioAndBeaconScaleRestoreCleanlyAfterMidPulseInterrupts()
+        {
+            var flash = Object.FindAnyObjectByType<MemoryFlashController>();
+            var swing = Object.FindObjectsByType<MemoryAnchor>().Single(a => a.anchorId == "garden.turn.swing");
+            var swingLayer = swing.GetComponent<MemoryPastLayer>();
+            GameObject[] originalPastObjects = swingLayer.pastObjects;
+
+            AudioClip testClip = AudioClip.Create("PastAwakeClip", 44100 * 2, 1, 44100, false);
+            var pastAwakeGo = new GameObject("PastAwakeAudioHazard");
+            SceneManager.MoveGameObjectToScene(pastAwakeGo, sandbox);
+            var awakeAudio = pastAwakeGo.AddComponent<AudioSource>();
+            awakeAudio.clip = testClip;
+            awakeAudio.playOnAwake = true;
+            awakeAudio.enabled = true;
+            pastAwakeGo.SetActive(false);
+
+            GameObject beaconGo = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            SceneManager.MoveGameObjectToScene(beaconGo, sandbox);
+            beaconGo.transform.position = swing.transform.position + Vector3.up * 0.5f;
+            Vector3 initialBeaconScale = new(0.4f, 0.4f, 0.4f);
+            beaconGo.transform.localScale = initialBeaconScale;
+            var beaconLight = beaconGo.AddComponent<Light>();
+            float initialLightIntensity = 1.75f;
+            beaconLight.intensity = initialLightIntensity;
+
+            GameObject[] combinedPast = originalPastObjects.Concat(new[] { pastAwakeGo }).ToArray();
+            GameObject originalBeaconVisual = swingLayer.soundBeaconVisual;
+            Light originalBeaconLight = swingLayer.soundBeaconLight;
+
+            swingLayer.pastObjects = combinedPast;
+            swingLayer.soundBeaconVisual = beaconGo;
+            swingLayer.soundBeaconLight = beaconLight;
+            swing.pulseDuration = 0.8f;
+            flash.cooldown = 0.05f;
+
+            try
+            {
+                MovePlayer(flash, swing.transform.position + Vector3.left + Vector3.up * 0.05f);
+
+                for (int i = 0; i < 3; i++)
+                {
+                    yield return Tap(Key.Q);
+                    Assert.IsTrue(swingLayer.IsShowingPast);
+                    Assert.IsTrue(pastAwakeGo.activeSelf);
+                    yield return null;
+                    yield return new WaitForSeconds(0.1f);
+                }
+
+                swingLayer.RestoreAll();
+
+                Assert.IsFalse(swingLayer.IsShowingPast);
+                Assert.IsFalse(pastAwakeGo.activeSelf);
+                Assert.IsFalse(awakeAudio.isPlaying, "playOnAwake audio on inactive past object must not keep playing after RestoreAll().");
+                Assert.AreEqual(initialBeaconScale.x, beaconGo.transform.localScale.x, 0.001f);
+                Assert.AreEqual(initialBeaconScale.y, beaconGo.transform.localScale.y, 0.001f);
+                Assert.AreEqual(initialBeaconScale.z, beaconGo.transform.localScale.z, 0.001f);
+                Assert.AreEqual(initialLightIntensity, beaconLight.intensity, 0.001f);
+            }
+            finally
+            {
+                swingLayer.RestoreAll();
+                swingLayer.pastObjects = originalPastObjects;
+                swingLayer.soundBeaconVisual = originalBeaconVisual;
+                swingLayer.soundBeaconLight = originalBeaconLight;
+                Object.Destroy(testClip);
+            }
+        }
     }
 }
 #endif

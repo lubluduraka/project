@@ -76,6 +76,7 @@ namespace MistAndEcho.PlayerVisuals
         {
             CacheReferences();
             EnsureIKRelay();
+            BindGrip();
         }
 
         private void OnEnable()
@@ -86,7 +87,10 @@ namespace MistAndEcho.PlayerVisuals
             if (_mover != null)
                 _mover.InteractPressed += HandleFallbackInteractPressed;
             if (_sensor != null)
+            {
                 _sensor.InteractedWithPoint += HandleSensorInteractedWithPoint;
+                _sensor.ReachCancelled += CancelReach;
+            }
 
             BindMemoryChannel();
         }
@@ -96,7 +100,10 @@ namespace MistAndEcho.PlayerVisuals
             if (_mover != null)
                 _mover.InteractPressed -= HandleFallbackInteractPressed;
             if (_sensor != null)
+            {
                 _sensor.InteractedWithPoint -= HandleSensorInteractedWithPoint;
+                _sensor.ReachCancelled -= CancelReach;
+            }
             if (_memoryChannel != null)
                 _memoryChannel.Raised -= TriggerMemoryFlash;
         }
@@ -271,7 +278,9 @@ namespace MistAndEcho.PlayerVisuals
             Vector3 rightTargetRaw = _handIKUseBothHands
                 ? _handIKWorldTarget + transform.right * 0.08f
                 : _handIKWorldTarget;
-            Vector3 rightTarget = ClampToAnatomicalReach(rightOrigin, rightTargetRaw);
+            // IK controls the wrist, not the fingertips. Leave space for the palm.
+            Vector3 rightTarget = ClampToAnatomicalReach(rightOrigin,
+                Vector3.MoveTowards(rightTargetRaw, rightOrigin, 0.078f));
 
             animator.SetIKPositionWeight(AvatarIKGoal.RightHand, w);
             animator.SetIKPosition(AvatarIKGoal.RightHand, rightTarget);
@@ -291,7 +300,7 @@ namespace MistAndEcho.PlayerVisuals
                     ? leftShoulder.position
                     : transform.position + Vector3.up * 1.36f - transform.right * 0.16f;
 
-                Vector3 leftTarget = ClampToAnatomicalReach(leftOrigin, _handIKWorldTarget - transform.right * 0.08f);
+                Vector3 leftTarget = ClampToAnatomicalReach(leftOrigin, Vector3.MoveTowards(_handIKWorldTarget - transform.right * 0.08f, leftOrigin, 0.078f));
                 animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, w);
                 animator.SetIKPosition(AvatarIKGoal.LeftHand, leftTarget);
 
@@ -319,6 +328,48 @@ namespace MistAndEcho.PlayerVisuals
             animator.SetIKHintPositionWeight(AvatarIKHint.LeftElbow, 0f);
             _currentRightHandWeight = 0f;
             _currentLeftHandWeight = 0f;
+        }
+
+        // Humanoid imports only the mapped arm and wrist. Drive the extra phalanges
+        // after retargeting, so the fingers close with the actual IK contact window.
+        private readonly Transform[] _joints = new Transform[30];
+        private readonly Quaternion[] _rest = new Quaternion[30];
+        private readonly Quaternion[] _closed = new Quaternion[30];
+
+        private void BindGrip()
+        {
+            if (!animator || !animator.isHuman) return;
+            for (int hand = 0; hand < 2; ++hand)
+            {
+                string side = hand == 0 ? "Right" : "Left";
+                var wrist = animator.GetBoneTransform(hand == 0 ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+                for (int finger = 0; finger < 5; ++finger)
+                {
+                    var joint = wrist;
+                    for (int j = 0; j < 3 && joint; ++j)
+                    {
+                        joint = joint.Find($"Grip_{side}_{finger}_{j}");
+                        if (!joint) break;
+                        int index = hand * 15 + finger * 3 + j;
+                        float curl = finger == 4 ? (j == 1 ? 13f : 9f)
+                            : (j == 0 ? 19f : j == 1 ? 30f : 15f) * (1f + .045f * finger);
+                        _joints[index] = joint;
+                        _rest[index] = joint.localRotation;
+                        _closed[index] = joint.localRotation * Quaternion.AngleAxis(-curl, Vector3.right);
+                    }
+                }
+            }
+        }
+
+        private void LateUpdate()
+        {
+            if (!animator || !_joints[0]) return;
+            float relaxed = Mathf.Lerp(.05f, .4f, Mathf.InverseLerp(1.5f, 3.6f, _mover ? _mover.CurrentHorizontalSpeed : 0f));
+            float close = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.16f, .36f, _handIKTimer));
+            float right = Mathf.Lerp(relaxed, .96f, close * _currentRightHandWeight);
+            float left = Mathf.Lerp(relaxed, .96f, close * _currentLeftHandWeight);
+            for (int i = 0; i < _joints.Length; ++i)
+                if (_joints[i]) _joints[i].localRotation = Quaternion.Slerp(_rest[i], _closed[i], i < 15 ? right : left);
         }
 
         private void Update()
@@ -510,6 +561,12 @@ namespace MistAndEcho.PlayerVisuals
                 return;
 
             TriggerInteract();
+        }
+
+        private void CancelReach()
+        {
+            _handIKActive = false;
+            _currentLeftHandWeight = _currentRightHandWeight = 0f;
         }
 
         private void BeginHandIK(

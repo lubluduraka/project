@@ -121,6 +121,7 @@ namespace MistAndEcho.Player
 
         private void OnDisable()
         {
+            EndInteractionGuide();
             if (interactAction != null && interactAction.action != null)
                 interactAction.action.performed -= HandleInteractPerformed;
 
@@ -279,11 +280,35 @@ namespace MistAndEcho.Player
                 onUIOverlayToggled.Raised += HandleUIOverlayToggled;
         }
 
+        // Keep approach movement on the same collision, slope and animation path as WASD.
+        internal Vector2 InteractionMoveInput => ReadMoveInput();
+        private bool _approaching;
+        private Vector3 _approachVelocity;
+
+        internal void GuideInteraction(Vector3 point, float remaining)
+        {
+            _approaching = true;
+            FaceTowards(point);
+            Vector3 direction = Vector3.ProjectOnPlane(point - transform.position, Vector3.up).normalized;
+            float speed = Mathf.Min(walkSpeed, Mathf.Max(0f, remaining) * 5f);
+            _approachVelocity = Vector3.Dot(transform.forward, direction) > 0.96f
+                ? direction * speed : Vector3.zero;
+        }
+
+        internal void EndInteractionGuide()
+        {
+            if (!_approaching) return;
+            _approaching = false;
+            _hasFaceTarget = false;
+            _yawVelocity = 0f;
+            _approachVelocity = Vector3.zero;
+        }
+
         private void SimulateStep(float dt)
         {
             _isGrounded = EvaluateGrounded();
 
-            bool effectivelyPaused = _isInputPaused || _isSequenceLocked;
+            bool effectivelyPaused = _isInputPaused || _isSequenceLocked || _approaching;
             Vector2 moveInput = effectivelyPaused ? Vector2.zero : ReadMoveInput();
             bool sprintHeld = !effectivelyPaused && ReadSprintHeld();
 
@@ -308,7 +333,9 @@ namespace MistAndEcho.Player
                 : 0f;
 
             Vector3 targetPlanarVelocity = desiredDirection * targetSpeed;
-            float baseSmoothTime = hasMoveInput ? moveSmoothTime : stopSmoothTime;
+            if (_approaching && !_isInputPaused && !_isSequenceLocked)
+                targetPlanarVelocity = _approachVelocity;
+            float baseSmoothTime = _approaching ? 0.065f : (hasMoveInput ? moveSmoothTime : stopSmoothTime);
             float effectiveSmoothTime = _isGrounded
                 ? baseSmoothTime
                 : baseSmoothTime / Mathf.Max(0.15f, airControlFactor);
@@ -321,7 +348,7 @@ namespace MistAndEcho.Player
                 Mathf.Infinity,
                 dt);
 
-            if (!hasMoveInput && _planarVelocity.sqrMagnitude < 0.0001f)
+            if (targetPlanarVelocity == Vector3.zero && _planarVelocity.sqrMagnitude < 0.0001f)
             {
                 _planarVelocity = Vector3.zero;
                 _planarVelocitySmoothing = Vector3.zero;
