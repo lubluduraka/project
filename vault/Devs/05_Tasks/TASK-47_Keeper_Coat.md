@@ -112,6 +112,8 @@ depends_on: ["[[TASK-31_Station_Integration]]"]
 
 ## Автотесты и верификация
 
+- **EditMode (`Assets/_Game/Tests/EditMode/Task47KeeperCoatEditModeTests.cs`):**
+  - Проверка RU/EN ключей `story.Keeper.*` (включая ветку обхода кассы и спуск при раннем `071`) и наличия интерактива осмотра на `PF_KeeperCoat_Checkered.prefab`.
 - **PlayMode-тесты (`Task47KeeperCoatPlayModeTests.cs`):**
   - *Standard order (`talk -> 071`):* разговор с `PF_Keeper` наверху устанавливает `Zone_03_Tower.witness`, воспроизводит показания один раз; спуск вниз и открытие шкатулки не запускают повторно рассказ про среду/четверг на ступенях.
   - *Reverse order (`071 -> talk`):* открытие шкатулки внизу до визита наверх перемещает/триггерит смотрителя на ступенях, запускает показания один раз и фиксирует `Zone_03_Tower.witness`; последующий подъём наверх не дублирует диалог.

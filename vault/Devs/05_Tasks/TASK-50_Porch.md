@@ -58,7 +58,7 @@ depends_on: ["[[TASK-33_Ending_Echoes]]"]
    - После подтверждения ветки А (`Choose(true)` в `TASK-33`) включается режим эпилога А в `Zone_03_Tower.unity` (`PorchEpilogueController`), а `EndingAtmosphereController.SetAtmosphereMood(AtmosphereMood.EndingARedemption, duration)` начинает мягко переводить свет и туман в рассвет (существующие поля `endingAFogDensity = 0.014f`, `endingALightIntensity = 1.32f` и тёплый рассветный горизонт в `Assets/_Game/Scripts/Rendering/EndingAtmosphereController.cs`).
    - **Никакой вставки флешбэка крушения** и никаких новых головоломок/шифров в эпилоге.
 2. **Сцена 1 — Причал: фонарь, передача ключа и опциональная банка:**
-   - **Письмо и фото:** проигрывается постановка/анимация прижатия края конверта (`BurnedLetter_Combined`) основанием фонаря, поверх кладётся снимок с качелей (в том варианте, который был у игрока: `together` / `late` / `skipped`), затем из `EvidenceInventory` удаляются `BurnedLetter_Combined`, `Photo_Ashwick_Full`, `ReturnTicket` (или фиксируется их оставление на причале).
+   - **Письмо и фото:** проигрывается постановка/анимация прижатия края конверта (`BurnedLetter_Combined`) основанием фонаря, поверх кладётся снимок с качелей (в том варианте, который был у игрока: `"Together"` / `"Late"` / `"Missed"`), затем из `EvidenceInventory` удаляются `BurnedLetter_Combined`, `Photo_Ashwick_Full`, `ReturnTicket` (или фиксируется их оставление на причале).
    - **Передача ключа смотрителю:**
      - Если ключ `Key_ShoreGate` ещё в кармане (`pocket.HasItem("Key_ShoreGate")`) и не установлен флаг `ending.a.key_returned`:
        - Rye передаёт ключ с зелёным поплавком смотрителю → вызывается `pocket.RemoveItem(...)` и `State.Solve("ending.a.key_returned")`, немедленно `SaveSystem.Write(State)`.
@@ -66,8 +66,8 @@ depends_on: ["[[TASK-33_Ending_Echoes]]"]
          - Rye: `— Скажи ему, что я зайду. Позже.` (`— Tell him I’ll stop by. Later.`)
          - Смотритель: `— Сегодня?` (`— Today?`)
          - *(Rye смотрит на соседку)* Rye: `— Не знаю. Я ещё в одно место должен зайти.` (`— I don’t know. There’s somewhere else I have to go first.`)
-   - **Банка из ящика со снастями (условие `memory.swing`):**
-     - Проверяется наличие факта `State.Solved("memory.swing")` (в [[13_Story_State|13_Story_State]]: при дублях `together`/`late` или при зафиксированном воспоминании о банке из сцены качелей).
+   - **Банка из ящика со снастями (условие `swingJarMemory` / `memory.swing`):**
+     - Проверяется `State.swingJarMemory || State.Solved("memory.swing")` (в [[13_Story_State|13_Story_State]]: при дублях `"Together"`/`"Late"` или при зафиксированном воспоминании о банке из сцены качелей).
      - **Если `memory.swing` записан:**
        - Rye берёт пустую банку из ящика со снастями у причала, зачерпывает морскую воду, долго возится с крышкой, попадая в резьбу, поднимает банку к небу.
        - Вода внутри **серая** (`FogMist`/`GroundMuted`). Реплика Rye: `— Ну, какое есть.` (`— Well, that’s the sea we’ve got.`). Зафиксировать флаг `ending.a.jar_taken` в `GameStateManager`, чтобы при продолжении пути сохранялась банка в руках и не повторялась сцена у ящика.
@@ -104,12 +104,12 @@ depends_on: ["[[TASK-33_Ending_Echoes]]"]
 
 ### Состояния, флаги и сохранения
 
-- **Чтение:** `ending.branch == "A"` (из `TASK-33`), `memory.swing` (из `TASK-24`), вариант детского снимка (`together`/`late`/`skipped`).
+- **Чтение:** `State.endingChoice == "EndingA"` (из `TASK-33`), `swingJarMemory` / `memory.swing` (из `TASK-24`), `GameStateManager.swingPhotoState` (`"Together"` / `"Late"` / `"Missed"`).
 - **Запись (`solvedIds`):**
   - `ending.a.key_returned` — сразу после передачи `Key_ShoreGate` смотрителю (плюс удаление `Key_ShoreGate`, `BurnedLetter_Combined`, `Photo_Ashwick_Full`, `ReturnTicket` из `EvidenceInventory.Items`).
   - `ending.a.jar_taken` — если `memory.swing` активен и банка взята у снастей.
   - `ending.a.confessed` — после признания соседке у калитки и возвращения к колодцу.
-  - `ending.a.completed` — при появлении титра `«Искупление»`.
+  - `ending.a.completed` (и `State.epilogueCompleted = true`) — при появлении титра `«Искупление»`.
 - **Поведение Continue и защита от дубликатов:**
   - Если загрузка происходит после `ending.a.key_returned`: `Key_ShoreGate` **НЕ появляется** в инвентаре заново и не выдаётся второй экземпляр на ящике/у смотрителя; сохранённая ветка А не даёт вернуться к выбору и не пускает в ветку Б.
   - После `ending.a.completed` кнопка «Продолжить» в главном меню либо скрывается/очищается (если прохождение завершено), либо не возвращает игрока в пролог или на повторный выбор (согласовать с [[TASK-21_Memory_Progress|TASK-21]] и [[TASK-35_Five_Chapters_Win64|TASK-35]]).
@@ -159,10 +159,10 @@ depends_on: ["[[TASK-33_Ending_Echoes]]"]
 
 - **EditMode-тесты (`Task50PorchEditModeTests.cs`):**
   - Проверить все новые RU/EN ключи эпилога А (включая отсутствие имени автора в субтитре стуков и отсутствие слова «прощаю»/«forgive» в репликах/титрах).
-  - Проверить правило `memory.swing`: `together`/`late` и явный `memory.swing` разрешают ветку банки; `skipped` без `memory.swing` пропускает банку без исключений.
+  - Проверить правило `memory.swing`: `"Together"`/`"Late"` и явный `swingJarMemory = true` разрешают ветку банки; `"Missed"` без `swingJarMemory` пропускает банку без исключений.
 - **PlayMode-тесты (`Task50PorchPlayModeTests.cs`):**
-  - Прохождение ветки А от подтверждения в `TASK-33` до титра «Искупление» **с банкой (`memory.swing = true`)** и **без банки (`memory.swing = false`)**.
-  - Перезагрузка (`Continue` / `QuestManager.Begin`) на чекпоинте сразу после передачи ключа (`ending.a.key_returned`): `pocket.HasItem("Key_ShoreGate") == false`, второй экземпляр ключа не выдаётся, ветка А сохраняется.
+  - Прохождение ветки А от подтверждения в `TASK-33` до титра «Искупление» **с банкой (`swingJarMemory = true`)** и **без банки (`swingJarMemory = false`)**.
+  - Перезагрузка (`Continue` / `QuestManager.Begin`) на чекпоинте сразу после передачи ключа (`ending.a.key_returned`): `pocket.HasItem("Key_ShoreGate") == false`, второй экземпляр ключа не выдаётся, ветка А сохраняется (`State.endingChoice == "EndingA"`).
   - Проверка 3-кратного стука игроком: до 3 взаимодействий дверь не открывает финальную реплику *«Кто там?»*.
 - **Визуальная проверка (270p и 360p, со звуком и без звука):**
   - Чётко видны серая вода в банке на причале и 1-секундное отражение синего неба на повороте; читается дистанция для «третьего человека» на дороге; субтитры двух стуков и засова не называют автора.

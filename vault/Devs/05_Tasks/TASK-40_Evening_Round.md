@@ -124,6 +124,8 @@ depends_on: ["[[TASK-39_Cabin]]"]
 
 ## Автотесты и верификация
 
+- **EditMode (`Assets/_Game/Tests/EditMode/Task40EveningRoundEditModeTests.cs`):**
+  - Проверка сериализации `ShoreEveningRoundState` (без добавления ремонтных предметов в `EvidenceInventory`) и наличие всех новых RU/EN ключей обхода и отказа мокрой зажигалки в `LocalizationStrings.asset`.
 - **PlayMode (`Assets/_Game/Tests/PlayMode/Task40EveningRoundPlayModeTests.cs`):**
   - `EveningRound_CompletesWithoutQAndWithoutInventoryClutter`: проход от полки → сарай (без нажатия `Q`) → шлюпка → ящик → подготовка фонарей; в `EvidenceInventory` присутствуют только `BurnedLetter_Part1` и `ColdLighter` (ремонтные детали не добавлены как слоты инвентаря).
   - `WetLighter_FailsToIgnite_RequiresDryMatches`: попытка зажечь фонари с мокрой `ColdLighter` (до или после ящика) даёт отказ; спички из ящика разблокируют этап.

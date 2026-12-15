@@ -73,16 +73,16 @@ depends_on: ["[[TASK-18_Story_Continuity]]", "[[TASK-20_Q_Garden_Playtest]]"]
 - **Предлагаемое расширение `GameStateManager` (совместимое с `UnityEngine.JsonUtility`):**
   - Добавить версионирование схемы: `public int schemaVersion = CurrentSchemaVersion;` (где `CurrentSchemaVersion = 2`; у старых JSON-слотов при десериализации `schemaVersion == 0`).
   - Добавить явные типизированные поля верхнего уровня (или строковые константы/enum для `JsonUtility`) с безопасными значениями по умолчанию:
-    - `public string prologueStage = string.Empty;` — стадия пролога/берега (`""` / `"shipwreck_done"` / `"cabin_awake"` / `"round_started"` / `"crate_found"` / `"lanterns_lit"` / `"boat_replied"` / `"supper_done"` / `"morning_key_given"`).
+    - `public string prologueStage = string.Empty;` — стадия пролога/берега (`""` / `"shipwreck_done"` / `"cabin_awake"` / `"round_started"` / `"crate_found"` / `"lanterns_lit"` / `"boat_replied"` / `"supper_done"` / `"night_complete"` / `"morning_key_given"`).
     - `public string swingPhotoState = SwingPhotoStates.Missed;` — состояние второго дубля у качелей: `"Together"` (вместе), `"Late"` (опоздал), `"Missed"` (пропущено / дефолт для старых слотов).
     - `public bool swingJarMemory;` — отдельный факт воспоминания о банке (`memory.swing`): записывается **один раз** после завершения разговора о цвете моря (и при завершении любого из двух первых дублей), независимо от того, успел ли игрок на второй дубль или ушёл раньше. Не занимает слот в `EvidenceInventory`.
     - `public string endingChoice = string.Empty;` — подтверждённая ветка выбора на причале (`""` / `"EndingA"` / `"EndingB"`).
     - `public bool epilogueCompleted;` — флаг завершения выбранного эпилога после итогового титра (`"А · На крыльце"` или `"Б · До следующего рейса"`), чтобы не перезапускать игру заново из хижины эпилога.
   - Добавить константы идентификаторов фактов (в отдельном статическом классе `StoryFactIds` внутри `MistAndEcho.Core` или в `GameStateManager`):
     - **Пролог (`Zone_01_Shore`):** `shore.rescued`, `shore.cabin_awake`, `shore.letter_part1`, `shore.round_started`, `shore.crate_found`, `shore.flounder_photo`, `shore.lanterns_lit`, `shore.boat_replied`, `shore.supper_done`, `shore.night_windows`, `shore.morning_key_given`, `shore.title_shown`, `shore.gate_opened`.
-    - **Поле и сады (`Zone_01_Shore` / `Zone_02_House`):** `field.call_done` (опционально), `gardens.swing_visited`, `gardens.swing_jar` (`memory.swing`).
-    - **Дом и улица (`Zone_02_House`):** `house.neighbour_talked`, `house.cellar_pumped`, `house.attic_checked`, `house.address_found` (с оборота `Photo_Ashwick_Full`), `house.box_417`, `house.gate_opened` (`EV_Key_TowerPath`).
-    - **Вокзал и маяк (`Zone_03_Tower`):** `station.ledger_checked`, `station.tide_low`, `tower.keeper_talked`, `tower.box_071`, `tower.thursday_remembered`, `truth` (строго после завершения диалога признания!), `ticket.inspected` (строго после ручного открытия/осмотра обратного билета после `truth`), `ending.a.confirmed`, `ending.b.confirmed`, `epilogue.key_returned`, `epilogue.finished`.
+    - **Поле и сады (`Zone_01_Shore` / `Zone_02_House`):** `field.call_done` (опционально), `gardens.swing_visited`, `memory.swing` (дублируется в `swingJarMemory`).
+    - **Дом и улица (`Zone_02_House`):** `Zone_02_House.witness`, `house.cellar_drained`, `house.attic_experiment`, `house.address_known` (с оборота `Photo_Ashwick_Full`), `Zone_02_House.box` (`417`), `Zone_02_House.gate` (`EV_Key_TowerPath`).
+    - **Вокзал и маяк (`Zone_03_Tower`):** `station.ledger`, `station.tide_drained`, `station.ebb`, `Zone_03_Tower.witness`, `Zone_03_Tower.box` (`071`), `tower.thursday_remembered`, `truth` (строго после завершения диалога признания!), `ticket.inspected` (строго после ручного открытия/осмотра обратного билета после `truth`), `ending.a.confirmed`, `ending.b.confirmed`, `ending.a.key_returned`, `ending.b.key_returned`, `ending.a.completed`, `ending.b.completed`.
 
 ### Состояния, флаги и сохранения
 
@@ -111,7 +111,7 @@ depends_on: ["[[TASK-18_Story_Continuity]]", "[[TASK-20_Q_Garden_Playtest]]"]
     1. **Слот `Zone_01_Shore` до ворот** (нет `Zone_01_Shore.gate` в `solvedIds`):
        - Не повторять крушение, если уже есть любой шаг/улика; если в старом слоте `Key_ShoreGate` ещё не взят и `shore.morning_key_given` отсутствует, перевести на безопасный этап берега без поломки `QuestManager`.
     2. **Слот `Zone_01_Shore` после ворот или `Zone_02_House` (где старый код уже списал `Key_ShoreGate`):**
-       - Если `state.currentScene == "Zone_02_House"` или `state.solvedIds.Contains("Zone_01_Shore.gate")`, и при этом в `itemIds` нет `"Key_ShoreGate"`, и нет `"epilogue.key_returned"`: автоматически вернуть `"Key_ShoreGate"` в `itemIds` и `collectedIds`, а также добавить `"shore.morning_key_given"` и `"shore.gate_opened"` в `solvedIds` — **без повторного запуска вечернего обхода**.
+       - Если `state.currentScene == "Zone_02_House"` или `state.solvedIds.Contains("Zone_01_Shore.gate")`, и при этом в `itemIds` нет `"Key_ShoreGate"`, и нет `"ending.a.key_returned"` / `"ending.b.key_returned"`: автоматически вернуть `"Key_ShoreGate"` в `itemIds` и `collectedIds`, а также добавить `"shore.morning_key_given"` и `"shore.gate_opened"` в `solvedIds` — **без повторного запуска вечернего обхода**.
     3. **Любой старый слот без `swingPhotoState`:**
        - Установить `swingPhotoState = SwingPhotoStates.Missed` («пропущено»).
     4. **Поздний слот `Zone_03_Tower` (с `BurnedLetter_Combined` / `truth`, но без `ticket.inspected`):**
