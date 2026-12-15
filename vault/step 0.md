@@ -49,23 +49,24 @@ tags:
 
 ## Карточки шага 0
 
-| Карточка | Статус | Проверка и остаток |
-|---|---|---|
-| [[TASK-01_Init_Unity_URP_Project\|TASK-01]] | review | Версия и настройки сверены. Нужен ответ второго разработчика. |
-| [[TASK-03_Third_Person_Controller_And_Camera\|TASK-03]] | done | 20 проверок управления, камеры и анимаций. |
-| [[TASK-14_Shore_Respawn_And_Exit\|TASK-14]] | done | 4 проверки пробуждения, возврата и выхода плюс 2 перехода в дом. |
-| [[TASK-07_Evidence_Viewer_And_Photo_Fragments\|TASK-07]] | review | Обе склейки и возврат ввода работают. Проверить захват курсора в окне. |
-| [[TASK-08_Cipher_Box_And_Memory_Flash\|TASK-08]] | done | 11 Edit Mode и 7 Play Mode. Исправлена первая вспышка. |
-| [[TASK-10_Stylized_Menu_Settings_And_Localization_UI\|TASK-10]] | review | Настройки пережили перезапуск. Остались меню, «Выход» и курсор. |
-| [[TASK-12_Audio_Ambience_Footsteps_And_GameFeel\|TASK-12]] | review | 8 сочетаний покрытия и темпа. Осталось прослушивание. |
-| [[TASK-36_Inventory_Visual_And_3D_Inspect\|TASK-36]] | review | Вращение, зум, F и R. Нужна проверка всех улик мышью. |
-| [[TASK-15_Cipher_Clues_And_Solutions\|TASK-15]] | review | Тексты без цифр. Ответы должен независимо вывести напарник. |
-| [[TASK-02_Setup_Fog_And_Art_Baseline\|TASK-02]] | review | Материалы и туман сверены. Остались горизонты, свет и приёмка. |
-| [[TASK-09_Pixel_Retro_Atmosphere_And_Visual_Pass\|TASK-09]] | review | Сравнение двух пресетов. Осталась оценка командой в окне и сборке. |
-| [[TASK-05_Zone1_Greybox_And_First_Puzzle\|TASK-05]] | review | Оба порядка получения ключа. Остались обмеры боковых проходов и оценка ориентиров. |
-| [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings\|TASK-11]] | review | Обе концовки, восемь загрузок. Нужна ручная оценка постановки. |
-| [[TASK-06_Curate_Free_3D_Asset_Pack\|TASK-06]] | review | 58 FBX, 14 463 163 байта с метаданными. Старый пункт Jump расходится с TASK-03. |
-| [[TASK-100_Full_Playtest_Softlock_Audit_And_Win64_Build\|TASK-100]] | in-progress | EXE запущен, архив проверен. Остались Profiler и приёмка на двух ПК. |
+| Карточка                                                            | Статус      | Проверка и остаток                                                                 |
+| ------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------- |
+| [[TASK-01_Init_Unity_URP_Project\|TASK-01]]                         | review      | Версия и настройки сверены. Нужен ответ второго разработчика.                      |
+| [[TASK-03_Third_Person_Controller_And_Camera\|TASK-03]]             | done        | 20 проверок управления, камеры и анимаций.                                         |
+| [[TASK-14_Shore_Respawn_And_Exit\|TASK-14]]                         | done        | 4 проверки пробуждения, возврата и выхода плюс 2 перехода в дом.                   |
+| [[TASK-07_Evidence_Viewer_And_Photo_Fragments\|TASK-07]]            | review      | Обе склейки и возврат ввода работают. Проверить захват курсора в окне.             |
+| [[TASK-08_Cipher_Box_And_Memory_Flash\|TASK-08]]                    | done        | 11 Edit Mode и 7 Play Mode. Исправлена первая вспышка.                             |
+| [[TASK-10_Stylized_Menu_Settings_And_Localization_UI\|TASK-10]]     | review      | Настройки пережили перезапуск. Остались меню, «Выход» и курсор.                    |
+| [[TASK-12_Audio_Ambience_Footsteps_And_GameFeel\|TASK-12]]          | review      | 8 сочетаний покрытия и темпа. Осталось прослушивание.                              |
+| [[TASK-36_Inventory_Visual_And_3D_Inspect\|TASK-36]]                | review      | Вращение, зум, F и R. Нужна проверка всех улик мышью.                              |
+| [[TASK-15_Cipher_Clues_And_Solutions\|TASK-15]]                     | review      | Тексты без цифр. Ответы должен независимо вывести напарник.                        |
+| [[TASK-02_Setup_Fog_And_Art_Baseline\|TASK-02]]                     | review      | Материалы и туман сверены. Остались горизонты, свет и приёмка.                     |
+| [[TASK-09_Pixel_Retro_Atmosphere_And_Visual_Pass\|TASK-09]]         | review      | Сравнение двух пресетов. Осталась оценка командой в окне и сборке.                 |
+| [[TASK-05_Zone1_Greybox_And_First_Puzzle\|TASK-05]]                 | review      | Оба порядка получения ключа. Остались обмеры боковых проходов и оценка ориентиров. |
+| [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings\|TASK-11]]        | review      | Обе концовки, восемь загрузок. Нужна ручная оценка постановки.                     |
+| [[TASK-06_Curate_Free_3D_Asset_Pack\|TASK-06]]                      | review      | 58 FBX, 14 463 163 байта с метаданными. Старый пункт Jump расходится с TASK-03.    |
+| [[TASK-100_Full_Playtest_Softlock_Audit_And_Win64_Build\|TASK-100]] | in-progress | EXE запущен, архив проверен. Остались Profiler и приёмка на двух ПК.               |
+|                                                                     |             |                                                                                    |
 
 ## Изображение и звук
 
