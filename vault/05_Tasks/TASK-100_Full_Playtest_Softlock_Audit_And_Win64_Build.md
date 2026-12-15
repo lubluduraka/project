@@ -49,10 +49,10 @@ phase_doc: "[[Phase_4_Polish_And_Build]]"
 
 ### 3. Проверка производительности, памяти и консоли
 - [ ] Прогнать Unity **Profiler** в Play Mode по всем 3 зонам: проверить отсутствие спайков GC, стабильные `60+ FPS`, корректное снятие всех подписок на `ScriptableObject`-события и `LocalizationService.LanguageChanged` при смене сцен.
-- [ ] Прогнать полный набор EditMode и PlayMode тестов в Unity (`0` упавших тестов).
+- [x] Прогнать полный набор EditMode и PlayMode тестов в Unity (`0` упавших тестов).
 
 ### 4. Автоматизированная сборка Windows x64 (`ReleaseBuildPipeline.cs`)
-- [ ] Написать Editor-скрипт `Tools → Mist & Echo → Build → Build Windows x64`:
+- [x] Написать Editor-скрипт `Tools → Mist & Echo → Build → Build Windows x64`:
   - Проверяет порядок сцен в `EditorBuildSettings.scenes`: `MainMenu`, `Zone_01_Shore`, `Zone_02_House`, `Zone_03_Tower`.
   - Устанавливает `ScriptingBackend.IL2CPP` или `Mono` (`StandaloneWindows64`), `PlayerSettings` (`productName = "Mist & Echo"`, иконка, разрешение).
   - Собирает билд в локальную папку `Build/Windows_x64/MistAndEcho.exe` (убедиться, что папка `Build/` в `.gitignore` и не попадает в Git!).
@@ -60,7 +60,13 @@ phase_doc: "[[Phase_4_Polish_And_Build]]"
 
 ## Definition of Done (проверка)
 
-- [ ] Все EditMode и PlayMode тесты проходят (`0` ошибок)
+- [x] Все EditMode и PlayMode тесты проходят (`0` ошибок)
 - [ ] Проведён слепой плейтест от `MainMenu` до обеих концовок (A и B), все найденные софт-локи исправлены
 - [ ] Standalone-билд `MistAndEcho.exe` собирается без ошибок, запускается на обоих ПК и проходит целиком с чистым `Player.log`
 - [ ] В `git status` нет папки `Build/`, `Library/`, `Temp/` и незакоммиченных `.meta`-файлов
+
+## Результат проверки · шаг 0
+
+15–16.12.2026 · Unity 6000.7.0f1 · `e569d4c` и локальные правки · [[step 0|Общий отчёт и сценарий приёмки]]
+
+Добавлена команда Build Windows x64. В итоговом BuildReport 0 ошибок и 0 предупреждений, 4 сцены. Подготовлены коллизии для 7 моделей. EXE стартовал вне редактора с Direct3D 11, стартовый лог без ошибок. Архив для второго ПК проверен. Две пешие цепочки прошли в Play Mode. Остались нестандартные действия, Profiler, слепой проход в сборке, переключение языка и приёмка на обоих ПК.

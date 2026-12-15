@@ -2,7 +2,7 @@ Mist & Echo · Шаг 0 · Unity 6000.7.0f1 · Windows x64
 15–16.12.2026 · e569d4c + локальные правки
 Выдержки из результатов Unity Test Runner. Имена тестов, статусы и сообщения STEP0 сохранены без редактирования.
 
-Edit Mode · finalEdit.xml · 62/62
+Edit Mode · bakeEdit.xml · 62/62
 Passed EditMode.LocalizationEditModeTests.LocalizationService_SwitchesLanguageAcrossNotesPromptsAndTMPText
 Passed EditMode.LocalizationEditModeTests.StringTable_ResolvesLanguageAndFallbacksCleanly
 Passed EditMode.LocalizationEditModeTests.TextureTable_AndLocalizedRenderer_SwapTextureViaPropertyBlock
@@ -66,7 +66,7 @@ Passed EditMode.Task36InventoryInspectEditModeTests.EvidenceViewerPrefabHasInspe
 Passed EditMode.Task36InventoryInspectEditModeTests.PhotoBackTexturesExistAndDifferFromFront
 Passed EditMode.Task36InventoryInspectEditModeTests.PhotoDescriptionsDoNotSpoilCipherDigitsInPlainText
 
-Play Mode · finalPlay.xml · 75/75
+Play Mode · bakePlay.xml · 75/75
 Passed PlayMode.EvidenceViewerPlayModeTests.InspectPickUpAndRestoreControl
 Passed PlayMode.InteractionAndDialoguePlayModeTests.Approach_CanStartWhileWalkingAndCancelOnNewDirection
 Passed PlayMode.InteractionAndDialoguePlayModeTests.Approach_NewObstacleOrLostTargetCancelsAndReturnsControl

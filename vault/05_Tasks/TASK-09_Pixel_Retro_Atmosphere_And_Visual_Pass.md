@@ -120,7 +120,7 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 - [x] Подкрутить `OvercastVolumeProfile.asset` и `Directional Light` (низкий угол, чёткие тени, сниженная насыщенность, контраст тёмных силуэтов и `AccentWarm` / `AccentMemory`)
 - [x] Собрать эталонную композицию «поле + тропа + столбы с `LineRenderer`-проводами + пугало с вороном + дымящийся сгоревший дом + покачивающаяся трава» на `Sandbox_Test.unity` / `Zone_01_Shore.unity` *(эталонная виста `Environment_Task09_FieldVista` собрана в `Sandbox_Test.unity` с сохранением всех тестовых стендов; `Zone_01_Shore.unity` не редактировалась по правилам владения сценами и проверена через общий `PC_Renderer.asset`)*
 - [x] Проверить согласованного персонажа из TASK-06 и сбалансировать камеру (широкий горизонт, провода в верхней трети кадра)
-- [ ] Проверить тихий пианинный эмбиент и ветер из TASK-12 для полной проверки настроения *(ожидает реализации аудио в [[TASK-12_Audio_Ambience_Footsteps_And_GameFeel|TASK-12]])*
+- [ ] Проверить тихий пианинный эмбиент и ветер из TASK-12 для полной проверки настроения *(аудио подключено, ожидается прослушивание по [[TASK-12_Audio_Ambience_Footsteps_And_GameFeel|TASK-12]])*
 
 ## Definition of Done (проверка)
 
@@ -161,3 +161,9 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 1. Живой осмотр командой в Unity Editor (`Sandbox_Test.unity` и `Zone_01_Shore.unity`, клавиши `F9`/`F10` в Play Mode для сравнения `Off / 270p / 360p`).
 2. По согласованию с автором `Zone_01_Shore.unity` (Dev 2) — при желании отключить `SMAA` на камере берега (`AntialiasingMode.None`), чтобы пикселизация в `Zone_01_Shore` была ещё резче.
 3. Подключить чекбокс/пресет `PixelationRuntimeSettings` в UI настроек в [[TASK-10_Stylized_Menu_Settings_And_Localization_UI|TASK-10]] и проверить с пианинным эмбиентом и ветром после [[TASK-12_Audio_Ambience_Footsteps_And_GameFeel|TASK-12]].
+
+## Результат проверки · шаг 0
+
+15–16.12.2026 · Unity 6000.7.0f1 · `e569d4c` и локальные правки · [[step 0|Общий отчёт и сценарий приёмки]]
+
+Сняты пары 270p и 360p в Sandbox_Test и Zone_01_Shore. Расширен тест субтитров, оба языка проверяются на каждом пресете. HUD остаётся ScreenSpaceOverlay. Живую оценку изображения, Standalone и прослушивание с командой оставил открытыми.

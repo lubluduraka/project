@@ -30,7 +30,7 @@ namespace MistAndEcho.Evidence
 
             gameObject.SetActive(false);
             if (!string.IsNullOrEmpty(pickupWhisperKey))
-                FindFirstObjectByType<DialogueManager>()?.ShowTransientSubtitle(
+                FindAnyObjectByType<DialogueManager>()?.ShowTransientSubtitle(
                     LocalizationService.GetText(pickupWhisperKey), isMemoryWhisper: true);
         }
     }

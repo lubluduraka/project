@@ -3,7 +3,7 @@ title: "TASK-06 — Подобрать и интегрировать беспл�
 tags:
   - task
   - phase-3
-status: in-progress
+status: review
 owner: dev-2
 phase: Phase 3
 area: art
@@ -12,9 +12,6 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 ---
 
 # TASK-06 — Подобрать и интегрировать бесплатные 3D-ассеты под туманный стиль
-
-> [!note] Сверка с проектом 16.12.2026
-> В репозитории собраны все 22 префаба пропов (`PF_*`), `PF_Rye_Visual`, 3 NPC (`PF_Fisherman`, `PF_Neighbour`, `PF_Keeper`), `SM_LighthouseTower`, `SM_Pier`, `SM_Scarecrow`, `SM_ColdLighter`, оба ключа, `AC_Rye.controller` с 15 кастомными Humanoid-анимациями из Blender (`Jump` и `IsGrounded` отсутствуют — заменены по TASK-03, поэтому пункты про `Mixamo`/`Jump`/`IsGrounded` оставлены `[ ]`) и таблица в `02_Art_Bible.md`; вес `Assets/_Game/Art/Models/` составляет `13.8 MB < 15 MB`. Задача остаётся `in-progress`, так как `Task06AssetPackEditModeTests.CuratedAssetPack_PassesFullArtBibleAndCompactBudgetValidation` сейчас падает из-за `_Smoothness` `0.24–0.42` на материалах `Assets/_Game/Art/Materials/AshwickProps/` (вне порога палитры `0.05–0.20`).
 
 > [!example] [[07_Art/Field_01/Ashwick_Field_01|Поле у Ashwick · рендеры и список моделей]]
 > Собраны девять моделей в Blender, включая пугало и отдельного ворона. До экспорта выбрать варианты вместе.
@@ -47,7 +44,7 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 
 ### 1. Сборка префабов и валидация текущего пака (`AssetPackBuilder`)
 - [x] Открыть Unity Editor и запустить **`Tools → Mist & Echo → TASK-06 → Reimport Models & Build Prop Prefabs`**, чтобы сгенерировать недостающие префабы в `Assets/_Game/Prefabs/Props/` (`PF_KeroseneLantern`, `PF_LanternPost`, `PF_CipherBox`, `PF_BoatWreck`, `PF_BurnedHouseRuin`, `PF_UtilityPole`, `PF_FenceSection`, `PF_WoodPlanks`, `PF_Rock_A/B`, `PF_GrassTuft_A/B`, `PF_Crow`) и `PF_Rye_Visual.prefab`.
-- [ ] Проверить, что `SM_BurnedLetter_Part1.fbx` и `SM_BurnedLetter_Part2.fbx` также учтены в `AssetPackBuilder` (либо пропустить валидацию для `PF_BurnedLetter_Part1/2` с `M_BurnedLetter_Paper`), чтобы **`Task06AssetPackEditModeTests.CuratedAssetPack_PassesFullArtBibleAndCompactBudgetValidation`** проходил полностью (`Passed`, 0 ошибок).
+- [x] Проверить, что `SM_BurnedLetter_Part1.fbx` и `SM_BurnedLetter_Part2.fbx` также учтены в `AssetPackBuilder` (либо пропустить валидацию для `PF_BurnedLetter_Part1/2` с `M_BurnedLetter_Paper`), чтобы **`Task06AssetPackEditModeTests.CuratedAssetPack_PassesFullArtBibleAndCompactBudgetValidation`** проходил полностью (`Passed`, 0 ошибок).
 
 ### 2. Персонаж (VRoid / `SK_Rye_Base`) и 5 анимаций Mixamo
 - [x] Определиться с финальным силуэтом главного героя Rye (оставить доработанный `SK_Rye_Base.fbx` или экспортировать модель из **VRoid Studio** `.vrm` → Blender → `.fbx` в `Assets/_Game/Art/Models/Characters/` с тёмным пальто `M_HeroPrimary` и светлыми акцентами `M_HeroSecondary`).
@@ -58,7 +55,7 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
   4. `Jump` (прыжок + приземление)
   5. `Interact` (короткий жест рукой для диалога/осмотра/подбора)
 - [ ] Настроить `AnimatorController` (`AC_Rye.controller` в `Assets/_Game/Art/Animations/`) с параметрами `Speed` (float), `IsGrounded` (bool), `Jump` (trigger), `Interact` (trigger) и плавными переходами (`Transition Duration 0.12–0.18s`).
-- [ ] Подключить визуал и `Animator` внутрь `Assets/_Game/Prefabs/Player/Player.prefab` (не ломая `CharacterController`, `ThirdPersonMover` и `InteractionSensor`), добавить лёгкий скрипт-синхронизатор `PlayerAnimationBridge.cs` (`Speed = mover.CurrentHorizontalSpeed`, `IsGrounded = mover.IsGrounded`).
+- [x] Подключить визуал и `Animator` внутрь `Assets/_Game/Prefabs/Player/Player.prefab` (не ломая `CharacterController`, `ThirdPersonMover` и `InteractionSensor`), добавить лёгкий скрипт-синхронизатор `PlayerAnimationBridge.cs` (`Speed = mover.CurrentHorizontalSpeed`, `IsGrounded = mover.IsGrounded`).
 
 ### 3. Точечная доукомплектация пропов и окружения (Quaternius / Poly Pizza / Poly Haven)
 - [x] **При добавлении моделей из Poly Haven (гибридное правило):**
@@ -75,7 +72,13 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 
 ## Definition of Done (проверка)
 
-- [ ] Все `.fbx` модели в `Assets/_Game/Art/Models/` переведены на материалы палитры из [[02_Art_Bible]] (никаких `Default-Material` или глянцевого пластика)
+- [x] Все `.fbx` модели в `Assets/_Game/Art/Models/` переведены на материалы палитры из [[02_Art_Bible]] (никаких `Default-Material` или глянцевого пластика)
 - [x] Суммарный вес `Assets/_Game/Art/Models/` остаётся компактным (`< 15 MB`), в папке нет демо-сцен и текстур крупнее `1024×1024`
-- [ ] EditMode-тест `Task06AssetPackEditModeTests` (включая `CuratedAssetPack_PassesFullArtBibleAndCompactBudgetValidation`) проходит полностью (`0` ошибок)
+- [x] EditMode-тест `Task06AssetPackEditModeTests` (включая `CuratedAssetPack_PassesFullArtBibleAndCompactBudgetValidation`) проходит полностью (`0` ошибок)
 - [ ] Главный герой в `Player.prefab` воспроизводит анимации `Idle`, `Walk`, `Run`, `Jump` и `Interact` в Play Mode без проваливания под землю и сломанного рига
+
+## Результат проверки · шаг 0
+
+15–16.12.2026 · Unity 6000.7.0f1 · `e569d4c` и локальные правки · [[step 0|Общий отчёт и сценарий приёмки]]
+
+В отдельной копии AssetPackBuilder.BuildAndValidateBatch успешно пересобрал 58 моделей. Снижена гладкость пяти материалов AshwickProps, все 14 тестов пака прошли. В [[02_Art_Bible]] добавлены состав, происхождение и объём. Пункты 4, 5 и 14 содержат старые требования Mixamo и Jump. По выбору команды применён Blender, 15 клипов без прыжка согласно TASK-03. Старую формулировку не отмечал выполненной. Для пункта 7 подтверждены исходники 1K, историю модификаторов Blender не подтверждал.

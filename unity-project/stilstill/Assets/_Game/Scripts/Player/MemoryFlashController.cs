@@ -61,7 +61,7 @@ namespace MistAndEcho.Player
             float distance = float.PositiveInfinity;
             foreach (var anchor in anchors)
             {
-                if (!anchor || !anchor.isActiveAndEnabled || !anchor.isActiveAnchor)
+                if (!anchor || anchor.EntryOnly || !anchor.isActiveAndEnabled || !anchor.isActiveAnchor)
                     continue;
                 var offset = anchor.transform.position - origin;
                 if (anchor.mode == MemoryAnchorMode.Local && !anchor.IsInLocalRange(offset, viewForward))

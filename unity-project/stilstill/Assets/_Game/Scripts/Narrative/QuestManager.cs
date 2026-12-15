@@ -65,6 +65,19 @@ namespace MistAndEcho.Narrative
                 foreach (var item in chapterItems) pocket.AddItem(item);
             }
             State = previous;
+            if (witness) witness.RestoreInteractionState(State.Solved(WitnessId));
+
+            // The automatic shore whisper is independent of the current Q objective.
+            if (shore)
+            {
+                foreach (var anchor in anchors)
+                {
+                    if (!anchor.triggerOnceOnEntry) continue;
+                    anchor.EntryOnly = true;
+                    anchor.SetAnchorActive(!State.Solved(anchor.anchorId));
+                    anchor.EchoStarted += RecordEntry;
+                }
+            }
             if (State.currentScene == SceneLoader.Shore && zone == SceneLoader.House)
                 pocket.RemoveItem(pocket.catalog.First(i => i.itemId == "Key_ShoreGate"));
             State.currentScene = zone;
@@ -168,7 +181,7 @@ namespace MistAndEcho.Narrative
         public void SetStoryAnchor(string anchorId)
         {
             foreach (var anchor in anchors)
-                if (anchor && anchor.mode == MemoryAnchorMode.Story)
+                if (anchor && !anchor.EntryOnly && anchor.mode == MemoryAnchorMode.Story)
                     anchor.SetAnchorActive(anchor.anchorId == anchorId);
         }
 
@@ -189,8 +202,16 @@ namespace MistAndEcho.Narrative
             Refresh();
         }
 
+        private void RecordEntry(MemoryAnchor anchor)
+        {
+            dirty |= State.Solve(anchor.anchorId);
+        }
+
         private void OnDestroy()
         {
+            if (anchors != null)
+                foreach (var anchor in anchors)
+                    if (anchor && anchor.EntryOnly) anchor.EchoStarted -= RecordEntry;
             if (pocket) pocket.InventoryChanged -= InventoryChanged;
         }
     }

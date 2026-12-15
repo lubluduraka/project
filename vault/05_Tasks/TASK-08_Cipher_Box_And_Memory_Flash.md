@@ -3,7 +3,7 @@ title: "TASK-08 — Шкатулка с шифром и вспышки восп�
 tags:
   - task
   - phase-2
-status: review
+status: done
 owner: ai
 phase: Phase 2
 area: puzzle
@@ -81,7 +81,7 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 - [x] Ввод правильного 3–4-значного кода в `CipherBoxUI` открывает крышку шкатулки, вызывает `onSolved`, выдаёт квестовую улику в `EvidenceInventory` и корректно возвращает управление
 - [x] `KeyLockInteractable` блокирует дверь без ключа (выдавая понятную подсказку) и открывает её при наличии ключа
 - [x] Нажатие `Q` в тумане даёт читаемый бирюзовый (`AccentMemory`) визуальный импульс в сторону актуального `MemoryAnchor` и не срабатывает при открытом UI-оверлее
-- [x] Все EditMode и PlayMode тесты проходят (`0` ошибок в Console; в общем EditMode прогоне остаётся сторонний сбой `Task06AssetPackEditModeTests` по `AshwickProps`)
+- [x] Все EditMode и PlayMode тесты проходят (`0` ошибок в Console; прежний сбой по `AshwickProps` устранён)
 
 ## Проверка 14.12.2026
 
@@ -102,3 +102,9 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 - В `CipherBoxPuzzle.cs` и `CipherBoxUI.cs` сохраняется последняя набранная комбинация при закрытии нерешённой шкатулки (`LastEnteredCode`), добавлен прямой ввод цифр `0–9` / Numpad с клавиатуры, отдельный цвет ошибки и горизонтальная тряска панели при неверном коде.
 - В `MemoryFlashController.cs` добавлен мягкий звук-отклик (`PuzzleSoundCue.CooldownBlocked`, троттлинг `0.35 с`) при нажатии `Q` на перезарядке, а в `PuzzleFeedback` магические частоты заменены на `enum PuzzleSoundCue` с сохранением совместимости.
 - Проверено в полном прогоне (`Unity 6000.7.0f1`, изолированная копия): PlayMode **67/67 Passed** (`PuzzlesAndMemoryFlashPlayModeTests` + `Review5PolishPlayModeTests`), EditMode **60/61 Passed** (1 стороннее падение в `Task06AssetPackEditModeTests` по `Smoothness` на `AshwickProps`).
+
+## Результат проверки · шаг 0
+
+15–16.12.2026 · Unity 6000.7.0f1 · `e569d4c` и локальные правки · [[step 0|Общий отчёт и сценарий приёмки]]
+
+Прошли 11 Edit Mode и 7 Play Mode по головоломкам и памяти. Проверены неверный код, отмена, повторный ввод и однократная выдача. У пугала одно эхо на два входа, Q указывает на цель квеста. Прежняя ошибка TASK-06 устранена.
