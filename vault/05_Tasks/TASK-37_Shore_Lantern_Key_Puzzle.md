@@ -4,7 +4,7 @@ tags:
   - task
   - phase-1
   - puzzle
-status: in-progress
+status: review
 owner: ai
 phase: Phase 1
 area: puzzle
@@ -34,27 +34,33 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 - `Assets/_Game/Scripts/Puzzles/` (`ShoreLanternPuzzle.cs`, `ShoreLanternNode.cs`, `ShoreLanternCacheInteractable.cs`)
 - `Assets/_Game/Scripts/Editor/ShoreLanternPuzzleBuilder.cs`
 - `Assets/_Game/Prefabs/Puzzles/PF_ShoreLanternPuzzle.prefab`
-- `Assets/_Game/Scenes/Sandbox_Test.unity` (тестовый стенд на свободной юго-западной площадке `(-10, 0, -7)`)
+- `Assets/_Game/Scenes/Sandbox_Test.unity` (тестовый стенд на свободной западной площадке `(-13.5, 0, -1.5)`)
 - `Assets/_Game/Tests/EditMode/Task37ShoreLanternPuzzleEditModeTests.cs`
 - `Assets/_Game/Tests/PlayMode/Task37ShoreLanternPuzzlePlayModeTests.cs`
 - **Не изменять:** `Zone_01_Shore.unity`, `Zone_02_House.unity`, `Zone_03_Tower.unity`, `MainMenu.unity`, `Player.prefab`, `PF_NarrativeHUD.prefab`, `LocalizationStrings.asset`.
 
 ## Что сделать
 
-- [ ] Добавить `PuzzleSoundCue.LighterIgnite` в `AudioManager.cs`
-- [ ] Реализовать `ShoreLanternPuzzle.cs`, `ShoreLanternNode.cs`, `ShoreLanternCacheInteractable.cs` (поддержка `ColdLighter`, каскадная подсказка `Q` `I → II → III` с `Time.deltaTime`, сброс при ошибке, плавное открытие тайника и однократная выдача `EV_Key_ShoreGate`)
-- [ ] Создать Editor-сборщик `ShoreLanternPuzzleBuilder.cs`, префаб `PF_ShoreLanternPuzzle.prefab` без `Default-Material` и стенд `Task37_ShoreLanternPuzzleStand` в `Sandbox_Test.unity` без поломки инвариантов существующих автотестов
-- [ ] Написать EditMode- и PlayMode-тесты (`Task37ShoreLanternPuzzleEditModeTests`, `Task37ShoreLanternPuzzlePlayModeTests`), выполнить визуальный рендер-контроль (`01_unlit`, `02_memory_hint_q`, `03_solved_open`) и прогон тестов без ошибок в Console
+- [x] Добавить `PuzzleSoundCue.LighterIgnite` в `AudioManager.cs`
+- [x] Реализовать `ShoreLanternPuzzle.cs`, `ShoreLanternNode.cs`, `ShoreLanternCacheInteractable.cs` (поддержка `ColdLighter`, каскадная подсказка `Q` `I → II → III` с `Time.deltaTime`, сброс при ошибке, плавное открытие тайника и однократная выдача `EV_Key_ShoreGate`)
+- [x] Создать Editor-сборщик `ShoreLanternPuzzleBuilder.cs`, префаб `PF_ShoreLanternPuzzle.prefab` без `Default-Material` и стенд `Task37_ShoreLanternPuzzleStand` в `Sandbox_Test.unity` без поломки инвариантов существующих автотестов
+- [x] Написать EditMode- и PlayMode-тесты (`Task37ShoreLanternPuzzleEditModeTests`, `Task37ShoreLanternPuzzlePlayModeTests`), выполнить визуальный рендер-контроль (`01_unlit`, `02_memory_hint_q`, `03_solved_open`) и прогон тестов без ошибок в Console
+
+## Как перенести в `Zone_01_Shore.unity` (следующий шаг интеграции)
+
+1. Перетащить `Assets/_Game/Prefabs/Puzzles/PF_ShoreLanternPuzzle.prefab` к старому сараю у ворот в `Zone_01_Shore.unity` и отключить/удалить старый открытый пикап `PF_Pickup_Key_ShoreGate`.
+2. При желании привязать `ShoreLanternPuzzle.hintAnchor` к локальному `MemoryAnchor` у сарая/фонарей (по умолчанию срабатывает также по `OnMemoryFlashTriggered` в радиусе `revealRadius = 12 м`).
+3. Поле `CacheBox/ShoreLanternCacheInteractable.rewardEvidence` уже привязано к `EV_Key_ShoreGate.asset` — после открытия крышки (`2 → 0 → 1`) ключ попадёт в `EvidenceInventory` и откроет ворота берега.
 
 ## Definition of Done
 
-- [ ] На префабе `PF_ShoreLanternPuzzle.prefab` 3 погасших фонаря и закрытый тайник без `Default-Material` и лишних коллайдеров на призрачных эффектах
-- [ ] Вспышка `Q` показывает поочерёдный призрачный ориентир `I → II → III` (`[2, 0, 1]`) и чисто гаснет через `revealDuration`
-- [ ] Ошибочный порядок гасит все фонари и сбрасывает шаг; верный порядок открывает крышку тайника и позволяет один раз забрать `Key_ShoreGate`
-- [ ] Новые и затронутые EditMode/PlayMode тесты проходят (`0` ошибок), `Zone_01_Shore.unity` не затронута
+- [x] На префабе `PF_ShoreLanternPuzzle.prefab` 3 погасших фонаря и закрытый тайник без `Default-Material` и лишних коллайдеров на призрачных эффектах
+- [x] Вспышка `Q` показывает поочерёдный призрачный ориентир `I → II → III` (`[2, 0, 1]`) и чисто гаснет через `revealDuration`
+- [x] Ошибочный порядок гасит все фонари и сбрасывает шаг; верный порядок открывает крышку тайника и позволяет один раз забрать `Key_ShoreGate`
+- [x] Новые и затронутые EditMode/PlayMode тесты проходят (`0` ошибок), `Zone_01_Shore.unity` не затронута
 
 ## Результат проверки
 
 | Дата и ревизия | Сценарий | Что получилось | Что осталось и кому передать |
 | --- | --- | --- | --- |
-| — | — | — | — |
+| 15.12.2026 (локальная сборка в `D:\task37-check` на `Unity 6000.7.0f1`) | `ShoreLanternPuzzleBuilder.BuildAndCaptureBatchMode` (рендеры `01_unlit`, `02_memory_hint_q`, `03_solved_open`), EditMode (`Task37`, `Task08`, `Task09`, `Task10`, `Task19`, `Review5Polish`), PlayMode (`Task37`, `PuzzlesAndMemoryFlash`, `EvidenceViewer`, `MenuAndPause`, `Task19`, `Review5Polish`) | Префаб `PF_ShoreLanternPuzzle.prefab` и стенд в `Sandbox_Test.unity` (`-13.5, 0, -1.5`) собраны без `Default-Material`; визуально проверены все 3 состояния (погашенные фонари, бирюзовый каскад `II / III / I` на `Q`, тёплое пламя + открытая крышка `+95°` и подсвеченный `PF_RustyKey`); EditMode **33/33 Passed** (`Failed=0`); PlayMode **27/27 Passed** (`Failed=0`); `MissingMetaCount = 0`. | Проверить вживую в `Sandbox_Test.unity` (если редактор спросит **Reload**, нажать Reload), затем перенести префаб `PF_ShoreLanternPuzzle.prefab` в `Zone_01_Shore.unity` по инструкции выше. |
