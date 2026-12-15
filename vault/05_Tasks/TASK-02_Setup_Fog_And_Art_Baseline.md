@@ -13,6 +13,9 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 
 # TASK-02 — Настроить туман, палитру и Visual Baseline
 
+> [!note] Частичная сверка 16.12.2026
+> В OvercastGradientSkybox есть защита от NaN. Проверены шесть материалов и два HDR-эмиссива.
+
 ## Контекст
 
 До написания геймплея нужно зафиксировать визуальный фундамент из [[02_Art_Bible]]: единую приглушённую палитру (`Palette.cs` / `PaletteSettingsSO`), процедурное пасмурное небо, плотный туман `ExponentialSquared` с видимостью 25–60 м, HDR/ACES-цветокоррекцию и базовые URP-материалы без дефолтных серых примитивов и стандартного голубого неба.
@@ -44,7 +47,7 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 - [x] Дублировать палитру в `PaletteSettingsSO` (`MistAndEchoPalette.asset`) с базовой плотностью тумана `fogDensity = 0.032f` и методом `ResetToArtBibleDefaults()`, чтобы позже в [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings]] можно было плавно интерполировать плотность/цвет тумана под Концовку A (рассвет) и Концовку B (сгущение).
 
 ### 2. Процедурный пасмурный Skybox и туман
-- [ ] Настроить шейдер `MistAndEcho/OvercastGradientSkybox` (`OvercastGradientSkybox.shader`) с параметрами `_TopColor` (`OvercastSky`), `_HorizonColor` (`FogMist`), `_BottomColor`, `_SkyExponent = 1.15`, `_HorizonHeight = 0` и защитой от `NaN` при `y <= 0` (`y > 0 ? pow(...) : 0`).
+- [x] Настроить шейдер `MistAndEcho/OvercastGradientSkybox` (`OvercastGradientSkybox.shader`) с параметрами `_TopColor` (`OvercastSky`), `_HorizonColor` (`FogMist`), `_BottomColor`, `_SkyExponent = 1.15`, `_HorizonHeight = 0` и защитой от `NaN` при `y <= 0` (`y > 0 ? pow(...) : 0`).
 - [x] В `RenderSettings` сцены `Sandbox_Test.unity` включить `Fog = true`, `FogMode = ExponentialSquared`, `fogColor = FogMist (#7E878E)`, `fogDensity = 0.032f` (обеспечивает ~47% тумана на 25 м и ~97.5% на 60 м), `AmbientMode.Trilight` (`Sky: OvercastSky`, `Equator: FogMist`, `Ground: ShadowCool`).
 
 ### 3. Освещение, URP HDR/ACES и Post-Processing Volume
@@ -53,7 +56,7 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 - [ ] Настроить мягкий `Directional Light` (мягкие тени, `shadowStrength = 0.45`, холодный сланцевый оттенок).
 
 ### 4. Базовые материалы и визуальная приёмка в Game View
-- [ ] Создать URP/Lit-материалы в `Assets/_Game/Art/Materials/` (`Smoothness` 0.10–0.20, без глянца): `M_GroundMuted`, `M_FoliageDry`, `M_TimberDark`, `M_HeroPrimary`, `M_HeroSecondary`, `M_ShadowCool`, плюс линейные HDR-эмиссивы `M_AccentWarm_Emissive` и `M_AccentMemory_Emissive` (значение альфы `1.0`, интенсивность RGB выше порога `1.0` для Bloom).
+- [x] Создать URP/Lit-материалы в `Assets/_Game/Art/Materials/` (`Smoothness` 0.10–0.20, без глянца): `M_GroundMuted`, `M_FoliageDry`, `M_TimberDark`, `M_HeroPrimary`, `M_HeroSecondary`, `M_ShadowCool`, плюс линейные HDR-эмиссивы `M_AccentWarm_Emissive` и `M_AccentMemory_Emissive` (значение альфы `1.0`, интенсивность RGB выше порога `1.0` для Bloom).
 - [ ] **Ручная визуальная проверка в Unity Editor (`Sandbox_Test.unity`):**
   1. Открыть `Assets/_Game/Scenes/Sandbox_Test.unity` и перейти в **Game View** (`1920×1080`).
   2. Проверить визуальное затухание столбов на 16 м, 30 м и 46 м: ближний силуэт должен быть чётким, дом на ~36 м — наполовину в дымке, дальние холмы на 48–64 м — мягко растворяться в линии горизонта без резкого шва между землёй и `M_OvercastSkybox`.
