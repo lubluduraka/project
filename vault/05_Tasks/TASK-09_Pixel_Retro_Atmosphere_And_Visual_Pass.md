@@ -5,7 +5,7 @@ tags:
   - phase-3
   - art
   - pixel-art
-status: ready
+status: in-progress
 owner: pair
 phase: Phase 3
 area: art

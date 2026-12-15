@@ -3,7 +3,7 @@ title: TASK-01 — Инициализировать Unity URP 3D и Git
 tags:
   - task
   - phase-0
-status: ready
+status: in-progress
 owner: dev-1
 phase: Phase 0
 area: setup

@@ -3,7 +3,7 @@ title: TASK-05 — Сборка грейбокса Зоны 1 (Берег) и п
 tags:
   - task
   - phase-1
-status: ready
+status: in-progress
 owner: dev-2
 phase: Phase 1
 area: level

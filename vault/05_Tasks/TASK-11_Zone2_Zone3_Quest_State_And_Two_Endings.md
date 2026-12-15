@@ -3,7 +3,7 @@ title: "TASK-11 — Зоны 2 и 3, система квестов, твист �
 tags:
   - task
   - phase-2
-status: review
+status: in-progress
 owner: pair
 phase: Phase 2
 area: puzzle

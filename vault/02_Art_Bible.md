@@ -71,7 +71,32 @@ status: active
 | Отдельные low-poly пропы (лодка, вороны, фонари, заборы, камни) | [Poly Pizza](https://poly.pizza/) | CC0 (включить фильтр `CC0`) | Скачивать поштучно в `.fbx` / `.glb`, прогонять через `PaletteModelImporter` |
 | Фотореалистичные рефы / пропы / текстуры (опционально) | [Poly Haven Models](https://polyhaven.com/models) / [Textures](https://polyhaven.com/textures) | CC0 (Public Domain) | **Обязательно:** качать максимум **1K** и децимировать геометрию в Blender до low-poly силуэта перед экспортом в Unity (никаких 4K-текстур в Git!) |
 
-### Модели и префабы TASK-06
+### Состав моделей на 15 декабря 2026 года
+
+Контрольная точка [[step 0]] для [[TASK-06_Curate_Free_3D_Asset_Pack|TASK-06]]. Папка `Assets/_Game/Art/Models` содержит **58 FBX** на 14 213 576 байт. С файлами импорта и папками `.meta` объём равен 14 463 163 байтам. В этом каталоге нет сцен и текстур. Предыдущая таблица описывает первый комплект от 14 декабря.
+
+| Каталог | FBX | Что входит |
+|---|---:|---|
+| Characters | 1 | `SK_Rye_Base` с 15 встроенными клипами |
+| Environment | 26 | Берег, тропа, обломки лодки, причал, руины дома, маяк, пугало, камни, осока и мох |
+| Props, корень | 11 | Три свидетеля, две части письма, два ключа, фонари, зажигалка и шкатулка |
+| Props/AshwickProps | 19 | Пристань и катер, касса, часы, качели, предметы сада и мастерской |
+| Wildlife | 1 | `SM_Crow` |
+
+**Rye и NPC.** Сохранили согласованный вариант Б из Blender. У рыбака, соседки и смотрителя отдельные FBX. Движение ведёт `ThirdPersonMover`, связь с `AC_Rye` обеспечивает `PlayerAnimationBridge`. По [[TASK-03_Third_Person_Controller_And_Camera|TASK-03]] прыжок отключён. В актуальном наборе есть Idle, Walk, Run, TurnLeft, TurnRight, WakeUpShore, Inspect, Interact, PickupLow, PickupMid, ReadNote, TalkListen, UnlockDoor, OperatePuzzle и MemoryFlash. Mixamo и VRoid в этом наборе не используются.
+
+**Берег.** В `Art/Textures/Shore` сверены с локальными манифестами Poly Haven версии 1K. Совпали MD5 для HDR, десяти JPG и двух исходных FBX до обработки. Материалы используют пары Diffuse и nor_gl. Ссылки на источники относятся только к этим наборам.
+
+| Источник Poly Haven, CC0 | Применение |
+|---|---|
+| [Overcast Soil Pure Sky](https://polyhaven.com/a/overcast_soil_puresky) | Облачное небо берега |
+| [Rock Face 02](https://polyhaven.com/a/rock_face_02) и [Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02) | Исходники геометрии и карт камня и мха |
+| [Rock Ground](https://polyhaven.com/a/rock_ground) и [Rocky Terrain](https://polyhaven.com/a/rocky_terrain) | Поверхности земли и берега |
+| [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) | Старое дерево |
+
+**Границы проверки.** Бюджет 15 MB относится к Models. Отдельно хранятся текстуры берега, Woodland, звук и графика улик. Вне Models у двенадцати исходных PNG письма размер 1024 × 1280. Письмо и его локализации сохранены в исходном виде. Размеры и материалы проверяются средствами `AssetPackBuilder` и тестами `Task06AssetPackEditModeTests`. Перед заменой готового префаба сверяйте его с текущей сценой.
+
+### Модели и префабы TASK-06 от 14 декабря 2026 года
 
 14.12.2026 команда выбрала вариант Б и согласовала подключение к `Player.prefab` с сохранением управления и инвентаря. В качестве визуального ориентира использован ролик команды `video_2026-12-14_02-02-48 (1).mp4`. На 8–10 с читается силуэт со спины на фоне тумана. На 12–16 с видны поля шляпы, рваный подол пугала и ворон на перекладине.
 

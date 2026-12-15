@@ -3,7 +3,7 @@ title: TASK-02 — Настроить туман, палитру и Visual Basel
 tags:
   - task
   - phase-0
-status: ready
+status: in-progress
 owner: ai
 phase: Phase 0
 area: art

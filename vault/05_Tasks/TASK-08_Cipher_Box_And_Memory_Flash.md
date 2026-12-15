@@ -3,7 +3,7 @@ title: "TASK-08 — Шкатулка с шифром и вспышки восп�
 tags:
   - task
   - phase-2
-status: review
+status: in-progress
 owner: ai
 phase: Phase 2
 area: puzzle
