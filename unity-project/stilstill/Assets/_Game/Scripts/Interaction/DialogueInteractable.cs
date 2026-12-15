@@ -60,6 +60,12 @@ namespace MistAndEcho.Interaction
             onDialogueRequested.Raise(sequence);
         }
 
+        // Restore a checkpoint without emitting a dialogue request.
+        internal void RestoreInteractionState(bool hasInteracted)
+        {
+            _hasInteracted = hasInteracted;
+        }
+
         public void ResetInteractionState()
         {
             _hasInteracted = false;

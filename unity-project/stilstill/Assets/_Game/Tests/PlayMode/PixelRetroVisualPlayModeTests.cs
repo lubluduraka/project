@@ -113,30 +113,32 @@ namespace MistAndEcho.Tests.PlayMode
         [UnityTest]
         public IEnumerator ScreenSpaceOverlayHud_RemainsCrispAndSupportsRuEnDuringPixelation()
         {
-            PixelationRuntimeSettings.SetPreset(PixelationPreset.Retro270p, saveToPrefs: false);
-            yield return null;
+            foreach (var preset in new[] { PixelationPreset.Retro270p, PixelationPreset.Retro360p })
+            {
+                PixelationRuntimeSettings.SetPreset(preset, saveToPrefs: false);
+                yield return null;
 
-            SubtitleUI subtitleUi = Object.FindAnyObjectByType<SubtitleUI>();
-            Assert.IsNotNull(subtitleUi, "SubtitleUI missing in Sandbox_Test.");
+                SubtitleUI subtitleUi = Object.FindAnyObjectByType<SubtitleUI>();
+                Assert.IsNotNull(subtitleUi, "SubtitleUI missing in Sandbox_Test.");
 
-            Canvas rootCanvas = subtitleUi.GetComponentInParent<Canvas>();
-            Assert.IsNotNull(rootCanvas);
-            Assert.AreEqual(RenderMode.ScreenSpaceOverlay, rootCanvas.rootCanvas.renderMode,
-                "HUD must use ScreenSpaceOverlay so RU/EN text renders at native crispness above 270p/360p.");
+                Canvas rootCanvas = subtitleUi.GetComponentInParent<Canvas>();
+                Assert.IsNotNull(rootCanvas);
+                Assert.AreEqual(RenderMode.ScreenSpaceOverlay, rootCanvas.rootCanvas.renderMode,
+                    "HUD must use ScreenSpaceOverlay so RU/EN text renders at native crispness above 270p/360p.");
 
-            LocalizationService.SetLanguage("ru", false);
-            subtitleUi.ShowLine("Рыбак", "Туман тянется от берега к сгоревшему дому.", true, false);
-            yield return null;
-            Assert.IsTrue(subtitleUi.IsVisible);
-            Assert.IsFalse(string.IsNullOrEmpty(subtitleUi.BodyText.text));
+                LocalizationService.SetLanguage("ru", false);
+                subtitleUi.ShowLine("Рыбак", "Туман тянется от берега к сгоревшему дому.", true, false);
+                yield return null;
+                Assert.IsTrue(subtitleUi.IsVisible);
+                StringAssert.Contains("Туман тянется", subtitleUi.BodyText.text);
 
-            LocalizationService.SetLanguage("en", false);
-            subtitleUi.ShowLine("Fisherman", "Fog creeps from the shore toward the burned house.", true, false);
-            yield return null;
-            Assert.IsTrue(subtitleUi.IsVisible);
-            Assert.IsFalse(string.IsNullOrEmpty(subtitleUi.BodyText.text));
-
-            subtitleUi.Hide();
+                LocalizationService.SetLanguage("en", false);
+                subtitleUi.ShowLine("Fisherman", "Fog creeps from the shore toward the burned house.", true, false);
+                yield return null;
+                Assert.IsTrue(subtitleUi.IsVisible);
+                StringAssert.Contains("Fog creeps", subtitleUi.BodyText.text);
+                subtitleUi.Hide();
+            }
             yield return null;
         }
 

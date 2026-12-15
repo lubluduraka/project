@@ -21,6 +21,7 @@ namespace MistAndEcho.Puzzles
         public Light pulseLight;
         public Transform glow;
         public bool triggerOnceOnEntry;
+        internal bool EntryOnly { get; set; }
 
         [Header("Local memory")]
         [Min(0)] public float localRadius = 3f;
