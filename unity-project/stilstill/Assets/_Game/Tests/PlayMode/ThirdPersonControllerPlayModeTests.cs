@@ -1,7 +1,11 @@
 using System.Collections;
 using MistAndEcho.Core;
+using MistAndEcho.Evidence;
+using MistAndEcho.Interaction;
+using MistAndEcho.Narrative;
 using MistAndEcho.Player;
 using MistAndEcho.PlayerVisuals;
+using MistAndEcho.Puzzles;
 using NUnit.Framework;
 using Unity.Cinemachine;
 using Unity.Cinemachine.TargetTracking;
@@ -32,6 +36,7 @@ namespace MistAndEcho.Tests.PlayMode
         {
             _inputFixture = new InputTestFixture();
             _inputFixture.Setup();
+            UIOverlayGate.ResetAll();
 
 #if UNITY_EDITOR
             AsyncOperation loadOp = EditorSceneManager.LoadSceneAsyncInPlayMode(
@@ -43,6 +48,7 @@ namespace MistAndEcho.Tests.PlayMode
 #else
             yield return SceneManager.LoadSceneAsync("Sandbox_Test", LoadSceneMode.Single);
 #endif
+            _overlayChannel?.Raise(false);
             yield return WaitSimulatedSeconds(0.15f);
 
             _mover = Object.FindAnyObjectByType<ThirdPersonMover>();
@@ -793,6 +799,164 @@ namespace MistAndEcho.Tests.PlayMode
             finally
             {
                 Object.Destroy(camPivot);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator Interactions_DispatchDedicatedAnimationPerTypeAndReachContactPointWithHandIK()
+        {
+            var bridge = _mover.GetComponent<PlayerAnimationBridge>();
+            var sensor = _mover.GetComponent<InteractionSensor>();
+            Assert.IsNotNull(bridge);
+            Assert.IsNotNull(sensor);
+            Animator anim = bridge.AnimatorComponent;
+            Assert.IsNotNull(anim);
+            Transform rightHand = anim.GetBoneTransform(HumanBodyBones.RightHand);
+            Assert.IsNotNull(rightHand);
+
+            // Stand on flat open floor and clear input.
+            CharacterController cc = _mover.GetComponent<CharacterController>();
+            cc.enabled = false;
+            _mover.transform.SetPositionAndRotation(new Vector3(0f, 0.05f, 0f), Quaternion.identity);
+            cc.enabled = true;
+            _mover.SetMoveInput(Vector2.zero);
+            yield return WaitSimulatedSeconds(0.25f);
+
+            GameObject tempRoot = new GameObject("TestInteractables");
+            EvidenceItemSO itemMid = ScriptableObject.CreateInstance<EvidenceItemSO>();
+            itemMid.itemId = "TestMidPickup";
+            itemMid.title = "Test Mid";
+            EvidenceItemSO itemLow = ScriptableObject.CreateInstance<EvidenceItemSO>();
+            itemLow.itemId = "TestLowPickup";
+            itemLow.title = "Test Low";
+            try
+            {
+                Vector3 fwd = _mover.transform.forward;
+                Vector3 basePos = _mover.transform.position;
+
+                // 1. Mid-height Pickup (e.g. key on table) -> PickupMid + Hand IK contact
+                GameObject midObj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                midObj.transform.SetParent(tempRoot.transform);
+                midObj.transform.localScale = new Vector3(0.2f, 0.2f, 0.2f);
+                midObj.transform.position = basePos + fwd * 0.50f + _mover.transform.right * 0.10f + Vector3.up * 0.92f;
+                var midPickup = midObj.AddComponent<EvidencePickupInteractable>();
+                midPickup.evidenceItem = itemMid;
+
+                Physics.SyncTransforms();
+                sensor.RefreshTargetNow();
+                Assert.AreSame(midPickup, sensor.CurrentTarget, "Sensor should detect mid-height pickup.");
+                Vector3 expectedMidPoint = sensor.ComputeHandContactPoint(midPickup, midObj.transform);
+                Assert.IsTrue(sensor.TryInteract());
+                Assert.AreEqual("PickupMid", bridge.LastTriggeredInteractionState);
+
+                yield return WaitSimulatedSeconds(0.45f);
+                var stMid = anim.GetCurrentAnimatorStateInfo(0);
+                var nextMid = anim.GetNextAnimatorStateInfo(0);
+                Assert.IsTrue(stMid.IsName("PickupMid") || nextMid.IsName("PickupMid"), "Expected PickupMid state.");
+                Assert.Greater(bridge.ActiveHandIKWeight, 0.70f, "Hand IK must engage during PickupMid reach.");
+                Assert.Less(Vector3.Distance(rightHand.position, expectedMidPoint), 0.22f,
+                    "RightHand must reach the exact mid-height contact point.");
+
+                midObj.SetActive(false);
+                yield return WaitSimulatedSeconds(0.95f);
+
+                // 2. Low-height Pickup -> PickupLow
+                GameObject lowObj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                lowObj.transform.SetParent(tempRoot.transform);
+                lowObj.transform.localScale = new Vector3(0.2f, 0.2f, 0.2f);
+                lowObj.transform.position = basePos + fwd * 0.45f + Vector3.up * 0.18f;
+                var lowPickup = lowObj.AddComponent<EvidencePickupInteractable>();
+                lowPickup.evidenceItem = itemLow;
+
+                Physics.SyncTransforms();
+                sensor.RefreshTargetNow();
+                Assert.AreSame(lowPickup, sensor.CurrentTarget);
+                Assert.IsTrue(sensor.TryInteract());
+                Assert.AreEqual("PickupLow", bridge.LastTriggeredInteractionState);
+                lowObj.SetActive(false);
+                yield return WaitSimulatedSeconds(1.20f);
+
+                // 3. ReadableNoteInteractable -> ReadNote
+                GameObject noteObj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                noteObj.transform.SetParent(tempRoot.transform);
+                noteObj.transform.localScale = new Vector3(0.22f, 0.04f, 0.28f);
+                noteObj.transform.position = basePos + fwd * 0.50f + Vector3.up * 0.90f;
+                var noteComp = noteObj.AddComponent<ReadableNoteInteractable>();
+                NoteEventChannelSO noteCh = ScriptableObject.CreateInstance<NoteEventChannelSO>();
+                noteComp.ConfigureInline("Read", "Note", "Text", noteCh);
+
+                Physics.SyncTransforms();
+                sensor.RefreshTargetNow();
+                Assert.AreSame(noteComp, sensor.CurrentTarget);
+                Assert.IsTrue(sensor.TryInteract());
+                Assert.AreEqual("ReadNote", bridge.LastTriggeredInteractionState);
+                noteObj.SetActive(false);
+                Object.Destroy(noteCh);
+                yield return WaitSimulatedSeconds(1.10f);
+
+                // 4. DialogueInteractable -> TalkListen (no Hand IK)
+                GameObject npcObj = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+                npcObj.transform.SetParent(tempRoot.transform);
+                npcObj.transform.position = basePos + fwd * 1.15f + Vector3.up * 0.90f;
+                var dlgComp = npcObj.AddComponent<DialogueInteractable>();
+                DialogueSequenceSO seq = ScriptableObject.CreateInstance<DialogueSequenceSO>();
+                seq.Configure("test_dlg", new System.Collections.Generic.List<DialogueLine>
+                {
+                    new DialogueLine("NPC", "Hi", 1.5f)
+                }, lockMovement: false);
+                DialogueEventChannelSO dlgCh = ScriptableObject.CreateInstance<DialogueEventChannelSO>();
+                dlgComp.Configure("Talk", seq, dlgCh);
+
+                Physics.SyncTransforms();
+                sensor.RefreshTargetNow();
+                Assert.AreSame(dlgComp, sensor.CurrentTarget);
+                Assert.IsTrue(sensor.TryInteract());
+                Assert.AreEqual("TalkListen", bridge.LastTriggeredInteractionState);
+                Assert.AreEqual(0f, bridge.ActiveHandIKWeight, 0.01f, "Dialogue must not engage Hand IK.");
+                npcObj.SetActive(false);
+                Object.Destroy(seq);
+                Object.Destroy(dlgCh);
+                yield return WaitSimulatedSeconds(1.85f);
+
+                // 5. KeyLockInteractable -> UnlockDoor + Hand IK
+                GameObject doorObj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                doorObj.transform.SetParent(tempRoot.transform);
+                doorObj.transform.localScale = new Vector3(0.3f, 0.3f, 0.2f);
+                doorObj.transform.position = basePos + fwd * 0.50f + _mover.transform.right * 0.12f + Vector3.up * 1.05f;
+                var lockComp = doorObj.AddComponent<KeyLockInteractable>();
+
+                Physics.SyncTransforms();
+                sensor.RefreshTargetNow();
+                Assert.AreSame(lockComp, sensor.CurrentTarget);
+                Vector3 lockContact = sensor.ComputeHandContactPoint(lockComp, doorObj.transform);
+                Assert.IsTrue(sensor.TryInteract());
+                Assert.AreEqual("UnlockDoor", bridge.LastTriggeredInteractionState);
+                yield return WaitSimulatedSeconds(0.50f);
+                Assert.Greater(bridge.ActiveHandIKWeight, 0.70f);
+                Assert.Less(Vector3.Distance(rightHand.position, lockContact), 0.22f);
+                doorObj.SetActive(false);
+                yield return WaitSimulatedSeconds(1.00f);
+
+                // 6. CipherBoxPuzzle -> OperatePuzzle + Two-Handed IK
+                GameObject boxObj = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                boxObj.transform.SetParent(tempRoot.transform);
+                boxObj.transform.localScale = new Vector3(0.3f, 0.2f, 0.25f);
+                boxObj.transform.position = basePos + fwd * 0.48f + Vector3.up * 0.85f;
+                var boxComp = boxObj.AddComponent<CipherBoxPuzzle>();
+
+                Physics.SyncTransforms();
+                sensor.RefreshTargetNow();
+                Assert.AreSame(boxComp, sensor.CurrentTarget);
+                Assert.IsTrue(sensor.TryInteract());
+                Assert.AreEqual("OperatePuzzle", bridge.LastTriggeredInteractionState);
+                yield return WaitSimulatedSeconds(0.55f);
+                Assert.Greater(bridge.ActiveHandIKWeight, 0.70f);
+            }
+            finally
+            {
+                Object.Destroy(tempRoot);
+                Object.Destroy(itemMid);
+                Object.Destroy(itemLow);
             }
         }
     }

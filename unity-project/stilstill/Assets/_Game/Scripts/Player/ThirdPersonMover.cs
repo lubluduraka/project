@@ -57,6 +57,7 @@ namespace MistAndEcho.Player
         private bool _isGrounded;
         private bool _hadWalkableContactLastMove;
         private bool _isInputPaused;
+        private bool _isSequenceLocked;
 
         private bool _hasFaceTarget;
         private float _faceTargetYaw;
@@ -75,6 +76,7 @@ namespace MistAndEcho.Player
         public bool IsGrounded => _isGrounded;
         public bool IsSprinting { get; private set; }
         public bool IsInputPaused => _isInputPaused;
+        public bool IsSequenceLocked => _isSequenceLocked;
         public float CurrentHorizontalSpeed => _planarVelocity.magnitude;
         public float NormalizedSpeed => sprintSpeed > 0.01f ? Mathf.Clamp01(_planarVelocity.magnitude / sprintSpeed) : 0f;
         public float SignedTurnRate => _signedTurnRate;
@@ -156,6 +158,16 @@ namespace MistAndEcho.Player
             }
         }
 
+        public void SetSequenceLocked(bool locked)
+        {
+            _isSequenceLocked = locked;
+            if (locked)
+            {
+                IsSprinting = false;
+                _signedTurnRate = 0f;
+            }
+        }
+
         public void SetMoveInput(Vector2 move)
         {
             _hasExternalMoveInput = true;
@@ -189,7 +201,7 @@ namespace MistAndEcho.Player
 
         public void TriggerInteract()
         {
-            if (!_isInputPaused)
+            if (!_isInputPaused && !_isSequenceLocked)
                 InteractPressed?.Invoke();
         }
 
@@ -253,8 +265,9 @@ namespace MistAndEcho.Player
         {
             _isGrounded = EvaluateGrounded();
 
-            Vector2 moveInput = _isInputPaused ? Vector2.zero : ReadMoveInput();
-            bool sprintHeld = !_isInputPaused && ReadSprintHeld();
+            bool effectivelyPaused = _isInputPaused || _isSequenceLocked;
+            Vector2 moveInput = effectivelyPaused ? Vector2.zero : ReadMoveInput();
+            bool sprintHeld = !effectivelyPaused && ReadSprintHeld();
 
             Vector3 desiredDirection = ComputeCameraRelativeDirection(moveInput);
             float inputMagnitude = Mathf.Clamp01(moveInput.magnitude);

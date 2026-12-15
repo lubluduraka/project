@@ -72,6 +72,7 @@ namespace MistAndEcho.Narrative
 
         public static bool IsLocked(BoolEventChannelSO channel)
         {
+            PruneDeadOwners(channel);
             return channel != null &&
                    ActiveOwnerStacks.TryGetValue(channel, out List<object> stack) &&
                    stack.Count > 0;
@@ -79,9 +80,33 @@ namespace MistAndEcho.Narrative
 
         public static int GetLockCount(BoolEventChannelSO channel)
         {
+            PruneDeadOwners(channel);
             return channel != null && ActiveOwnerStacks.TryGetValue(channel, out List<object> stack)
                 ? stack.Count
                 : 0;
+        }
+
+        private static void PruneDeadOwners(BoolEventChannelSO channel)
+        {
+            if (channel == null || !ActiveOwnerStacks.TryGetValue(channel, out List<object> stack) || stack.Count == 0)
+                return;
+
+            bool removedAny = false;
+            for (int i = stack.Count - 1; i >= 0; i--)
+            {
+                if (stack[i] is UnityEngine.Object unityObj && unityObj == null)
+                {
+                    stack.RemoveAt(i);
+                    removedAny = true;
+                }
+            }
+
+            if (removedAny && stack.Count == 0)
+            {
+                ActiveOwnerStacks.Remove(channel);
+                LastReleaseFrames[channel] = Time.frameCount;
+                channel.Raise(false);
+            }
         }
 
         /// <summary>

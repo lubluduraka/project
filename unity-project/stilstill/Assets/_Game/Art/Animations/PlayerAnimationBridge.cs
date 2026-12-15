@@ -4,12 +4,15 @@ using MistAndEcho.Evidence;
 using MistAndEcho.Interaction;
 using MistAndEcho.Narrative;
 using MistAndEcho.Player;
+using MistAndEcho.Puzzles;
+using MistAndEcho.Shore;
 using UnityEngine;
 
 namespace MistAndEcho.PlayerVisuals
 {
     /// <summary>
-    /// Connects grounded locomotion, interaction pickups/inspection, memory flash pulses,
+    /// Connects grounded locomotion, opening shore wake-up, per-interactable base animations,
+    /// Hand IK reaching accurately to the interacted surface point, memory flash pulses,
     /// stationary turn blending, and subtle head Look-At IK to Rye's Humanoid Animator.
     /// </summary>
     [RequireComponent(typeof(ThirdPersonMover))]
@@ -21,7 +24,16 @@ namespace MistAndEcho.PlayerVisuals
         private static readonly int IsInspectingHash = Animator.StringToHash("IsInspecting");
         private static readonly int InteractHash = Animator.StringToHash("Interact");
         private static readonly int PickupLowHash = Animator.StringToHash("PickupLow");
+        private static readonly int PickupMidHash = Animator.StringToHash("PickupMid");
+        private static readonly int ReadNoteHash = Animator.StringToHash("ReadNote");
+        private static readonly int TalkListenHash = Animator.StringToHash("TalkListen");
+        private static readonly int UnlockDoorHash = Animator.StringToHash("UnlockDoor");
+        private static readonly int OperatePuzzleHash = Animator.StringToHash("OperatePuzzle");
         private static readonly int MemoryFlashHash = Animator.StringToHash("MemoryFlash");
+        private static readonly int WakeUpShoreHash = Animator.StringToHash("WakeUpShore");
+        private static readonly int CancelWakeUpHash = Animator.StringToHash("CancelWakeUp");
+
+        private const float MaxArmReachMeters = 0.72f;
 
         [SerializeField] private Animator animator;
 
@@ -37,10 +49,28 @@ namespace MistAndEcho.PlayerVisuals
         private float _lookWeight;
         private Vector3 _smoothedLookTarget;
         private bool _hasSmoothedLookTarget;
+        private float _dialogueLookTimer;
+        private Vector3 _dialogueLookTarget;
         private float _uiLookupCooldown;
+
+        // Hand IK contact window state
+        private bool _handIKActive;
+        private bool _handIKUseBothHands;
+        private Vector3 _handIKWorldTarget;
+        private float _handIKTimer;
+        private float _handIKDuration = 1.1f;
+        private float _handIKRampInEnd = 0.25f;
+        private float _handIKHoldEnd = 0.58f;
+        private float _handIKRampOutEnd = 0.85f;
+        private float _currentRightHandWeight;
+        private float _currentLeftHandWeight;
 
         public Animator AnimatorComponent => animator;
         public bool IsInspecting { get; private set; }
+        public bool IsWakingUp { get; private set; }
+        public float ActiveHandIKWeight => Mathf.Max(_currentRightHandWeight, _currentLeftHandWeight);
+        public Vector3 ActiveHandIKTarget => _handIKWorldTarget;
+        public string LastTriggeredInteractionState { get; private set; }
 
         private void Awake()
         {
@@ -56,7 +86,7 @@ namespace MistAndEcho.PlayerVisuals
             if (_mover != null)
                 _mover.InteractPressed += HandleFallbackInteractPressed;
             if (_sensor != null)
-                _sensor.Interacted += HandleSensorInteracted;
+                _sensor.InteractedWithPoint += HandleSensorInteractedWithPoint;
 
             BindMemoryChannel();
         }
@@ -66,7 +96,7 @@ namespace MistAndEcho.PlayerVisuals
             if (_mover != null)
                 _mover.InteractPressed -= HandleFallbackInteractPressed;
             if (_sensor != null)
-                _sensor.Interacted -= HandleSensorInteracted;
+                _sensor.InteractedWithPoint -= HandleSensorInteractedWithPoint;
             if (_memoryChannel != null)
                 _memoryChannel.Raised -= TriggerMemoryFlash;
         }
@@ -77,22 +107,121 @@ namespace MistAndEcho.PlayerVisuals
             ApplyInspectingFlag();
         }
 
-        public void TriggerInteract()
+        public void StartWakeUpShore()
         {
-            if (animator != null && _mover != null && _mover.IsGrounded)
-                animator.SetTrigger(InteractHash);
+            CacheReferences();
+            EnsureIKRelay();
+            if (animator == null)
+                return;
+
+            _handIKActive = false;
+            _currentRightHandWeight = 0f;
+            _currentLeftHandWeight = 0f;
+            IsWakingUp = true;
+            LastTriggeredInteractionState = "WakeUpShore";
+            animator.ResetTrigger(CancelWakeUpHash);
+            animator.ResetTrigger(WakeUpShoreHash);
+            animator.Play("WakeUpShore", 0, 0f);
+            animator.Update(0f);
         }
 
-        public void TriggerPickupLow()
+        public void CancelWakeUpShore()
         {
-            if (animator != null && _mover != null && _mover.IsGrounded)
-                animator.SetTrigger(PickupLowHash);
+            if (!IsWakingUp)
+                return;
+
+            IsWakingUp = false;
+            if (animator != null)
+            {
+                animator.ResetTrigger(WakeUpShoreHash);
+                animator.SetTrigger(CancelWakeUpHash);
+            }
+        }
+
+        public void TriggerInteract(Vector3? contactPoint = null)
+        {
+            if (animator == null || (_mover != null && !_mover.IsGrounded))
+                return;
+
+            LastTriggeredInteractionState = "Interact";
+            animator.SetTrigger(InteractHash);
+            if (contactPoint.HasValue)
+                BeginHandIK(contactPoint.Value, false, 1.05f, 0.22f, 0.58f, 0.85f);
+        }
+
+        public void TriggerPickupLow(Vector3? contactPoint = null)
+        {
+            if (animator == null || (_mover != null && !_mover.IsGrounded))
+                return;
+
+            LastTriggeredInteractionState = "PickupLow";
+            animator.SetTrigger(PickupLowHash);
+            if (contactPoint.HasValue)
+                BeginHandIK(contactPoint.Value, false, 1.15f, 0.24f, 0.56f, 0.82f);
+        }
+
+        public void TriggerPickupMid(Vector3? contactPoint = null)
+        {
+            if (animator == null || (_mover != null && !_mover.IsGrounded))
+                return;
+
+            LastTriggeredInteractionState = "PickupMid";
+            animator.SetTrigger(PickupMidHash);
+            if (contactPoint.HasValue)
+                BeginHandIK(contactPoint.Value, false, 1.10f, 0.20f, 0.56f, 0.84f);
+        }
+
+        public void TriggerReadNote(Vector3? contactPoint = null)
+        {
+            if (animator == null || (_mover != null && !_mover.IsGrounded))
+                return;
+
+            LastTriggeredInteractionState = "ReadNote";
+            animator.SetTrigger(ReadNoteHash);
+            if (contactPoint.HasValue)
+                BeginHandIK(contactPoint.Value, false, 1.05f, 0.16f, 0.44f, 0.72f);
+        }
+
+        public void TriggerTalkListen()
+        {
+            if (animator == null || (_mover != null && !_mover.IsGrounded))
+                return;
+
+            _handIKActive = false;
+            LastTriggeredInteractionState = "TalkListen";
+            animator.SetTrigger(TalkListenHash);
+        }
+
+        public void TriggerUnlockDoor(Vector3? contactPoint = null)
+        {
+            if (animator == null || (_mover != null && !_mover.IsGrounded))
+                return;
+
+            LastTriggeredInteractionState = "UnlockDoor";
+            animator.SetTrigger(UnlockDoorHash);
+            if (contactPoint.HasValue)
+                BeginHandIK(contactPoint.Value, false, 1.30f, 0.18f, 0.68f, 0.88f);
+        }
+
+        public void TriggerOperatePuzzle(Vector3? contactPoint = null)
+        {
+            if (animator == null || (_mover != null && !_mover.IsGrounded))
+                return;
+
+            LastTriggeredInteractionState = "OperatePuzzle";
+            animator.SetTrigger(OperatePuzzleHash);
+            if (contactPoint.HasValue)
+                BeginHandIK(contactPoint.Value, true, 1.50f, 0.18f, 0.72f, 0.90f);
         }
 
         public void TriggerMemoryFlash()
         {
             if (animator != null)
+            {
+                _handIKActive = false;
+                LastTriggeredInteractionState = "MemoryFlash";
                 animator.SetTrigger(MemoryFlashHash);
+            }
         }
 
         internal void ApplyLookAtIK(int layerIndex)
@@ -100,14 +229,96 @@ namespace MistAndEcho.PlayerVisuals
             if (animator == null || !animator.isHuman || layerIndex != 0)
                 return;
 
-            if (_lookWeight <= 0.01f || !_hasSmoothedLookTarget)
+            if (IsWakingUp || _lookWeight <= 0.01f || !_hasSmoothedLookTarget)
             {
                 animator.SetLookAtWeight(0f);
+            }
+            else
+            {
+                animator.SetLookAtWeight(_lookWeight, 0.12f, 0.52f, 0.35f, 0.68f);
+                animator.SetLookAtPosition(_smoothedLookTarget);
+            }
+
+            ApplyHandIKWeights();
+        }
+
+        private void ApplyHandIKWeights()
+        {
+            if (IsWakingUp || !_handIKActive)
+            {
+                ZeroHandIK();
                 return;
             }
 
-            animator.SetLookAtWeight(_lookWeight, 0.12f, 0.52f, 0.35f, 0.68f);
-            animator.SetLookAtPosition(_smoothedLookTarget);
+            float u = _handIKDuration > 0.01f ? Mathf.Clamp01(_handIKTimer / _handIKDuration) : 1f;
+            float w = EvaluateBellCurveWeight(u, _handIKRampInEnd, _handIKHoldEnd, _handIKRampOutEnd);
+
+            // Fade IK gracefully if Rye begins moving away mid-reach.
+            if (_mover != null && _mover.CurrentHorizontalSpeed > 0.85f)
+                w *= Mathf.InverseLerp(2.2f, 0.85f, _mover.CurrentHorizontalSpeed);
+
+            if (w <= 0.005f)
+            {
+                ZeroHandIK();
+                return;
+            }
+
+            Transform rightShoulder = animator.GetBoneTransform(HumanBodyBones.RightUpperArm);
+            Vector3 rightOrigin = rightShoulder != null
+                ? rightShoulder.position
+                : transform.position + Vector3.up * 1.36f + transform.right * 0.16f;
+
+            Vector3 rightTargetRaw = _handIKUseBothHands
+                ? _handIKWorldTarget + transform.right * 0.08f
+                : _handIKWorldTarget;
+            Vector3 rightTarget = ClampToAnatomicalReach(rightOrigin, rightTargetRaw);
+
+            animator.SetIKPositionWeight(AvatarIKGoal.RightHand, w);
+            animator.SetIKPosition(AvatarIKGoal.RightHand, rightTarget);
+
+            Vector3 rightElbowHint = Vector3.Lerp(rightOrigin, rightTarget, 0.5f)
+                                     + transform.right * 0.22f
+                                     - transform.forward * 0.14f
+                                     - Vector3.up * 0.12f;
+            animator.SetIKHintPositionWeight(AvatarIKHint.RightElbow, w * 0.72f);
+            animator.SetIKHintPosition(AvatarIKHint.RightElbow, rightElbowHint);
+            _currentRightHandWeight = w;
+
+            if (_handIKUseBothHands)
+            {
+                Transform leftShoulder = animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
+                Vector3 leftOrigin = leftShoulder != null
+                    ? leftShoulder.position
+                    : transform.position + Vector3.up * 1.36f - transform.right * 0.16f;
+
+                Vector3 leftTarget = ClampToAnatomicalReach(leftOrigin, _handIKWorldTarget - transform.right * 0.08f);
+                animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, w);
+                animator.SetIKPosition(AvatarIKGoal.LeftHand, leftTarget);
+
+                Vector3 leftElbowHint = Vector3.Lerp(leftOrigin, leftTarget, 0.5f)
+                                        - transform.right * 0.22f
+                                        - transform.forward * 0.14f
+                                        - Vector3.up * 0.12f;
+                animator.SetIKHintPositionWeight(AvatarIKHint.LeftElbow, w * 0.72f);
+                animator.SetIKHintPosition(AvatarIKHint.LeftElbow, leftElbowHint);
+                _currentLeftHandWeight = w;
+            }
+            else
+            {
+                animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0f);
+                animator.SetIKHintPositionWeight(AvatarIKHint.LeftElbow, 0f);
+                _currentLeftHandWeight = 0f;
+            }
+        }
+
+        private void ZeroHandIK()
+        {
+            animator.SetIKPositionWeight(AvatarIKGoal.RightHand, 0f);
+            animator.SetIKHintPositionWeight(AvatarIKHint.RightElbow, 0f);
+            animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0f);
+            animator.SetIKHintPositionWeight(AvatarIKHint.LeftElbow, 0f);
+            _currentRightHandWeight = 0f;
+            _currentLeftHandWeight = 0f;
         }
 
         private void Update()
@@ -124,6 +335,24 @@ namespace MistAndEcho.PlayerVisuals
 
             animator.SetFloat(SpeedHash, speed, 0.14f, dt);
             animator.SetFloat(TurnHash, turn, 0.14f, dt);
+
+            if (_handIKActive)
+            {
+                _handIKTimer += dt;
+                if (_handIKTimer >= _handIKDuration)
+                    _handIKActive = false;
+            }
+
+            if (_dialogueLookTimer > 0f)
+                _dialogueLookTimer = Mathf.Max(0f, _dialogueLookTimer - dt);
+
+            if (IsWakingUp)
+            {
+                var st = animator.GetCurrentAnimatorStateInfo(0);
+                var nextSt = animator.GetNextAnimatorStateInfo(0);
+                if (st.IsName("Locomotion") && !animator.IsInTransition(0) && !nextSt.IsName("WakeUpShore"))
+                    IsWakingUp = false;
+            }
 
             ApplyInspectingFlag();
             UpdateLookAtTarget(dt);
@@ -157,13 +386,18 @@ namespace MistAndEcho.PlayerVisuals
             if (dt <= 0f)
                 return;
 
-            bool shouldLook = !IsInspecting && _mover != null && !_mover.IsInputPaused;
+            bool shouldLook = !IsWakingUp && !IsInspecting && _mover != null && (!_mover.IsInputPaused || _dialogueLookTimer > 0f);
             Vector3 desiredPoint = transform.position + transform.forward * 6f + Vector3.up * 1.48f;
             float desiredWeight = 0f;
 
             if (shouldLook)
             {
-                if (_sensor != null && _sensor.TryGetCurrentTargetWorldPosition(out Vector3 targetPos))
+                if (_dialogueLookTimer > 0f)
+                {
+                    desiredPoint = _dialogueLookTarget;
+                    desiredWeight = 0.72f;
+                }
+                else if (_sensor != null && _sensor.TryGetCurrentTargetWorldPosition(out Vector3 targetPos))
                 {
                     Vector3 toTarget = targetPos - (transform.position + Vector3.up * 1.4f);
                     Vector3 flat = new Vector3(toTarget.x, 0f, toTarget.z);
@@ -197,28 +431,73 @@ namespace MistAndEcho.PlayerVisuals
             }
         }
 
-        private void HandleSensorInteracted(IInteractable target, Transform targetTransform)
+        private void HandleSensorInteractedWithPoint(IInteractable target, Transform targetTransform, Vector3 contactPoint)
         {
             _lastSensorInteractFrame = Time.frameCount;
 
-            if (animator == null || (_mover != null && !_mover.IsGrounded))
+            if (animator == null || (_mover != null && !_mover.IsGrounded) || IsWakingUp)
                 return;
 
-            bool isLowPickup = target is EvidencePickupInteractable ||
-                (targetTransform != null &&
-                 targetTransform.position.y < transform.position.y + 0.85f &&
-                 !(target is DialogueInteractable) &&
-                 !(target is ReadableNoteInteractable));
-
-            if (isLowPickup)
+            if (target is EvidencePickupInteractable)
             {
-                animator.SetTrigger(PickupLowHash);
+                float relY = contactPoint.y - transform.position.y;
+                if (relY < 0.72f)
+                {
+                    TriggerPickupLow(contactPoint);
+                    _mover?.ApplyActionSlowdown(0.42f, 0.12f);
+                }
+                else
+                {
+                    TriggerPickupMid(contactPoint);
+                    _mover?.ApplyActionSlowdown(0.32f, 0.20f);
+                }
+                return;
+            }
+
+            if (target is ReadableNoteInteractable)
+            {
+                TriggerReadNote(contactPoint);
+                _mover?.ApplyActionSlowdown(0.28f, 0.25f);
+                return;
+            }
+
+            if (target is DialogueInteractable)
+            {
+                if (targetTransform != null)
+                {
+                    _dialogueLookTarget = targetTransform.position + Vector3.up * 1.56f;
+                    _dialogueLookTimer = 2.0f;
+                }
+                TriggerTalkListen();
+                _mover?.ApplyActionSlowdown(0.25f, 0.35f);
+                return;
+            }
+
+            if (target is KeyLockInteractable || target is ShoreGateDemo)
+            {
+                TriggerUnlockDoor(contactPoint);
+                _mover?.ApplyActionSlowdown(0.35f, 0.20f);
+                return;
+            }
+
+            if (target is CipherBoxPuzzle)
+            {
+                TriggerOperatePuzzle(contactPoint);
+                _mover?.ApplyActionSlowdown(0.38f, 0.15f);
+                return;
+            }
+
+            // Fallback (including EndingManager and low generic pickups)
+            bool isLow = targetTransform != null && targetTransform.position.y < transform.position.y + 0.65f;
+            if (isLow)
+            {
+                TriggerPickupLow(contactPoint);
                 _mover?.ApplyActionSlowdown(0.40f, 0.15f);
             }
             else
             {
-                animator.SetTrigger(InteractHash);
-                _mover?.ApplyActionSlowdown(0.25f, 0.35f);
+                TriggerInteract(contactPoint);
+                _mover?.ApplyActionSlowdown(0.25f, 0.30f);
             }
         }
 
@@ -231,6 +510,45 @@ namespace MistAndEcho.PlayerVisuals
                 return;
 
             TriggerInteract();
+        }
+
+        private void BeginHandIK(
+            Vector3 worldTarget,
+            bool bothHands,
+            float duration,
+            float rampInEnd,
+            float holdEnd,
+            float rampOutEnd)
+        {
+            _handIKWorldTarget = worldTarget;
+            _handIKUseBothHands = bothHands;
+            _handIKTimer = 0f;
+            _handIKDuration = Mathf.Max(0.25f, duration);
+            _handIKRampInEnd = Mathf.Clamp(rampInEnd, 0.05f, 0.45f);
+            _handIKHoldEnd = Mathf.Clamp(holdEnd, _handIKRampInEnd, 0.85f);
+            _handIKRampOutEnd = Mathf.Clamp(rampOutEnd, _handIKHoldEnd, 0.99f);
+            _handIKActive = true;
+        }
+
+        private static float EvaluateBellCurveWeight(float u, float rampInEnd, float holdEnd, float rampOutEnd)
+        {
+            if (u <= 0f || u >= rampOutEnd)
+                return 0f;
+            if (u < rampInEnd)
+                return Mathf.SmoothStep(0f, 1f, u / rampInEnd);
+            if (u <= holdEnd)
+                return 1f;
+            return Mathf.SmoothStep(1f, 0f, (u - holdEnd) / Mathf.Max(0.01f, rampOutEnd - holdEnd));
+        }
+
+        private static Vector3 ClampToAnatomicalReach(Vector3 shoulderOrigin, Vector3 desiredTarget)
+        {
+            Vector3 offset = desiredTarget - shoulderOrigin;
+            float dist = offset.magnitude;
+            if (dist <= MaxArmReachMeters || dist < 0.0001f)
+                return desiredTarget;
+
+            return shoulderOrigin + (offset / dist) * MaxArmReachMeters;
         }
 
         private void BindMemoryChannel()
@@ -267,6 +585,7 @@ namespace MistAndEcho.PlayerVisuals
             if (animator == null)
                 return;
 
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             RyeLookIKRelay relay = animator.GetComponent<RyeLookIKRelay>();
             if (relay == null)
                 relay = animator.gameObject.AddComponent<RyeLookIKRelay>();

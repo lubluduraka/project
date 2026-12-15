@@ -89,6 +89,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 9100000, guid: 8cc1cdfa66c71a544996412faba08f7f, type: 2}
     - target: {fileID: 5866666021909216657, guid: e0b34a1156bf7774d8bc353eb5661e3f, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: e0b34a1156bf7774d8bc353eb5661e3f, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}

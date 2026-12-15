@@ -33,7 +33,9 @@ namespace MistAndEcho.Editor
 
         private static readonly string[] ExpectedAnimationClips =
         {
-            "Idle", "Walk", "Run", "Interact", "PickupLow", "Inspect", "MemoryFlash", "TurnLeft", "TurnRight"
+            "Idle", "Walk", "Run",
+            "Interact", "PickupLow", "PickupMid", "ReadNote", "TalkListen", "UnlockDoor", "OperatePuzzle",
+            "Inspect", "MemoryFlash", "TurnLeft", "TurnRight", "WakeUpShore"
         };
 
         private enum ColliderKind
@@ -352,6 +354,7 @@ namespace MistAndEcho.Editor
                 if (!animator || !animator.isHuman || !animator.avatar.isValid)
                     throw new InvalidOperationException("Rye needs a valid Humanoid avatar.");
                 animator.applyRootMotion = false;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 animator.runtimeAnimatorController = EnsureRyeController(ryeModelPath, forceRebuild: true);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(animator);
                 PrefabUtility.SaveAsPrefabAsset(root, ryePrefabPath);
@@ -401,7 +404,14 @@ namespace MistAndEcho.Editor
             ac.AddParameter("IsInspecting", AnimatorControllerParameterType.Bool);
             ac.AddParameter("Interact", AnimatorControllerParameterType.Trigger);
             ac.AddParameter("PickupLow", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("PickupMid", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("ReadNote", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("TalkListen", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("UnlockDoor", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("OperatePuzzle", AnimatorControllerParameterType.Trigger);
             ac.AddParameter("MemoryFlash", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("WakeUpShore", AnimatorControllerParameterType.Trigger);
+            ac.AddParameter("CancelWakeUp", AnimatorControllerParameterType.Trigger);
 
             var layers = ac.layers;
             layers[0].iKPass = true;
@@ -409,12 +419,18 @@ namespace MistAndEcho.Editor
 
             var sm = ac.layers[0].stateMachine;
             var move = sm.AddState("Locomotion", new Vector3(280, 120));
+            var wakeUp = sm.AddState("WakeUpShore", new Vector3(280, -40));
             var turnLeft = sm.AddState("TurnLeft", new Vector3(40, 20));
             var turnRight = sm.AddState("TurnRight", new Vector3(40, 220));
-            var interact = sm.AddState("Interact", new Vector3(540, 40));
-            var pickupLow = sm.AddState("PickupLow", new Vector3(540, 140));
-            var inspect = sm.AddState("Inspect", new Vector3(540, 240));
-            var memoryFlash = sm.AddState("MemoryFlash", new Vector3(280, 300));
+            var interact = sm.AddState("Interact", new Vector3(540, 0));
+            var pickupLow = sm.AddState("PickupLow", new Vector3(540, 70));
+            var pickupMid = sm.AddState("PickupMid", new Vector3(540, 140));
+            var readNote = sm.AddState("ReadNote", new Vector3(540, 210));
+            var talkListen = sm.AddState("TalkListen", new Vector3(540, 280));
+            var unlockDoor = sm.AddState("UnlockDoor", new Vector3(540, 350));
+            var operatePuzzle = sm.AddState("OperatePuzzle", new Vector3(540, 420));
+            var inspect = sm.AddState("Inspect", new Vector3(790, 210));
+            var memoryFlash = sm.AddState("MemoryFlash", new Vector3(280, 320));
             sm.defaultState = move;
 
             var blend = new BlendTree
@@ -430,10 +446,16 @@ namespace MistAndEcho.Editor
             blend.AddChild(clips["Run"], 3.6f);
             move.motion = blend;
 
+            wakeUp.motion = clips["WakeUpShore"];
             turnLeft.motion = clips["TurnLeft"];
             turnRight.motion = clips["TurnRight"];
             interact.motion = clips["Interact"];
             pickupLow.motion = clips["PickupLow"];
+            pickupMid.motion = clips["PickupMid"];
+            readNote.motion = clips["ReadNote"];
+            talkListen.motion = clips["TalkListen"];
+            unlockDoor.motion = clips["UnlockDoor"];
+            operatePuzzle.motion = clips["OperatePuzzle"];
             inspect.motion = clips["Inspect"];
             memoryFlash.motion = clips["MemoryFlash"];
 
@@ -446,6 +468,15 @@ namespace MistAndEcho.Editor
                 tr.exitTime = exit;
                 return tr;
             }
+
+            // WakeUpShore (triggered on Zone_01_Shore entry or skipped immediately)
+            var anyToWake = sm.AddAnyStateTransition(wakeUp);
+            anyToWake.hasFixedDuration = true;
+            anyToWake.duration = 0.02f;
+            anyToWake.canTransitionToSelf = false;
+            anyToWake.AddCondition(AnimatorConditionMode.If, 0f, "WakeUpShore");
+            AddTrans(wakeUp, move, 0.28f, 0.94f);
+            AddTrans(wakeUp, move, 0.14f).AddCondition(AnimatorConditionMode.If, 0f, "CancelWakeUp");
 
             // Turn in place
             var toTurnL = AddTrans(move, turnLeft, 0.18f);
@@ -460,16 +491,21 @@ namespace MistAndEcho.Editor
             AddTrans(turnRight, move, 0.18f).AddCondition(AnimatorConditionMode.Less, 0.15f, "Turn");
             AddTrans(turnRight, move, 0.16f).AddCondition(AnimatorConditionMode.Greater, 0.15f, "Speed");
 
-            // Interact
-            AddTrans(move, interact, 0.14f).AddCondition(AnimatorConditionMode.If, 0f, "Interact");
-            AddTrans(interact, move, 0.20f, 0.85f);
-            AddTrans(interact, move, 0.18f).AddCondition(AnimatorConditionMode.Greater, 1.8f, "Speed");
-            AddTrans(interact, inspect, 0.18f).AddCondition(AnimatorConditionMode.If, 0f, "IsInspecting");
+            void AddOneShot(AnimatorState state, string triggerName, float exitTime = 0.88f, float moveCancelSpeed = 2.0f)
+            {
+                AddTrans(move, state, 0.14f).AddCondition(AnimatorConditionMode.If, 0f, triggerName);
+                AddTrans(state, move, 0.22f, exitTime);
+                AddTrans(state, move, 0.18f).AddCondition(AnimatorConditionMode.Greater, moveCancelSpeed, "Speed");
+                AddTrans(state, inspect, 0.18f).AddCondition(AnimatorConditionMode.If, 0f, "IsInspecting");
+            }
 
-            // PickupLow
-            AddTrans(move, pickupLow, 0.16f).AddCondition(AnimatorConditionMode.If, 0f, "PickupLow");
-            AddTrans(pickupLow, move, 0.22f, 0.88f);
-            AddTrans(pickupLow, move, 0.18f).AddCondition(AnimatorConditionMode.Greater, 2.2f, "Speed");
+            AddOneShot(interact, "Interact", 0.85f, 1.8f);
+            AddOneShot(pickupLow, "PickupLow", 0.88f, 2.2f);
+            AddOneShot(pickupMid, "PickupMid", 0.86f, 2.0f);
+            AddOneShot(readNote, "ReadNote", 0.86f, 1.8f);
+            AddOneShot(talkListen, "TalkListen", 0.90f, 1.4f);
+            AddOneShot(unlockDoor, "UnlockDoor", 0.88f, 2.0f);
+            AddOneShot(operatePuzzle, "OperatePuzzle", 0.88f, 1.8f);
 
             // Inspect loop
             AddTrans(move, inspect, 0.22f).AddCondition(AnimatorConditionMode.If, 0f, "IsInspecting");

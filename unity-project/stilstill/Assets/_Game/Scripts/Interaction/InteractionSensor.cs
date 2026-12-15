@@ -47,9 +47,11 @@ namespace MistAndEcho.Interaction
 
         public event Action<InteractionPromptState> PromptStateChanged;
         public event Action<IInteractable, Transform> Interacted;
+        public event Action<IInteractable, Transform, Vector3> InteractedWithPoint;
 
         public IInteractable CurrentTarget => IsAlive(_currentTarget) ? _currentTarget : null;
         public InteractionPromptState CurrentPromptState => _publishedState;
+        public Vector3 LastInteractionContactPoint { get; private set; }
         public bool IsPausedByOverlay => _isOverlayOpen;
         public float InteractionRange => interactionRange;
 
@@ -135,10 +137,14 @@ namespace MistAndEcho.Interaction
 
             IInteractable target = _currentTarget;
             Transform targetTransform = target is Component comp ? comp.transform : null;
+            Vector3 contactPoint = ComputeHandContactPoint(target, targetTransform);
+            LastInteractionContactPoint = contactPoint;
+
             if (playerMover != null && targetTransform != null)
-                playerMover.FaceTowards(targetTransform.position, 0.25f);
+                playerMover.FaceTowards(contactPoint, 0.25f);
 
             Interacted?.Invoke(target, targetTransform);
+            InteractedWithPoint?.Invoke(target, targetTransform, contactPoint);
 
             ResolveCameraIfNeeded();
             var context = new PlayerContext(gameObject, cameraTransform, this, playerMover);
@@ -207,13 +213,50 @@ namespace MistAndEcho.Interaction
         {
             if (IsAlive(_currentTarget) && _currentTarget is Component comp && comp != null)
             {
-                Collider col = comp.GetComponentInChildren<Collider>();
-                worldPos = col != null ? col.bounds.center : comp.transform.position + Vector3.up * 0.9f;
+                worldPos = ComputeHandContactPoint(_currentTarget, comp.transform);
                 return true;
             }
 
             worldPos = Vector3.zero;
             return false;
+        }
+
+        public Vector3 ComputeHandContactPoint(IInteractable target, Transform targetTransform)
+        {
+            Vector3 shoulderRef = transform.position + Vector3.up * 1.28f + transform.right * 0.16f;
+            if (targetTransform == null)
+                return transform.position + transform.forward * 0.55f + Vector3.up * 1.0f;
+
+            Collider[] colliders = targetTransform.GetComponentsInChildren<Collider>(false);
+            Vector3 bestPoint = targetTransform.position + Vector3.up * 0.85f;
+            float bestDistSqr = float.PositiveInfinity;
+            Collider bestCollider = null;
+
+            for (int i = 0; i < colliders.Length; i++)
+            {
+                Collider col = colliders[i];
+                if (col == null || !col.enabled || col.transform.IsChildOf(transform))
+                    continue;
+
+                Vector3 pt = SafeClosestPoint(col, shoulderRef);
+                float distSqr = (pt - shoulderRef).sqrMagnitude;
+                if (distSqr < bestDistSqr)
+                {
+                    bestDistSqr = distSqr;
+                    bestPoint = pt;
+                    bestCollider = col;
+                }
+            }
+
+            // Clamp large structural colliders (e.g. gate leaves/doors) to comfortable lock/latch reach height.
+            if (bestCollider != null && bestCollider.bounds.size.y > 1.35f)
+            {
+                float minY = transform.position.y + 0.88f;
+                float maxY = transform.position.y + 1.25f;
+                bestPoint.y = Mathf.Clamp(bestPoint.y, minY, maxY);
+            }
+
+            return bestPoint;
         }
 
         private IInteractable FindBestInteractable()

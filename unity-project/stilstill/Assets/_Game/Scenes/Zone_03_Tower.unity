@@ -779,6 +779,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1591,6 +1595,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 4.095397
@@ -2056,6 +2064,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.0085895
@@ -2203,6 +2215,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -2580,6 +2596,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.9249723
@@ -2728,6 +2748,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.6894126
@@ -2863,6 +2887,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -3085,6 +3113,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -3637,6 +3669,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4302,6 +4338,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.9275148
@@ -4427,6 +4467,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4586,6 +4630,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -5102,6 +5150,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -6287,6 +6339,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.7048137
@@ -6672,6 +6728,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -7451,6 +7511,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.950582
@@ -7676,6 +7740,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7920,6 +7988,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -8290,6 +8362,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -8873,6 +8949,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.5882785
@@ -9020,6 +9100,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -9220,6 +9304,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9926,6 +10014,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -10718,6 +10810,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.9052906
@@ -11304,6 +11400,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11525,6 +11625,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12071,6 +12175,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -12331,6 +12439,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -12404,6 +12516,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12872,6 +12988,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.4882107
@@ -13309,6 +13429,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13865,6 +13989,10 @@ PrefabInstance:
     - target: {fileID: 4187204923641462073, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
       propertyPath: m_Name
       value: PF_FogHorizonRidge
+      objectReference: {fileID: 0}
+    - target: {fileID: 4187204923641462073, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7095167420951289544, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
       propertyPath: m_LocalScale.x
@@ -14911,6 +15039,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -14932,6 +15064,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -15995,6 +16131,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.6532917
@@ -16976,6 +17116,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -18135,6 +18279,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.4425704
@@ -18209,6 +18357,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 5.534464
@@ -18282,6 +18434,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -18556,6 +18712,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -19373,6 +19533,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_FogHorizonRidge
       objectReference: {fileID: 0}
+    - target: {fileID: 4187204923641462073, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7095167420951289544, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.35
@@ -19647,6 +19811,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -19823,6 +19991,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -23308,6 +23480,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 4.704707
@@ -23792,6 +23968,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -24013,6 +24193,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -24606,6 +24790,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -24701,6 +24889,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -25722,6 +25914,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -25891,6 +26087,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -26114,6 +26314,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.0164714
@@ -26262,6 +26466,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.1201084
@@ -26336,6 +26544,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 4.084874
@@ -26409,6 +26621,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -26557,6 +26773,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -26859,6 +27079,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 4.018417
@@ -26932,6 +27156,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -27229,6 +27457,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.5567687
@@ -27441,6 +27673,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -28405,6 +28641,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 4.647631
@@ -28478,6 +28718,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -29031,6 +29275,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.3126028
@@ -29457,6 +29705,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -29701,6 +29953,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.4229157
@@ -29920,6 +30176,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -30490,6 +30750,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -32612,6 +32876,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -32856,6 +33124,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.5145504
@@ -32929,6 +33201,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -33055,6 +33331,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -33802,6 +34082,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.9526868
@@ -33875,6 +34159,10 @@ PrefabInstance:
     - target: {fileID: 4187204923641462073, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
       propertyPath: m_Name
       value: PF_FogHorizonRidge
+      objectReference: {fileID: 0}
+    - target: {fileID: 4187204923641462073, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7095167420951289544, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
       propertyPath: m_LocalScale.x
@@ -36002,6 +36290,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.6257896
@@ -36231,6 +36523,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.6533265
@@ -36378,6 +36674,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -36758,6 +37058,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -37005,6 +37309,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -37290,6 +37598,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.8693604
@@ -37364,6 +37676,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.7180724
@@ -37437,6 +37753,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -37585,6 +37905,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -37824,6 +38148,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.9398093
@@ -37950,6 +38278,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -37971,6 +38303,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -38463,6 +38799,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 4.0284147
@@ -38833,6 +39173,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 4.0744653
@@ -39180,6 +39524,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -39687,6 +40035,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.541714
@@ -39982,6 +40334,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -40637,6 +40993,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.6732368
@@ -40785,6 +41145,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 4.715655
@@ -40920,6 +41284,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -41286,6 +41654,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -41853,6 +42225,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -41874,6 +42250,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -41949,6 +42329,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.1626692
@@ -42022,6 +42406,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -42244,6 +42632,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -42519,6 +42911,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -42689,6 +43085,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.626362
@@ -42837,6 +43237,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_FogHorizonRidge
       objectReference: {fileID: 0}
+    - target: {fileID: 4187204923641462073, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7095167420951289544, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
       propertyPath: m_LocalScale.x
       value: 1.18
@@ -42910,6 +43314,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -43259,6 +43667,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -43406,6 +43818,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -44173,6 +44589,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -44976,6 +45396,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.0967371
@@ -45283,6 +45707,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 4.203362
@@ -45504,6 +45932,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -46164,6 +46596,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -46707,9 +47143,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 256338027}
     m_Modifications:
+    - target: {fileID: 2176642272890529235, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4187204923641462073, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
       propertyPath: m_Name
       value: PF_FogHorizonRidge
+      objectReference: {fileID: 0}
+    - target: {fileID: 4187204923641462073, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7095167420951289544, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
       propertyPath: m_LocalScale.x
@@ -46955,6 +47399,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -47349,6 +47797,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.8295205
@@ -47632,6 +48084,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -49230,6 +49686,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -49473,6 +49933,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -49948,6 +50412,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 2.526671
@@ -50169,6 +50637,10 @@ PrefabInstance:
     - target: {fileID: 4187204923641462073, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
       propertyPath: m_Name
       value: PF_FogHorizonRidge
+      objectReference: {fileID: 0}
+    - target: {fileID: 4187204923641462073, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7095167420951289544, guid: 96f8dfd0f1fe57549aa1b56d54c6e8a6, type: 3}
       propertyPath: m_LocalScale.x
@@ -50910,6 +51382,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 4.84731
@@ -51109,6 +51585,10 @@ PrefabInstance:
     - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
       propertyPath: m_Name
       value: PF_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 5722239506165555080, guid: 9804d558e1e9c374faed704c28a4ab25, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -51564,6 +52044,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -52493,6 +52977,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.2102723
@@ -52641,6 +53129,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PF_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
       value: 3.2934132
@@ -52714,6 +53206,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -53150,6 +53646,10 @@ PrefabInstance:
     - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_Name
       value: PF_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 695916011585663651, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6446084170499052134, guid: dce10a520bf0a2d4b94abbc9ecaeafea, type: 3}
       propertyPath: m_LocalScale.x
@@ -53990,6 +54490,63 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6470791544878849770, guid: df8fae6294245f54daa7bbd4636744bf, type: 3}
   m_PrefabInstance: {fileID: 2143351341}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &4528324470266325201
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 279491857254595492, guid: 8b68e3be7522fe74fb454f8a473379ff, type: 3}
+      propertyPath: m_Name
+      value: Woodland_Zone_03_Tower
+      objectReference: {fileID: 0}
+    - target: {fileID: 1231519808912538816, guid: 8b68e3be7522fe74fb454f8a473379ff, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1231519808912538816, guid: 8b68e3be7522fe74fb454f8a473379ff, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1231519808912538816, guid: 8b68e3be7522fe74fb454f8a473379ff, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1231519808912538816, guid: 8b68e3be7522fe74fb454f8a473379ff, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1231519808912538816, guid: 8b68e3be7522fe74fb454f8a473379ff, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1231519808912538816, guid: 8b68e3be7522fe74fb454f8a473379ff, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1231519808912538816, guid: 8b68e3be7522fe74fb454f8a473379ff, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1231519808912538816, guid: 8b68e3be7522fe74fb454f8a473379ff, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1231519808912538816, guid: 8b68e3be7522fe74fb454f8a473379ff, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1231519808912538816, guid: 8b68e3be7522fe74fb454f8a473379ff, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 8b68e3be7522fe74fb454f8a473379ff, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -54012,3 +54569,4 @@ SceneRoots:
   - {fileID: 790817107}
   - {fileID: 1529715415}
   - {fileID: 961049037}
+  - {fileID: 4528324470266325201}

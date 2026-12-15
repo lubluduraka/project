@@ -97,7 +97,12 @@ namespace MistAndEcho.Tests.EditMode
             Assert.IsTrue(ac.layers[0].iKPass, "Base layer IK Pass must be enabled for head Look-At.");
             var clips = rig.runtimeAnimatorController.animationClips.ToDictionary(c => c.name.Split('|').Last());
             var loopingClips = new HashSet<string> { "Idle", "Walk", "Run", "Inspect", "TurnLeft", "TurnRight" };
-            foreach (var name in new[] { "Idle", "Walk", "Run", "Interact", "PickupLow", "Inspect", "MemoryFlash", "TurnLeft", "TurnRight" })
+            foreach (var name in new[]
+                     {
+                         "Idle", "Walk", "Run",
+                         "Interact", "PickupLow", "PickupMid", "ReadNote", "TalkListen", "UnlockDoor", "OperatePuzzle",
+                         "Inspect", "MemoryFlash", "TurnLeft", "TurnRight", "WakeUpShore"
+                     })
             {
                 Assert.IsTrue(clips.ContainsKey(name), $"Missing Rye clip '{name}'.");
                 Assert.IsTrue(clips[name].humanMotion, name);

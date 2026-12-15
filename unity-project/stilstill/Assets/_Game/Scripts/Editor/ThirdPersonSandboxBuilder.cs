@@ -683,6 +683,27 @@ namespace MistAndEcho.Editor
                 }
             }
 
+            if (scenePath.EndsWith("Zone_01_Shore.unity", StringComparison.OrdinalIgnoreCase) && mover != null)
+            {
+                var wakeSeq = UnityEngine.Object.FindAnyObjectByType<ShoreWakeUpSequence>();
+                if (wakeSeq == null)
+                {
+                    var wakeGo = new GameObject("ShoreWakeUpSequence");
+                    wakeSeq = wakeGo.AddComponent<ShoreWakeUpSequence>();
+                }
+
+                var overlayChannel = AssetDatabase.LoadAssetAtPath<BoolEventChannelSO>("Assets/_Game/ScriptableObjects/Events/OnUIOverlayToggled.asset");
+                var wakeSo = new SerializedObject(wakeSeq);
+                wakeSo.FindProperty("playerMover").objectReferenceValue = mover;
+                wakeSo.FindProperty("animationBridge").objectReferenceValue = mover.GetComponent<MistAndEcho.PlayerVisuals.PlayerAnimationBridge>();
+                wakeSo.FindProperty("cameraController").objectReferenceValue = camCtrl;
+                wakeSo.FindProperty("overlayChannel").objectReferenceValue = overlayChannel;
+                wakeSo.FindProperty("playOnStart").boolValue = true;
+                wakeSo.FindProperty("duration").floatValue = 5.0f;
+                wakeSo.FindProperty("startPitch").floatValue = 2.0f;
+                wakeSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, scenePath);
 

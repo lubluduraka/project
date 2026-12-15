@@ -1703,6 +1703,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3239,6 +3243,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss12
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3814,6 +3822,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3891,6 +3903,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6003,6 +6019,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss13
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6949,6 +6969,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7100,6 +7124,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7708,6 +7736,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8370,6 +8402,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9448,6 +9484,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9825,6 +9865,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -10508,6 +10552,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2792935446744902275, guid: 910c01e2a77797942a701213339c68ab, type: 3}
   m_PrefabInstance: {fileID: 87422915}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &87422919 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4568682288600462853, guid: 910c01e2a77797942a701213339c68ab, type: 3}
+  m_PrefabInstance: {fileID: 87422915}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c61ebb5a2465d14292571885a14cb44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.PlayerVisuals.PlayerAnimationBridge
 --- !u!1001 &87447709
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -13510,6 +13565,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13810,6 +13869,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13961,6 +14024,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -15236,6 +15303,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -15338,6 +15409,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 8bea09f4a3d48ef4fbadc165f568c26f, type: 3}
       propertyPath: m_Name
       value: SM_Moss08
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 8bea09f4a3d48ef4fbadc165f568c26f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -15490,6 +15565,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -16597,6 +16676,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -16971,6 +17054,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss12
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -17200,6 +17287,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -17888,6 +17979,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -20117,6 +20212,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -21127,6 +21226,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -21204,6 +21307,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -24687,6 +24794,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -24908,6 +25019,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -25134,6 +25249,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -25931,6 +26050,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
       propertyPath: m_Name
       value: SM_Moss13
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -26839,6 +26962,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -30572,6 +30699,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -31453,6 +31584,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -32386,6 +32521,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -32718,6 +32857,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -33273,6 +33416,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -35172,6 +35319,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -35911,6 +36062,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -36132,6 +36287,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -36667,6 +36826,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -36818,6 +36981,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -38916,6 +39083,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss13
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -39211,6 +39382,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -41235,6 +41410,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -41538,6 +41717,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -45153,6 +45336,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -45304,6 +45491,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -45481,6 +45672,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -45777,6 +45972,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -46093,6 +46292,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
       propertyPath: m_Name
       value: SM_Moss12
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -46689,6 +46892,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -48148,6 +48355,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -48728,6 +48939,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -49031,6 +49246,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -49966,6 +50185,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -50039,6 +50262,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -50373,6 +50600,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -50895,6 +51126,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -51446,6 +51681,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -52788,6 +53027,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -58906,6 +59149,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -59069,6 +59316,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -59560,6 +59811,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -60349,6 +60604,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -60422,6 +60681,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -60818,6 +61081,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -61335,6 +61602,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -61486,6 +61757,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
       propertyPath: m_Name
       value: SM_Moss13
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -62617,6 +62892,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -62694,6 +62973,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -64326,6 +64609,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -65156,6 +65443,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -67105,6 +67396,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss13
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -67178,6 +67473,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -67315,6 +67614,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -67388,6 +67691,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -67615,6 +67922,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -67791,6 +68102,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -68425,6 +68740,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -68807,6 +69126,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -70366,6 +70689,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -70439,6 +70766,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -72368,6 +72699,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -72441,6 +72776,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -72671,6 +73010,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -73135,6 +73478,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -74027,6 +74374,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -75015,6 +75366,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -75088,6 +75443,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
       propertyPath: m_Name
       value: SM_Moss13
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -75853,6 +76212,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -76074,6 +76437,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -76597,6 +76964,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -76748,6 +77119,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -77168,6 +77543,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -77579,6 +77958,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -77801,6 +78184,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -77878,6 +78265,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -78409,6 +78800,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -78931,6 +79326,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -79156,6 +79555,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -80497,6 +80900,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -80801,6 +81208,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -80874,6 +81285,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -80952,6 +81367,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -81477,6 +81896,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -82460,6 +82883,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -82846,6 +83273,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -82923,6 +83354,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -83371,6 +83806,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -84057,6 +84496,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -85040,6 +85483,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -85142,6 +85589,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -85364,6 +85815,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -86202,6 +86657,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -86469,6 +86928,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -86711,6 +87174,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -86784,6 +87251,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -89106,6 +89577,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -89480,6 +89955,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss13
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -89793,6 +90272,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -89899,6 +90382,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -90549,6 +91036,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -90790,6 +91281,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -91383,6 +91878,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -91608,6 +92107,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -93934,6 +94437,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -94011,6 +94518,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -94549,6 +95060,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -96239,6 +96754,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -96583,6 +97102,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -97508,6 +98031,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -98389,6 +98916,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -99207,6 +99738,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss13
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -99377,6 +99912,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -99897,6 +100436,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -100122,6 +100665,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -100604,6 +101151,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -101368,6 +101919,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -102815,6 +103370,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -103011,6 +103570,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -104257,6 +104820,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -105340,6 +105907,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
       propertyPath: m_Name
       value: SM_Moss12
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -106837,6 +107408,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -107305,6 +107880,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -108683,6 +109262,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -108834,6 +109417,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -109471,6 +110058,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -109548,6 +110139,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -111163,6 +111758,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -112919,6 +113518,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -113367,6 +113970,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -113440,6 +114047,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -113666,6 +114277,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -113982,6 +114597,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -116133,6 +116752,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -117763,6 +118386,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -118000,6 +118627,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -121273,6 +121904,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -122283,6 +122918,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -122356,6 +122995,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -122579,6 +123222,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -122726,6 +123373,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -123420,6 +124071,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -125278,6 +125933,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -126791,6 +127450,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -127822,6 +128485,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -128947,6 +129614,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
       propertyPath: m_Name
       value: SM_Moss12
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -130149,6 +130820,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss12
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -130388,6 +131063,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -130609,6 +131288,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
       propertyPath: m_Name
       value: SM_Moss12
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -131432,6 +132115,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -131780,6 +132467,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -132459,6 +133150,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -132606,6 +133301,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -133277,6 +133976,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -133498,6 +134201,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -133798,6 +134505,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -134320,6 +135031,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -134896,6 +135611,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -138003,6 +138722,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -138376,6 +139099,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
       propertyPath: m_Name
       value: SM_Moss13
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -139480,6 +140207,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -139960,6 +140691,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -140709,6 +141444,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss08
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 8bea09f4a3d48ef4fbadc165f568c26f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -141431,6 +142170,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -143104,6 +143847,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss12
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -143181,6 +143928,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -143877,6 +144628,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -144254,6 +145009,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -145081,6 +145840,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -145480,6 +146243,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -145656,6 +146423,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -146783,6 +147554,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss13
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -147674,6 +148449,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -148715,6 +149494,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -149010,6 +149793,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -149403,6 +150190,57 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8bea09f4a3d48ef4fbadc165f568c26f, type: 3}
   m_PrefabInstance: {fileID: 1380559922}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1380625611
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1380625613}
+  - component: {fileID: 1380625612}
+  m_Layer: 0
+  m_Name: ShoreWakeUpSequence
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1380625612
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380625611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85ad8abaa98699841893d59f7d3cee57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Player.ShoreWakeUpSequence
+  playerMover: {fileID: 87422917}
+  animationBridge: {fileID: 87422919}
+  cameraController: {fileID: 2014380083}
+  overlayChannel: {fileID: 11400000, guid: 5712ebcefc5735e44ad0e28cd22772e4, type: 2}
+  playOnStart: 1
+  duration: 5
+  startPitch: 2
+--- !u!4 &1380625613
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380625611}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1380877598
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -149540,6 +150378,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -150058,6 +150900,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 8bea09f4a3d48ef4fbadc165f568c26f, type: 3}
       propertyPath: m_Name
       value: SM_Moss08
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 8bea09f4a3d48ef4fbadc165f568c26f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -150701,6 +151547,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -150774,6 +151624,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -151905,6 +152759,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -152681,6 +153539,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -153075,6 +153937,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -153450,6 +154316,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -153527,6 +154397,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -154136,6 +155010,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -155320,6 +156198,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -155545,6 +156427,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -156782,6 +157668,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -157596,6 +158486,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: RightCliffPlug
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -158039,6 +158933,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -158492,6 +159390,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -158944,6 +159846,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -159107,6 +160013,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
       propertyPath: m_Name
       value: SM_Moss12
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -159720,6 +160630,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -160271,6 +161185,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -160426,6 +161344,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -161321,6 +162243,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -163682,6 +164608,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -163978,6 +164908,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -164272,6 +165206,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -164977,6 +165915,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -165592,6 +166534,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
       propertyPath: m_Name
       value: SM_Moss13
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -166259,6 +167205,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -166789,6 +167739,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -167049,6 +168003,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 8bea09f4a3d48ef4fbadc165f568c26f, type: 3}
       propertyPath: m_Name
       value: SM_Moss08
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 8bea09f4a3d48ef4fbadc165f568c26f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -168280,6 +169238,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -168757,6 +169719,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -168921,6 +169887,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -169072,6 +170042,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -169776,6 +170750,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
       propertyPath: m_Name
       value: SM_Moss12
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -170877,6 +171855,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -172262,6 +173244,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -172561,6 +173547,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -173556,6 +174546,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -173781,6 +174775,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -174271,6 +175269,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -174867,6 +175869,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
       propertyPath: m_Name
       value: SM_Moss12
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -175990,6 +176996,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -176985,6 +177995,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -177132,6 +178146,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -178180,6 +179198,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -178335,6 +179357,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -179680,6 +180706,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -179757,6 +180787,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -180830,6 +181864,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -181954,6 +182992,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -182061,6 +183103,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -182163,6 +183209,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -183060,6 +184110,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -183211,6 +184265,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -183586,6 +184644,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss12
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -183885,6 +184947,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -185652,6 +186718,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -185725,6 +186795,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
       propertyPath: m_Name
       value: SM_Moss12
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -187882,6 +188956,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -188456,6 +189534,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -188603,6 +189685,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -189501,6 +190587,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -190018,6 +191108,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 8bea09f4a3d48ef4fbadc165f568c26f, type: 3}
       propertyPath: m_Name
       value: SM_Moss08
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 8bea09f4a3d48ef4fbadc165f568c26f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -191309,6 +192403,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss12
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -191609,6 +192707,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -191686,6 +192788,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -191953,6 +193059,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -192640,6 +193750,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -193088,6 +194202,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss12
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -193214,6 +194332,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -193444,6 +194566,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -194701,6 +195827,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -196588,6 +197718,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -197624,6 +198758,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -197919,6 +199057,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -198372,6 +199514,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -198750,6 +199896,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -199092,6 +200242,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -199622,6 +200776,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -200169,6 +201327,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
       propertyPath: m_Name
       value: SM_Moss13
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -201156,6 +202318,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -201536,6 +202702,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -201988,6 +203158,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -203037,6 +204211,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -203636,6 +204814,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -204385,6 +205567,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -205030,6 +206216,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -205251,6 +206441,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
       propertyPath: m_Name
       value: SM_Moss13
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -205567,6 +206761,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -207771,6 +208969,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss08
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 8bea09f4a3d48ef4fbadc165f568c26f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -208457,6 +209659,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -208682,6 +209888,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
       propertyPath: m_Name
       value: SM_Moss12
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -208942,6 +210152,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -209123,6 +210337,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss12
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: e87932d55b13fe04eb3757d65d02c1e0, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -209278,6 +210496,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -209903,6 +211125,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -210875,6 +212101,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss13
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -211610,6 +212840,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -212955,6 +214189,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -213106,6 +214344,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -213632,6 +214874,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -214484,6 +215730,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 655f3e6b87cba3d4b824eb3b7e55dde0, type: 3}
+--- !u!114 &2014380083 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 576357939244226462, guid: 655f3e6b87cba3d4b824eb3b7e55dde0, type: 3}
+  m_PrefabInstance: {fileID: 2014380082}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 973d598d5bfed5149b5708b02f21c499, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Player.ThirdPersonCameraController
 --- !u!1001 &2015054260
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -214777,6 +216034,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -215073,6 +216334,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
       propertyPath: m_Name
       value: SM_Moss13
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9a620ff879edfc2468275a8992da4389, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -215393,6 +216658,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
       propertyPath: m_Name
       value: SM_Rock_A
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -216393,6 +217662,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -216495,6 +217768,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -218850,6 +220127,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -219471,6 +220752,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -220083,6 +221368,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -220423,6 +221712,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -220881,6 +222174,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -220954,6 +222251,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -221259,6 +222560,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_A
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 43fd419fe9f05ab40b61e3bf5423d631, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -221510,6 +222815,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -221657,6 +222966,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -223042,6 +224355,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -223144,6 +224461,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
       propertyPath: m_Name
       value: SM_Cliff
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -224703,6 +226024,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Rock_B
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -224809,6 +226134,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
       propertyPath: m_Name
       value: SM_Rock_B
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9aaa7bae6b543ad4ea1b9f0b2e59e072, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -227280,6 +228609,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -227575,6 +228908,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
       propertyPath: m_Name
       value: SM_Moss11
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -229092,6 +230429,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Cliff
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 682b3e7d283c9214a8f9861c130757c5, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -230456,6 +231797,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Moss11
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4b6288f99809f9f42a6f90984c090eaf, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -231378,6 +232723,63 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5599915311197122830}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &4411569541042594358
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3042583404303783088, guid: 9e80677364ba39e48abb61dd55d1354c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3042583404303783088, guid: 9e80677364ba39e48abb61dd55d1354c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3042583404303783088, guid: 9e80677364ba39e48abb61dd55d1354c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3042583404303783088, guid: 9e80677364ba39e48abb61dd55d1354c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3042583404303783088, guid: 9e80677364ba39e48abb61dd55d1354c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3042583404303783088, guid: 9e80677364ba39e48abb61dd55d1354c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3042583404303783088, guid: 9e80677364ba39e48abb61dd55d1354c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3042583404303783088, guid: 9e80677364ba39e48abb61dd55d1354c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3042583404303783088, guid: 9e80677364ba39e48abb61dd55d1354c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3042583404303783088, guid: 9e80677364ba39e48abb61dd55d1354c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3244252186585863094, guid: 9e80677364ba39e48abb61dd55d1354c, type: 3}
+      propertyPath: m_Name
+      value: Woodland_Zone_01_Shore
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9e80677364ba39e48abb61dd55d1354c, type: 3}
 --- !u!33 &4613546229996380981
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -231536,3 +232938,5 @@ SceneRoots:
   - {fileID: 93447295}
   - {fileID: 2116900800}
   - {fileID: 1541054029}
+  - {fileID: 1380625613}
+  - {fileID: 4411569541042594358}
