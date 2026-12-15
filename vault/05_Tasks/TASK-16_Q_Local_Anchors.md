@@ -1,7 +1,7 @@
 ---
 title: "TASK-16 — Q рядом с воспоминанием и вдали от него"
 tags: [task, svet-v-okne, memory-q]
-status: ready
+status: in-progress
 owner: dev-1
 phase: Phase 5
 area: code
@@ -29,7 +29,7 @@ Scripts/Player/MemoryFlashController.cs, Scripts/Puzzles/MemoryAnchor.cs, Script
 
 ## Что сделать
 
-- [ ] Запустить существующие Task08PuzzlesEditModeTests и PuzzlesAndMemoryFlashPlayModeTests. Записать исходный результат. Сверить [[TASK-08_Cipher_Box_And_Memory_Flash|TASK-08]] и [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings|TASK-11]].
+- [x] Запустить существующие Task08PuzzlesEditModeTests и PuzzlesAndMemoryFlashPlayModeTests. Записать исходный результат. Сверить [[TASK-08_Cipher_Box_And_Memory_Flash|TASK-08]] и [[TASK-11_Zone2_Zone3_Quest_State_And_Two_Endings|TASK-11]].
 - [ ] Разделить точки на сюжетные и локальные. Для старых объектов по умолчанию оставить сюжетный режим. В QuestManager.Refresh() ограничить переключение по anchorId сюжетными точками, включая автоматический поиск на берегу.
 - [ ] Для локальной точки задать радиус, условие доступности и при необходимости сектор обзора. Внутри подходящей зоны выбирать по приоритету, затем по расстоянию. При равенстве — стабильный anchorId. Иначе использовать обычную цель шага.
 - [ ] Сохранить действие Player/MemoryFlash, проверку UIOverlayGate, защиту в кадре закрытия окна, кулдаун и прямой вызов TriggerFlash для обязательной сцены признания. Отдать параметры настройки автору сада.
@@ -42,8 +42,6 @@ Scripts/Player/MemoryFlashController.cs, Scripts/Puzzles/MemoryAnchor.cs, Script
 
 ## Результат проверки
 
-Пока не проверено. Заполнить при передаче.
-
 | Дата и ревизия | Сценарий | Что получилось | Что осталось и кому передать |
 | --- | --- | --- | --- |
-| — | — | — | — |
+| 15.12.2026 · `04a01f7` | До правок, Unity 6000.7.0f1. Task08PuzzlesEditModeTests и PuzzlesAndMemoryFlashPlayModeTests в Sandbox_Test | Edit Mode 8/8, Play Mode 4/4. Сверены TASK-08 и TASK-11. | Повторить после добавления локальных точек. |
