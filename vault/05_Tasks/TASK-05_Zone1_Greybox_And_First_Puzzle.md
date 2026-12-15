@@ -14,7 +14,7 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 # TASK-05 — Сборка грейбокса Зоны 1 (`Zone_01_Shore`) и первого цикла
 
 > [!note] Сверка с проектом 16.12.2026
-> В `Zone_01_Shore.unity` реализованы и проверены автотестами (`ShoreInventoryPlayModeTests`, `Task14ShoreRespawnAndExitPlayModeTests`, `BaselineThreeZones`) рельеф и туман (`FogMist`, `Exp2`, `0.032`, `OvercastVolumeProfile`, 0 `Default-Material`), секции A/B/C (берег, обломки лодки, тропа со столбами/проводами, пугало с вороном, лагерь рыбака, сарай, `Key_ShoreGate`, ворота `ShoreGateDemo`, `PF_ZoneTransitionTrigger`), стартовые улики и реплика пробуждения, якоря памяти (`Task08_ShoreMemoryAnchors`), `OutOfBounds` и подключение в `EditorBuildSettings` после `MainMenu`. Остаются ручная проверка коллайдеров/уклонов и живой проход 2–4 мин в Play Mode.
+> В `Zone_01_Shore.unity` реализованы и проверены автотестами (`ShoreInventoryPlayModeTests`, `Task14ShoreRespawnAndExitPlayModeTests`, `BaselineThreeZones`) рельеф и туман (`FogMist`, `Exp2`, `0.032`, `OvercastVolumeProfile`, 0 `Default-Material`), секции A/B/C (берег, обломки лодки, тропа со столбами/проводами, пугало с вороном, лагерь рыбака, сарай, `Key_ShoreGate`, ворота, `PF_ZoneTransitionTrigger`), стартовые улики и реплика пробуждения, якоря памяти (`Task08_ShoreMemoryAnchors`) и подключение в `EditorBuildSettings` после `MainMenu`. Расхождения со стандартом/карточкой (сняты в `[ ]`): используется `M_DecemberSky.mat` вместо `M_OvercastSkybox.mat`, ворота `PF_WoodenGate_Locked` используют `ShoreGateDemo` вместо `KeyLockInteractable`, а возврат при выходе за пределы зоны работает через `ShoreMarker` (`DeepWater`) + `ShoreGateDemo.ReturnToShore()` вместо `OutOfBoundsRespawn`. Остаются ручная проверка коллайдеров/уклонов и живой проход 2–4 мин в Play Mode.
 
 > [!info] Исходный срез
 > В новом сценарии путь «ключ первым» заменяет утренний разговор. См. [[TASK-43_Morning_Key|TASK-43]] · [[TASK-44_Field_Call|TASK-44]].
@@ -43,7 +43,7 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 ## Что сделать (подробные шаги)
 
 ### 1. Рельеф, маршрут и визуальные ориентиры в тумане (`Zone_01_Shore.unity`)
-- [x] **Настроить сцену по стандарту [[TASK-02_Setup_Fog_And_Art_Baseline]]:**
+- [ ] **Настроить сцену по стандарту [[TASK-02_Setup_Fog_And_Art_Baseline]]:**
   - Назначить `M_OvercastSkybox`, `ExponentialSquared` Fog цвета `FogMist (#7E878E)` с плотностью ~`0.030–0.034`, `Global Volume` с `OvercastVolumeProfile.asset` и мягкий `Directional Light`.
   - Проверить отсутствие `Default-Material` на всех `ProBuilder`-мешах и террейне (назначать `M_GroundMuted`, `M_TimberDark`, `M_FoliageDry`).
 - [x] **Секция A — Каменистый берег (точка старта):**
@@ -53,7 +53,7 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 - [x] **Секция B — Подъём и туманное поле с ориентирами:**
   - Читаемая тропа вверх по склону, вдоль которой расставлены деревянные столбы (`PF_UtilityPole`) с провисающими чёрными проводами (`LineRenderer`), уводящими взгляд к следующему ориентиру.
   - На средней дистанции (18–25 м) поставить силуэт пугала с вороном (`PF_Crow`) и редкие кусты/сухую траву (`PF_GrassTuft_A/B`).
-- [x] **Секция C — Лагерь рыбака, заброшенный сарай и ворота в Зону 2:**
+- [ ] **Секция C — Лагерь рыбака, заброшенный сарай и ворота в Зону 2:**
   - У входа в окраину расположить небольшой костёр (`AccentWarm` огонь + `ParticleSystem` искр и дыма), где сидит/стоит **Рыбак-отшельник** (`DialogueInteractable` с `DLG_ShoreFisherman_Intro` и `DLG_ShoreFisherman_Repeat`).
   - В стороне (в 20–30 м от костра) — полуразрушенный сарай/хижина с забором (`PF_FenceSection`), внутри или на ящике у которого лежит **ключ от старых ворот** (`Key_ShoreGate`) и опциональная записка-подсказка.
   - На выходе с локации — запертая калитка/ворота (`KeyLockInteractable`), ведущая в сторону `Zone_02_House`.
@@ -70,12 +70,12 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 - [x] **Рыбак-отшельник (ключевой NPC Зоны 1):**
   - Настроить `Collider` и `DialogueInteractable`: при первом разговоре (`DLG_ShoreFisherman_Intro`) рыбак делится байкой, упоминает Rye и дорогу вдоль столбов, и подсказывает, где искать ключ у сарая. При повторном разговоре запускает короткую `DLG_ShoreFisherman_Repeat`.
   - Разместить один подбираемый ключ в тайнике сарая (светится слабым отблеском `AccentWarm`/`AccentMemory` в тумане), чтобы игрок мог подобрать его клавишей `[E]` (`EvidencePickupInteractable`).
-- [x] **Запертые ворота и переход в Зону 2:**
+- [ ] **Запертые ворота и переход в Зону 2:**
   - Повесить `KeyLockInteractable` на ворота (`PF_WoodenGate_Locked`): без ключа при нажатии `E` выводится короткая реплика *«Старый замок проржавел. Нужен ключ, который оставили в сарае у берега»*; при наличии ключа — воспроизводится звук/анимация поворота створки (или плавное открытие через скрипт), после чего открывается доступ к `PF_ZoneTransitionTrigger`.
   - `ZoneTransitionTrigger`: при входе (или нажатии `[E] Уйти к поселению`) проверяет наличие сцены `Zone_02_House` в Build Settings (если сцена ещё не добавлена — аккуратно выводит сообщение-заглушку о завершении Демо Зоны 1 и кнопку рестарта вместо ошибки в Console).
 
 ### 4. Защита от застреваний (Soft-lock) и быстрый рестарт
-- [x] Добавить невидимую `KillZone / OutOfBoundsRespawn` ниже уровня берега/воды: если игрок каким-либо образом выпадет за геометрию, он мгновенно возвращается на ближайшую безопасную точку (`PlayerSpawnPoint`) с сохранением собранных улик.
+- [ ] Добавить невидимую `KillZone / OutOfBoundsRespawn` ниже уровня берега/воды: если игрок каким-либо образом выпадет за геометрию, он мгновенно возвращается на ближайшую безопасную точку (`PlayerSpawnPoint`) с сохранением собранных улик.
 - [ ] Проверить все коллайдеры на сарае, камнях и обломках лодки — проходы должны быть не уже `1.4 м`, ступеньки/подъёмы не круче `SlopeLimit` (`45°`) `CharacterController`, чтобы игрок не застревал в углах.
 - [x] Подключить `Zone_01_Shore.unity` в **File → Build Profiles / Build Settings** (после `MainMenu`, когда появится).
 

@@ -14,7 +14,7 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 # TASK-02 — Настроить туман, палитру и Visual Baseline
 
 > [!note] Сверка с проектом 16.12.2026
-> Проверены `Palette.cs`, `MistAndEchoPalette.asset`, `OvercastGradientSkybox.shader` (есть защита от `NaN`), 6 базовых материалов и 2 HDR-эмиссива, `OvercastVolumeProfile.asset` (ACES, Bloom, Vignette, ColorAdjustments — позднее дополнительно подкручены в TASK-09) и `Directional Light` в `Sandbox_Test.unity` (позднее переведён на Hard Shadows в TASK-09). Остаётся ручная визуальная приёмка в Unity Editor Game View.
+> Проверены `Palette.cs`, `MistAndEchoPalette.asset`, `OvercastGradientSkybox.shader` (есть защита от `NaN`), 6 базовых материалов и 2 HDR-эмиссива, `OvercastVolumeProfile.asset` (ACES, Bloom, Vignette, ColorAdjustments — позднее дополнительно подкручены в TASK-09) и `Directional Light` в `Sandbox_Test.unity` (в TASK-09 переведён на Hard Shadows `m_Type: 1`, `m_Strength: 0.72`, поэтому пункт с мягкими тенями в TASK-02 снят `[ ]`). Остаётся ручная визуальная приёмка в Unity Editor Game View.
 
 ## Контекст
 
@@ -53,7 +53,7 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 ### 3. Освещение, URP HDR/ACES и Post-Processing Volume
 - [x] Проверить `PC_RPAsset.asset`: `supportsHDR = true` и `colorGradingMode = HighDynamicRange` (без этого URP 17 пропускает 3D LUT и ACES Tonemapping!).
 - [x] Настроить `OvercastVolumeProfile.asset`: `Tonemapping (ACES)`, `Bloom` (после настройки `threshold = 0.90`, `intensity = 0.45`, `scatter = 0.72`, `highQualityFiltering = true`), `Vignette` цвета `ShadowCool` (`intensity = 0.28`, `smoothness = 0.45`), `ColorAdjustments` (`contrast = +8`, `saturation = -8`).
-- [x] Настроить мягкий `Directional Light` (мягкие тени, `shadowStrength = 0.45`, холодный сланцевый оттенок).
+- [ ] Настроить мягкий `Directional Light` (мягкие тени, `shadowStrength = 0.45`, холодный сланцевый оттенок).
 
 ### 4. Базовые материалы и визуальная приёмка в Game View
 - [x] Создать URP/Lit-материалы в `Assets/_Game/Art/Materials/` (`Smoothness` 0.10–0.20, без глянца): `M_GroundMuted`, `M_FoliageDry`, `M_TimberDark`, `M_HeroPrimary`, `M_HeroSecondary`, `M_ShadowCool`, плюс линейные HDR-эмиссивы `M_AccentWarm_Emissive` и `M_AccentMemory_Emissive` (значение альфы `1.0`, интенсивность RGB выше порога `1.0` для Bloom).
