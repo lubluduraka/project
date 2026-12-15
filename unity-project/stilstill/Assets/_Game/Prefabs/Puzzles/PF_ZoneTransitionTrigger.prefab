@@ -70,6 +70,11 @@ MonoBehaviour:
   gate: {fileID: 0}
   targetScene: Zone_02_House
   quests: {fileID: 0}
+  unlockSource: {fileID: 0}
+  startLocked: 1
+  overlayChannel: {fileID: 11400000, guid: 5712ebcefc5735e44ad0e28cd22772e4, type: 2}
+  demoCompletePrefab: {fileID: 2840988087016958386, guid: eaa10af5f7549f84bae3a5f13245aec5, type: 3}
+  playerTag: Player
 --- !u!114 &7512669230923534093
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -80,7 +85,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ab7fa0cac6a6ac44ca07a9aadc5fa518, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Narrative.QuestManager
   overlay: {fileID: 11400000, guid: 5712ebcefc5735e44ad0e28cd22772e4, type: 2}
   steps:

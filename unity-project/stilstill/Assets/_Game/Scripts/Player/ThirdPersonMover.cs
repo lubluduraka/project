@@ -193,6 +193,24 @@ namespace MistAndEcho.Player
         }
 
         /// <summary>
+        /// Immediately zeroes planar and vertical momentum (e.g. upon out-of-bounds respawn)
+        /// while leaving input bindings and grounded control intact.
+        /// </summary>
+        public void ResetVelocity()
+        {
+            _planarVelocity = Vector3.zero;
+            _planarVelocitySmoothing = Vector3.zero;
+            _verticalVelocity = groundedStickVelocity;
+            _yawVelocity = 0f;
+            _signedTurnRate = 0f;
+            _turnRateSmoothing = 0f;
+            _hasFaceTarget = false;
+            _actionSlowdownTimer = 0f;
+            _isGrounded = true;
+            IsSprinting = false;
+        }
+
+        /// <summary>
         /// Jump is intentionally disabled in TASK-03 rework; retained as a harmless no-op for compatibility.
         /// </summary>
         public void RequestJump()
