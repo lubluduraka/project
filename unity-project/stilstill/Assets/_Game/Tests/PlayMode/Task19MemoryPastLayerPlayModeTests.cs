@@ -302,6 +302,84 @@ namespace MistAndEcho.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator SeparateLayerCannotHideItsOwnParent()
+        {
+            var swing = Object.FindObjectsByType<MemoryAnchor>().Single(a => a.anchorId == "garden.turn.swing");
+            swing.GetComponent<MemoryPastLayer>().enabled = false;
+            var parent = new GameObject("LayerParent");
+            SceneManager.MoveGameObjectToScene(parent, sandbox);
+            var child = new GameObject("Layer");
+            child.transform.SetParent(parent.transform, false);
+            var layer = child.AddComponent<MemoryPastLayer>();
+            layer.anchor = swing;
+            layer.presentObjectsToHide = new[] { parent, swing.gameObject };
+            layer.BindAnchor();
+            swing.TriggerEcho();
+            Assert.IsTrue(parent.activeSelf && swing.isActiveAndEnabled && layer.IsShowingPast);
+            swing.SetAnchorActive(false);
+            Assert.IsFalse(layer.IsShowingPast);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerKeepsFootingWhenPastBoardsDisappear()
+        {
+            var flash = Object.FindAnyObjectByType<MemoryFlashController>();
+            var swing = Object.FindObjectsByType<MemoryAnchor>().Single(a => a.anchorId == "garden.turn.swing");
+            var boards = swing.GetComponent<MemoryPastLayer>().pastObjects[0];
+            MovePlayer(flash, boards.transform.GetChild(0).position + Vector3.up * .05f);
+            yield return new WaitForSeconds(.3f);
+            float floor = flash.transform.position.y;
+            swing.pulseDuration = .7f;
+            yield return Tap(Key.Q);
+            Assert.IsTrue(boards.activeInHierarchy);
+            Assert.IsFalse(boards.GetComponentsInChildren<Collider>().Any(c => c.enabled));
+            yield return new WaitForSeconds(swing.pulseDuration + .3f);
+            Assert.IsFalse(boards.activeInHierarchy);
+            Assert.AreEqual(floor, flash.transform.position.y, .05f);
+            Assert.IsTrue(flash.GetComponent<CharacterController>().isGrounded);
+        }
+
+        [UnityTest]
+        public IEnumerator GhostIsInertInSpawnFrameAndHiddenImmediatelyOnInterruption()
+        {
+            var swing = Object.FindObjectsByType<MemoryAnchor>().Single(a => a.anchorId == "garden.turn.swing");
+            var layer = swing.GetComponent<MemoryPastLayer>();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BaseAnchorPrefabPath);
+            layer.pastObjects = new[] { prefab };
+            swing.TriggerEcho();
+            var ghost = layer.transform.Find(prefab.name + "_Ghost");
+            Assert.IsTrue(ghost && ghost.gameObject.activeInHierarchy);
+            Assert.IsFalse(ghost.GetComponentsInChildren<Collider>(true).Any(c => c.enabled));
+            Assert.IsFalse(ghost.GetComponentsInChildren<MemoryAnchor>(true).Any(a => a.enabled));
+
+            swing.SetAnchorActive(false);
+            Assert.IsFalse(ghost && ghost.gameObject.activeInHierarchy);
+            yield return null;
+            Assert.IsTrue(ghost == null);
+        }
+
+        [UnityTest]
+        public IEnumerator UnloadingDuringEchoRemovesSourceBeaconAndGhost()
+        {
+            var swing = Object.FindObjectsByType<MemoryAnchor>().Single(a => a.anchorId == "garden.turn.swing");
+            var layer = swing.GetComponent<MemoryPastLayer>();
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BaseAnchorPrefabPath);
+            layer.pastObjects = new[] { prefab };
+            layer.soundBeaconVisual = null;
+            layer.autoCreateBeaconIfMissing = true;
+            swing.TriggerEcho();
+            var beacon = layer.ActiveBeaconVisual;
+            var audio = layer.LocalAudioSource;
+            var ghost = layer.transform.Find(prefab.name + "_Ghost");
+            Assert.IsTrue(beacon && audio && ghost && layer.IsShowingPast);
+            Assert.IsFalse(beacon.GetComponentsInChildren<Collider>().Any(c => c.enabled));
+            yield return SceneManager.UnloadSceneAsync(sandbox);
+            yield return null;
+            Assert.IsTrue(beacon == null && audio == null && ghost == null);
+        }
+
+        [UnityTest]
         public IEnumerator OrdinaryAnchorsWithoutPastLayerKeepDefaultEchoAndSound()
         {
             var flash = Object.FindAnyObjectByType<MemoryFlashController>();

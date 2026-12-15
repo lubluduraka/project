@@ -97,7 +97,7 @@ namespace MistAndEcho.Puzzles
         private readonly List<SavedRigidbodyState> savedRigidbodies = new();
         private readonly List<SavedBehaviourState> savedBehaviours = new();
         private readonly List<SavedRendererMaterials> savedRendererMaterials = new();
-        private readonly List<Renderer> trackedPastRenderers = new();
+        private readonly List<(Renderer Target, MaterialPropertyBlock Original)> trackedPastRenderers = new();
         private readonly List<GameObject> spawnedGhosts = new();
         private readonly Dictionary<Material, Material> ghostMaterialCache = new();
 
@@ -322,12 +322,17 @@ namespace MistAndEcho.Puzzles
 
                     if (!go.scene.IsValid())
                     {
-                        GameObject clone = Instantiate(go, transform);
-                        clone.name = go.name + "_Ghost";
-                        StripGhostComponents(clone);
+                        // Instantiate beneath an inactive root so playOnAwake and triggers
+                        // cannot run before the copy has been made non-interactive.
+                        var ghost = new GameObject(go.name + "_Ghost") { hideFlags = HideFlags.DontSave };
+                        ghost.SetActive(false);
+                        ghost.transform.SetParent(transform, false);
+                        spawnedGhosts.Add(ghost);
+                        GameObject clone = Instantiate(go, ghost.transform);
+                        NeutralizePastHierarchy(clone);
                         clone.SetActive(true);
-                        spawnedGhosts.Add(clone);
                         CollectRenderers(clone);
+                        ghost.SetActive(true);
                     }
                     else
                     {
@@ -336,7 +341,7 @@ namespace MistAndEcho.Puzzles
                             Target = go,
                             OriginalActive = go.activeSelf
                         });
-                        NeutralizeScenePastHierarchy(go);
+                        NeutralizePastHierarchy(go);
                         go.SetActive(true);
                         CollectRenderers(go);
                     }
@@ -351,7 +356,7 @@ namespace MistAndEcho.Puzzles
                     GameObject go = presentObjectsToHide[i];
                     if (go == null || !presentSet.Add(go) || pastSet.Contains(go))
                         continue;
-                    if (go == gameObject || (boundAnchor != null && (go == boundAnchor.gameObject || boundAnchor.transform.IsChildOf(go.transform))))
+                    if (transform.IsChildOf(go.transform) || (boundAnchor != null && boundAnchor.transform.IsChildOf(go.transform)))
                         continue;
 
                     savedPresentStates.Add(new SavedGameObjectState
@@ -369,11 +374,11 @@ namespace MistAndEcho.Puzzles
 
         public void RestoreAll()
         {
-            for (int i = 0; i < trackedPastRenderers.Count; i++)
+            for (int i = trackedPastRenderers.Count - 1; i >= 0; i--)
             {
-                Renderer r = trackedPastRenderers[i];
+                var (r, original) = trackedPastRenderers[i];
                 if (r != null)
-                    r.SetPropertyBlock(null);
+                    r.SetPropertyBlock(original);
             }
             trackedPastRenderers.Clear();
 
@@ -388,7 +393,10 @@ namespace MistAndEcho.Puzzles
             for (int i = 0; i < spawnedGhosts.Count; i++)
             {
                 if (spawnedGhosts[i] != null)
+                {
+                    spawnedGhosts[i].SetActive(false);
                     DestroySafe(spawnedGhosts[i]);
+                }
             }
             spawnedGhosts.Clear();
 
@@ -570,7 +578,10 @@ namespace MistAndEcho.Puzzles
 
             Collider col = createdBeaconObject.GetComponent<Collider>();
             if (col != null)
+            {
+                col.enabled = false;
                 DestroySafe(col);
+            }
 
             Renderer mr = createdBeaconObject.GetComponent<Renderer>();
             if (mr != null)
@@ -604,7 +615,7 @@ namespace MistAndEcho.Puzzles
             Color glowColor = Palette.AccentMemory * (0.45f * Mathf.Clamp01(strength + 0.15f));
             for (int i = 0; i < trackedPastRenderers.Count; i++)
             {
-                Renderer r = trackedPastRenderers[i];
+                Renderer r = trackedPastRenderers[i].Target;
                 if (r == null)
                     continue;
 
@@ -614,7 +625,7 @@ namespace MistAndEcho.Puzzles
             }
         }
 
-        private void NeutralizeScenePastHierarchy(GameObject root)
+        private void NeutralizePastHierarchy(GameObject root)
         {
             foreach (Collider col in root.GetComponentsInChildren<Collider>(true))
             {
@@ -658,32 +669,24 @@ namespace MistAndEcho.Puzzles
             }
         }
 
-        private void StripGhostComponents(GameObject root)
-        {
-            foreach (Collider col in root.GetComponentsInChildren<Collider>(true))
-                DestroySafe(col);
-            foreach (Rigidbody rb in root.GetComponentsInChildren<Rigidbody>(true))
-                DestroySafe(rb);
-            foreach (AudioSource src in root.GetComponentsInChildren<AudioSource>(true))
-                DestroySafe(src);
-            foreach (MonoBehaviour mb in root.GetComponentsInChildren<MonoBehaviour>(true))
-            {
-                if (mb is IInteractable || mb is MemoryAnchor)
-                    DestroySafe(mb);
-            }
-        }
-
         private void CollectRenderers(GameObject root)
         {
+            if (!applyGhostHighlight)
+                return;
+
             foreach (Renderer r in root.GetComponentsInChildren<Renderer>(true))
             {
                 if (r == null)
                     continue;
 
-                if (applyGhostHighlight)
-                    EnsureEmissiveVariantForGhost(r);
-
-                trackedPastRenderers.Add(r);
+                MaterialPropertyBlock original = null;
+                if (r.HasPropertyBlock())
+                {
+                    original = new MaterialPropertyBlock();
+                    r.GetPropertyBlock(original);
+                }
+                trackedPastRenderers.Add((r, original));
+                EnsureEmissiveVariantForGhost(r);
             }
         }
 

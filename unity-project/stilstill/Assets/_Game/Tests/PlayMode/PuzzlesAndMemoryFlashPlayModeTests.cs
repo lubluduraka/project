@@ -273,6 +273,22 @@ namespace MistAndEcho.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator DisablingTargetStopsItsGuideLightImmediately()
+        {
+            var flash = Object.FindAnyObjectByType<MemoryFlashController>();
+            var local = Object.FindObjectsByType<MemoryAnchor>().Single(a => a.anchorId == "garden.turn.swing");
+            MovePlayer(flash, local.transform.position + Vector3.left);
+            yield return Tap(Key.Q);
+            var guide = GameObject.Find(local.glow.name + "(Clone)");
+            Assert.IsTrue(guide && guide.GetComponent<Light>().isActiveAndEnabled);
+
+            local.SetAnchorActive(false);
+            Assert.IsFalse(guide && guide.activeInHierarchy, "The guide must disappear with the interrupted echo.");
+            yield return null;
+            Assert.IsTrue(guide == null);
+        }
+
+        [UnityTest]
         public IEnumerator FlashGuidesOnceDuringCooldown()
         {
             var flash = Object.FindAnyObjectByType<MemoryFlashController>();

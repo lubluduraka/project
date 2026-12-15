@@ -19,6 +19,7 @@ namespace MistAndEcho.Player
         private float nextCooldownCue;
         private Transform spark;
         private Coroutine guideRoutine;
+        private MemoryAnchor guideAnchor;
 
         private void Awake()
         {
@@ -31,13 +32,7 @@ namespace MistAndEcho.Player
         private void OnDisable()
         {
             flash?.Disable();
-            StopAllCoroutines();
-            guideRoutine = null;
-            if (spark)
-            {
-                Destroy(spark.gameObject);
-                spark = null;
-            }
+            StopGuide();
         }
 
         private void OnDestroy() => flash?.Dispose();
@@ -102,23 +97,40 @@ namespace MistAndEcho.Player
                 return false;
             }
             nextFlash = Time.time + cooldown;
+            StopGuide();
             anchor.TriggerEcho();
-            if (guideRoutine != null)
+            if (anchor.IsPulsing && anchor.glow)
             {
-                StopCoroutine(guideRoutine);
-                guideRoutine = null;
-            }
-            if (spark)
-            {
-                Destroy(spark.gameObject);
-                spark = null;
-            }
-            if (anchor.glow)
+                guideAnchor = anchor;
+                guideAnchor.EchoEnded += OnEchoEnded;
                 guideRoutine = StartCoroutine(Guide(anchor.glow));
+            }
             FindAnyObjectByType<DialogueManager>()?.ShowTransientSubtitle(
                 anchor.Whisper, duration: anchor.pulseDuration, isMemoryWhisper: true);
             onMemoryFlashTriggered?.Raise();
             return true;
+        }
+
+        private void OnEchoEnded(MemoryAnchor anchor)
+        {
+            if (anchor == guideAnchor)
+                StopGuide();
+        }
+
+        private void StopGuide()
+        {
+            if (guideRoutine != null)
+                StopCoroutine(guideRoutine);
+            guideRoutine = null;
+            if (guideAnchor)
+                guideAnchor.EchoEnded -= OnEchoEnded;
+            guideAnchor = null;
+            if (spark)
+            {
+                spark.gameObject.SetActive(false);
+                Destroy(spark.gameObject);
+                spark = null;
+            }
         }
 
         private IEnumerator Guide(Transform target)
@@ -141,12 +153,8 @@ namespace MistAndEcho.Player
                 light.intensity = 5 * weight;
                 yield return null;
             }
-            if (spark)
-            {
-                Destroy(spark.gameObject);
-                spark = null;
-            }
             guideRoutine = null;
+            StopGuide();
         }
     }
 }

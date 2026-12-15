@@ -156,6 +156,9 @@ namespace MistAndEcho.Tests.EditMode
             Material oakMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Materials/M_RyeOak.mat");
             Assert.IsNotNull(oakMat);
             mr.sharedMaterial = oakMat;
+            var overrides = new MaterialPropertyBlock();
+            overrides.SetColor("_EmissionColor", Color.cyan);
+            mr.SetPropertyBlock(overrides);
             pastGo.SetActive(false);
 
             GameObject beaconGo = new GameObject("Beacon");
@@ -198,6 +201,8 @@ namespace MistAndEcho.Tests.EditMode
                 Assert.AreEqual(2.25f, light.intensity, 0.001f);
                 Assert.AreEqual(Color.red, light.color);
                 Assert.AreSame(oakMat, mr.sharedMaterial, "Original sharedMaterial must be restored cleanly.");
+                mr.GetPropertyBlock(overrides);
+                Assert.AreEqual(Color.cyan, overrides.GetColor("_EmissionColor"));
             }
         }
     }
