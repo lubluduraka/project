@@ -1,32 +1,180 @@
 {
-	"nodes":[
-		{"id":"1000000000000002","type":"group","x":940,"y":0,"width":1020,"height":640,"color":"4","label":"2. Дорожная карта сборки (Unity URP 3D)"},
-		{"id":"1000000000000003","type":"group","x":0,"y":720,"width":1960,"height":320,"color":"6","label":"3. Выполнение и вайбкодинг вдвоём"},
-		{"id":"1000000000000001","type":"group","x":0,"y":0,"width":880,"height":640,"color":"5","label":"1. База и концепт (Obsidian -> AI)"},
-		{"id":"2000000000000001","type":"file","file":"00_AI_Hub.md","x":40,"y":60,"width":380,"height":240,"color":"5"},
-		{"id":"2000000000000002","type":"file","file":"01_GDD_Concept.md","x":460,"y":60,"width":380,"height":240,"color":"3"},
-		{"id":"2000000000000003","type":"file","file":"02_Art_Bible.md","x":40,"y":350,"width":380,"height":240,"color":"2"},
-		{"id":"2000000000000004","type":"file","file":"03_Tech_And_Git_Rules.md","x":460,"y":350,"width":380,"height":240,"color":"4"},
-		{"id":"3000000000000001","type":"file","file":"04_Roadmap/Phase_0_Bootstrap_And_Git.md","x":1000,"y":60,"width":420,"height":150,"color":"4"},
-		{"id":"3000000000000002","type":"file","file":"04_Roadmap/Phase_1_Movement_And_First_Loop.md","x":1500,"y":60,"width":420,"height":150},
-		{"id":"3000000000000003","type":"file","file":"04_Roadmap/Phase_2_Puzzles_And_Quests.md","x":1000,"y":260,"width":420,"height":150},
-		{"id":"3000000000000004","type":"file","file":"04_Roadmap/Phase_3_Atmosphere_Audio_UI.md","x":1500,"y":260,"width":420,"height":150},
-		{"id":"3000000000000005","type":"file","file":"04_Roadmap/Phase_4_Polish_And_Build.md","x":1250,"y":460,"width":420,"height":150,"color":"6"},
-		{"id":"4000000000000001","type":"file","file":"06_AI_Prompts_And_Workflow.md","x":40,"y":780,"width":440,"height":220,"color":"6"},
-		{"id":"4000000000000002","type":"file","file":"Tasks_Board.base","x":540,"y":780,"width":440,"height":220,"color":"3"},
-		{"id":"4000000000000003","type":"text","text":"### Главное правило Git для двоих\n\n- Не редактировать одну `.unity`-сцену вдвоём\n- Всегда коммитить `.meta`-файлы вместе с ассетами\n- Связывать системы через `ScriptableObject`-события\n- Делать `git pull` до открытия Unity","x":1040,"y":780,"width":440,"height":220,"color":"1"},
-		{"id":"4000000000000004","type":"text","text":"### Цель Vertical Slice (3 зоны)\n\n1. **Зона 1:** Берег (крушение) и туманная окраина\n2. **Зона 2:** Сгоревший дом (подвал, чердак, фото, шкатулка)\n3. **Зона 3:** Колокольня / причал (твист и 2 концовки)","x":1520,"y":780,"width":400,"height":220,"color":"2"}
-	],
-	"edges":[
-		{"id":"9000000000000001","fromNode":"2000000000000001","fromSide":"right","toNode":"2000000000000002","toSide":"left","label":"дизайн"},
-		{"id":"9000000000000002","fromNode":"2000000000000001","fromSide":"bottom","toNode":"2000000000000003","toSide":"top","label":"стиль"},
-		{"id":"9000000000000003","fromNode":"2000000000000001","fromSide":"right","toNode":"2000000000000004","toSide":"left","label":"код и Git"},
-		{"id":"9000000000000004","fromNode":"2000000000000002","fromSide":"right","toNode":"3000000000000001","toSide":"left","label":"старт"},
-		{"id":"9000000000000005","fromNode":"3000000000000001","fromSide":"right","toNode":"3000000000000002","toSide":"left","label":"Restore Point"},
-		{"id":"9000000000000006","fromNode":"3000000000000002","fromSide":"bottom","toNode":"3000000000000003","toSide":"top","label":"Greybox"},
-		{"id":"9000000000000007","fromNode":"3000000000000003","fromSide":"right","toNode":"3000000000000004","toSide":"left","label":"Системы"},
-		{"id":"9000000000000008","fromNode":"3000000000000004","fromSide":"bottom","toNode":"3000000000000005","toSide":"top","label":"Финал"},
-		{"id":"9000000000000009","fromNode":"2000000000000004","fromSide":"bottom","toNode":"4000000000000002","toSide":"top","label":"задачи"},
-		{"id":"9000000000000010","fromNode":"4000000000000001","fromSide":"right","toNode":"4000000000000002","toSide":"left","label":"промпты"}
-	]
+  "nodes": [
+    {
+      "id": "title",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 1540,
+      "height": 155,
+      "color": "6",
+      "text": "# MIST & ECHO   /   Десять секунд\n\n[[00_AI_Hub|Рабочий стол]]   ·   [[00 Начать здесь — Десять секунд|Читка]]   ·   [[09_Svet_v_okne|Сцены и задачи]]   ·   [[10_Sequential_Roadmap|Порядок разработки]]   ·   [[Svet_v_okne_Board.base|Доска]]"
+    },
+    {
+      "id": "c0",
+      "type": "text",
+      "x": 0,
+      "y": 230,
+      "width": 460,
+      "height": 260,
+      "color": "3",
+      "text": "### [[00 Пролог — Чужой огонь|Пролог · Чужой огонь]]\n\nКаюта, шлюпка, хижина.\nСтук и ожидание у лодки.\n\n[[TASK-38_Shipwreck|38]]  ·  [[TASK-39_Cabin|39]]"
+    },
+    {
+      "id": "c1",
+      "type": "text",
+      "x": 540,
+      "y": 230,
+      "width": 460,
+      "height": 260,
+      "color": "3",
+      "text": "### [[00 Пролог — Чужой огонь|Ночь у рыбака]]\n\nЯщик → три огня → ответ катера.\nУжин, два окна и сон. Ключ утром.\n\n[[TASK-40_Evening_Round|40]]  ·  [[TASK-41_Lantern_Reply|41]]  ·  [[TASK-42_Supper|42]]  ·  [[TASK-22_Shore_First_Light|22]]  ·  [[TASK-43_Morning_Key|43]]"
+    },
+    {
+      "id": "c2",
+      "type": "text",
+      "x": 1080,
+      "y": 230,
+      "width": 460,
+      "height": 260,
+      "color": "4",
+      "text": "### [[01 Пока он бежит|I · Пока он бежит]]\n\nЗвонок по желанию. Сады, качели, две попытки. Второй дубль остаётся.\n\n[[TASK-44_Field_Call|44]]  ·  [[TASK-23_Flooded_Gardens|23]]  ·  [[TASK-24_Swing_Echo|24]]"
+    },
+    {
+      "id": "c3",
+      "type": "text",
+      "x": 1080,
+      "y": 580,
+      "width": 460,
+      "height": 260,
+      "color": "4",
+      "text": "### [[02 В доме кто-то есть|II · В доме кто-то есть]]\n\nПальто и адрес. Подвал ↔ чердак.\nРамки, пятница и вывеска.\n\n[[TASK-26_Witness_View|26]]  ·  [[TASK-45_Cellar|45]]  ·  [[TASK-25_Window_And_Attic|25]]  ·  [[TASK-27_Photo_Alignment|27]]  ·  [[TASK-46_April_Kitchen|46]]  ·  [[TASK-28_Ansin_House_And_Ashwick|28]]"
+    },
+    {
+      "id": "c4",
+      "type": "text",
+      "x": 540,
+      "y": 580,
+      "width": 460,
+      "height": 260,
+      "color": "5",
+      "text": "### [[03 Один пассажир|III · Один пассажир]]\n\nЗаказ № 28. Два платежа, одна посадка. Хлеб и ожидание отлива.\n\n[[TASK-29_Maritime_Station|29]]  ·  [[TASK-30_Departure_Puzzle|30]]  ·  [[TASK-31_Station_Integration|31]]"
+    },
+    {
+      "id": "c5",
+      "type": "text",
+      "x": 0,
+      "y": 580,
+      "width": 460,
+      "height": 260,
+      "color": "5",
+      "text": "### [[03 Один пассажир|Маяк · Четверг]]\n\nОдин гудок. Сначала признание, затем игрок сам открывает билет.\n\n[[TASK-47_Keeper_Coat|47]]  ·  [[TASK-48_Lighthouse_Cache|48]]  ·  [[TASK-49_Thursday|49]]  ·  [[TASK-32_Return_Ticket|32]]"
+    },
+    {
+      "id": "c6",
+      "type": "text",
+      "x": 0,
+      "y": 1030,
+      "width": 460,
+      "height": 260,
+      "color": "6",
+      "text": "### [[04 Ещё немного|IV · Ещё немного]]\n\nКадры можно обойти. Любой детский снимок допускает оба решения.\n\n[[TASK-33_Ending_Echoes|33]]"
+    },
+    {
+      "id": "c7",
+      "type": "text",
+      "x": 700,
+      "y": 935,
+      "width": 460,
+      "height": 260,
+      "color": "6",
+      "text": "### [[05 На крыльце|А · На крыльце]]\n\nКлюч через смотрителя. Соседка.\nТрижды постучать и дождаться.\n\n[[TASK-50_Porch|50]]"
+    },
+    {
+      "id": "c8",
+      "type": "text",
+      "x": 700,
+      "y": 1250,
+      "width": 460,
+      "height": 260,
+      "color": "6",
+      "text": "### [[06 До следующего рейса|Б · До следующего рейса]]\n\nКлюч из рук Rye. Отлив и хижина.\nОдна ложка сахара. Обмен ножами.\n\n[[TASK-51_Next_Departure|51]]"
+    },
+    {
+      "id": "qa",
+      "type": "text",
+      "x": 1240,
+      "y": 935,
+      "width": 300,
+      "height": 575,
+      "color": "5",
+      "text": "### Проверка\n\n[[13_Story_State|Предметы и Continue]]\n\n[[14_Story_Playtest|Лист прогона]]\n\n[[TASK-53_Prologue_Test|Пролог]]\n\n[[TASK-52_Staging_Review|Постановка]]\n\n[[TASK-34_Five_Chapters_QA|Три снимка × два исхода]]\n\n[[TASK-35_Five_Chapters_Win64|Windows x64]]\n\n[[02_Art_Bible|Свет и силуэты]]\n\n[[03_Tech_And_Git_Rules|Передача сцен]]"
+    }
+  ],
+  "edges": [
+    {
+      "id": "c0-c1",
+      "fromNode": "c0",
+      "fromSide": "right",
+      "toNode": "c1",
+      "toSide": "left",
+      "color": "5"
+    },
+    {
+      "id": "c1-c2",
+      "fromNode": "c1",
+      "fromSide": "right",
+      "toNode": "c2",
+      "toSide": "left",
+      "color": "5"
+    },
+    {
+      "id": "c2-c3",
+      "fromNode": "c2",
+      "fromSide": "bottom",
+      "toNode": "c3",
+      "toSide": "top",
+      "color": "5"
+    },
+    {
+      "id": "c5-c6",
+      "fromNode": "c5",
+      "fromSide": "bottom",
+      "toNode": "c6",
+      "toSide": "top",
+      "color": "5"
+    },
+    {
+      "id": "c3-c4",
+      "fromNode": "c3",
+      "fromSide": "left",
+      "toNode": "c4",
+      "toSide": "right",
+      "color": "5"
+    },
+    {
+      "id": "c4-c5",
+      "fromNode": "c4",
+      "fromSide": "left",
+      "toNode": "c5",
+      "toSide": "right",
+      "color": "5"
+    },
+    {
+      "id": "c6-c7",
+      "fromNode": "c6",
+      "fromSide": "right",
+      "toNode": "c7",
+      "toSide": "left",
+      "color": "6"
+    },
+    {
+      "id": "c6-c8",
+      "fromNode": "c6",
+      "fromSide": "right",
+      "toNode": "c8",
+      "toSide": "left",
+      "color": "6"
+    }
+  ]
 }

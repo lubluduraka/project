@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Утренний ключ и первый титр"
 sprint: 2
+sequence: 13
 chapter: "Пролог · Чужой огонь"
 source: "[[00 Пролог — Чужой огонь#Кружку оставлю]]"
 focus_q: false

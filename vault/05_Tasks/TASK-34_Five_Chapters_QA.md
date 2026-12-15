@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Сквозной тест обеих веток и сохранений"
 sprint: 8
+sequence: 35
 chapter: "Проверка и сборка"
 source: "[[07 После чтения — разбор и постановка#После первого прогона]]"
 focus_q: true

@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Ленты, 071 и первый отсек"
 sprint: 6
+sequence: 28
 chapter: "III · Один пассажир · маяк"
 source: "[[03 Один пассажир#Внизу. Один настоящий гудок]]"
 focus_q: false

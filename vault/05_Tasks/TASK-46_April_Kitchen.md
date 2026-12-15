@@ -3,12 +3,13 @@ title: "TASK-46 — Семнадцатое апреля и обещанная п
 tags: [task, svet-v-okne, ten-seconds]
 status: todo
 owner: dev-2
-phase: Phase 8
+phase: Phase 7
 area: story
 priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Семнадцатое апреля и обещанная пятница"
 sprint: 4
+sequence: 22
 chapter: "II · В доме кто-то есть"
 source: "[[02 В доме кто-то есть#Кухня. Семнадцатое апреля]]"
 focus_q: false

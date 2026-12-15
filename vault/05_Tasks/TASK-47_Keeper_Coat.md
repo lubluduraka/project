@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Смотритель и оставленное пальто"
 sprint: 6
+sequence: 27
 chapter: "III · Один пассажир · маяк"
 source: "[[03 Один пассажир#Маяк. Наверху]]"
 focus_q: false

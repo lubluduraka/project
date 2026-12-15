@@ -3,12 +3,13 @@ title: "TASK-44 — Сын у фонаря, телефон и ворота"
 tags: [task, svet-v-okne, ten-seconds, memory-q]
 status: todo
 owner: dev-2
-phase: Phase 7
+phase: Phase 6
 area: shore
 priority: 2
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Сын у фонаря, телефон и ворота"
 sprint: 3
+sequence: 15
 chapter: "I · Пока он бежит"
 source: "[[01 Пока он бежит#Поле]]"
 focus_q: true

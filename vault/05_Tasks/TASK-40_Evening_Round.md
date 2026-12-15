@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Просьба сына и ящик у лодки"
 sprint: 2
+sequence: 9
 chapter: "Пролог · Чужой огонь"
 source: "[[00 Пролог — Чужой огонь#Пока не погас свет]]"
 focus_q: true

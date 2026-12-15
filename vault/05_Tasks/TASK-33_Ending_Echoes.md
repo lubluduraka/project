@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Четыре кадра, свой снимок и выбор"
 sprint: 7
+sequence: 31
 chapter: "IV · Ещё немного и две развязки"
 source: "[[04 Ещё немного]]"
 focus_q: false

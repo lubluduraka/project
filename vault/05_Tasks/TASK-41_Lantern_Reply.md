@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Три огня и ответ катера"
 sprint: 2
+sequence: 10
 chapter: "Пролог · Чужой огонь"
 source: "[[00 Пролог — Чужой огонь#Огни последней смены]]"
 focus_q: true

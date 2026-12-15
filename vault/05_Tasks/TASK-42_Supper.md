@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Ужин, камбала и две ложки сахара"
 sprint: 2
+sequence: 11
 chapter: "Пролог · Чужой огонь"
 source: "[[00 Пролог — Чужой огонь#Ужин]]"
 focus_q: false

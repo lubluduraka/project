@@ -3,12 +3,13 @@ title: "TASK-23 — Затопленные сады и дорога к дому"
 tags: [task, svet-v-okne, ten-seconds, memory-q]
 status: todo
 owner: dev-2
-phase: Phase 7
+phase: Phase 6
 area: level
 priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Затопленные сады и дорога к дому"
 sprint: 3
+sequence: 16
 chapter: "I · Пока он бежит"
 source: "[[01 Пока он бежит#Затопленные сады]]"
 focus_q: true

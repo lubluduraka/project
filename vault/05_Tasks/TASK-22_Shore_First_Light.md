@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Два окна и сон о штативе"
 sprint: 2
+sequence: 12
 chapter: "Пролог · Чужой огонь"
 source: "[[00 Пролог — Чужой огонь#Окно над садами]]"
 focus_q: false

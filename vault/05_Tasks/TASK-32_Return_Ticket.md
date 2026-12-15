@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Признание и билет с открытой датой"
 sprint: 6
+sequence: 30
 chapter: "III · Один пассажир · маяк"
 source: "[[03 Один пассажир#Настоящее]]"
 focus_q: false

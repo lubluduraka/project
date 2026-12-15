@@ -3,12 +3,13 @@ title: "TASK-30 — Заказ № 28 и одна просечка"
 tags: [task, svet-v-okne, ten-seconds, memory-q]
 status: todo
 owner: dev-1
-phase: Phase 9
+phase: Phase 8
 area: puzzle
 priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Заказ № 28 и одна просечка"
 sprint: 5
+sequence: 25
 chapter: "III · Один пассажир · вокзал"
 source: "[[03 Один пассажир#Морской вокзал]]"
 focus_q: true

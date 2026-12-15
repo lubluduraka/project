@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Сохранения, предметы и три варианта снимка"
 sprint: 2
+sequence: 6
 chapter: "Пролог · Чужой огонь"
 source: "[[07 После чтения — разбор и постановка#Что именно здесь придумано]]"
 focus_q: true

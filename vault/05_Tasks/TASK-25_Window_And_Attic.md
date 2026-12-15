@@ -3,12 +3,13 @@ title: "TASK-25 — Чердак и восемь секунд за ставне�
 tags: [task, svet-v-okne, ten-seconds, memory-q]
 status: todo
 owner: dev-2
-phase: Phase 8
+phase: Phase 7
 area: puzzle
 priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Чердак и восемь секунд за ставней"
 sprint: 4
+sequence: 20
 chapter: "II · В доме кто-то есть"
 source: "[[02 В доме кто-то есть#Чердак. Эксперимент]]"
 focus_q: true

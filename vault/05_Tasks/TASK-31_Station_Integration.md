@@ -3,12 +3,13 @@ title: "TASK-31 — Скамья, хлеб и отлив"
 tags: [task, svet-v-okne, ten-seconds]
 status: todo
 owner: pair
-phase: Phase 9
+phase: Phase 8
 area: integration
 priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Скамья, хлеб и отлив"
 sprint: 5
+sequence: 26
 chapter: "III · Один пассажир · вокзал"
 source: "[[03 Один пассажир#До отлива]]"
 focus_q: false

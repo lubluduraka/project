@@ -3,12 +3,13 @@ title: "TASK-29 — Ночной вокзал и затопленный мол"
 tags: [task, svet-v-okne, ten-seconds]
 status: todo
 owner: dev-2
-phase: Phase 9
+phase: Phase 8
 area: level
 priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Ночной вокзал и затопленный мол"
 sprint: 5
+sequence: 24
 chapter: "III · Один пассажир · вокзал"
 source: "[[03 Один пассажир#Морской вокзал]]"
 focus_q: false

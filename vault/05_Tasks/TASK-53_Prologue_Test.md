@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Первый проход от каюты до титра"
 sprint: 2
+sequence: 14
 chapter: "Пролог · Чужой огонь"
 source: "[[07 После чтения — разбор и постановка#Зачем оставаться до утра]]"
 focus_q: true

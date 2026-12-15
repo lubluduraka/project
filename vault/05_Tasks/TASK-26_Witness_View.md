@@ -3,12 +3,13 @@ title: "TASK-26 — Соседка, пальто и просьба найти а
 tags: [task, svet-v-okne, ten-seconds]
 status: todo
 owner: dev-1
-phase: Phase 8
+phase: Phase 7
 area: dialogue
 priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Соседка, пальто и просьба найти адрес"
 sprint: 4
+sequence: 18
 chapter: "II · В доме кто-то есть"
 source: "[[02 В доме кто-то есть#Улица]]"
 focus_q: false

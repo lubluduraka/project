@@ -1,7 +1,8 @@
 ---
 title: "TASK-18 — Хронология пожара, двух билетов и дружбы"
+sequence: 4
 chapter: "Проверка основы"
-tags: [task, ten-seconds, svet-v-okne, memory-q]
+tags: [task, ten-seconds, svet-v-okne]
 status: review
 owner: pair
 phase: Phase 5
@@ -10,7 +11,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Хронология пожара, двух билетов и дружбы"
 sprint: 1
-focus_q: true
+focus_q: false
 depends_on: []
 ---
 

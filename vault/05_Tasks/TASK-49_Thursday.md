@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Четверг на кухне и голос во дворе"
 sprint: 6
+sequence: 29
 chapter: "III · Один пассажир · маяк"
 source: "[[03 Один пассажир#Четверг. Кухня]]"
 focus_q: false

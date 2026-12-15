@@ -3,12 +3,13 @@ title: "TASK-27 — Рамки, негатив и семейный снимок"
 tags: [task, svet-v-okne, ten-seconds, memory-q]
 status: todo
 owner: dev-1
-phase: Phase 8
+phase: Phase 7
 area: puzzle
 priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Рамки, негатив и семейный снимок"
 sprint: 4
+sequence: 21
 chapter: "II · В доме кто-то есть"
 source: "[[02 В доме кто-то есть#Кухня. Семнадцатое апреля]]"
 focus_q: true

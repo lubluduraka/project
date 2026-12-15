@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "А · На крыльце"
 sprint: 7
+sequence: 32
 chapter: "IV · Ещё немного и две развязки"
 source: "[[05 На крыльце]]"
 focus_q: false

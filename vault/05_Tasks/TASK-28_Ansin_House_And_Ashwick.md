@@ -3,12 +3,13 @@ title: "TASK-28 — Вывеска, калитка и выход из Ashwick"
 tags: [task, svet-v-okne, ten-seconds]
 status: todo
 owner: dev-2
-phase: Phase 8
+phase: Phase 7
 area: level
 priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Вывеска, калитка и выход из Ashwick"
 sprint: 4
+sequence: 23
 chapter: "II · В доме кто-то есть"
 source: "[[02 В доме кто-то есть#Шкатулка]]"
 focus_q: false

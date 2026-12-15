@@ -9,6 +9,7 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Сверка звука, текста и повторяющихся деталей"
 sprint: 8
+sequence: 34
 chapter: "Проверка и сборка"
 source: "[[07 После чтения — разбор и постановка#Как познакомить игрока с Ansin]]"
 focus_q: false
