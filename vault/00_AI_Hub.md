@@ -19,18 +19,13 @@ engine: Unity (URP 3D)
 
 ## Что брать следующим
 
-**Сверка 14.12.2026.** В `Assets/_Game/Scenes/` есть `Sandbox_Test.unity`. В ней уже можно проверять движение, камеру, диалоги и записки. Следующая игровая цель — пройти от берега до ворот за 2–4 минуты.
+**Расширение «Свет в окне»** · [[09_Svet_v_okne|План, правила передачи и все карточки]] · [[Svet_v_okne_Board.base|Новая доска]] · [[Svet_v_okne_Story|История пяти глав]]
 
-| Кто | Что можно начать сейчас | Что передать дальше |
-|---|---|---|
-| Dev 2 | [[TASK-05_Zone1_Greybox_And_First_Puzzle|TASK-05]] — проложить маршрут на простых формах | Точки спавна, ключа и выхода |
-| Dev 1 | [[TASK-07_Evidence_Viewer_And_Photo_Fragments|TASK-07]] — сначала стартовые улики и подбор ключа | Затем [[TASK-08_Cipher_Box_And_Memory_Flash|TASK-08]] — замок и первая вспышка |
-| AI или разработчик по очереди | [[TASK-14_Shore_Respawn_And_Exit|TASK-14]] — возврат после падения и конец демо | Подключение префаба автором берега |
-| Вместе | [[TASK-02_Setup_Fog_And_Art_Baseline|TASK-02]] — принять свет в Game View. Для [[TASK-01_Init_Unity_URP_Project|TASK-01]] и [[TASK-03_Third_Person_Controller_And_Camera|TASK-03]] подтвердить отмеченные проверки перед закрытием | [[TASK-15_Cipher_Clues_And_Solutions|TASK-15]] — разобрать оба шифра до сборки дома и маяка |
+Сначала проверяем локальные воспоминания на Q и затопленную дорогу. Dev 1 начинает с [[TASK-16_Q_Local_Anchors|TASK-16]], Dev 2 — с [[TASK-17_Gardens_Test_Route|TASK-17]]. Вдвоём сверяем [[TASK-18_Story_Continuity|TASK-18]]. Текущий статус всегда смотреть в карточке.
 
-**Работаем в `main`.** Dev 1 отвечает за `Sandbox_Test.unity`, Dev 2 — за `Zone_01_Shore.unity`. Правила синхронизации в [[03_Tech_And_Git_Rules]].
+![[Svet_v_okne_Board.base#В работе и на старте]]
 
-**Общие файлы.** Сначала закончить правки [[TASK-07_Evidence_Viewer_And_Photo_Fragments|TASK-07]] в `Player.prefab`, `PlayerInputActions.inputactions`, HUD и песочнице, затем передать их автору [[TASK-08_Cipher_Box_And_Memory_Flash|TASK-08]]. Согласование моделей из [[TASK-06_Curate_Free_3D_Asset_Pack|TASK-06]] можно вести параллельно с грейбоксом.
+**Исходный срез** из трёх зон описан в [[01_GDD_Concept]] и [[Roadmap_Map.canvas]]. Для TASK-16–35 дополнительно сверять этапы в [[09_Svet_v_okne]] и сюжет в [[Svet_v_okne_Story]]. Работаем в `main`, общие сцены и префабы передаём по [[03_Tech_And_Git_Rules]].
 
 **Статусы доски.** `todo` — запланировано, `ready` — можно брать, `in-progress` — в работе, `review` — ждёт проверки, `done` — выполнены все критерии, включая ручные. При передаче указать в карточке, что проверено и что ещё нужно увидеть.
 

@@ -1,0 +1,152 @@
+filters:
+  and:
+    - file.inFolder("05_Tasks")
+    - file.hasTag("task")
+    - file.hasTag("svet-v-okne")
+    - file.ext == "md"
+properties:
+  file.name:
+    displayName: Карточка
+  note.summary:
+    displayName: Задача
+  note.sprint:
+    displayName: Этап
+  note.owner:
+    displayName: Кто
+  note.status:
+    displayName: Статус
+  note.priority:
+    displayName: Приоритет
+  note.depends_on:
+    displayName: После приёмки
+  note.area:
+    displayName: Область
+views:
+  - type: table
+    name: В работе и на старте
+    filters:
+      or:
+        - status == "ready"
+        - status == "in-progress"
+        - status == "review"
+    order:
+      - file.name
+      - summary
+      - owner
+      - status
+      - sprint
+      - priority
+      - depends_on
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Все по этапам
+    groupBy:
+      property: sprint
+      direction: ASC
+    order:
+      - file.name
+      - summary
+      - owner
+      - status
+      - sprint
+      - priority
+      - depends_on
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: По статусу
+    groupBy:
+      property: status
+      direction: ASC
+    order:
+      - file.name
+      - summary
+      - owner
+      - status
+      - sprint
+      - priority
+      - depends_on
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Механика Q
+    filters:
+      and:
+        - focus_q == true
+    order:
+      - file.name
+      - summary
+      - owner
+      - status
+      - sprint
+      - priority
+      - depends_on
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Dev 1
+    filters:
+      and:
+        - owner == "dev-1"
+    order:
+      - file.name
+      - summary
+      - owner
+      - status
+      - sprint
+      - priority
+      - depends_on
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Dev 2
+    filters:
+      and:
+        - owner == "dev-2"
+    order:
+      - file.name
+      - summary
+      - owner
+      - status
+      - sprint
+      - priority
+      - depends_on
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: Вдвоём
+    filters:
+      and:
+        - owner == "pair"
+    order:
+      - file.name
+      - summary
+      - owner
+      - status
+      - sprint
+      - priority
+      - depends_on
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: file.name
+        direction: ASC
