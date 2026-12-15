@@ -15,7 +15,7 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 
 # TASK-09 — Пиксельный ретро-рендер, облачное небо и атмосфера по референсу
 
-> [!example] [[07_Art/Field_01/Ashwick_Field_01|Поле у Ashwick · рендеры и список моделей]]
+> [!example] [[Devs/07_Art/Field_01/Ashwick_Field_01|Поле у Ashwick · рендеры и список моделей]]
 > Есть два пробных ракурса Blender для сравнения с игровым кадром. Проверка пикселизации и атмосферы в URP впереди.
 
 ## Контекст
@@ -149,9 +149,9 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 
 ### Сравнительные кадры Unity URP (270p / 360p)
 
-![[07_Art/Field_01/Task09_Field_270p.png]]
-![[07_Art/Field_01/Task09_Field_360p.png]]
-![[07_Art/Field_01/Task09_RoadPoles_270p.png]]
+![[Devs/07_Art/Field_01/Task09_Field_270p.png]]
+![[Devs/07_Art/Field_01/Task09_Field_360p.png]]
+![[Devs/07_Art/Field_01/Task09_RoadPoles_270p.png]]
 
 ### Результаты автотестов (Unity 6000.7.0f1)
 - **EditMode:** `40/40` пройдено (`0` ошибок), включая `Task06AssetPackEditModeTests` и 6 тестов `Task09VisualPassEditModeTests` (включая геометрическую проверку привязки дыма к трубе, проводов к изоляторам, `FeatheredDirtPath` и отключения теней на дальних холмах).

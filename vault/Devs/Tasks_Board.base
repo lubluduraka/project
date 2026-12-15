@@ -1,6 +1,6 @@
 filters:
   and:
-    - file.inFolder("05_Tasks")
+    - file.inFolder("Devs/05_Tasks")
     - file.hasTag("task")
     - file.ext == "md"
 formulas:

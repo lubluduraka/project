@@ -58,11 +58,11 @@ depends_on: []
 > [!example]- До переделки · те же позиции игровой камеры на 360p
 > **Насыпь**
 >
-> ![[07_Art/TASK-17/GardenBeforeStart360.png]]
+> ![[Devs/07_Art/TASK-17/GardenBeforeStart360.png]]
 >
 > **Поворот от телеги к качелям**
 >
-> ![[07_Art/TASK-17/GardenBeforeLeft360.png]]
+> ![[Devs/07_Art/TASK-17/GardenBeforeLeft360.png]]
 
 ### Как открыть
 
@@ -77,33 +77,33 @@ depends_on: []
 
 **Насыпь.** Верхнее окно видно над головой Rye между ветвями. На ближайших стволах светлые срезы обращены друг к другу.
 
-![[07_Art/TASK-17/GardenStart270.png]]
-![[07_Art/TASK-17/GardenStart360.png]]
+![[Devs/07_Art/TASK-17/GardenStart270.png]]
+![[Devs/07_Art/TASK-17/GardenStart360.png]]
 
 **Подход к телеге.** Колесо и фонарь справа, впереди затопленный штакетник. Прямо за оградой всё ещё виден огонь.
 
-![[07_Art/TASK-17/GardenCart270.png]]
-![[07_Art/TASK-17/GardenCart360.png]]
+![[Devs/07_Art/TASK-17/GardenCart270.png]]
+![[Devs/07_Art/TASK-17/GardenCart360.png]]
 
 **Поворот налево.** После разворота камеры ближайшая пара обрамляет проход к качелям.
 
-![[07_Art/TASK-17/GardenLeft270.png]]
-![[07_Art/TASK-17/GardenLeft360.png]]
+![[Devs/07_Art/TASK-17/GardenLeft270.png]]
+![[Devs/07_Art/TASK-17/GardenLeft360.png]]
 
 > [!example]- Качели и второй поворот
 > На общей перекладине два сиденья на верёвках разной длины. Направо от них видна следующая пара и калитка.
 >
-> ![[07_Art/TASK-17/GardenSwing270.png]]
-> ![[07_Art/TASK-17/GardenSwing360.png]]
-> ![[07_Art/TASK-17/GardenRight270.png]]
-> ![[07_Art/TASK-17/GardenRight360.png]]
+> ![[Devs/07_Art/TASK-17/GardenSwing270.png]]
+> ![[Devs/07_Art/TASK-17/GardenSwing360.png]]
+> ![[Devs/07_Art/TASK-17/GardenRight270.png]]
+> ![[Devs/07_Art/TASK-17/GardenRight360.png]]
 
 > [!example]- Ошибочный ход и выход
 > Если пройти прямо, до ограды около 5 м. Достаточно повернуть камеру налево, вернуться к телеге и пройти между метками.
 >
-> ![[07_Art/TASK-17/GardenFence360.png]]
-> ![[07_Art/TASK-17/GardenGate360.png]]
-> ![[07_Art/TASK-17/GardenExit360.png]]
+> ![[Devs/07_Art/TASK-17/GardenFence360.png]]
+> ![[Devs/07_Art/TASK-17/GardenGate360.png]]
+> ![[Devs/07_Art/TASK-17/GardenExit360.png]]
 
 ### Передача Dev 1
 
@@ -116,7 +116,7 @@ depends_on: []
 
 **Снимок иерархии.** Выгрузка имён, координат и состояний из сохранённого префаба. Показаны ветви для привязок и сверки ракурсов.
 
-![[07_Art/TASK-17/GardenHierarchy.svg]]
+![[Devs/07_Art/TASK-17/GardenHierarchy.svg]]
 
 ### Контрольные ракурсы
 
@@ -133,20 +133,20 @@ depends_on: []
 > [!example]- Боковые позиции, сушильня и чердак
 > **Слева и справа от оси.** Кадры выставлены по контрольным точкам.
 >
-> ![[07_Art/TASK-17/GardenWest270.png]]
-> ![[07_Art/TASK-17/GardenWest360.png]]
-> ![[07_Art/TASK-17/GardenEast270.png]]
-> ![[07_Art/TASK-17/GardenEast360.png]]
+> ![[Devs/07_Art/TASK-17/GardenWest270.png]]
+> ![[Devs/07_Art/TASK-17/GardenWest360.png]]
+> ![[Devs/07_Art/TASK-17/GardenEast270.png]]
+> ![[Devs/07_Art/TASK-17/GardenEast360.png]]
 >
 > **Сушильня.** С площадки видны ограда и зарубки между рядами.
 >
-> ![[07_Art/TASK-17/GardenDryingLoft270.png]]
-> ![[07_Art/TASK-17/GardenDryingLoft360.png]]
+> ![[Devs/07_Art/TASK-17/GardenDryingLoft270.png]]
+> ![[Devs/07_Art/TASK-17/GardenDryingLoft360.png]]
 >
 > **Чердак.** За рамой `Sightline/HouseFrame` находится пролом `Sightline/RearBreach`. Источник света — `Sightline/Lighthouse/AmberFire`. На этом ракурсе видны фонарное помещение и башня. Чердак служит точкой съёмки.
 >
-> ![[07_Art/TASK-17/GardenLoft270.png]]
-> ![[07_Art/TASK-17/GardenLoft360.png]]
+> ![[Devs/07_Art/TASK-17/GardenLoft270.png]]
+> ![[Devs/07_Art/TASK-17/GardenLoft360.png]]
 
 ### Что проверено
 

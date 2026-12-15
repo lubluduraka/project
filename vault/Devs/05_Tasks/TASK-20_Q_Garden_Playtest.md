@@ -58,15 +58,15 @@ Dev 2 подключает готовый компонент в Dev_GardenTrial 
 - `MemorySockets/garden.exit` (`(-9.50, 1.10, 23.0)`, `Mode = Story`, `priority = 0`) → без `MemoryPastLayer`, остаётся дальней сюжетной целью.
 - В `Dev_GardenTrial.unity` добавлены `PF_NarrativeHUD` и `EventSystem` (`InputSystemUIInputModule`), в `LocalizationStrings.asset` — ключи `echo.past.boards.sound`, `echo.garden.cart`, `echo.garden.swing`, `echo.garden.exit` (RU/EN). Сцена не включена в `EditorBuildSettings.asset`, базовые сцены и `Player.prefab` не тронуты.
 
-### 3. Снимки одного ракурса (`vault/07_Art/TASK-20/`)
+### 3. Снимки одного ракурса (`vault/Devs/07_Art/TASK-20/`)
 
 - **Развилка у телеги (`garden.turn.cart`):**
-  ![[07_Art/TASK-20/CartJunction_BeforeQ_360p.png]]
-  ![[07_Art/TASK-20/CartJunction_DuringQ_360p.png]]
-  ![[07_Art/TASK-20/CartJunction_DuringQ_270p.png]]
+  ![[Devs/07_Art/TASK-20/CartJunction_BeforeQ_360p.png]]
+  ![[Devs/07_Art/TASK-20/CartJunction_DuringQ_360p.png]]
+  ![[Devs/07_Art/TASK-20/CartJunction_DuringQ_270p.png]]
 - **Развилка у качелей (`garden.turn.swing`):**
-  ![[07_Art/TASK-20/SwingJunction_BeforeQ_360p.png]]
-  ![[07_Art/TASK-20/SwingJunction_DuringQ_360p.png]]
+  ![[Devs/07_Art/TASK-20/SwingJunction_BeforeQ_360p.png]]
+  ![[Devs/07_Art/TASK-20/SwingJunction_DuringQ_360p.png]]
 
 ## Результат проверки
 

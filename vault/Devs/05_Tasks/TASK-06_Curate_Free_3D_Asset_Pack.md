@@ -13,7 +13,7 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 
 # TASK-06 — Подобрать и интегрировать бесплатные 3D-ассеты под туманный стиль
 
-> [!example] [[07_Art/Field_01/Ashwick_Field_01|Поле у Ashwick · рендеры и список моделей]]
+> [!example] [[Devs/07_Art/Field_01/Ashwick_Field_01|Поле у Ashwick · рендеры и список моделей]]
 > Собраны девять моделей в Blender, включая пугало и отдельного ворона. До экспорта выбрать варианты вместе.
 
 ## Контекст
@@ -38,7 +38,7 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 - `Assets/_Game/Art/Materials/` (только общие материалы палитры `M_*.mat`, без дублирования стоковых материалов)
 - `Assets/_Game/Prefabs/Props/` и `Assets/_Game/Prefabs/Player/`
 - `Assets/_Game/Scripts/Editor/AssetPackBuilder.cs` и `PaletteModelImporter.cs`
-- `vault/02_Art_Bible.md` (дополнение ссылок и таблицы при замене моделей)
+- `vault/AI/02_Art_Bible.md` (дополнение ссылок и таблицы при замене моделей)
 
 ## Что сделать (подробные шаги)
 
