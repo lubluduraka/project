@@ -3,7 +3,7 @@ title: TASK-07 — Мини-инвентарь улик и склейка фра
 tags:
   - task
   - phase-2
-status: in-progress
+status: review
 owner: dev-1
 phase: Phase 2
 area: puzzle
