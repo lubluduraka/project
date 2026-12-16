@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using MistAndEcho.Core;
 using UnityEngine;
+using Look = MistAndEcho.Puzzles.LivingPastPreview.Look;
 
 namespace MistAndEcho.Puzzles
 {
@@ -41,18 +42,17 @@ namespace MistAndEcho.Puzzles
             attic = windows.Spill(Vector3.zero);
         }
 
-        public void Sample(float age, int style)
+        public void Sample(float age, float fade, Look style)
         {
-            float fade = Ease(20f, 16.5f, age);
             Color silver = Color.Lerp(Palette.HeroSecondary, Palette.AccentMemory, .14f);
-            Color tint = style == 1 ? silver : style == 2 ? Palette.AccentWarm : Palette.AccentMemory;
+            Color tint = style == Look.Negative ? silver : style == Look.Fireflies ? Palette.AccentWarm : Palette.AccentMemory;
             high.Swing(age - 2f, 23f, fade, tint, style);
             low.Swing(age - 2.72f, -17f, fade, tint, style);
 
             float glow = Ease(3.15f, 4f, age) * fade;
             windows.Show(glow > 0f);
             if (glow <= 0f) return;
-            Color light = style == 1 ? silver : Palette.AccentWarm;
+            Color light = style == Look.Negative ? silver : Palette.AccentWarm;
             left.Illuminate(age - 3.15f, fade, light, style);
             right.Illuminate(age - 4.1f, fade, light, style);
             float sweep = Mathf.Sin((age - 5f) * Mathf.PI / 4f);
@@ -93,12 +93,12 @@ namespace MistAndEcho.Puzzles
                 spill = windows.Spill(pane.localPosition + Vector3.back * .96f);
             }
 
-            public void Illuminate(float age, float fade, Color color, int style)
+            public void Illuminate(float age, float fade, Color color, Look style)
             {
-                float intensity = Ease(0f, style == 1 ? .32f : .82f, age) * fade;
-                if (style == 2)
+                float intensity = Ease(0f, style == Look.Negative ? .32f : .82f, age) * fade;
+                if (style == Look.Fireflies)
                     intensity *= 1f + .22f * Mathf.Sin(age * 2.6f) + .1f * Mathf.Sin(age * 4.9f);
-                glass.SetColor(Emission, Radiance(color, intensity * (style == 1 ? 2.7f : 4.3f)));
+                glass.SetColor(Emission, Radiance(color, intensity * (style == Look.Negative ? 1.8f : 2.4f)));
                 spill.color = color;
                 spill.intensity = intensity * 4.6f;
             }
@@ -170,7 +170,7 @@ namespace MistAndEcho.Puzzles
                 root.gameObject.SetActive(visible);
             }
 
-            public void Swing(float t, float amplitude, float fade, Color tint, int style)
+            public void Swing(float t, float amplitude, float fade, Color tint, Look style)
             {
                 float strength = Ease(0f, .55f, t) * fade;
                 Show(strength > 0f);
@@ -180,9 +180,9 @@ namespace MistAndEcho.Puzzles
                 root.localRotation = Quaternion.AngleAxis(angle, Vector3.right);
                 float intensity = style switch
                 {
-                    0 => .62f + .26f * Mathf.Cos(phase * 2f),
-                    1 => .97f,
-                    _ => .62f + .22f * Mathf.Sin(phase * .81f)
+                    Look.Surf => .36f + .18f * Mathf.Cos(phase * 2f),
+                    Look.Negative => .62f,
+                    _ => .41f + .16f * Mathf.Sin(phase * .81f)
                 };
                 Color glow = Radiance(tint, strength * intensity);
                 foreach (var material in materials) material.SetColor(Emission, glow);

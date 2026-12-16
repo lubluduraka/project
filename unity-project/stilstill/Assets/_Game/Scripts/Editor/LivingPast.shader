@@ -64,16 +64,18 @@ Shader "Hidden/MistAndEcho/LivingPast"
                     else if (_Style == 1)
                     {
                         o.world.y += .36 + frac(s * .19) * 3.6;
-                        bright *= sin(PI * frac(s * .19));
-                        size *= .64;
+                        bright *= sin(PI * frac(s * .19)) * smoothstep(.19,.52,seed);
+                        size *= .52;
                     }
                     else
                     {
                         o.world.y += .36 + seed * 1.52 + .31 * sin(s * 1.67);
-                        bright *= .24 + .76 * pow(.5 + .5 * sin(s * 3.7), 2);
-                        size *= 1.43;
+                        bright *= .16 + .78 * pow(.5 + .5 * sin(s * 3.7), 3);
+                        size *= 1.19;
                     }
                     o.world.xz += float2(sin(s), cos(1.7*s)) * .43;
+                    // Keep near-camera motes from obscuring the player or growing into large discs.
+                    bright *= smoothstep(.65, 2.4, -TransformWorldToView(o.world).z);
                     o.world += mul((float3x3)UNITY_MATRIX_I_V, float3(uv.xy * size, 0));
                     o.data.xy = float2(bright, s);
                 }
@@ -93,23 +95,25 @@ Shader "Hidden/MistAndEcho/LivingPast"
                 float dist = length(p - _Start.xy);
                 float wave = dist - 7.4*t;
                 float drift = sin(3.2*p.x + 1.8*t + sin(p.y*4)) + sin(p.y*13 - 2.5*t);
-                float d = dist + drift * .036;
+                float d = dist + drift * .019;
                 float ripple = d - 2.25*t;
-                float rings = lineAt(ripple, .033) + .77*lineAt(ripple+.44,.026) + .5*lineAt(ripple+.7,.016);
-                rings *= 1 - smoothstep(2, 4.8, t);
+                float rings = lineAt(ripple, .018) + .74*lineAt(ripple+.44,.014) + .5*lineAt(ripple+.7,.012);
+                rings += .24 * (1 - smoothstep(0, .15, abs(ripple+.09)));
+                rings *= (.68 + .18 * drift) * (1 - smoothstep(2, 4.8, t));
                 float flash = 1 - smoothstep(0, 1.18, abs(wave));
                 float behind = smoothstep(0, 1.6, -wave) * (1 - smoothstep(7, 19, dist));
-                float rim = lineAt(wave + .09*drift, .092);
+                float rim = lineAt(wave + .046*drift, .038) * (.61 + .17*drift);
                 float glimmer;
                 if (_Style == 0)
                 {
-                    float flow = sin(p.y*4 + t*1.5 + 2*sin(p.x*1.6 - t)) + .61*drift;
-                    glimmer = .08 + .27*smoothstep(1.28, 2.0, flow);
+                    float flow = sin(p.y*12 + t*.93 + drift*2) + sin(p.x*7.4 + drift - t*.46);
+                    float crest = smoothstep(.58, 1.79, drift);
+                    glimmer = .058 + crest * (.045 + .29*smoothstep(.21,1.53,flow));
                 }
                 else if (_Style == 1)
                 {
                     float stipple = step(.48, frac((p.x + p.y) * 7.5));
-                    glimmer = .04 + .36*step(.95, drift) * lerp(stipple, .5, saturate(fwidth(p.y)*11));
+                    glimmer = .034 + .24*smoothstep(.72, 1.4, drift) * lerp(stipple, .5, saturate(fwidth(p.y)*11));
                     rim += .6*lineAt(wave + .36, .012);
                 }
                 else
@@ -125,8 +129,12 @@ Shader "Hidden/MistAndEcho/LivingPast"
             {
                 float2 p = i.local.xz;
                 float seed = i.data.z;
+                float2 knot = (p - float2(.31*seed, .24*sin(32*seed))) * float2(1.7, 1);
+                float radius = length(knot);
                 float y = p.y + .035*sin(p.x*7 + seed*5) + .024*sin(8*p.y);
-                float grain = sin(46*y + 3*seed + sin(p.x*19 + 9*y)) * (1 - smoothstep(.012,.078,fwidth(y)));
+                y += .067*sin(knot.y*11) * saturate(1 - 3.4*radius);
+                float grain = sin(46*y + 3*seed + sin(p.x*19 + 9*y));
+                grain = (.74*grain + .26*sin(109*y+seed*8)) * (1 - smoothstep(.012,.078,fwidth(y)));
                 float edge = max(abs(p.x)*1.01, abs(p.y));
                 float top = smoothstep(.38,.5,i.local.y);
                 float bevel = smoothstep(.456, .503, edge);
@@ -135,7 +143,7 @@ Shader "Hidden/MistAndEcho/LivingPast"
                 float alpha = smoothstep(0,.48,front) * _Reveal;
                 float2 nail = (abs(p) - float2(.395,.201)) * float2(3.5,1);
                 float nailHead = 1 - smoothstep(.022,.045,length(nail));
-                float wood = .19 + .052*grain + .046*seed;
+                float wood = .19 + .064*grain + .046*seed;
                 if (_Style == 0)
                 {
                     float water = sin(i.world.x*5 - _Clock.x*2 + sin(9*i.world.z)) + sin(i.world.z*7 + _Clock.x*1.6);
@@ -144,7 +152,7 @@ Shader "Hidden/MistAndEcho/LivingPast"
                 else if (_Style == 1)
                 {
                     // A pale developing plate with broken borders and ink hatching.
-                    wood = .76 + .11*seed - .42*step(.46, grain) - .56*bevel;
+                    wood = .61 + .11*seed - .34*smoothstep(.33,.48,grain) - .48*bevel;
                     wood -= .39*lineAt(abs(p.x)-.433,.003);
                     alpha *= smoothstep(-.08, .08, front - .18 - grain*.16);
                 }
@@ -154,6 +162,7 @@ Shader "Hidden/MistAndEcho/LivingPast"
                     wood += .57*seam*(.74 + .26*sin(seed*7 + _Clock.x*2)) + .22*bevel;
                     wood += .34*step(.84,grain)*seam;
                 }
+                wood *= .66 + .34*smoothstep(.024, .095, radius);
                 half3 rgb = lerp(_Dark.rgb, _Tint.rgb, saturate(wood - nailHead*.26));
                 rgb *= lerp(.32, 1, top);
                 rgb += _Tint.rgb * glow * (.45 + bevel);
@@ -161,20 +170,24 @@ Shader "Hidden/MistAndEcho/LivingPast"
                 // One print per tread, alternating feet. The heel lands just ahead of the toe.
                 float stepID = i.data.y;
                 float age = (_Clock.z - stepID) * _Clock.w;
-                float side = 1 - 2*frac(stepID*.5)*2;
+                float side = 1 - 4*frac(stepID*.5);
                 float2 foot = float2((p.x*side - .092)*3.55, -p.y);
-                foot.x -= .13*foot.y;
-                float sole = length((foot - float2(-.014, .133))*float2(5.55,4.55));
-                float heel = length((foot - float2(.015,-.206))*float2(6.9,7.95));
-                float shape = min(sole, heel);
+                foot.x -= (.09 + seed*.055)*foot.y;
+                // The arch bites into the inside edge of the boot, then flares out at the toe.
+                float arch = smoothstep(-.2,-.07,foot.y) * (1 - smoothstep(-.07,.16,foot.y));
+                float2 upper = (foot - float2(.025*arch, .127)) * float2(6.9 + 1.68*arch, 4.14);
+                float2 heel = max(abs(foot - float2(.014,-.241)) - float2(.063,.038), 0);
+                float shape = min(length(upper), length(heel)*15);
                 float landed = step(_Start.z, stepID) * smoothstep(-.03,.053,age - foot.y*.109);
                 float wet = landed * (1 - smoothstep(4.7, 8.3, age)) * top;
-                float tread = .78 + .22*smoothstep(.45, .66, sin(66*foot.y + abs(foot.x)*9));
-                float ink = 1 - smoothstep(.86,1.07,shape);
-                float shine = lineAt(shape - 1.015,.035);
-                rgb = lerp(rgb, _Dark.rgb*.14, wet * ink * tread);
-                rgb += _Silver.rgb * wet * shine * (.22 + .86 * saturate(1-age*1.6));
-                rgb += _Tint.rgb * wet * (.33 * lineAt(shape - .6 - age*5,.07) + .4 * bevel * saturate(1-age*2));
+                float tread = .9 + .1*smoothstep(.44,.63,sin(78*foot.y + abs(foot.x)*23));
+                float ink = 1 - smoothstep(.93,1.11,shape);
+                float shine = lineAt(shape - 1.03,.018);
+                float fresh = saturate(1-age*1.45);
+                rgb = lerp(rgb, _Dark.rgb*.32, wet * ink * tread);
+                rgb += _Silver.rgb * wet * shine * (.11 + .56*fresh) * (.69 + .31*grain);
+                float splash = length(foot * float2(1.36,.7)) - .2 - age*.98;
+                rgb += _Tint.rgb * wet * fresh * (.38*lineAt(splash,.009) + .26*bevel);
                 return half4(MixFog(rgb,i.fog), alpha * .97);
             }
 
@@ -186,9 +199,13 @@ Shader "Hidden/MistAndEcho/LivingPast"
                 if (_Style == 1)
                 {
                     // Folded wings above the silver plate.
-                    float wing = abs(uv.x) / (.26 + .68*abs(sin(i.data.y*8)));
-                    float height = uv.y + .28 - .7*wing;
-                    a = (1-smoothstep(.72,1,wing)) * (1-smoothstep(.08,.43,abs(height)));
+                    float flap = .57 + .36*sin(i.data.y*9);
+                    float2 wing = float2(abs(uv.x)/flap, uv.y - uv.x*.33*sin(i.data.y));
+                    wing.y -= .37*wing.x - .13;
+                    float fore = length((wing - float2(.52,.26))*float2(2.21,2.92));
+                    float hind = length((wing - float2(.32,-.15))*float2(3.33,4.8));
+                    float body = length(uv * float2(11,3.5));
+                    a = (1 - smoothstep(.67,1,min(body,min(fore,hind)))) * .76;
                 }
                 return half4(lerp(_Tint.rgb*1.36,_Silver.rgb*2,saturate(1-r*6)),
                     a * i.data.x * _Clock.y);

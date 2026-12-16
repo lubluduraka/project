@@ -133,8 +133,14 @@ namespace MistAndEcho.Tests.PlayMode
             yield return new WaitForSeconds(.62f);
             Assert.Greater(Vector3.Distance(position, seat.position), .05f);
 
+            var beforeRefresh = seat.position;
+            float mist = RenderSettings.fogDensity;
             yield return Tap(Key.Q);
             Assert.AreEqual(2, echoes);
+            Assert.IsTrue(windows.gameObject.activeInHierarchy);
+            Assert.IsTrue(seat.gameObject.activeInHierarchy);
+            Assert.Less(Vector3.Distance(beforeRefresh, seat.position), .18f);
+            Assert.AreEqual(mist, RenderSettings.fogDensity, .0001f);
             Assert.AreEqual(0, preview.Steps);
             Assert.Greater(planks.parent.localPosition.y, .2f);
             yield return new WaitForSeconds(19.7f);
@@ -145,6 +151,59 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.IsFalse(planks.gameObject.activeInHierarchy);
             Assert.IsFalse(windows.gameObject.activeInHierarchy);
             Assert.IsFalse(laugh.isPlaying);
+        }
+
+        [UnityTest]
+        public IEnumerator SimultaneousLookAndQKeepThePulseAwayFromRyeAndRestoreBothMarkers()
+        {
+            MoveTo(0, 10.45f);
+            var anchor = root.Find("MemorySockets/garden.turn.cart").GetComponent<MemoryAnchor>();
+            var glow = anchor.glow;
+            var pulse = anchor.pulseLight.transform;
+            var glowRenderer = glow.GetComponent<Renderer>();
+            var originalGlow = glowRenderer.sharedMaterial;
+            var beacon = anchor.GetComponent<MemoryPastLayer>().soundBeaconVisual.GetComponent<Renderer>();
+            var originalBeacon = beacon.sharedMaterial;
+            var glowPosition = glow.localPosition;
+            var lightPosition = pulse.localPosition;
+            var head = new Vector3(0, 1.7f, 10.45f);
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Q, Key.F8));
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return new WaitForSeconds(1.3f);
+            Assert.AreEqual(LivingPastPreview.Look.Fireflies, preview.Selected);
+            Assert.IsTrue(preview.Playing);
+            Assert.Greater(Vector3.Distance(glow.position, head), 1f);
+            Assert.Greater(Vector3.Distance(pulse.position, head), 1f);
+            // Sample the rendered state after LateUpdate, before the next pulse coroutine tick.
+            yield return new WaitForFixedUpdate();
+            Assert.Greater(glow.localScale.x, .03f);
+            Assert.Less(glow.localScale.x, .16f);
+            Assert.Less(anchor.pulseLight.intensity, 2f);
+            yield return new WaitForSeconds(2f);
+            Assert.AreEqual(glowPosition, glow.localPosition);
+            Assert.AreEqual(lightPosition, pulse.localPosition);
+            Assert.AreSame(originalGlow, glowRenderer.sharedMaterial);
+            Assert.AreSame(originalBeacon, beacon.sharedMaterial);
+            Assert.IsTrue(preview.Playing);
+        }
+
+        [UnityTest]
+        public IEnumerator ReactivatedSocketStillWorksAndCanBeInterrupted()
+        {
+            MoveTo(0, 10.45f);
+            var socket = root.Find("MemorySockets/garden.turn.cart");
+            var anchor = socket.GetComponent<MemoryAnchor>();
+            var previous = anchor.glow.localPosition;
+            socket.gameObject.SetActive(false);
+            socket.gameObject.SetActive(true);
+            yield return Tap(Key.Q);
+            Assert.IsTrue(preview.Playing);
+            socket.gameObject.SetActive(false);
+            yield return null;
+            AssertRestored();
+            Assert.AreEqual(previous, anchor.glow.localPosition);
+            Assert.IsFalse(root.Find("Memory boardwalk").gameObject.activeInHierarchy);
         }
 
         [UnityTest]
@@ -172,6 +231,32 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.IsFalse(slat.forceRenderingOff);
             yield return null;
             Assert.IsTrue(boards == null && root.Find("LivingPastLaugh") == null);
+        }
+
+        [UnityTest]
+        public IEnumerator ChangingActiveSceneLeavesBothScenesAndAudioClean()
+        {
+            MoveTo(0, 10.45f);
+            var previous = SceneManager.GetSceneAt(0);
+            Assert.AreNotEqual(garden, previous);
+            Assert.IsTrue(SceneManager.SetActiveScene(previous));
+            var otherFog = RenderSettings.fogColor;
+            var otherDensity = RenderSettings.fogDensity;
+            Assert.IsTrue(SceneManager.SetActiveScene(garden));
+            yield return null;
+            Assert.IsTrue(EditorApplication.ExecuteMenuItem(LivingPastPreview.MenuPath));
+            yield return Tap(Key.Q);
+            yield return new WaitForSeconds(5f);
+            Assert.IsTrue(preview.Playing);
+            Assert.AreNotEqual(fog, RenderSettings.fogColor);
+            Assert.IsTrue(SceneManager.SetActiveScene(previous));
+            yield return null;
+            Assert.IsFalse(preview.enabled);
+            Assert.IsNull(root.Find("LivingPastLaugh"));
+            Assert.AreEqual(otherFog, RenderSettings.fogColor);
+            Assert.AreEqual(otherDensity, RenderSettings.fogDensity, .00001f);
+            Assert.IsTrue(SceneManager.SetActiveScene(garden));
+            AssertRestored();
         }
 
         [UnityTest]
