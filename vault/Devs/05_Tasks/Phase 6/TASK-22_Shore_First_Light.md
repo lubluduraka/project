@@ -1,7 +1,7 @@
 ---
 title: "TASK-22 — Два окна и сон о штативе"
 tags: [task, svet-v-okne, ten-seconds]
-status: todo
+status: in-progress
 owner: dev-2
 phase: Phase 6
 area: shore
