@@ -1,7 +1,7 @@
 ---
 title: "TASK-21 — Сохранения, предметы и три варианта снимка"
 tags: [task, svet-v-okne, ten-seconds, memory-q]
-status: todo
+status: in-progress
 owner: dev-1
 phase: Phase 6
 area: core
