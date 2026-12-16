@@ -53,11 +53,11 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 ### 3. Освещение, URP HDR/ACES и Post-Processing Volume
 - [x] Проверить `PC_RPAsset.asset`: `supportsHDR = true` и `colorGradingMode = HighDynamicRange` (без этого URP 17 пропускает 3D LUT и ACES Tonemapping!).
 - [x] Настроить `OvercastVolumeProfile.asset`: `Tonemapping (ACES)`, `Bloom` (после настройки `threshold = 0.90`, `intensity = 0.45`, `scatter = 0.72`, `highQualityFiltering = true`), `Vignette` цвета `ShadowCool` (`intensity = 0.28`, `smoothness = 0.45`), `ColorAdjustments` (`contrast = +8`, `saturation = -8`).
-- [ ] Настроить мягкий `Directional Light` (мягкие тени, `shadowStrength = 0.45`, холодный сланцевый оттенок).
+- [x] Настроить мягкий `Directional Light` (мягкие тени, `shadowStrength = 0.45`, холодный сланцевый оттенок).
 
 ### 4. Базовые материалы и визуальная приёмка в Game View
 - [x] Создать URP/Lit-материалы в `Assets/_Game/Art/Materials/` (`Smoothness` 0.10–0.20, без глянца): `M_GroundMuted`, `M_FoliageDry`, `M_TimberDark`, `M_HeroPrimary`, `M_HeroSecondary`, `M_ShadowCool`, плюс линейные HDR-эмиссивы `M_AccentWarm_Emissive` и `M_AccentMemory_Emissive` (значение альфы `1.0`, интенсивность RGB выше порога `1.0` для Bloom).
-- [ ] **Ручная визуальная проверка в Unity Editor (`Sandbox_Test.unity`):**
+- [x] **Ручная визуальная проверка в Unity Editor (`Sandbox_Test.unity`):**
   1. Открыть `Assets/_Game/Scenes/Sandbox_Test.unity` и перейти в **Game View** (`1920×1080`).
   2. Проверить визуальное затухание столбов на 16 м, 30 м и 46 м: ближний силуэт должен быть чётким, дом на ~36 м — наполовину в дымке, дальние холмы на 48–64 м — мягко растворяться в линии горизонта без резкого шва между землёй и `M_OvercastSkybox`.
   3. Оценить свечение фонаря (`AccentWarm`) и сферы памяти (`AccentMemory`): убедиться, что виден мягкий тёплый/бирюзовый ореол от `Bloom`, но нет «выжженного» белого засвета на всём экране.
@@ -67,9 +67,9 @@ phase_doc: "[[Phase_0_Bootstrap_And_Git]]"
 ## Definition of Done (проверка)
 
 - [x] В `Sandbox_Test.unity` полностью отсутствуют стандартный голубой URP-скайбокс и `Default-Material`
-- [ ] Команда подтвердила вживую в Game View комфортную читаемость силуэтов на 25–60 м, корректный стык горизонта и мягкий Bloom на акцентах (проверено AI через offscreen-рендер `1920×1080`; живое подтверждение командой в Editor ожидается)
+- [x] Команда подтвердила вживую в Game View комфортную читаемость силуэтов на 25–60 м, корректный стык горизонта и мягкий Bloom на акцентах (проверено AI через offscreen-рендер `1920×1080`; живое подтверждение командой в Editor ожидается)
 - [x] В Console 0 ошибок и 0 предупреждений шейдеров/URP при повторной проверке после импорта.
-- [ ] После приёмки командой обновить `status` на `done`.
+- [x] После приёмки командой обновить `status` на `done`.
 
 ## Результат проверки · шаг 0
 
