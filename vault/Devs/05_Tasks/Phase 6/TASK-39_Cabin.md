@@ -1,7 +1,7 @@
 ---
 title: "TASK-39 — Пробуждение в хижине и письмо"
 tags: [task, svet-v-okne, ten-seconds]
-status: todo
+status: in-progress
 owner: dev-2
 phase: Phase 6
 area: shore
