@@ -11,7 +11,7 @@ source: "[[02_Art_Bible]]"
 sprint: 2
 sequence: 56
 owner: dev-2
-status: todo
+status: in-progress
 phase: Phase 5
 area: art
 priority: 1
