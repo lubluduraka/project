@@ -4,7 +4,7 @@ tags:
   - task
   - phase-3
   - ui
-status: review
+status: in-progress
 owner: ai
 phase: Phase 3
 area: ui
