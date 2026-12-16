@@ -61228,7 +61228,7 @@ GameObject:
   - component: {fileID: 4719454607168659482}
   - component: {fileID: 3262481604556517155}
   m_Layer: 0
-  m_Name: Spill at the fence
+  m_Name: Debris at the fence
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65360,7 +65360,7 @@ GameObject:
   - component: {fileID: 2635499700055356829}
   - component: {fileID: 936910613578619300}
   m_Layer: 0
-  m_Name: Gathered fruit
+  m_Name: Empty hamper
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -80895,7 +80895,7 @@ GameObject:
   - component: {fileID: 4801585807738738863}
   - component: {fileID: 1995430651618584173}
   m_Layer: 0
-  m_Name: Apples from the cart
+  m_Name: Twigs by the wheel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90468,7 +90468,7 @@ GameObject:
   - component: {fileID: 4371554282475356697}
   - component: {fileID: 2737145300980920574}
   m_Layer: 0
-  m_Name: Drying apples
+  m_Name: Empty drying rails
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -113721,7 +113721,7 @@ GameObject:
   - component: {fileID: 4282353963790699499}
   - component: {fileID: 644113761227884101}
   m_Layer: 0
-  m_Name: A crop left behind
+  m_Name: Bundled planks and sacks
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123165,7 +123165,7 @@ GameObject:
   - component: {fileID: 4068827526738381746}
   - component: {fileID: 7598986536267192081}
   m_Layer: 0
-  m_Name: Late crop
+  m_Name: Loose twine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -145212,6 +145212,7 @@ GameObject:
   - component: {fileID: 2037080113515628341}
   - component: {fileID: 2259920380342468945}
   - component: {fileID: 8594602180231966167}
+  - component: {fileID: 6057235118253941873}
   m_Layer: 0
   m_Name: "Shallow water \u2022 16cm"
   m_TagString: Untagged
@@ -163582,7 +163583,7 @@ GameObject:
   - component: {fileID: 2749061957176713703}
   - component: {fileID: 6322134990780630687}
   m_Layer: 0
-  m_Name: Windblown leaves
+  m_Name: Verge grass
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -210630,3 +210631,15 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2909039579123943051, guid: bf3430172ed2b3e41957718700ae1dde, type: 3}
   m_PrefabInstance: {fileID: 9221343897467259722}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6057235118253941873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7520677171908509846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fabce4d771549a589bf3adc3c19079a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MistAndEcho.Gardens.GardenWater

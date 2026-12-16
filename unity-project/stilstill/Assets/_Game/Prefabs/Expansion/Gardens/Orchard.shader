@@ -61,7 +61,7 @@ Shader "MistAndEcho/Gardens/Orchard"
                 if (mode > .5 && mode < 1.5)
                 {
                     tint *= .46 + grain.r*1.04;
-                    tint = lerp(tint,half3(.24,.25,.155),grain.g*.48);
+                    tint = lerp(tint,half3(.132,.157,.142),grain.g*.35);
                     tint *= .72 + .28*smoothstep(.15,.83,i.world.y);
                 }
                 else if (mode >= 1.5 && mode < 2.5)
@@ -71,7 +71,12 @@ Shader "MistAndEcho/Gardens/Orchard"
                 }
                 else if (mode >= 2.5 && mode < 3.5)
                 {
-                    diffuse += half3(.14,.10,.045);
+                    diffuse += half3(.068,.073,.079);
+                }
+                if (mode < 1.5 || mode >= 2.5)
+                {
+                    half value = dot(tint,half3(.2126,.7152,.0722));
+                    tint = lerp(tint,value*half3(.91,.97,1),.46);
                 }
                 return half4(MixFog(tint*diffuse,i.uvFog.z),1);
             }
