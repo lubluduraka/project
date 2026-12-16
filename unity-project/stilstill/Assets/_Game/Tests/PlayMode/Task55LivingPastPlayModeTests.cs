@@ -46,6 +46,7 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.IsTrue(EditorApplication.ExecuteMenuItem(LivingPastPreview.MenuPath));
             preview = root.GetComponent<LivingPastPreview>();
             Assert.IsTrue(preview.isActiveAndEnabled);
+            Assert.AreEqual(LivingPastPreview.Look.Fireflies, preview.Selected);
         }
 
         [UnityTearDown]
@@ -107,6 +108,16 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.IsTrue(cart.IsShowingPast && preview.Playing);
             Assert.IsTrue(root.Find("Living ripples").gameObject.activeInHierarchy);
             Assert.IsTrue(planks.gameObject.activeInHierarchy);
+            var timings = new System.Collections.Generic.List<Vector4>();
+            planks.GetComponent<MeshFilter>().sharedMesh.GetUVs(1, timings);
+            var slats = timings.Distinct().OrderBy(p => p.w).ToArray();
+            int nearest = System.Array.FindIndex(slats, p => p.x == 0f);
+            Assert.That(nearest, Is.InRange(1, slats.Length - 2));
+            Assert.AreEqual(slats[nearest - 1].x, slats[nearest + 1].x);
+            for (int i = 0; i < slats.Length; i++)
+                if (i != nearest)
+                    Assert.Greater(slats[i].x, slats[i + (i < nearest ? 1 : -1)].x);
+            Assert.Greater(slats.Max(p => p.x), 3f);
             yield return Tap(Key.Q);
             Assert.AreEqual(1, echoes);
             yield return new WaitForSeconds(1.45f);
@@ -121,6 +132,19 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.AreSame(bank.sfx, laugh.outputAudioMixerGroup);
             Assert.IsTrue(windows.GetComponentsInChildren<Light>().Count(l => l.intensity > 0) >= 2);
             Assert.IsTrue(seat.gameObject.activeInHierarchy);
+            var chains = root.GetComponentsInChildren<MeshRenderer>()
+                .Where(r => r.name.StartsWith("Oxidised chain ")).ToArray();
+            Assert.AreEqual(8, chains.Length);
+            Assert.AreEqual(4, chains.Count(r => r.forceRenderingOff));
+            foreach (var chain in chains.Where(r => !r.forceRenderingOff))
+            {
+                var board = chain.transform.parent.Find("Seat");
+                Assert.IsNotNull(board);
+                var end = board.InverseTransformPoint(chain.transform.TransformPoint(Vector3.up));
+                Assert.Less(Mathf.Abs(end.y), .12f);
+                Assert.Less(Mathf.Abs(end.z), .04f);
+                Assert.That(Mathf.Abs(end.x), Is.InRange(.4f, .48f));
+            }
             var position = seat.position;
             int steps = preview.Steps;
             Time.timeScale = 0;
@@ -143,6 +167,7 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.AreEqual(mist, RenderSettings.fogDensity, .0001f);
             Assert.AreEqual(0, preview.Steps);
             Assert.Greater(planks.parent.localPosition.y, .2f);
+            Assert.Greater(planks.GetComponent<Renderer>().sharedMaterial.GetVector("_Drop").x, 5f);
             yield return new WaitForSeconds(19.7f);
             Assert.IsTrue(preview.Playing);
             yield return new WaitForSeconds(.5f);
@@ -150,6 +175,7 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.AreEqual(volume, field.volume, .001f);
             Assert.IsFalse(planks.gameObject.activeInHierarchy);
             Assert.IsFalse(windows.gameObject.activeInHierarchy);
+            Assert.IsTrue(chains.All(r => !r.forceRenderingOff));
             Assert.IsFalse(laugh.isPlaying);
         }
 

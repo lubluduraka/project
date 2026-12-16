@@ -89,6 +89,98 @@ namespace MistAndEcho.Tests.PlayMode
             }
         }
 
+        [UnityTest]
+        public IEnumerator Task56MaterialPastRequiresLocalQAndPersistsTheWicket() => CrossGarden(false);
+
+        [UnityTest]
+        public IEnumerator Task56MaterialPastShoreTransferAndFastCrossing() => CrossGarden(true);
+
+        private IEnumerator CrossGarden(bool fromShore)
+        {
+            if (File.Exists(defaultSavePath)) File.Delete(defaultSavePath);
+            const string house = "Assets/_Game/Scenes/Zone_02_House.unity";
+            var single = new LoadSceneParameters(LoadSceneMode.Single);
+            if (fromShore)
+            {
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/_Game/Scenes/Zone_01_Shore.unity", single);
+                yield return null;
+                var shore = Object.FindAnyObjectByType<QuestManager>();
+                shore.State.Solve("shore.test");
+                Assert.IsTrue(SceneLoader.Request(SceneLoader.House, true));
+                while (SceneLoader.IsLoading) yield return null;
+                Assert.IsTrue(Object.FindAnyObjectByType<QuestManager>().State.Solved("shore.test"));
+            }
+            else
+            {
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(house, single);
+                yield return null;
+                Assert.AreEqual(GardenPassage.StepId, SaveSystem.Read(SceneLoader.House)?.questStepId);
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(house, single);
+            }
+            yield return null;
+            var garden = Object.FindAnyObjectByType<GardenPassage>();
+            var root = garden.Orchard;
+            Assert.IsNotNull(root);
+            var memory = root.GetComponent<LivingPastPreview>();
+            Assert.AreEqual(LivingPastPreview.Look.Fireflies, memory.Selected);
+            var mover = Object.FindAnyObjectByType<ThirdPersonMover>();
+            var cam = Object.FindAnyObjectByType<ThirdPersonCameraController>();
+            if (cam) cam.enabled = false;
+            mover.SetCameraTransform(root);
+            mover.SetSprintHeld(true);
+            Vector3 Position() => root.InverseTransformPoint(mover.transform.position);
+            float dt = Time.captureDeltaTime;
+            Time.captureDeltaTime = 1f / 30;
+            try
+            {
+                yield return Tap(Key.Q);
+                Assert.IsFalse(memory.Playing, "A distant hint cannot build the bridge.");
+                mover.SetMoveInput(Vector2.up);
+                float until = Time.time + 6;
+                while (Position().z < 10.2f && Time.time < until) yield return null;
+                Assert.Greater(Position().z, 10f);
+                mover.SetMoveInput(Vector2.left);
+                yield return new WaitForSeconds(3);
+                Assert.That(Position().x, Is.InRange(-2.8f, -2f), "No crossing without local Q");
+                Assert.IsFalse(garden.Crossed);
+                yield return Tap(Key.Q);
+                Assert.IsTrue(memory.Playing);
+                until = Time.time + 6;
+                while (Position().x > -4.3f && Time.time < until) yield return null;
+                mover.SetMoveInput(Vector2.zero);
+                Assert.That(Position().x, Is.InRange(-6f, -4f));
+                if (!fromShore)
+                {
+                    yield return new WaitForSeconds(20.2f);
+                    Assert.IsFalse(memory.Playing);
+                    Assert.Greater(Position().y, -.2f);
+                    Assert.IsTrue(root.Find("Last foothold").gameObject.activeSelf);
+                }
+                mover.SetMoveInput(Vector2.left);
+                until = Time.time + 5;
+                while (Position().x > -9.25f && Time.time < until) yield return null;
+                Assert.IsTrue(garden.Crossed);
+                mover.SetMoveInput(Vector2.up);
+                until = Time.time + 7;
+                while (Position().z < 22.7f && Time.time < until) yield return null;
+                mover.SetMoveInput(Vector2.zero);
+                Assert.Greater(Position().z, 22.5f);
+                Assert.AreEqual(fromShore, memory.Playing);
+                Assert.AreEqual("goal.garden.open", garden.Step.stepTitleKey);
+                yield return Tap(Key.E);
+                yield return new WaitForSeconds(1);
+                var save = SaveSystem.Read(SceneLoader.House);
+                Assert.IsTrue(save.Solved(GardenPassage.Completed));
+                Assert.AreEqual("house.talk", save.questStepId);
+                Assert.IsTrue(root == null);
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(house, single);
+                yield return null;
+                Assert.IsNull(Object.FindAnyObjectByType<LivingPastPreview>());
+                Assert.AreEqual("house.talk", Object.FindAnyObjectByType<QuestManager>().ActiveStep.stepId);
+            }
+            finally { Time.captureDeltaTime = dt; }
+        }
+
         private IEnumerator LoadGardenAdditive()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
@@ -353,6 +445,161 @@ namespace MistAndEcho.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator HouseChestRevealsOneKeyThenStaysEmptyAfterReload()
+        {
+            var state = new GameStateManager { currentScene = SceneLoader.House, questStepId = "house.box" };
+            state.itemIds.AddRange(new[] { "ColdLighter", "BurnedLetter_Part1", "Photo_Ashwick_Full" });
+            state.solvedIds.AddRange(new[] { GardenPassage.Completed, "Zone_02_House.witness" });
+            SaveSystem.Write(state);
+            const string path = "Assets/_Game/Scenes/Zone_02_House.unity";
+            var single = new LoadSceneParameters(LoadSceneMode.Single);
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, single);
+            yield return null;
+            var quest = Object.FindAnyObjectByType<QuestManager>();
+            var tray = Object.FindAnyObjectByType<ChestKeyReveal>();
+            Assert.AreSame(quest.box, tray.puzzle);
+            var key = tray.transform.Find("Gate key");
+            Assert.IsTrue(key && key.GetComponentsInChildren<MeshRenderer>().Length > 1);
+            Assert.IsFalse(key.GetComponentsInChildren<Collider>().Any(c => c.enabled));
+            MovePlayer(quest.pocket.GetComponent<ThirdPersonMover>(), new Vector3(0, .1f, 26.96f));
+            quest.box.Interact(new PlayerContext(quest.pocket.gameObject, null, null));
+            Assert.IsFalse(quest.box.TrySubmitCode("000"));
+            Assert.IsFalse(quest.pocket.HasItem("Key_TowerPath"));
+            float initialHeight = key.position.y;
+            Assert.IsTrue(quest.box.TrySubmitCode("417"));
+            Object.FindAnyObjectByType<CipherBoxUI>().Close();
+            Assert.IsFalse(quest.box.TrySubmitCode("417"));
+            yield return new WaitForSeconds(1.2f);
+            Assert.AreEqual(initialHeight, key.position.y, .001f, "Key stays on the note while the lid opens");
+            Assert.IsTrue(UIOverlayGate.IsLocked(quest.overlay));
+            yield return new WaitForSeconds(1.45f);
+            Assert.IsTrue(key == null);
+            Assert.IsFalse(UIOverlayGate.IsLocked(quest.overlay));
+            Assert.AreEqual("house.gate", quest.ActiveStep.stepId);
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, single);
+            yield return null;
+            quest = Object.FindAnyObjectByType<QuestManager>();
+            Assert.AreEqual(1, quest.pocket.ExportIds().Count(id => id == "Key_TowerPath"));
+            Assert.IsTrue(quest.pocket.HasItem("Farewell"));
+            Assert.IsNull(GameObject.Find("Gate key"));
+        }
+
+        [UnityTest]
+        public IEnumerator HouseGateKeepsEarlyKeyAndLoadsTowerOnFoot() => WalkToTower(false);
+
+        [UnityTest]
+        public IEnumerator HouseGateRecoversEarlyUnlockFromOldSave() => WalkToTower(true);
+
+        private IEnumerator WalkToTower(bool alreadySpent)
+        {
+            // Start on the street after guessing 417, before speaking to the neighbour.
+            var state = new GameStateManager { currentScene = SceneLoader.House, questStepId = "house.talk" };
+            state.itemIds.AddRange(new[] { "ColdLighter", "BurnedLetter_Part1", "Farewell" });
+            state.solvedIds.AddRange(new[] { GardenPassage.Completed, "Zone_02_House.box" });
+            if (alreadySpent) state.solvedIds.Add("Zone_02_House.gate");
+            else state.itemIds.Add("Key_TowerPath");
+            SaveSystem.Write(state);
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/_Game/Scenes/Zone_02_House.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var quest = Object.FindAnyObjectByType<QuestManager>();
+            var mover = quest.pocket.GetComponent<ThirdPersonMover>();
+            var sensor = mover.GetComponent<InteractionSensor>();
+            var ctx = new PlayerContext(mover.gameObject, null, sensor);
+            var dialogue = Object.FindAnyObjectByType<DialogueManager>();
+            mover.SetCameraTransform(quest.transform);
+            sensor.SetCameraTransform(mover.transform);
+            MovePlayer(mover, quest.gate.transform.position + new Vector3(-.37f, .1f, -1.25f));
+            mover.transform.rotation = Quaternion.identity;
+            yield return Tap(Key.E);
+            yield return InteractionAndDialoguePlayModeTests.WaitForContact(sensor);
+            Assert.IsFalse(quest.gate.IsUnlocked);
+            Assert.IsFalse(quest.exit.enabled);
+            Assert.AreEqual(!alreadySpent, quest.pocket.HasItem("Key_TowerPath"));
+            Assert.AreEqual(LocalizationService.GetText("goal.house.talk"), dialogue.SubtitleUI.CurrentFullText);
+
+            quest.witness.Interact(ctx);
+            for (int i = 0; i < 40 && dialogue.CurrentSequence; i++)
+            {
+                dialogue.AdvanceOrComplete();
+                yield return null;
+            }
+            yield return null;
+            Assert.AreEqual("house.cellar", quest.ActiveStep.stepId);
+            quest.gate.Interact(ctx);
+            Assert.AreEqual(LocalizationService.GetText("goal.house.cellar"), dialogue.SubtitleUI.CurrentFullText);
+            foreach (var pickup in quest.pickups) pickup.Interact(ctx);
+            yield return null;
+            Assert.IsTrue(quest.pocket.HasItem("Photo_Ashwick_Full"));
+            if (!alreadySpent)
+            {
+                Assert.AreEqual("house.gate", quest.ActiveStep.stepId);
+                yield return Tap(Key.E);
+                yield return InteractionAndDialoguePlayModeTests.WaitForContact(sensor);
+                yield return new WaitForSeconds(.8f);
+            }
+            Assert.IsTrue(quest.gate.IsUnlocked && quest.exit.enabled);
+            Assert.IsFalse(quest.pocket.HasItem("Key_TowerPath"));
+            mover.SetMoveInput(Vector2.up);
+            float deadline = Time.realtimeSinceStartup + 12;
+            while (SceneManager.GetActiveScene().name == SceneLoader.House && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.AreEqual(SceneLoader.Tower, SceneManager.GetActiveScene().name);
+            while (SceneLoader.IsLoading && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.IsFalse(SceneLoader.IsLoading);
+            Assert.IsTrue(Object.FindAnyObjectByType<QuestManager>().pocket.HasItem("Photo_Ashwick_Full"));
+        }
+
+        [UnityTest]
+        public IEnumerator TowerChestLetterHasOnePickupAndStaysGoneAfterConfession()
+        {
+            var state = new GameStateManager { currentScene = SceneLoader.Tower, questStepId = "tower.box" };
+            state.itemIds.AddRange(new[] { "ColdLighter", "BurnedLetter_Part1", "Photo_Ashwick_Full" });
+            state.solvedIds.Add("Zone_03_Tower.witness");
+            SaveSystem.Write(state);
+            const string path = "Assets/_Game/Scenes/Zone_03_Tower.unity";
+            var single = new LoadSceneParameters(LoadSceneMode.Single);
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, single);
+            yield return null;
+            var quest = Object.FindAnyObjectByType<QuestManager>();
+            var mover = quest.pocket.GetComponent<ThirdPersonMover>();
+            var sensor = mover.GetComponent<InteractionSensor>();
+            sensor.SetCameraTransform(mover.transform);
+            MovePlayer(mover, new Vector3(.75f, 5.1f, 45));
+            mover.transform.rotation = Quaternion.LookRotation(Vector3.left);
+            yield return Tap(Key.E);
+            yield return InteractionAndDialoguePlayModeTests.WaitForContact(sensor);
+            var ui = Object.FindAnyObjectByType<CipherBoxUI>();
+            Assert.IsTrue(ui.IsOpen);
+            Assert.IsTrue(quest.box.TrySubmitCode("071"));
+            ui.Close();
+            yield return new WaitForSeconds(.75f);
+            var letter = quest.pickups.Single();
+            Assert.IsTrue(letter.gameObject.activeInHierarchy);
+            var paper = letter.GetComponentInChildren<MeshRenderer>().bounds;
+            Assert.IsTrue(GameObject.Find("Tower tray").GetComponent<MeshRenderer>().bounds.Contains(paper.center));
+            yield return Tap(Key.E);
+            yield return InteractionAndDialoguePlayModeTests.WaitForContact(sensor);
+            Assert.IsTrue(quest.pocket.HasItem("BurnedLetter_Combined"));
+            Assert.IsFalse(letter.gameObject.activeSelf);
+            yield return new WaitForSeconds(1);
+            for (int i = 0; i < 40 && quest.dialogue.CurrentSequence; i++)
+            {
+                quest.dialogue.AdvanceOrComplete();
+                yield return null;
+            }
+            yield return null;
+            Assert.IsTrue(quest.State.Solved("truth"));
+            Assert.IsNull(GameObject.Find("PF_BurnedLetter_Part2"));
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(path, single);
+            yield return null;
+            quest = Object.FindAnyObjectByType<QuestManager>();
+            Assert.IsTrue(quest.pocket.HasItem("BurnedLetter_Combined"));
+            Assert.IsFalse(quest.pickups.Single().gameObject.activeSelf);
+            Assert.IsNull(GameObject.Find("PF_BurnedLetter_Part2"));
+        }
+
+        [UnityTest]
         public IEnumerator BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork()
         {
             // Verify MainMenu New Game flow points to Zone_01_Shore without error
@@ -413,21 +660,16 @@ namespace MistAndEcho.Tests.PlayMode
             towerPickup.Interact(ctx);
             Assert.IsTrue(towerQuest.pocket.HasItem("BurnedLetter_Combined"));
 
-            // Skip Realization confession quickly if triggered, or solve truth state cleanly
-            yield return new WaitForSeconds(0.8f);
-            int guard = 0;
-            while (towerQuest.dialogue != null && towerQuest.dialogue.CurrentSequence != null && guard++ < 20)
+            // Early 071 still plays the keeper and the confession. Never set truth in the test.
+            float deadline = Time.realtimeSinceStartup + 10;
+            while (!ending.CanInteract() && Time.realtimeSinceStartup < deadline)
             {
-                towerQuest.dialogue.AdvanceOrComplete();
+                if (towerQuest.dialogue.CurrentSequence) towerQuest.dialogue.AdvanceOrComplete();
                 yield return null;
             }
-            yield return null;
-            if (!ending.CanInteract() && towerQuest.State != null)
-            {
-                towerQuest.State.Solve("truth");
-                towerQuest.SendMessage("Refresh", SendMessageOptions.DontRequireReceiver);
-                yield return null;
-            }
+            Assert.IsTrue(towerQuest.State.Solved(StoryFactIds.TowerWitness));
+            Assert.IsTrue(towerQuest.State.CanInspectTicket);
+            Assert.IsFalse(towerQuest.State.CanRevealTicket);
 
             Assert.IsTrue(ending.CanInteract(), "Zone_03_Tower should reach tower.choice so EndingManager can open A/B choice.");
             ending.Interact(ctx);

@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System;
 using MistAndEcho.Audio;
 using UnityEngine;
@@ -195,4 +194,3 @@ namespace MistAndEcho.Puzzles
         }
     }
 }
-#endif

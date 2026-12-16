@@ -19,6 +19,7 @@ namespace MistAndEcho.Puzzles
         public bool IsSolved { get; private set; }
         internal string LastEnteredCode { get; set; }
         private EvidenceInventory inventory;
+        internal Transform Operator => inventory ? inventory.transform : null;
 
         public string GetPromptText() => LocalizationService.GetText("cipher.open", "Осмотреть шкатулку");
 

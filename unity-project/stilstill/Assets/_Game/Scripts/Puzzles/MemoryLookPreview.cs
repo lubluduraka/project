@@ -16,10 +16,10 @@ namespace MistAndEcho.Puzzles
     {
         public const string MenuPath = "Tools/Mist & Echo/TASK-54/Compare Q";
         public const string Garden = "Assets/_Game/Scenes/Dev_GardenTrial.unity";
-        public const string ShaderPath = "Assets/_Game/Scripts/Editor/MemoryBoardsPreview.shader";
-        public enum Look { Original, Frost, Tide, Ember }
+        public const string ShaderPath = "Assets/_Game/Scripts/Puzzles/MemoryBoardsPreview.shader";
+        public enum Look { Original, Tide = 2, Ember }
 
-        public Look Selected { get; private set; } = Look.Frost;
+        public Look Selected { get; private set; } = Look.Ember;
         public float Strength { get; private set; }
 
         private readonly Dictionary<MemoryAnchor, MemoryPastLayer> layers = new();
@@ -157,19 +157,15 @@ namespace MistAndEcho.Puzzles
             beaconScale = active.soundBeaconVisual.transform.localScale;
 
             bool warm = Selected == Look.Ember;
-            Color light = warm ? Palette.AccentWarm : Selected == Look.Frost
-                ? Color.Lerp(Palette.AccentMemory, Palette.HeroSecondary, .65f) : Palette.AccentMemory;
+            Color light = warm ? Palette.AccentWarm : Palette.AccentMemory;
             var origin = warm ? active.soundSourcePoint.position : anchor.transform.position;
             float travel;
             (travel, densityScale, background) = Selected switch
             {
-                Look.Frost => (0f, 1.35f, .55f),
                 Look.Tide => (2.6f, 2.15f, .32f),
-                _ => (1.7f, 1.65f, .40f)
+                _ => (0f, 1.65f, .40f)
             };
-            targetFog = Selected == Look.Frost
-                ? Color.Lerp(fog, Palette.HeroSecondary, .28f)
-                : Color.Lerp(fog, light, warm ? .38f : .52f);
+            targetFog = Color.Lerp(fog, light, warm ? .38f : .52f);
 
             Color wood = Color.Lerp(Palette.TimberDark, light, .25f);
             if (QualitySettings.activeColorSpace == ColorSpace.Linear)
@@ -177,7 +173,7 @@ namespace MistAndEcho.Puzzles
                 light = light.linear;
                 wood = wood.linear;
             }
-            light.a = Selected == Look.Frost ? .64f : .88f;
+            light.a = .88f;
             boards.SetVector("_Origin", new Vector4(origin.x, origin.y, origin.z, warm ? 5f : 7.5f));
             boards.SetFloat("_Travel", travel);
             boards.SetColor("_Wood", wood);
@@ -193,7 +189,7 @@ namespace MistAndEcho.Puzzles
                         hidden.Add(r);
                         r.forceRenderingOff = true;
                     }
-            if (Selected == Look.Frost)
+            if (warm)
             {
                 // Local echoes may be up to 3.5 m from Rye. Start the first plank at the feet.
                 var runner = FindAnyObjectByType<ThirdPersonMover>();
@@ -223,7 +219,6 @@ namespace MistAndEcho.Puzzles
             if (keys == null) return;
             var previous = Selected;
             if (keys.f5Key.wasPressedThisFrame) Selected = Look.Original;
-            if (keys.f6Key.wasPressedThisFrame) Selected = Look.Frost;
             if (keys.f7Key.wasPressedThisFrame) Selected = Look.Tide;
             if (keys.f8Key.wasPressedThisFrame) Selected = Look.Ember;
             if (Selected != previous)
@@ -291,7 +286,7 @@ namespace MistAndEcho.Puzzles
         {
             if (active) return;
             GUI.Box(new Rect(12, 12, 266, 44),
-                $"Q   /   {Selected}\nF5 Original    F6 Frost    F7 Tide    F8 Ember");
+                $"Q   /   {Selected}\nF5 Original    F7 Tide    F8 Ember");
         }
     }
 }

@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System.Collections.Generic;
 using MistAndEcho.Core;
 using UnityEngine;
@@ -17,12 +16,15 @@ namespace MistAndEcho.Puzzles
         private readonly Material[] materials = new Material[3];
         private readonly List<Vector3> steps = new();
         private readonly int turn;
+        private readonly List<Vector4> pivots = new();
+        private readonly MistAndEcho.Player.ThirdPersonMover runner;
         private int first;
         private static readonly int Clock = Shader.PropertyToID("_Clock");
         private const float FirstStep = 1.48f, StrideTime = .36f;
 
         public LivingPastSurface(Transform garden, Shader shader)
         {
+            runner = Object.FindAnyObjectByType<MistAndEcho.Player.ThirdPersonMover>();
             var swing = garden.Find("PastBoards/Swing_Right");
             var cart = garden.Find("PastBoards/Cart_Left");
             for (int kind = 0; kind < materials.Length; kind++)
@@ -64,7 +66,6 @@ namespace MistAndEcho.Puzzles
             var vertices = new List<Vector3>();
             var indices = new List<int>();
             var local = new List<Vector3>();
-            var pivots = new List<Vector4>();
             var slats = deck.GetComponentsInChildren<MeshFilter>(true);
             var cube = slats[0].sharedMesh;
             var points = cube.vertices;
@@ -93,7 +94,7 @@ namespace MistAndEcho.Puzzles
                 {
                     vertices.Add(pose.MultiplyPoint3x4(p));
                     local.Add(p);
-                    pivots.Add(new Vector4(center.x, center.z, id, i));
+                    pivots.Add(new Vector4(0, 0, id, i));
                 }
             }
             var mesh = new Mesh { name = "Living past • boards" };
@@ -101,7 +102,7 @@ namespace MistAndEcho.Puzzles
             mesh.SetUVs(0, local);
             mesh.SetUVs(1, pivots);
             mesh.SetTriangles(indices, 0);
-            mesh.bounds = new Bounds(mesh.bounds.center, mesh.bounds.size + Vector3.up * .65f);
+            mesh.bounds = new Bounds(mesh.bounds.center, mesh.bounds.size + Vector3.up * 1.6f);
             return mesh;
         }
 
@@ -139,7 +140,20 @@ namespace MistAndEcho.Puzzles
 
         public void Show(Vector3 origin, Vector3 anchor, LivingPastPreview.Look style, bool refresh)
         {
-            first = anchor.x < -5 ? turn + 1 : 0;
+            if (!refresh)
+            {
+                // The combined mesh uses the same ordered landing times as TASK-54.
+                int nearest = trail.NearestSlat(origin);
+                float speed = runner ? runner.SprintSpeed : 3.6f;
+                for (int i = 0; i < pivots.Count; i++)
+                {
+                    var p = pivots[i];
+                    p.x = trail.DropDelay(Mathf.Abs((int)p.w - nearest), speed);
+                    pivots[i] = p;
+                }
+                planks.SetUVs(1, pivots);
+            }
+            first = deck.InverseTransformPoint(anchor).x < -5 ? turn + 1 : 0;
             var tint = style switch
             {
                 LivingPastPreview.Look.Surf => Palette.AccentMemory,
@@ -149,7 +163,7 @@ namespace MistAndEcho.Puzzles
             foreach (var mat in materials)
             {
                 mat.SetColor("_Tint", Tint(tint));
-                mat.SetVector("_Start", new Vector4(origin.x, origin.z, first, refresh ? 1 : 0));
+                mat.SetVector("_Start", new Vector4(origin.x, origin.z, first, 0));
                 mat.SetFloat("_Style", (float)style);
             }
             trail.Show();
@@ -157,9 +171,11 @@ namespace MistAndEcho.Puzzles
             motes.SetActive(true);
         }
 
-        public void Sample(float age, float fade)
+        public void Sample(float age, float sceneAge, float fade)
         {
             trail.Tick();
+            materials[1].SetVector("_Drop", new Vector4(sceneAge, GardenMemoryTrail.FallTime,
+                GardenMemoryTrail.FallHeight, GardenMemoryTrail.Height - deck.localPosition.y));
             var time = new Vector4(age, fade, (age - FirstStep) / StrideTime + first, StrideTime);
             foreach (var mat in materials) mat.SetVector(Clock, time);
         }
@@ -191,4 +207,3 @@ namespace MistAndEcho.Puzzles
         }
     }
 }
-#endif

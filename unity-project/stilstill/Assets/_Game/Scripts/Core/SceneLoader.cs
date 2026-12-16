@@ -31,6 +31,16 @@ namespace MistAndEcho.Core
             SceneManager.sceneLoaded += Bind;
         }
 
+        // Play from an open scene may report an editor-specific sceneLoaded mode.
+        // Bind the initial story scene once, without treating later additive loads as travel.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void BindInitialStory()
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (instance && !instance.quests && scene.name is Shore or House or Tower)
+                Bind(scene, LoadSceneMode.Single);
+        }
+
         private void OnDestroy()
         {
             if (instance != this) return;

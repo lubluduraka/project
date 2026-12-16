@@ -77,7 +77,7 @@ namespace MistAndEcho.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator FrostFrontStaysJustAheadOfSprintInBothDirections()
+        public IEnumerator EmberFrontStaysJustAheadOfSprintInBothDirections()
         {
             var mover = Object.FindAnyObjectByType<ThirdPersonMover>();
             var controller = mover.GetComponent<CharacterController>();
@@ -151,15 +151,15 @@ namespace MistAndEcho.Tests.PlayMode
                 Assert.That(completed, Is.InRange(7.5f, 9.5f), "The deck must keep forming beyond the 3s echo.");
                 TestContext.WriteLine($"From gate={fromGate}: sprint {peak:F2} m/s, lead {minAhead}–{maxAhead} boards, last pair at {completed:F2}s.");
                 yield return Tap(Key.F7);
-                yield return Tap(Key.F6);
+                yield return Tap(Key.F8);
                 Assert.IsFalse(deck.gameObject.activeSelf);
             }
         }
 
         [UnityTest]
-        public IEnumerator FrostDropsPairsFromAboveAndRefreshDoesNotReplayThem()
+        public IEnumerator EmberDropsPairsFromAboveAndRefreshDoesNotReplayThem()
         {
-            Assert.AreEqual(MemoryLookPreview.Look.Frost, preview.Selected);
+            Assert.AreEqual(MemoryLookPreview.Look.Ember, preview.Selected);
             var deck = preview.transform.Find("Memory boardwalk");
             var slats = deck.GetComponentsInChildren<MeshRenderer>(true);
             var seats = slats.ToDictionary(r => r, r => r.transform.localPosition);
@@ -231,7 +231,7 @@ namespace MistAndEcho.Tests.PlayMode
                 var glowMaterial = glow.sharedMaterial;
                 var lightColor = layer.soundBeaconLight.color;
                 var lightIntensity = layer.soundBeaconLight.intensity;
-                foreach (var key in new[] { Key.F5, Key.F6, Key.F7, Key.F8 })
+                foreach (var key in new[] { Key.F5, Key.F7, Key.F8 })
                 {
                     yield return Tap(key);
                     Assert.AreEqual((int)key - (int)Key.F5, (int)preview.Selected);

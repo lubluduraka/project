@@ -7,9 +7,7 @@ namespace MistAndEcho.Audio
         private AudioSource surf, field, house, fire;
         private Vector3 mix;
         private float gain;
-#if UNITY_EDITOR
         internal float MemoryPreviewGain { get; set; } = 1f;
-#endif
 
         internal void Initialize(AudioBank bank)
         {
@@ -62,9 +60,8 @@ namespace MistAndEcho.Audio
             // -6 dB for reading and dialogue, including while timeScale is zero.
             gain = Mathf.MoveTowards(gain, duck ? .501187f : 1f, dt * 1.8f);
             float output = gain;
-#if UNITY_EDITOR
             output *= MemoryPreviewGain;
-#endif
+
             surf.volume = .25f * mix.x * output;
             field.volume = .23f * mix.y * output;
             house.volume = .29f * mix.z * output;

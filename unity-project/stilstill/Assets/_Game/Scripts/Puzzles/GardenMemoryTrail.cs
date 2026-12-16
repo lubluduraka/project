@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System.Collections.Generic;
 using MistAndEcho.Audio;
 using UnityEngine;
@@ -11,13 +10,13 @@ namespace MistAndEcho.Puzzles
     internal sealed class GardenMemoryTrail
     {
         public const float Lifetime = 20f;
-        private const float Height = .235f;
+        internal const float Height = .235f;
         private const float Width = 1.68f;
         private readonly Transform deck;
         private readonly Material material;
         // Only visual slats descend. The four continuous supports keep their own lift curve.
-        private const float FallHeight = .52f;
-        private const float FallTime = .42f;
+        internal const float FallHeight = .52f;
+        internal const float FallTime = .42f;
         private const float SprintFactor = 1.04f;
         private const float FirstStepsInterval = .055f;
         private readonly List<(MeshRenderer renderer, Vector3 seat, Vector3 up)> slats = new();
@@ -82,42 +81,52 @@ namespace MistAndEcho.Puzzles
             }
         }
 
-        public void Show(Vector3? frostOrigin = null, float sprintSpeed = 3.6f)
+        public void Show(Vector3? dropOrigin = null, float sprintSpeed = 3.6f)
         {
             expires = Time.time + Lifetime;
             if (Visible) return; // Refresh the lifetime, never replay a drop under the player.
             deck.gameObject.SetActive(true);
             SetLift(0);
             material.SetFloat(Reveal, 0);
-            if (!frostOrigin.HasValue) return;
+            if (!dropOrigin.HasValue) return;
 
-            // Start at the echo and fan out along the path, not through the two bends.
-            int nearest = 0;
-            float best = float.PositiveInfinity;
-            for (int i = 0; i < slats.Count; i++)
-            {
-                var renderer = slats[i].renderer;
-                renderer.enabled = false;
-                var delta = renderer.transform.position - frostOrigin.Value;
-                delta.y = 0;
-                if (delta.sqrMagnitude >= best) continue;
-                best = delta.sqrMagnitude;
-                nearest = i;
-            }
-            // Match horizontal sprint along the whole path. When one side reaches an end,
-            // keep the same pace on the other side rather than doubling its speed.
-            float stepTime = routeLength / slats.Count / (Mathf.Max(.1f, sprintSpeed) * SprintFactor);
+            int nearest = NearestSlat(dropOrigin.Value);
+            foreach (var slat in slats) slat.renderer.enabled = false;
             arrival.Add((nearest, 0f));
             for (int step = 1; arrival.Count < slats.Count; step++)
             {
-                // Prime the first few boards, then leave enough time to land before each footfall.
-                float delay = Mathf.Max(step * FirstStepsInterval, step * stepTime - FallTime - .08f);
+                float delay = DropDelay(step, sprintSpeed);
                 if (nearest - step >= 0) arrival.Add((nearest - step, delay));
                 if (nearest + step < slats.Count) arrival.Add((nearest + step, delay));
             }
             dropStart = Time.time;
             landed = 0;
             DropSlats();
+        }
+
+        // Both previews fan out along the path, never cutting across the bends.
+        internal int NearestSlat(Vector3 origin)
+        {
+            int nearest = 0;
+            float best = float.PositiveInfinity;
+            for (int i = 0; i < slats.Count; i++)
+            {
+                var renderer = slats[i].renderer;
+                var delta = renderer.transform.position - origin;
+                delta.y = 0;
+                if (delta.sqrMagnitude >= best) continue;
+                best = delta.sqrMagnitude;
+                nearest = i;
+            }
+            return nearest;
+        }
+
+        internal float DropDelay(int step, float sprintSpeed)
+        {
+            // Match horizontal sprint along the whole path. When one side reaches an end,
+            // keep the same pace on the other side rather than doubling its speed.
+            float stepTime = routeLength / slats.Count / (Mathf.Max(.1f, sprintSpeed) * SprintFactor);
+            return Mathf.Max(step * FirstStepsInterval, step * stepTime - FallTime - .08f);
         }
 
         private void DropSlats()
@@ -191,4 +200,3 @@ namespace MistAndEcho.Puzzles
         }
     }
 }
-#endif

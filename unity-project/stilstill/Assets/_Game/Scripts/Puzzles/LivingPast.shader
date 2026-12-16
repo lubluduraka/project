@@ -15,7 +15,8 @@ Shader "Hidden/MistAndEcho/LivingPast"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _Tint, _Silver, _Dark;
-                float4 _Start; // position on water, first footprint, already raised
+                float4 _Start; // position on water, first footprint
+                float4 _Drop; // uninterrupted age, duration, height, remaining lift
                 float4 _Clock; // seconds, fade, continuous footfall index, seconds per step
                 float _Kind, _Style, _Reveal;
             CBUFFER_END
@@ -38,13 +39,10 @@ Shader "Hidden/MistAndEcho/LivingPast"
                 float t = _Clock.x;
                 if (_Kind == 1)
                 {
-                    float delay = length(pivot.xy - _Start.xy) * .135;
-                    float rise = smoothstep(delay, delay + .45, t);
-                    float visible = max(_Start.w, rise);
-                    // The wave lifts each loose end through the water before it comes to rest.
-                    o.world.y += (1 - visible) * (-.19 + uv.x * .19)
-                        + sin(visible * PI) * (.07 + .15 * uv.z);
-                    o.data = float4(visible, pivot.z, sin(pivot.w * 42.63), rise);
+                    float progress = saturate((_Drop.x - pivot.x) / max(.001, _Drop.y));
+                    float settled = smoothstep(0, 1, progress);
+                    o.world.y += (1 - settled) * _Drop.z + _Drop.w * (1 - smoothstep(.42, .63, _Drop.x));
+                    o.data = float4(progress, pivot.z, sin(pivot.w * 42.63), settled);
                 }
                 if (_Kind == 2)
                 {

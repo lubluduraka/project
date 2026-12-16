@@ -531,9 +531,12 @@ namespace MistAndEcho.PlayerVisuals
                 return;
             }
 
-            if (target is CipherBoxPuzzle)
+            if (target is CipherBoxPuzzle box)
             {
-                TriggerOperatePuzzle(contactPoint);
+                if (box.GetComponentInChildren<ChestKeyReveal>())
+                    TriggerOperatePuzzle();
+                else
+                    TriggerOperatePuzzle(contactPoint);
                 _mover?.ApplyActionSlowdown(0.38f, 0.15f);
                 return;
             }

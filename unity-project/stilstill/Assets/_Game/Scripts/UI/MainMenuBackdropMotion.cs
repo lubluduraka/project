@@ -23,6 +23,12 @@ namespace MistAndEcho.UI
         [SerializeField] private float flickerAmplitude = 0.65f;
         [SerializeField] private float flickerSpeed = 3.2f;
 
+        [Header("Harbour")]
+        [SerializeField] private Transform crow;
+        [SerializeField] private Transform lighthouse;
+        [SerializeField] private Material beaconMaterial;
+        private Transform head, tail, leftWing, rightWing, beacon;
+        private float harbourStart;
         private Vector3 _baseCamPos;
         private Quaternion _baseCamRot;
         private Quaternion _baseLanternRot;
@@ -31,6 +37,56 @@ namespace MistAndEcho.UI
         private void Awake()
         {
             CaptureInitialTransforms();
+            harbourStart = Time.unscaledTime;
+            if (crow)
+            {
+                head = crow.Find("Head");
+                tail = crow.Find("Tail");
+                leftWing = crow.Find("WingL");
+                rightWing = crow.Find("WingR");
+            }
+            if (!lighthouse || !beaconMaterial) return;
+
+            var beam = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            beam.name = "Rotating beacon";
+            var collider = beam.GetComponent<Collider>();
+            collider.enabled = false;
+            Destroy(collider);
+            beacon = beam.transform;
+            beacon.SetParent(lighthouse, false);
+            beacon.localPosition = Vector3.up * 17.64f;
+            var renderer = beam.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = beaconMaterial;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            // The vertex shader expands a unit quad into a 22 metre ribbon.
+            renderer.localBounds = new Bounds(Vector3.forward * 23, new Vector3(16, 16, 48));
+            var lens = beam.AddComponent<Light>();
+            lens.type = LightType.Spot;
+            lens.color = new Color(1, .81f, .56f);
+            lens.spotAngle = 19;
+            lens.innerSpotAngle = 7;
+            lens.range = 22;
+            lens.intensity = 36;
+        }
+
+        private static float Gesture(float t, float start, float end, float ease) =>
+            Mathf.SmoothStep(0, 1, (t - start) / ease) * Mathf.SmoothStep(0, 1, (end - t) / ease);
+
+        private void AnimateHarbour(float time)
+        {
+            if (beacon)
+                beacon.rotation = Quaternion.Euler(0, time * 30 + 55, 0);
+            if (!head) return;
+            float t = time % 11.7f;
+            float glance = Gesture(t, .65f, 3.2f, .36f);
+            float dip = Gesture(t, 3.85f, 4.7f, .3f) + .65f * Gesture(t, 4.78f, 5.4f, .22f);
+            float stretch = Gesture(t, 7.4f, 8.65f, .48f);
+            float rustle = stretch * (1 + .14f * Mathf.Sin(23 * t));
+            head.localRotation = Quaternion.Euler(3 * Mathf.Sin(time * 2) + 38 * dip - 15 * stretch,
+                -54 * glance + 37 * Gesture(t, 8.1f, 10.9f, .32f), 12 * glance);
+            tail.localRotation = Quaternion.Euler(3 * Mathf.Sin(time * 2) + 16 * dip - 20 * stretch, 0, 0);
+            leftWing.localRotation = Quaternion.Euler(-16 * rustle, 0, -48 * rustle);
+            rightWing.localRotation = Quaternion.Euler(-16 * rustle, 0, 48 * rustle);
         }
 
         private void OnEnable()
@@ -41,6 +97,7 @@ namespace MistAndEcho.UI
         private void Update()
         {
             float t = Time.unscaledTime;
+            AnimateHarbour(t - harbourStart);
 
             if (cameraTransform != null)
             {

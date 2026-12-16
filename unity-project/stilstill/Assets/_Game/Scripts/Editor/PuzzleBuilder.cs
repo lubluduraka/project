@@ -122,6 +122,7 @@ namespace MistAndEcho.Editor
             Add("cipher.close", "[Esc]   Закрыть", "[Esc]   Close");
             Add("cipher.hint", "A / D   Выбрать     •     W / S   Изменить", "A / D   Select     •     W / S   Change");
             Add("lock.hint", "Ключ остался у сарая на берегу.", "The key is by the shed on the shore.");
+            Add("lock.pending", "Проверить калитку", "Check the gate");
             Add("lock.open", "Отпереть ключом", "Unlock with key");
             Add("lock.closed", "Открыть (нужен ключ)", "Open (key needed)");
             Add("memory.shore", "У огня сидит рыбак. Он помнит меня...", "The fisherman by the fire remembers me...");

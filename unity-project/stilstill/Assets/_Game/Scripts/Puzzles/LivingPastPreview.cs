@@ -1,9 +1,10 @@
-#if UNITY_EDITOR
 using System.Collections.Generic;
 using MistAndEcho.Audio;
 using MistAndEcho.Core;
 using MistAndEcho.Player;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -14,10 +15,10 @@ namespace MistAndEcho.Puzzles
     public sealed class LivingPastPreview : MonoBehaviour
     {
         public const string MenuPath = "Tools/Mist & Echo/TASK-55/Living Past";
-        public const string ShaderPath = "Assets/_Game/Scripts/Editor/LivingPast.shader";
+        public const string ShaderPath = "Assets/_Game/Scripts/Puzzles/LivingPast.shader";
         public enum Look { Surf, Negative, Fireflies }
 
-        public Look Selected { get; private set; }
+        public Look Selected { get; private set; } = Look.Fireflies;
         public bool Playing { get; private set; }
         public int Steps { get; private set; }
         private readonly List<MemoryPastLayer> layers = new();
@@ -36,6 +37,10 @@ namespace MistAndEcho.Puzzles
         private float density, gain, start, sceneStart, fade;
         private bool laughed;
 
+        public float Age => Playing ? Time.time - start : 0;
+        private bool comparison;
+
+#if UNITY_EDITOR
         [MenuItem(MenuPath, true)]
         private static bool InGarden() => Application.isPlaying &&
             SceneManager.GetActiveScene().path == MemoryLookPreview.Garden;
@@ -68,10 +73,17 @@ namespace MistAndEcho.Puzzles
 
         private void OnEnable()
         {
+            if (!InGarden()) return;
+            comparison = true;
             var shader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderPath);
             var wispShader = AssetDatabase.LoadAssetAtPath<Shader>(MemoryLookPreview.ShaderPath);
-            var player = FindAnyObjectByType<MemoryFlashController>();
-            if (!InGarden() || !shader || !shader.isSupported || !wispShader || !wispShader.isSupported || !player)
+            Initialize(shader, wispShader, FindAnyObjectByType<MemoryFlashController>());
+        }
+#endif
+
+        internal void Initialize(Shader shader, Shader wispShader, MemoryFlashController player)
+        {
+            if (!shader || !shader.isSupported || !wispShader || !wispShader.isSupported || !player)
             {
                 enabled = false;
                 return;
@@ -185,7 +197,7 @@ namespace MistAndEcho.Puzzles
         // Q may be processed before this component's Update on the same frame as F6–F8.
         private void ReadLook()
         {
-            if (Time.timeScale <= 0f || Keyboard.current is not { } keys) return;
+            if (!comparison || Time.timeScale <= 0f || Keyboard.current is not { } keys) return;
             var next = keys.f6Key.wasPressedThisFrame ? Look.Surf :
                 keys.f7Key.wasPressedThisFrame ? Look.Negative :
                 keys.f8Key.wasPressedThisFrame ? Look.Fireflies : Selected;
@@ -196,7 +208,11 @@ namespace MistAndEcho.Puzzles
 
         private void Update()
         {
-            if (!rye || (TryGetComponent(out MemoryLookPreview other) && other.isActiveAndEnabled))
+#if UNITY_EDITOR
+            if (comparison && TryGetComponent(out MemoryLookPreview other) && other.isActiveAndEnabled)
+                enabled = false;
+#endif
+            if (!enabled || !rye)
             {
                 enabled = false;
                 return;
@@ -217,7 +233,7 @@ namespace MistAndEcho.Puzzles
             fade = Mathf.MoveTowards(fade, target, Time.deltaTime * 1.6f);
             sound.Tick(fade);
             if (Time.timeScale <= 0f) return;
-            surface.Sample(age, fade);
+            surface.Sample(age, sceneAge, fade);
             scenery.Sample(sceneAge, fade, Selected);
             if (surface.TryStep(age, Steps, out var footprint))
             {
@@ -300,12 +316,13 @@ namespace MistAndEcho.Puzzles
             surface = null;
         }
 
+#if UNITY_EDITOR
         private void OnGUI()
         {
-            if (!Playing)
+            if (comparison && !Playing)
                 GUI.Box(new Rect((Screen.width - 312) / 2, 12, 312, 44),
                     $"Q   /   {Selected}\nF6 Surf     F7 Negative     F8 Fireflies");
         }
+#endif
     }
 }
-#endif

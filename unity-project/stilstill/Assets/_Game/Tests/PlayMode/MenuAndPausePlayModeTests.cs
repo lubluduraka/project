@@ -327,6 +327,34 @@ namespace MistAndEcho.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator MainMenu_BeaconAndPerchedCrowMoveOnUnscaledTime()
+        {
+            yield return LoadScene(MainMenuScenePath);
+            var beam = GameObject.Find("Rotating beacon").transform;
+            var crow = GameObject.Find("Crow_Silhouette").transform;
+            var feet = crow.Find("Feet");
+            var head = crow.Find("Head");
+            var rotation = beam.rotation;
+            var gaze = head.localRotation;
+            var anchor = feet.position;
+            Assert.AreEqual(LightType.Spot, beam.GetComponent<Light>().type);
+            Assert.IsTrue(beam.GetComponent<MeshRenderer>().sharedMaterial.shader.isSupported);
+            float previous = Time.timeScale;
+            try
+            {
+                Time.timeScale = 0;
+                yield return new WaitForSecondsRealtime(1.2f);
+                Assert.Greater(Quaternion.Angle(rotation, beam.rotation), 25);
+                Assert.Greater(Quaternion.Angle(gaze, head.localRotation), 1);
+                Assert.AreEqual(anchor, feet.position);
+            }
+            finally
+            {
+                Time.timeScale = previous;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator MainMenu_HandlesMissingValidAndCorruptedCheckpointsAndLanguageSwitch()
         {
             yield return LoadScene(MainMenuScenePath);

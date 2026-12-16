@@ -19,10 +19,20 @@ namespace MistAndEcho.Puzzles
         public VoidEventChannelSO onUnlockedChannel;
         public bool IsUnlocked { get; private set; }
 
+        internal string PendingGoalKey { get; set; }
         private EvidenceInventory inventory;
+
+        internal void RestoreUnlocked()
+        {
+            if (IsUnlocked) return;
+            IsUnlocked = true;
+            if (doorPivot) doorPivot.localRotation *= Quaternion.Euler(0, -90, 0);
+        }
 
         public string GetPromptText()
         {
+            if (!string.IsNullOrEmpty(PendingGoalKey))
+                return LocalizationService.GetText("lock.pending", "Проверить калитку");
             if (!inventory)
                 inventory = FindAnyObjectByType<EvidenceInventory>();
             return inventory && inventory.HasItem(requiredKey)
@@ -36,6 +46,13 @@ namespace MistAndEcho.Puzzles
         {
             if (!CanInteract() || context?.PlayerObject == null)
                 return;
+            if (!string.IsNullOrEmpty(PendingGoalKey))
+            {
+                FindAnyObjectByType<DialogueManager>()?.ShowTransientSubtitle(
+                    LocalizationService.GetText(PendingGoalKey, lockedHintText));
+                PuzzleFeedback.Sound(PuzzleSoundCue.Locked);
+                return;
+            }
             if (!context.PlayerObject.TryGetComponent(out inventory) || !inventory.HasItem(requiredKey))
             {
                 FindAnyObjectByType<DialogueManager>()?.ShowTransientSubtitle(

@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System.Collections.Generic;
 using MistAndEcho.Core;
 using UnityEngine;
@@ -24,9 +23,17 @@ namespace MistAndEcho.Puzzles
             low = new Echo(frame, "Memory swing low");
             foreach (Transform part in frame)
             {
-                if (part.name != "Seat" && part.name != "Rope") continue;
+                if (part.name != "Seat") continue;
                 var swing = part.localPosition.x < 0 ? high : low;
                 swing.Add(part);
+            }
+
+            // The visible chains are separate scenery meshes. TwinSwing/Rope is disabled.
+            foreach (var chain in garden.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!chain.name.StartsWith("Oxidised chain ", System.StringComparison.Ordinal)) continue;
+                var swing = frame.InverseTransformPoint(chain.transform.position).x < 0 ? high : low;
+                swing.Add(chain.transform);
             }
 
             var house = garden.Find("Sightline/HouseFrame");
@@ -46,8 +53,8 @@ namespace MistAndEcho.Puzzles
         {
             Color silver = Color.Lerp(Palette.HeroSecondary, Palette.AccentMemory, .14f);
             Color tint = style == Look.Negative ? silver : style == Look.Fireflies ? Palette.AccentWarm : Palette.AccentMemory;
-            high.Swing(age - 2f, 23f, fade, tint, style);
-            low.Swing(age - 2.72f, -17f, fade, tint, style);
+            high.Swing(age - 2f, 17f, fade, tint, style);
+            low.Swing(age - 2.72f, -11f, fade, tint, style);
 
             float glow = Ease(3.15f, 4f, age) * fade;
             windows.Show(glow > 0f);
@@ -129,8 +136,7 @@ namespace MistAndEcho.Puzzles
                 if (!original.forceRenderingOff) originals.Add(original);
                 var copy = new GameObject(source.name).transform;
                 copy.SetParent(root, false);
-                copy.localPosition = source.localPosition - root.localPosition;
-                copy.localRotation = source.localRotation;
+                copy.SetPositionAndRotation(source.position, source.rotation);
                 copy.localScale = source.localScale;
                 copy.gameObject.AddComponent<MeshFilter>().sharedMesh = source.GetComponent<MeshFilter>().sharedMesh;
                 var material = new Material(original.sharedMaterial) { hideFlags = HideFlags.HideAndDontSave };
@@ -176,7 +182,8 @@ namespace MistAndEcho.Puzzles
                 Show(strength > 0f);
                 if (strength <= 0f) return;
                 float phase = t * frequency;
-                float angle = amplitude * Mathf.Sin(phase) * Mathf.Exp(-.043f * t) * strength;
+                // Fade the initial push into a free, damped pendulum.
+                float angle = amplitude * Mathf.Sin(phase) * Mathf.Exp(-.075f * t) * strength;
                 root.localRotation = Quaternion.AngleAxis(angle, Vector3.right);
                 float intensity = style switch
                 {
@@ -197,4 +204,3 @@ namespace MistAndEcho.Puzzles
         }
     }
 }
-#endif
