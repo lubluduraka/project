@@ -53,6 +53,66 @@ namespace MistAndEcho.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator TornLettersShowBlankReverseAndUseWholeViewportWhenZoomed()
+        {
+            Spawn("Prefabs/Player/Player");
+            Spawn("Prefabs/Player/PlayerCameraRig");
+            var viewer = Spawn("Prefabs/UI/PF_NarrativeHUD").GetComponentInChildren<EvidenceViewerUI>();
+            yield return null;
+            viewer.Open();
+            Assert.IsTrue(viewer.SelectById("BurnedLetter_Part1"));
+            var stage = viewer.inspectStage;
+            var output = viewer.inspectImage.rectTransform;
+            var viewport = (RectTransform)viewer.inspectViewport.transform;
+            var properties = new MaterialPropertyBlock();
+            var blank = AssetDatabase.LoadAssetAtPath<Texture2D>(
+                "Assets/_Game/Art/Textures/Evidence/T_BurnedLetter_Blank_Full.png");
+            Assert.IsNotNull(blank);
+
+            foreach (int part in new[] { 1, 2 })
+            {
+                var item = AssetDatabase.LoadAssetAtPath<EvidenceItemSO>(
+                    $"Assets/_Game/ScriptableObjects/Evidence/EV_BurnedLetter_Part{part}.asset");
+                stage.ShowItem(item, output);
+                var paper = System.Array.Find(Resources.FindObjectsOfTypeAll<MeshRenderer>(),
+                    r => r.gameObject.scene.IsValid() && r.transform.parent &&
+                         r.transform.parent.name == item.inspectPrefab.name && r.gameObject.layer == 31);
+                Assert.IsNotNull(paper);
+                Texture VisibleTexture()
+                {
+                    paper.GetPropertyBlock(properties, 0);
+                    return properties.GetTexture("_BaseMap");
+                }
+                var front = VisibleTexture();
+                Assert.IsNotNull(front);
+                Assert.AreNotSame(blank, front);
+                if (part == 1)
+                    viewer.FlipSelected();
+                else
+                    viewer.RotateInspect(new Vector2(400f, 0f));
+                stage.SnapTargetsImmediate();
+                Assert.AreSame(blank, VisibleTexture());
+                viewer.ResetInspectView();
+                stage.SnapTargetsImmediate();
+                Assert.AreSame(front, VisibleTexture());
+            }
+
+            viewer.ZoomInspect(8f);
+            stage.SnapTargetsImmediate();
+            yield return null;
+            Assert.IsFalse(viewer.inspectBorder.enabled);
+            Assert.AreEqual(viewer.inspectCard.rect.size, viewport.rect.size);
+            Assert.AreEqual(viewport.rect.size, output.rect.size);
+            viewer.ToggleText();
+            yield return null;
+            Assert.AreEqual(viewport.rect.size, output.rect.size);
+            viewer.ResetInspectView();
+            yield return null;
+            Assert.IsTrue(viewer.inspectBorder.enabled);
+            viewer.Close();
+        }
+
+        [UnityTest]
         public IEnumerator RotateFlipZoomAndResetWorkInsideEvidenceViewer()
         {
             GameObject player = Spawn("Prefabs/Player/Player");

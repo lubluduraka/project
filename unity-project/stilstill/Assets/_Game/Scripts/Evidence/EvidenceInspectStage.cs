@@ -29,6 +29,11 @@ namespace MistAndEcho.Evidence
         private RenderTexture renderTexture;
         private GameObject currentVisual;
         private EvidenceItemSO currentItem;
+        private Renderer tornPaper;
+        private MaterialPropertyBlock paperProperties;
+        private RectTransform viewport;
+        private float viewAspect = (float)TargetWidth / TargetHeight;
+        private Vector2 fittedSize;
 
         private readonly List<Material> runtimeMaterials = new List<Material>(4);
         private Mesh runtimeFallbackMesh;
@@ -62,11 +67,12 @@ namespace MistAndEcho.Evidence
         public float InitialYaw => initialYaw;
         public bool IsFlipped => isFlipped;
         public bool HasActiveItem => isActive && currentItem != null && currentVisual != null;
+        public bool IsZoomedIn => HasActiveItem && targetDistance < defaultDistance - 0.0001f;
 
         public bool IsShowingBackSide =>
             currentItem != null && Mathf.Abs(Mathf.DeltaAngle(initialYaw, currentYaw)) > 90f;
 
-        public void ShowItem(EvidenceItemSO item)
+        public void ShowItem(EvidenceItemSO item, RectTransform output = null)
         {
             if (item == null)
             {
@@ -77,6 +83,7 @@ namespace MistAndEcho.Evidence
             EnsureStage();
             CleanupVisual();
             currentItem = item;
+            viewport = output;
 
             GameObject modelRoot = new GameObject("InspectModel");
             modelRoot.transform.SetParent(pivot, false);
@@ -89,6 +96,10 @@ namespace MistAndEcho.Evidence
                 StripPhysicsComponents(clone);
                 foreach (LocalizedRendererTexture loc in clone.GetComponentsInChildren<LocalizedRendererTexture>(true))
                     loc.Refresh();
+                // Both sides of a torn sheet use slot 0. Slot 1 is the charred rim.
+                // The assembled letter and photos already have separate back materials.
+                if (item.itemId is "BurnedLetter_Part1" or "BurnedLetter_Part2")
+                    tornPaper = clone.GetComponentInChildren<MeshRenderer>(true);
                 builtFromPrefab = true;
             }
 
@@ -122,11 +133,26 @@ namespace MistAndEcho.Evidence
 
             pivot.localRotation = Quaternion.Euler(initialPitch, initialYaw, initialRoll);
             Bounds bounds = GetBounds(modelRoot);
-            fittedHeight = Mathf.Max(bounds.size.y, bounds.size.x * TargetHeight / TargetWidth);
-            fittedHeight = Mathf.Max(0.01f, fittedHeight) * 1.055f / Mathf.Clamp(item.inspectScale > 0f ? item.inspectScale : 1f, 0.3f, 2f);
+            float scale = Mathf.Clamp(item.inspectScale > 0f ? item.inspectScale : 1f, 0.3f, 2f);
+            fittedSize = new Vector2(bounds.size.x, bounds.size.y) * (1.055f / scale);
+            FitViewport(ViewportAspect());
 
             ApplyTransform();
             RenderNow();
+        }
+
+        private float ViewportAspect()
+        {
+            Rect rect = viewport ? viewport.rect : default;
+            return rect.width > 0 && rect.height > 0 ? rect.width / rect.height : (float)TargetWidth / TargetHeight;
+        }
+
+        private void FitViewport(float aspect)
+        {
+            viewAspect = aspect;
+            fittedHeight = Mathf.Max(0.01f, Mathf.Max(fittedSize.y, fittedSize.x / aspect));
+            pan = ClampPan(pan);
+            targetPan = ClampPan(targetPan);
         }
 
         public void Hide()
@@ -174,8 +200,9 @@ namespace MistAndEcho.Evidence
         private Vector2 ClampPan(Vector2 offset)
         {
             // Keep the outer edge reachable, including a small reading margin.
-            float limit = 0.5f * Mathf.Max(0f, 1f - targetDistance / defaultDistance);
-            float horizontal = limit * TargetWidth / TargetHeight;
+            float zoom = targetDistance / defaultDistance;
+            float limit = 0.5f * Mathf.Max(0f, fittedSize.y / fittedHeight - zoom);
+            float horizontal = 0.5f * Mathf.Max(0f, fittedSize.x / fittedHeight - zoom * viewAspect);
             return new Vector2(Mathf.Clamp(offset.x, -horizontal, horizontal), Mathf.Clamp(offset.y, -limit, limit));
         }
 
@@ -258,8 +285,17 @@ namespace MistAndEcho.Evidence
                 RenderSettings.ambientLight = new Color(0.58f, 0.61f, 0.65f, 1f);
 
                 stageRoot.SetActive(true);
+                // OnEnable has just refreshed the localized front. Override only the
+                // inspection clone when the back faces the camera, including free rotation.
+                if (tornPaper && IsShowingBackSide && currentItem.BackPreview is Sprite back)
+                {
+                    paperProperties ??= new MaterialPropertyBlock();
+                    tornPaper.GetPropertyBlock(paperProperties, 0);
+                    paperProperties.SetTexture("_BaseMap", back.texture);
+                    tornPaper.SetPropertyBlock(paperProperties, 0);
+                }
                 inspectCamera.targetTexture = renderTexture;
-                inspectCamera.aspect = (float)TargetWidth / TargetHeight;
+                inspectCamera.aspect = viewAspect;
                 inspectCamera.Render();
             }
             finally
@@ -278,6 +314,15 @@ namespace MistAndEcho.Evidence
         {
             if (!HasActiveItem)
                 return;
+
+            float aspect = ViewportAspect();
+            if (!Mathf.Approximately(viewAspect, aspect))
+            {
+                FitViewport(aspect);
+                ApplyTransform();
+                RenderNow();
+                return;
+            }
 
             if (currentYaw == targetYaw && currentPitch == targetPitch &&
                 currentDistance == targetDistance && pan == targetPan && renderTexture.IsCreated())
@@ -550,6 +595,8 @@ namespace MistAndEcho.Evidence
 
         private void CleanupVisual()
         {
+            tornPaper = null;
+            viewport = null;
             if (currentVisual != null)
             {
                 DestroyImmediate(currentVisual);

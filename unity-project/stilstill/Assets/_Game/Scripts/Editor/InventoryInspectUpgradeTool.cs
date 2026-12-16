@@ -52,6 +52,7 @@ namespace MistAndEcho.Editor
         public const string FarewellFrontEnPath = EvidenceTexFolder + "/Localized/en/T_Farewell_Front_en.png";
         public const string FarewellBackPath = EvidenceTexFolder + "/T_Farewell_Back.png";
         public const string BurnedLetterBackPath = EvidenceTexFolder + "/T_BurnedLetter_Back.png";
+        private const string TornLetterBackPath = EvidenceTexFolder + "/T_BurnedLetter_Blank_Full.png";
 
         [MenuItem("Tools/Mist & Echo/UI/Apply Inventory & 3D Inspect Upgrade (TASK-36)")]
         public static void ApplyUpgradeFromMenu() => ApplyInternal(captureReview: false, exitOnComplete: false);
@@ -436,13 +437,13 @@ namespace MistAndEcho.Editor
             ConfigureSO(
                 EvidenceSOFolder + "/EV_BurnedLetter_Part1.asset",
                 PropsPrefabsFolder + "/PF_BurnedLetter_Part1.prefab",
-                null, BurnedLetterBackPath,
+                null, TornLetterBackPath,
                 letterHalfEuler, 0.64f, 1.0f, true);
 
             ConfigureSO(
                 EvidenceSOFolder + "/EV_BurnedLetter_Part2.asset",
                 PropsPrefabsFolder + "/PF_BurnedLetter_Part2.prefab",
-                null, BurnedLetterBackPath,
+                null, TornLetterBackPath,
                 letterHalfEuler, 0.64f, 1.0f, true);
 
             ConfigureSO(
@@ -846,12 +847,10 @@ namespace MistAndEcho.Editor
                 vigImg.color = Color.white;
                 vigImg.raycastTarget = false;
 
-                // Interactive 3D Viewport (full-area drag/scroll target + aspect-locked RawImage child)
+                // The inspection camera uses the actual display rectangle for its projection.
                 GameObject viewportGo = CreateUiObject(inspectCardGo.transform, "InspectViewport");
                 RectTransform vpRect = viewportGo.GetComponent<RectTransform>();
                 StretchToParent(vpRect);
-                vpRect.offsetMin = new Vector2(4f, 4f);
-                vpRect.offsetMax = new Vector2(-4f, -4f);
                 UnityEngine.UI.Image vpHitImg = viewportGo.AddComponent<UnityEngine.UI.Image>();
                 vpHitImg.color = Color.clear;
                 vpHitImg.raycastTarget = true;
@@ -859,9 +858,6 @@ namespace MistAndEcho.Editor
 
                 GameObject renderOutGo = CreateUiObject(viewportGo.transform, "InspectRenderOutput");
                 StretchToParent(renderOutGo.GetComponent<RectTransform>());
-                UnityEngine.UI.AspectRatioFitter arf = renderOutGo.AddComponent<UnityEngine.UI.AspectRatioFitter>();
-                arf.aspectMode = UnityEngine.UI.AspectRatioFitter.AspectMode.FitInParent;
-                arf.aspectRatio = 4f / 3f;
                 view.inspectImage = renderOutGo.AddComponent<UnityEngine.UI.RawImage>();
                 view.inspectViewport.renderOutput = view.inspectImage.rectTransform;
                 view.inspectImage.color = Color.white;
@@ -882,6 +878,7 @@ namespace MistAndEcho.Editor
                 GameObject inspectBorderGo = CreateUiObject(inspectCardGo.transform, "InspectBorder");
                 StretchToParent(inspectBorderGo.GetComponent<RectTransform>());
                 UnityEngine.UI.Image inspectBorderImg = inspectBorderGo.AddComponent<UnityEngine.UI.Image>();
+                view.inspectBorder = inspectBorderImg;
                 inspectBorderImg.sprite = borderSprite;
                 inspectBorderImg.type = UnityEngine.UI.Image.Type.Sliced;
                 inspectBorderImg.color = WithAlpha(Palette.FogMist, 0.30f);

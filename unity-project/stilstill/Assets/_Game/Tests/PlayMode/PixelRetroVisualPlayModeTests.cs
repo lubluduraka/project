@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections;
+using MistAndEcho.Core;
 using MistAndEcho.Localization;
 using MistAndEcho.Narrative;
 using MistAndEcho.Rendering;
@@ -7,6 +8,7 @@ using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -67,6 +69,78 @@ namespace MistAndEcho.Tests.PlayMode
             }
             _inputFixture?.TearDown();
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator F2AndF3StackWithoutOverlapEvenWhilePaused()
+        {
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var overlay = Object.FindAnyObjectByType<FrameRateOverlay>();
+            Assert.IsNotNull(overlay);
+            Assert.IsFalse(overlay.IsVisible);
+            var fps = (RectTransform)overlay.transform.Find("Frame time");
+            var coords = (RectTransform)overlay.transform.Find("Coordinates");
+            bool coordsInitiallyOn = coords.gameObject.activeSelf;
+            float previousScale = Time.timeScale;
+
+            IEnumerator Tap(Key key)
+            {
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+                yield return null;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+            }
+
+            void AssertStacked()
+            {
+                Assert.IsTrue(fps.gameObject.activeInHierarchy);
+                Assert.IsTrue(coords.gameObject.activeInHierarchy);
+                var upper = new Vector3[4];
+                var lower = new Vector3[4];
+                fps.GetWorldCorners(upper);
+                coords.GetWorldCorners(lower);
+                Assert.AreEqual(upper[2].x, lower[2].x, 0.1f);
+                Assert.AreEqual(4f, upper[0].y - lower[1].y, 0.1f);
+            }
+
+            try
+            {
+                Time.timeScale = 0f;
+                if (!coordsInitiallyOn)
+                    yield return Tap(Key.F3);
+                float top = coords.position.y;
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.F2));
+                yield return new WaitForSecondsRealtime(0.35f);
+                InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                AssertStacked();
+                var label = fps.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+                Assert.AreEqual(RenderMode.ScreenSpaceOverlay, label.canvas.renderMode);
+                Assert.IsFalse(label.raycastTarget);
+                StringAssert.Contains("[F3]", coords.GetComponentInChildren<TMPro.TextMeshProUGUI>().text);
+                StringAssert.IsMatch(@"^\d+ FPS\s+\d+\.\d ms$", label.text);
+
+                yield return Tap(Key.F2);
+                Assert.IsFalse(overlay.IsVisible);
+                Assert.AreEqual(top, coords.position.y, 0.1f);
+                yield return Tap(Key.F3);
+                Assert.IsFalse(coords.gameObject.activeSelf);
+                yield return Tap(Key.F2);
+                Assert.IsTrue(overlay.IsVisible);
+                yield return Tap(Key.F3);
+                AssertStacked();
+                yield return Tap(Key.F2);
+                if (!coordsInitiallyOn)
+                    yield return Tap(Key.F3);
+            }
+            finally
+            {
+                Time.timeScale = previousScale;
+                fps.gameObject.SetActive(false);
+                coords.gameObject.SetActive(coordsInitiallyOn);
+            }
         }
 
         [UnityTest]

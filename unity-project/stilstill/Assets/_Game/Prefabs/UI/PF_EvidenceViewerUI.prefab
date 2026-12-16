@@ -114,7 +114,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -8, y: -8}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6842430759990245994
 CanvasRenderer:
@@ -3473,7 +3473,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1573908144398788447}
-  - component: {fileID: 1006587467868161552}
   - component: {fileID: 2446560084422174481}
   - component: {fileID: 9005205841624151625}
   m_Layer: 0
@@ -3503,20 +3502,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1006587467868161552
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5895883073631730373}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 86710e43de46f6f4bac7c8e50813a599, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.AspectRatioFitter
-  m_AspectMode: 3
-  m_AspectRatio: 1.3333334
 --- !u!222 &2446560084422174481
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5382,6 +5367,7 @@ MonoBehaviour:
   inspectStage: {fileID: 5889259095124139985}
   inspectViewport: {fileID: 4349083911184211661}
   inspectImage: {fileID: 9005205841624151625}
+  inspectBorder: {fileID: 2632414271335426431}
   flipButton: {fileID: 463095567353565343}
   resetButton: {fileID: 3687588171252258184}
   textButton: {fileID: 5823119892783579586}

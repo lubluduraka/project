@@ -24,6 +24,7 @@ namespace MistAndEcho.Evidence
         public EvidenceInspectStage inspectStage;
         public EvidenceInspectViewport inspectViewport;
         public UnityEngine.UI.RawImage inspectImage;
+        public Image inspectBorder;
         public UnityEngine.UI.Button flipButton, resetButton, textButton, previousButton, nextButton;
         public TMP_Text textLabel;
         public RectTransform inspectCard, detailsCard;
@@ -194,6 +195,9 @@ namespace MistAndEcho.Evidence
 
         private void LateUpdate()
         {
+            if (IsOpen && inspectBorder && inspectStage)
+                inspectBorder.enabled = !inspectStage.IsZoomedIn;
+
             if (IsOpen && selectedIndex >= 0 && list.horizontal &&
                 !Mathf.Approximately(lastListWidth, list.viewport.rect.width))
                 RevealSlot(selectedIndex);
@@ -458,7 +462,7 @@ namespace MistAndEcho.Evidence
             bool use3DStage = inspectStage != null && inspectImage != null && selected != null;
             if (use3DStage)
             {
-                inspectStage.ShowItem(selected);
+                inspectStage.ShowItem(selected, inspectImage.rectTransform);
                 inspectImage.texture = inspectStage.OutputTexture;
                 inspectImage.enabled = inspectStage.OutputTexture != null;
                 if (preview != null)

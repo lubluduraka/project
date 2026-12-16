@@ -1,7 +1,9 @@
 #if UNITY_EDITOR
 using System.Globalization;
 using MistAndEcho.Player;
+using TMPro;
 using UnityEditor;
+using UnityEngine.UI;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -18,15 +20,12 @@ namespace MistAndEcho.Core
         private const string MenuPath = "Tools/Mist & Echo/Debug/Show Coordinates Overlay (F3)";
         private const float ResolveIntervalSeconds = 0.5f;
 
-        private static EditorCoordsOverlay _instance;
-
         private Transform _target;
         private string _targetLabel = "Player";
         private float _nextResolveTime;
 
-        private Texture2D _bgTex;
-        private GUIStyle _boxStyle;
-        private GUIStyle _textStyle;
+        private TextMeshProUGUI _label;
+        private GameObject _panel;
 
         private static bool IsVisible
         {
@@ -37,15 +36,54 @@ namespace MistAndEcho.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
         {
-            if (Application.isBatchMode || _instance != null)
-                return;
-
-            var host = new GameObject(nameof(EditorCoordsOverlay))
-            {
-                hideFlags = HideFlags.HideAndDontSave
-            };
+            var host = new GameObject("EditorDebugOverlay", typeof(RectTransform), typeof(Canvas));
             DontDestroyOnLoad(host);
-            _instance = host.AddComponent<EditorCoordsOverlay>();
+            var canvas = host.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 31000;
+
+            // Both rows share the same pixel space. Inactive rows consume no space.
+            var stack = host.AddComponent<VerticalLayoutGroup>();
+            stack.childAlignment = TextAnchor.UpperRight;
+            stack.padding = new RectOffset(0, 12, 12, 0);
+            stack.spacing = 4f;
+            stack.childControlWidth = stack.childControlHeight = false;
+            stack.childForceExpandWidth = stack.childForceExpandHeight = false;
+
+            host.AddComponent<FrameRateOverlay>();
+            host.AddComponent<EditorCoordsOverlay>();
+        }
+
+        internal static TextMeshProUGUI AddRow(Transform parent, string name, Vector2 size, float fontSize)
+        {
+            var panel = new GameObject(name, typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            panel.transform.SetParent(parent, false);
+            panel.rectTransform.sizeDelta = size;
+            panel.raycastTarget = false;
+            var color = Palette.ShadowCool;
+            color.a = 0.88f;
+            panel.color = color;
+
+            var label = new GameObject("Label", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            label.rectTransform.SetParent(panel.transform, false);
+            label.rectTransform.anchorMin = Vector2.zero;
+            label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.offsetMin = new Vector2(8f, 0f);
+            label.rectTransform.offsetMax = new Vector2(-8f, 0f);
+            label.raycastTarget = false;
+            label.fontSize = fontSize;
+            label.alignment = TextAlignmentOptions.Center;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.color = Palette.HeroSecondary;
+            panel.gameObject.SetActive(false);
+            return label;
+        }
+
+        private void Awake()
+        {
+            _label = AddRow(transform, "Coordinates", new Vector2(270f, 44f), 13f);
+            _label.alignment = TextAlignmentOptions.Left;
+            _panel = _label.transform.parent.gameObject;
         }
 
         [MenuItem(MenuPath)]
@@ -72,26 +110,19 @@ namespace MistAndEcho.Core
             SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
-        private void OnDestroy()
-        {
-            SceneManager.sceneLoaded -= OnSceneLoaded;
-            if (_instance == this)
-                _instance = null;
-
-            if (_bgTex != null)
-            {
-                Destroy(_bgTex);
-                _bgTex = null;
-            }
-        }
-
         private void Update()
         {
-            var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.f3Key.wasPressedThisFrame)
-                IsVisible = !IsVisible;
+            bool visible = Application.isBatchMode ? _panel.activeSelf : IsVisible;
+            if (Keyboard.current?.f3Key.wasPressedThisFrame == true)
+            {
+                visible = !visible;
+                if (!Application.isBatchMode)
+                    IsVisible = visible;
+            }
 
-            if (!IsVisible)
+            if (_panel.activeSelf != visible)
+                _panel.SetActive(visible);
+            if (!visible)
                 return;
 
             if (_target == null && Time.unscaledTime >= _nextResolveTime)
@@ -99,6 +130,7 @@ namespace MistAndEcho.Core
                 _nextResolveTime = Time.unscaledTime + ResolveIntervalSeconds;
                 ResolveTarget();
             }
+            UpdateLabel();
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -138,51 +170,8 @@ namespace MistAndEcho.Core
             _targetLabel = "None";
         }
 
-        private void EnsureStyles()
+        private void UpdateLabel()
         {
-            if (_bgTex == null)
-            {
-                _bgTex = new Texture2D(1, 1, TextureFormat.RGBA32, false)
-                {
-                    hideFlags = HideFlags.HideAndDontSave
-                };
-                _bgTex.SetPixel(0, 0, new Color(0.06f, 0.08f, 0.11f, 0.78f));
-                _bgTex.Apply();
-            }
-
-            if (_boxStyle == null)
-            {
-                _boxStyle = new GUIStyle(GUI.skin.box)
-                {
-                    padding = new RectOffset(10, 10, 6, 6)
-                };
-                _boxStyle.normal.background = _bgTex;
-            }
-
-            if (_textStyle == null)
-            {
-                _textStyle = new GUIStyle(GUI.skin.label)
-                {
-                    fontSize = 12,
-                    fontStyle = FontStyle.Bold,
-                    alignment = TextAnchor.UpperLeft,
-                    wordWrap = false
-                };
-                _textStyle.normal.textColor = new Color(0.92f, 0.96f, 1f, 1f);
-            }
-        }
-
-        private void OnGUI()
-        {
-            if (!IsVisible)
-                return;
-
-            EnsureStyles();
-
-            const float width = 270f;
-            const float height = 44f;
-            var rect = new Rect(Screen.width - width - 12f, 12f, width, height);
-
             string sceneName = SceneManager.GetActiveScene().name;
             string line1;
             string line2;
@@ -209,9 +198,7 @@ namespace MistAndEcho.Core
                     sceneName);
             }
 
-            GUI.Box(rect, GUIContent.none, _boxStyle);
-            var textRect = new Rect(rect.x + 8f, rect.y + 4f, rect.width - 16f, rect.height - 8f);
-            GUI.Label(textRect, line1 + "\n" + line2, _textStyle);
+            _label.text = line1 + "\n" + line2;
         }
     }
 }
