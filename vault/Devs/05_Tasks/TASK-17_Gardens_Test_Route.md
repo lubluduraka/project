@@ -3,7 +3,7 @@ title: "TASK-17 — Пробный сад и вид на свет в окне"
 sequence: 3
 chapter: "Проверка основы"
 tags: [task, ten-seconds, svet-v-okne, memory-q]
-status: review
+status: in-progress
 owner: dev-2
 phase: Phase 5
 area: level
