@@ -68,7 +68,7 @@ depends_on: ["[[TASK-47_Keeper_Coat]]"]
 
 1. **Награды ящика `071` и их интерактивы:**
    - `PF_CipherBox_Puzzle` (`targetCode = "071"`) при `OnSolved()` выдаёт/активирует в мире или инвентаре:
-     - **`EV_Photo_Lamp`** (`PF_Inspect_Photo_Lamp.prefab`): на лицевой текстуре снимка разбитой керосиновой лампы должен быть чётко различим **угол кухонного стола с вмятиной на краю** (плюс отражение воротника/керосина). При осмотре в инвентаре / мире игрок может провести по вмятине / активировать осмотр угла стола, что запускает переход в [[TASK-49_Thursday|TASK-49]].
+     - **`EV_Photo_Lamp`** (`PF_Inspect_Photo_Lamp.prefab`): на лицевой текстуре снимка разбитой керосиновой лампы должен быть чётко различим **угол кухонного стола с вмятиной на краю**. Отец Rye снял кухню после тушения пожара. В кадре видны осколки и обугленное дерево. Убрать отражение воротника и текущий керосин из изображения и описания. Кадр лежит отдельно от пакета Ansin. См. [[Svet_v_okne_Story#Вопросы до записи|решение TASK-18]]. При осмотре в инвентаре / мире игрок может провести по вмятине / активировать осмотр угла стола, что запускает переход в [[TASK-49_Thursday|TASK-49]].
      - **`EV_BurnedLetter_Part2`** (`PF_BurnedLetter_Part2.prefab` / `Note_BurnedLetter_Part2.asset`): при подборе автоматически склеивается с `EV_BurnedLetter_Part1` в **`EV_BurnedLetter_Combined`** внутри `EvidenceInventory.AddItem(...)` (через `combinePartner` / `combinedResult`).
      - **Двухсекционный бумажный пакет (`EV_ChildPacket` / `PF_Inspect_Packet`):**
        - **Открытый первый отсек:** содержит детский снимок с качелей в том варианте, который сохранён в `GameStateManager.swingPhotoState` из `TASK-24` / `TASK-21` (см. таблицу состояний в `[[13_Story_State#Три фотографии и два дубля]]`):
@@ -105,6 +105,7 @@ depends_on: ["[[TASK-47_Keeper_Coat]]"]
 | `evidence.ChildPacket.title` | Бумажный пакет и детский снимок | Paper packet & childhood photo | `EV_ChildPacket` / открытый 1-й отсек |
 | `evidence.ChildPacket.body` | В открытом отсеке лежит старый снимок с качелей. Второй отсек плотно заклеен. | Inside the open compartment lies an old photograph from the swings. The second compartment is sealed shut. | Описание без спойлеров 2-го отсека |
 | `evidence.ChildPacket.back` | Восемь с половиной | Eight and a half | Текстура/подпись оборота детского фото |
+| `lamp.body` | На полу осколки лампы. На обугленном краю кухонного стола видна вмятина. | Shards of the lamp lie on the floor. There’s a dent in the charred edge of the kitchen table. | Обновить при переносе в Unity. Только текст осмотра |
 | `evidence.Photo_Lamp.dent_hint` | На снимке виден угол кухонного стола. Вмятина на краю. Провести пальцем [E] | The corner of the kitchen table is visible in the shot. A dent on the edge. Trace it [E] | Триггер перехода в четверг (`TASK-49`) |
 
 *(Проверить текст `EV_BurnedLetter_Combined` в `LocalizationTools.cs` — в текущей таблице уже есть полный текст письма матери: «...горит лишь на маяке — от нашего дома остался только пепел...».)*

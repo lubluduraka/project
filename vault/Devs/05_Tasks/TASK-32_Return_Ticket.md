@@ -103,7 +103,7 @@ depends_on: ["[[TASK-49_Thursday]]"]
 | `ticket.open_compartment` | Открыть второй отсек | Open second compartment | Кнопка/действие в пакете после `truth` |
 | `evidence.ReturnTicket.title` | Билет с открытой датой | Open-date ticket | `EV_ReturnTicket.asset` |
 | `evidence.ReturnTicket.body` | В Ashwick. Дата открытая. Пассажир — Rye. Оплачен в среду, за день до ссоры. | To Ashwick. Open date. Passenger — Rye. Paid for on Wednesday, the day before the fight. | Описание после открытия 2-го отсека |
-| `ticket.back.note` | Если надумаешь обратно, напиши, каким рейсом. У меня теперь по пятницам выходной. | If you decide to come back, write and tell me which boat. I’ve got Fridays off now. | На сгибе 3D-текстуры и в инспекте (дословно из сценария!) |
+| `ticket.back.note` | Если надумаешь обратно, напиши, каким рейсом. У меня теперь по пятницам выходной. | If you decide to come back, write and tell me which boat. I’ve got Fridays off now. | На сгибе билета и при осмотре. Только надпись, без озвучки |
 | `story.Rye.ticket.0` | Я за дорогу сюда полгода откладывал. | I spent six months saving up for the trip back. | После осмотра билета |
 | `story.Keeper.ticket.1` | Он говорил, ты из-за денег можешь не приехать. | He said you might not come back because of the money. | Кивок смотрителя (последняя реплика) |
 

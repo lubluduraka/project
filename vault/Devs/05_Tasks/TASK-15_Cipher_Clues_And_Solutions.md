@@ -14,6 +14,7 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 # TASK-15 — Подсказки и решения двух шкатулок
 
 > [!info] Исходный срез
+> Строка `lamp.body` ниже описывает старую версию в Unity. Для «Десяти секунд» использовать [[TASK-48_Lighthouse_Cache#Локализация (RU / EN) и контент|текст осмотра после пожара]].
 > Для новой версии сверить адрес, 417, причал 07, заказ № 28 и 071. См. [[TASK-27_Photo_Alignment|TASK-27]] · [[TASK-30_Departure_Puzzle|TASK-30]] · [[TASK-48_Lighthouse_Cache|TASK-48]].
 
 ## Контекст

@@ -34,7 +34,7 @@ depends_on: ["[[TASK-18_Story_Continuity]]", "[[TASK-20_Q_Garden_Playtest]]"]
 
 ## Порядок работы и зависимости
 
-- **Входящие зависимости:** выполнять после приёмки [[TASK-18_Story_Continuity|TASK-18]] (согласованная хронология и факты) и [[TASK-20_Q_Garden_Playtest|TASK-20]] (подтверждённая граница локальных `Q`-якорей и `MemoryPastLayer`).
+- **Входящие зависимости:** выполнять после приёмки [[TASK-18_Story_Continuity|TASK-18]] ([[Svet_v_okne_Story#Сверка по сценам|хронология и условия раскрытия билета]]) и [[TASK-20_Q_Garden_Playtest|TASK-20]] (подтверждённая граница локальных `Q`-якорей и `MemoryPastLayer`).
 - **Передача дальше:** после завершения схемы и миграции передать готовые контракты состояния в [[TASK-38_Shipwreck|TASK-38]] (старт пролога в `Zone_01_Shore`) и [[TASK-24_Swing_Echo|TASK-24]] (автоспуск и три варианта снимка у качелей).
 - **Параллельная работа:** `owner: dev-1` работает в `Scripts/Core`, `Scripts/Narrative/QuestManager.cs`, `Scripts/UI/CheckpointSaveProbe.cs` и тестах, не редактируя `Zone_01_Shore.unity`, `Zone_02_House.unity`, `Zone_03_Tower.unity` и `Player.prefab` без согласования по [[10_Sequential_Roadmap#Передача сцен|правилам передачи сцен]].
 
