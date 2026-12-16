@@ -46,8 +46,6 @@ views:
         direction: ASC
       - property: priority
         direction: ASC
-      - property: phase
-        direction: ASC
   - type: kanban
     name: Kanban Board
     groupBy:
