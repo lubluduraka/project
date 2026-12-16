@@ -98,7 +98,7 @@ depends_on: ["[[TASK-48_Lighthouse_Cache]]"]
 | `story.Thursday.5` | Мне эту-то теперь с кем вешать? — Да плевать мне на твою вывеску! | Who am I supposed to hang this one with now? — I don’t give a damn about your sign! | Пик ссоры + шипение на плите |
 | `story.Thursday.6` | Знаешь, я даже обрадовался сначала, что ты уедешь. — Чему? — Хоть один день проснусь и не надо будет угадывать, в каком ты сегодня настроении. | You know, at first I was almost glad you were leaving. — Why? — Just to wake up one morning and not have to guess what mood you’re in today. | Спиной у плиты перед разворотом |
 | `sfx.Thursday.glass_flash` | [Звон разбитого стекла] | [Shattering glass] | Белая вспышка |
-| `story.Thursday.confess_flash` | Это была моя рука. Ansin просил меня остаться с родителями. А я ударил его лампой. | That was my hand. Ansin asked me to stay with our parents. And I hit him with the lamp. | После вспышки (камера остаётся) |
+| `story.Thursday.confess_flash` | Это была моя рука. Ansin просил меня остаться с родителями. А я ударил его лампой. | That was my hand. Ansin asked me to stay with my parents. And I hit him with the lamp. | После вспышки (камера остаётся) |
 | `sfx.Thursday.breath_bark` | [Тяжёлый вдох. Лай собаки за окном] | [A ragged breath. A dog barks outside] | Включается свет в окне соседки |
 | `story.Thursday.neighbour_1` | Кто там? Позвать кого? | Who’s there? Should I call someone? | Соседка за забором во дворе |
 | `sfx.Thursday.knock_1` | [Глухой стук] | [A dull thud] | **Строго без указания источника!** |
