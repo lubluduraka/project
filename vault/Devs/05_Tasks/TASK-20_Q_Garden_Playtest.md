@@ -1,18 +1,24 @@
 ---
-title: "TASK-20 — Первый проход вдвоём от насыпи до калитки"
+title: TASK-20 — Первый проход вдвоём от насыпи до калитки
 sequence: 5
-chapter: "Проверка основы"
-tags: [task, ten-seconds, svet-v-okne, memory-q]
-status: in-progress
+chapter: Проверка основы
+tags:
+  - task
+  - ten-seconds
+  - svet-v-okne
+  - memory-q
+status: done
 owner: pair
 phase: Phase 5
 area: playtest
 priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
-summary: "Первый проход вдвоём от насыпи до калитки"
+summary: Первый проход вдвоём от насыпи до калитки
 sprint: 1
 focus_q: true
-depends_on: ["[[TASK-17_Gardens_Test_Route]]", "[[TASK-19_Q_Past_Layer]]"]
+depends_on:
+  - "[[TASK-17_Gardens_Test_Route]]"
+  - "[[TASK-19_Q_Past_Layer]]"
 ---
 
 # TASK-20 — Первый проход вдвоём от насыпи до калитки
