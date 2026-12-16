@@ -40,9 +40,9 @@ views:
       - area
       - formula.priority_label
     sort:
-      - property: status
-        direction: DESC
       - property: file.name
+        direction: ASC
+      - property: status
         direction: DESC
       - property: phase
         direction: ASC
