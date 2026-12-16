@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using MistAndEcho.Audio;
 using MistAndEcho.Core;
+using MistAndEcho.Player;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -18,7 +19,7 @@ namespace MistAndEcho.Puzzles
         public const string ShaderPath = "Assets/_Game/Scripts/Editor/MemoryBoardsPreview.shader";
         public enum Look { Original, Frost, Tide, Ember }
 
-        public Look Selected { get; private set; } = Look.Tide;
+        public Look Selected { get; private set; } = Look.Frost;
         public float Strength { get; private set; }
 
         private readonly Dictionary<MemoryAnchor, MemoryPastLayer> layers = new();
@@ -192,7 +193,14 @@ namespace MistAndEcho.Puzzles
                         hidden.Add(r);
                         r.forceRenderingOff = true;
                     }
-            trail.Show();
+            if (Selected == Look.Frost)
+            {
+                // Local echoes may be up to 3.5 m from Rye. Start the first plank at the feet.
+                var runner = FindAnyObjectByType<ThirdPersonMover>();
+                if (runner) trail.Show(runner.transform.position, runner.SprintSpeed);
+                else trail.Show(origin);
+            }
+            else trail.Show();
             Apply(0f);
         }
 

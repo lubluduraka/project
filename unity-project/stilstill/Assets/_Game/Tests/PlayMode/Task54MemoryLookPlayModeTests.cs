@@ -77,6 +77,137 @@ namespace MistAndEcho.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator FrostFrontStaysJustAheadOfSprintInBothDirections()
+        {
+            var mover = Object.FindAnyObjectByType<ThirdPersonMover>();
+            var controller = mover.GetComponent<CharacterController>();
+            mover.SetCameraTransform(preview.transform);
+            var deck = preview.transform.Find("Memory boardwalk");
+            var slats = deck.GetComponentsInChildren<MeshRenderer>(true);
+            foreach (bool fromGate in new[] { true, false })
+            {
+                controller.enabled = false;
+                mover.transform.position = fromGate ? new Vector3(-9.5f, .15f, 24.8f) : new Vector3(0f, .77f, 1.95f);
+                controller.enabled = true;
+                mover.ResetVelocity();
+                Physics.SyncTransforms();
+                if (!fromGate) System.Array.Reverse(slats);
+                mover.SetSprintHeld(true);
+                var straight = fromGate ? Vector2.down : Vector2.up;
+                mover.SetMoveInput(straight);
+                float start = Time.time;
+                yield return Tap(Key.Q);
+                Assert.IsTrue(deck.gameObject.activeSelf);
+                int leg = 0, minAhead = int.MaxValue, maxAhead = 0;
+                float completed = 0f, peak = 0f;
+                while (Time.time - start < 13f)
+                {
+                    yield return null;
+                    float age = Time.time - start;
+                    Vector3 p = mover.transform.position;
+                    if (leg == 0 && (fromGate ? p.z < 10.97f : p.z > 9.93f))
+                    {
+                        mover.SetMoveInput(fromGate ? Vector2.right : Vector2.left);
+                        leg++;
+                    }
+                    else if (leg == 1 && (fromGate ? p.x > -.52f : p.x < -8.98f))
+                    {
+                        mover.SetMoveInput(straight);
+                        leg++;
+                    }
+                    else if (leg == 2 && (fromGate ? p.z < 2.2f : p.z > 24.6f))
+                        break;
+
+                    peak = Mathf.Max(peak, mover.CurrentHorizontalSpeed);
+                    if (age < .75f) continue;
+                    int nearest = 0;
+                    float best = float.PositiveInfinity;
+                    for (int i = 0; i < slats.Length; i++)
+                    {
+                        var d = slats[i].transform.position - p;
+                        d.y = 0;
+                        if (d.sqrMagnitude >= best) continue;
+                        nearest = i;
+                        best = d.sqrMagnitude;
+                    }
+                    int edge = System.Array.FindLastIndex(slats, r => r.enabled);
+                    Assert.IsTrue(slats[nearest].enabled, $"Missing board under sprint at {p}");
+                    Assert.IsFalse(slats[nearest].HasPropertyBlock(), $"Still descending at Rye's feet: {p}");
+                    if (edge == slats.Length - 1)
+                    {
+                        if (completed == 0f) completed = age;
+                        continue;
+                    }
+                    int ahead = edge - nearest;
+                    minAhead = Mathf.Min(minAhead, ahead);
+                    maxAhead = Mathf.Max(maxAhead, ahead);
+                    Assert.That(ahead, Is.InRange(1, 9), $"Front at {p}, t={age:F2}");
+                }
+                mover.SetMoveInput(Vector2.zero);
+                mover.SetSprintHeld(false);
+                Assert.AreEqual(2, leg);
+                Assert.Less(Time.time - start, 13f);
+                Assert.AreEqual(mover.SprintSpeed, peak, .05f);
+                Assert.That(completed, Is.InRange(7.5f, 9.5f), "The deck must keep forming beyond the 3s echo.");
+                TestContext.WriteLine($"From gate={fromGate}: sprint {peak:F2} m/s, lead {minAhead}–{maxAhead} boards, last pair at {completed:F2}s.");
+                yield return Tap(Key.F7);
+                yield return Tap(Key.F6);
+                Assert.IsFalse(deck.gameObject.activeSelf);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FrostDropsPairsFromAboveAndRefreshDoesNotReplayThem()
+        {
+            Assert.AreEqual(MemoryLookPreview.Look.Frost, preview.Selected);
+            var deck = preview.transform.Find("Memory boardwalk");
+            var slats = deck.GetComponentsInChildren<MeshRenderer>(true);
+            var seats = slats.ToDictionary(r => r, r => r.transform.localPosition);
+            Assert.IsTrue(slats.All(r => !r.GetComponent<Collider>()));
+
+            yield return Tap(Key.Q);
+            Assert.IsTrue(deck.gameObject.activeSelf);
+            var first = slats.Where(r => r.enabled).ToArray();
+            Assert.That(first.Length, Is.InRange(1, 2), "No all-at-once flash on Q.");
+            var lead = first[0];
+            float startY = lead.transform.position.y;
+            var alpha = new MaterialPropertyBlock();
+            lead.GetPropertyBlock(alpha);
+            Assert.That(alpha.GetFloat("_Reveal"), Is.InRange(0f, .5f));
+            Time.timeScale = 0f;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(startY, lead.transform.position.y, .0001f);
+            Assert.AreEqual(first.Length, slats.Count(r => r.enabled));
+            Time.timeScale = 1f;
+
+            int shown = first.Length;
+            float until = Time.time + 5.2f;
+            while (Time.time < until)
+            {
+                yield return null;
+                int now = slats.Count(r => r.enabled);
+                Assert.That(now - shown, Is.InRange(0, 2), "At most one pair per 30 Hz frame.");
+                shown = now;
+            }
+            Assert.That(shown, Is.InRange(2, slats.Length - 1), "The front outlives the 3s fog.");
+            Assert.AreEqual(0f, preview.Strength);
+            yield return Tap(Key.Q);
+            yield return new WaitForSeconds(.1f);
+            Assert.Greater(preview.Strength, 0f, "A second valid Q must refresh the echo.");
+            Assert.That(slats.Count(r => r.enabled), Is.InRange(shown, shown + 2),
+                "The advancing edge must neither restart nor jump on refresh.");
+            yield return new WaitForSeconds(4f);
+            Assert.AreEqual(slats.Length, slats.Count(r => r.enabled));
+            Assert.Less(lead.transform.position.y, startY - .2f);
+            foreach (var r in slats)
+            {
+                Assert.AreEqual(seats[r], r.transform.localPosition);
+                Assert.IsFalse(r.HasPropertyBlock(), "Landed slats share the normal fade.");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator CompareOriginalAndThreeLooksAtBothTurns()
         {
             float volume = field.volume;
@@ -316,7 +447,10 @@ namespace MistAndEcho.Tests.PlayMode
             yield return new WaitForSeconds(.25f);
             Assert.Greater(preview.Strength, paused);
             cart.anchor.enabled = false;
-            Assert.IsFalse(preview.transform.Find("Memory boardwalk").gameObject.activeSelf);
+            var deck = preview.transform.Find("Memory boardwalk");
+            Assert.IsFalse(deck.gameObject.activeSelf);
+            Assert.IsTrue(deck.GetComponentsInChildren<MeshRenderer>(true).All(r => r.enabled && !r.HasPropertyBlock()),
+                "An interrupted drop must not leave invisible boards or stale opacity.");
             Assert.AreEqual(fog, RenderSettings.fogColor);
             Assert.AreEqual(0f, preview.Strength);
             swing.anchor.TriggerEcho();

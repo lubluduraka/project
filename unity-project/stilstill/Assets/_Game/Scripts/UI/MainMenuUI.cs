@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using MistAndEcho.Core;
 using MistAndEcho.Localization;
 using TMPro;
 using UnityEngine;
@@ -24,6 +26,8 @@ namespace MistAndEcho.UI
         [SerializeField] private CanvasGroup menuCanvasGroup;
         [SerializeField] private SettingsMenuUI settingsMenuUI;
         [SerializeField] private GameObject newGameConfirmRoot;
+        [SerializeField] private UnityEngine.UI.RawImage backdropShade;
+        private Texture2D _shade;
 
         [Header("Primary Buttons")]
         [SerializeField] private UnityEngine.UI.Button continueButton;
@@ -68,11 +72,40 @@ namespace MistAndEcho.UI
 
         private void Awake()
         {
+            _shade = CreateMenuShade(backdropShade);
             WireListeners();
             ConfigureAutomaticNavigation();
 
             if (newGameConfirmRoot != null)
                 newGameConfirmRoot.SetActive(false);
+        }
+
+        // One small alpha ramp replaces the stepped stack of translucent panels.
+        internal static Texture2D CreateMenuShade(UnityEngine.UI.RawImage backdrop)
+        {
+            if (backdrop == null)
+                return null;
+
+            const int width = 256;
+            var texture = new Texture2D(width, 1, TextureFormat.RGBA32, false)
+            {
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave
+            };
+            for (int i = 0; i < width; i++)
+            {
+                float t = Mathf.InverseLerp(0.18f, 1f, i / (width - 1f));
+                texture.SetPixel(i, 0, new Color(1, 1, 1, Mathf.SmoothStep(1, 0, t)));
+            }
+            texture.Apply(false, true);
+            backdrop.texture = texture;
+            return texture;
+        }
+
+        private void OnDestroy()
+        {
+            if (_shade != null)
+                Destroy(_shade);
         }
 
         private void OnEnable()
@@ -135,7 +168,11 @@ namespace MistAndEcho.UI
 
         public void RefreshSaveState()
         {
-            _hasValidCheckpoint = CheckpointSaveProbe.TryReadValidCheckpoint(out _cachedCheckpoint, _customSaveFilePath);
+            // Only advertise scenes that SceneLoader can resume. SaveSystem owns validation
+            // of the live slot, while path overrides are isolated checkpoint previews.
+            _hasValidCheckpoint = CheckpointSaveProbe.TryReadValidCheckpoint(out _cachedCheckpoint, _customSaveFilePath)
+                && _cachedCheckpoint.SceneName is SceneLoader.Shore or SceneLoader.House or SceneLoader.Tower
+                && (!string.IsNullOrWhiteSpace(_customSaveFilePath) || SaveSystem.Read(_cachedCheckpoint.SceneName) != null);
 
             if (continueButton != null)
             {
@@ -159,7 +196,7 @@ namespace MistAndEcho.UI
             PlayClick();
             RefreshSaveState();
 
-            if (_hasValidCheckpoint && newGameConfirmRoot != null)
+            if (CheckpointFileExists() && newGameConfirmRoot != null)
             {
                 ShowNewGameConfirmation();
                 return;
@@ -323,9 +360,20 @@ namespace MistAndEcho.UI
             }
         }
 
+        private bool CheckpointFileExists()
+        {
+            return File.Exists(string.IsNullOrWhiteSpace(_customSaveFilePath)
+                ? CheckpointSaveProbe.GetDefaultSavePath() : _customSaveFilePath);
+        }
+
         private void StartNewGameConfirmed()
         {
-            CheckpointSaveProbe.TryDeleteCheckpoint(_customSaveFilePath);
+            if (!CheckpointSaveProbe.TryDeleteCheckpoint(_customSaveFilePath) && CheckpointFileExists())
+            {
+                SetMenuInteractable(true);
+                SelectPrimaryButton();
+                return;
+            }
             _hasValidCheckpoint = false;
             _cachedCheckpoint = default;
             LoadTargetScene(string.IsNullOrWhiteSpace(newGameSceneName)
@@ -401,7 +449,7 @@ namespace MistAndEcho.UI
             {
                 menuCanvasGroup.interactable = interactable;
                 menuCanvasGroup.blocksRaycasts = interactable;
-                menuCanvasGroup.alpha = interactable ? 1f : 0.25f;
+                menuCanvasGroup.alpha = interactable ? 1f : 0f;
             }
             else if (menuContentRoot != null && menuContentRoot != gameObject)
             {

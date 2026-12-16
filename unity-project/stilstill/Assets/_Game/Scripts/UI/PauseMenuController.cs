@@ -29,6 +29,8 @@ namespace MistAndEcho.UI
         [SerializeField] private GameObject pauseOverlayRoot;
         [SerializeField] private CanvasGroup pauseCanvasGroup;
         [SerializeField] private GameObject pauseCardRoot;
+        [SerializeField] private UnityEngine.UI.RawImage backdropShade;
+        private Texture2D _shade;
         [SerializeField] private SettingsMenuUI settingsMenuUI;
         [SerializeField] private GameObject mainMenuConfirmRoot;
 
@@ -78,6 +80,7 @@ namespace MistAndEcho.UI
 
         private void Awake()
         {
+            _shade = MainMenuUI.CreateMenuShade(backdropShade);
             if (pauseOverlayRoot == null)
                 pauseOverlayRoot = gameObject;
             if (pauseCanvasGroup == null)
@@ -108,6 +111,8 @@ namespace MistAndEcho.UI
 
         private void OnDestroy()
         {
+            if (_shade != null)
+                Destroy(_shade);
             if (_isPaused || _holdsOverlayLock)
                 ResumeInternal(playSound: false, invokeEvent: false);
         }

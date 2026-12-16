@@ -19,6 +19,7 @@ namespace MistAndEcho.UI
     {
         [Header("Root & Layout")]
         [SerializeField] private GameObject panelRoot;
+        [SerializeField] private RectTransform settingsCard;
         [SerializeField] private CanvasGroup canvasGroup;
 
         [Header("Audio Controls")]
@@ -56,6 +57,7 @@ namespace MistAndEcho.UI
         [SerializeField] private UnityEngine.UI.Button qualityPrevButton;
         [SerializeField] private UnityEngine.UI.Button qualityNextButton;
         [SerializeField] private TMP_Text qualityValueText;
+        [SerializeField] private TMP_Text qualityDetails;
         [SerializeField] private UnityEngine.UI.Toggle pixelationToggle;
         [SerializeField] private TMP_Text pixelationStateText;
 
@@ -69,7 +71,6 @@ namespace MistAndEcho.UI
 
         private readonly List<Vector2Int> _resolutions = new List<Vector2Int>();
         private GameSettingsData _workingData;
-        private TMP_Text _cameraBobLabelText;
         private bool _isOpen;
         private bool _isRefreshingControls;
         private int _openedFrame = -1;
@@ -156,9 +157,27 @@ namespace MistAndEcho.UI
             _openedFrame = Time.frameCount;
 
             SetPanelVisible(true);
+            FitCardToCanvas();
             RefreshLocalizedLabels();
             RefreshControlsFromWorkingData();
             SelectFirstControl();
+        }
+
+        private void OnRectTransformDimensionsChange()
+        {
+            if (_isOpen)
+                FitCardToCanvas();
+        }
+
+        private void FitCardToCanvas()
+        {
+            if (settingsCard == null || !(transform is RectTransform root))
+                return;
+
+            Vector2 available = root.rect.size;
+            Vector2 card = settingsCard.sizeDelta;
+            float scale = Mathf.Min(1f, Mathf.Min(available.x / (card.x + 64f), available.y / (card.y + 64f)));
+            settingsCard.localScale = Vector3.one * scale;
         }
 
         public void Close()
@@ -607,29 +626,38 @@ namespace MistAndEcho.UI
 
             string onLabel = LocalizationService.GetText("settings.state.on", "Вкл");
             string offLabel = LocalizationService.GetText("settings.state.off", "Выкл");
+            Color inactive = Color.Lerp(Palette.FogMist, Palette.HeroSecondary, 0.55f);
 
             if (invertYStateText != null)
             {
                 invertYStateText.text = _workingData.invertY ? onLabel : offLabel;
-                invertYStateText.color = _workingData.invertY ? Palette.AccentWarm : Palette.FogMist;
+                invertYStateText.color = _workingData.invertY ? Palette.AccentWarm : inactive;
             }
 
             if (cameraBobStateText != null)
             {
                 cameraBobStateText.text = _workingData.cameraBobEnabled ? onLabel : offLabel;
-                cameraBobStateText.color = _workingData.cameraBobEnabled ? Palette.AccentWarm : Palette.FogMist;
+                cameraBobStateText.color = _workingData.cameraBobEnabled ? Palette.AccentWarm : inactive;
             }
 
             if (vSyncStateText != null)
             {
                 vSyncStateText.text = _workingData.vSyncEnabled ? onLabel : offLabel;
-                vSyncStateText.color = _workingData.vSyncEnabled ? Palette.AccentWarm : Palette.FogMist;
+                vSyncStateText.color = _workingData.vSyncEnabled ? Palette.AccentWarm : inactive;
+            }
+
+            var profile = SettingsManager.GraphicsProfile(_workingData.qualityLevel);
+            if (qualityDetails != null)
+            {
+                string format = LocalizationService.GetText("settings.graphics.details",
+                    "Рендер {0}%    ·    Тени до {1} м");
+                qualityDetails.text = string.Format(format, Mathf.RoundToInt(profile.scale * 100), profile.distance);
             }
 
             if (pixelationStateText != null)
             {
-                pixelationStateText.text = _workingData.pixelationEnabled ? onLabel : offLabel;
-                pixelationStateText.color = _workingData.pixelationEnabled ? Palette.AccentWarm : Palette.FogMist;
+                pixelationStateText.text = _workingData.pixelationEnabled ? $"{(int)profile.retro}p" : offLabel;
+                pixelationStateText.color = _workingData.pixelationEnabled ? Palette.AccentWarm : inactive;
             }
 
             if (languageValueText != null)
@@ -703,14 +731,6 @@ namespace MistAndEcho.UI
             LocalizedTMPText[] labels = GetComponentsInChildren<LocalizedTMPText>(true);
             for (int i = 0; i < labels.Length; i++)
                 labels[i].Refresh();
-
-            if (_cameraBobLabelText != null)
-            {
-                bool isRu = string.Equals(LocalizationService.CurrentLanguage, LocalizationService.DefaultLanguage, StringComparison.Ordinal);
-                _cameraBobLabelText.text = LocalizationService.GetText(
-                    "settings.controls.camera_bob",
-                    isRu ? "Покачивание камеры" : "Camera Bob");
-            }
         }
 
         private void EnsureCameraBobToggleRow()
@@ -726,13 +746,11 @@ namespace MistAndEcho.UI
             rowClone.name = "CameraBobRow";
             rowClone.transform.SetSiblingIndex(invertRow.GetSiblingIndex() + 1);
 
-            foreach (LocalizedTMPText loc in rowClone.GetComponentsInChildren<LocalizedTMPText>(true))
-                Destroy(loc);
-
             cameraBobToggle = rowClone.GetComponentInChildren<UnityEngine.UI.Toggle>(true);
             cameraBobStateText = cameraBobToggle != null ? cameraBobToggle.GetComponentInChildren<TMP_Text>(true) : null;
             Transform labelTransform = rowClone.transform.Find("Label");
-            _cameraBobLabelText = labelTransform != null ? labelTransform.GetComponent<TMP_Text>() : null;
+            if (labelTransform != null)
+                labelTransform.GetComponent<LocalizedTMPText>()?.SetKey("settings.controls.camera_bob", "Покачивание камеры");
         }
 
         private void SetPanelVisible(bool visible)

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using MistAndEcho.Localization;
 using MistAndEcho.Rendering;
 using MistAndEcho.UI;
@@ -205,8 +206,12 @@ namespace MistAndEcho.Tests.EditMode
                 "menu.title", "menu.subtitle", "menu.continue", "menu.new_game", "menu.settings", "menu.quit",
                 "menu.confirm_new_game.title", "menu.confirm_new_game.body", "menu.confirm_yes", "menu.confirm_no",
                 "pause.title", "pause.resume", "pause.settings", "pause.restart", "pause.main_menu", "pause.quit",
+                "pause.hint", "pause.confirm_restart.title", "pause.confirm_restart.body",
+                "pause.confirm_menu.title", "pause.confirm_menu.body",
                 "settings.title", "settings.audio.master", "settings.audio.music", "settings.audio.sfx",
                 "settings.controls.sensitivity", "settings.controls.fov", "settings.controls.invert_y",
+                "settings.controls.camera_bob", "settings.graphics.details",
+                "settings.quality.low", "settings.quality.medium", "settings.quality.high",
                 "settings.language.label", "settings.graphics.window_mode", "settings.graphics.resolution",
                 "settings.graphics.vsync", "settings.graphics.quality", "settings.graphics.pixelation",
                 "settings.reset", "settings.apply_back"
@@ -214,10 +219,10 @@ namespace MistAndEcho.Tests.EditMode
 
             foreach (string key in requiredKeys)
             {
-                Assert.IsTrue(stringTable.TryGet(key, "ru", out string ru) && !string.IsNullOrWhiteSpace(ru),
-                    $"Missing RU localization for key '{key}'.");
-                Assert.IsTrue(stringTable.TryGet(key, "en", out string en) && !string.IsNullOrWhiteSpace(en),
-                    $"Missing EN localization for key '{key}'.");
+                // TryGet may return a fallback translation even if one locale is missing.
+                var entry = stringTable.Entries.Single(item => item.key == key);
+                Assert.IsTrue(entry.translations.Exists(t => t.languageCode == "ru" && !string.IsNullOrWhiteSpace(t.value)), key);
+                Assert.IsTrue(entry.translations.Exists(t => t.languageCode == "en" && !string.IsNullOrWhiteSpace(t.value)), key);
             }
 
             GameObject settingsPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Prefabs/UI/PF_SettingsPanel.prefab");
@@ -236,6 +241,10 @@ namespace MistAndEcho.Tests.EditMode
             Assert.IsNotNull(settingsUi.MouseSensitivitySlider);
             Assert.IsNotNull(settingsUi.InvertYToggle);
             Assert.IsNotNull(settingsUi.CameraFovSlider);
+            Assert.IsNotNull(settingsUi.QualityPrevButton);
+            Assert.IsNotNull(settingsUi.QualityNextButton);
+            Assert.IsNotNull(settingsUi.PixelationToggle);
+            Assert.IsNotNull(settingsUi.VSyncToggle);
             Assert.IsNotNull(settingsUi.ResetDefaultsButton);
             Assert.IsNotNull(settingsUi.ApplyBackButton);
 

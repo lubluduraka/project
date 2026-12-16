@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using MistAndEcho.Audio;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -14,6 +15,16 @@ namespace MistAndEcho.Puzzles
         private const float Width = 1.68f;
         private readonly Transform deck;
         private readonly Material material;
+        // Only visual slats descend. The four continuous supports keep their own lift curve.
+        private const float FallHeight = .52f;
+        private const float FallTime = .42f;
+        private const float SprintFactor = 1.04f;
+        private const float FirstStepsInterval = .055f;
+        private readonly List<(MeshRenderer renderer, Vector3 seat, Vector3 up)> slats = new();
+        private readonly List<(int index, float delay)> arrival = new();
+        private readonly MaterialPropertyBlock fade = new();
+        private float dropStart, routeLength;
+        private int landed;
         private float expires;
         private float lift;
         private static readonly int Reveal = Shader.PropertyToID("_Reveal");
@@ -45,7 +56,9 @@ namespace MistAndEcho.Puzzles
                 section.SetParent(deck, false);
                 section.localPosition = (from + to) * .5f;
                 section.localRotation = Quaternion.LookRotation(to - from);
+                Vector3 up = Quaternion.Inverse(section.localRotation) * Vector3.up;
                 float length = Vector3.Distance(from, to);
+                routeLength += Vector3.ProjectOnPlane(to - from, Vector3.up).magnitude;
                 var support = section.gameObject.AddComponent<BoxCollider>();
                 support.center = Vector3.down * .065f;
                 support.size = new Vector3(Width, .13f, length);
@@ -64,17 +77,74 @@ namespace MistAndEcho.Puzzles
                     var renderer = plank.gameObject.AddComponent<MeshRenderer>();
                     renderer.sharedMaterial = material;
                     renderer.shadowCastingMode = ShadowCastingMode.Off;
+                    slats.Add((renderer, plank.localPosition, up));
                 }
             }
         }
 
-        public void Show()
+        public void Show(Vector3? frostOrigin = null, float sprintSpeed = 3.6f)
         {
             expires = Time.time + Lifetime;
-            if (Visible) return;
+            if (Visible) return; // Refresh the lifetime, never replay a drop under the player.
             deck.gameObject.SetActive(true);
             SetLift(0);
             material.SetFloat(Reveal, 0);
+            if (!frostOrigin.HasValue) return;
+
+            // Start at the echo and fan out along the path, not through the two bends.
+            int nearest = 0;
+            float best = float.PositiveInfinity;
+            for (int i = 0; i < slats.Count; i++)
+            {
+                var renderer = slats[i].renderer;
+                renderer.enabled = false;
+                var delta = renderer.transform.position - frostOrigin.Value;
+                delta.y = 0;
+                if (delta.sqrMagnitude >= best) continue;
+                best = delta.sqrMagnitude;
+                nearest = i;
+            }
+            // Match horizontal sprint along the whole path. When one side reaches an end,
+            // keep the same pace on the other side rather than doubling its speed.
+            float stepTime = routeLength / slats.Count / (Mathf.Max(.1f, sprintSpeed) * SprintFactor);
+            arrival.Add((nearest, 0f));
+            for (int step = 1; arrival.Count < slats.Count; step++)
+            {
+                // Prime the first few boards, then leave enough time to land before each footfall.
+                float delay = Mathf.Max(step * FirstStepsInterval, step * stepTime - FallTime - .08f);
+                if (nearest - step >= 0) arrival.Add((nearest - step, delay));
+                if (nearest + step < slats.Count) arrival.Add((nearest + step, delay));
+            }
+            dropStart = Time.time;
+            landed = 0;
+            DropSlats();
+        }
+
+        private void DropSlats()
+        {
+            float elapsed = Time.time - dropStart;
+            for (int i = landed; i < arrival.Count; i++)
+            {
+                // The nearest board first, then two at a time. The shader eases opacity.
+                float t = (elapsed - arrival[i].delay) / FallTime;
+                if (t < 0f) break;
+                var (renderer, seat, up) = slats[arrival[i].index];
+                renderer.enabled = true;
+                if (t >= 1f && lift >= 1f)
+                {
+                    renderer.transform.localPosition = seat;
+                    renderer.SetPropertyBlock(null);
+                    landed++;
+                    continue;
+                }
+
+                // Cancel the support's upward motion, even on the ramp, for a vertical descent.
+                float height = Height - deck.localPosition.y + Mathf.SmoothStep(FallHeight, 0f, t);
+                renderer.transform.localPosition = seat + up * height;
+                fade.SetFloat(Reveal, Mathf.Clamp01(t));
+                renderer.SetPropertyBlock(fade);
+            }
+            if (landed == arrival.Count) arrival.Clear();
         }
 
         public void Tick()
@@ -90,6 +160,7 @@ namespace MistAndEcho.Puzzles
             // The last second eases feet back onto the permanent silt, including on a stop.
             SetLift(Mathf.MoveTowards(lift, Mathf.Clamp01(remaining), Time.deltaTime * 1.6f));
             material.SetFloat(Reveal, Mathf.Min(lift, Mathf.Clamp01(remaining)));
+            if (arrival.Count > 0) DropSlats();
         }
 
         private void SetLift(float value)
@@ -100,7 +171,17 @@ namespace MistAndEcho.Puzzles
 
         public void Hide()
         {
-            if (deck) deck.gameObject.SetActive(false);
+            if (!deck) return;
+            deck.gameObject.SetActive(false);
+            if (arrival.Count == 0) return;
+            foreach (var (renderer, seat, _) in slats)
+            {
+                if (!renderer) continue;
+                renderer.enabled = true;
+                renderer.transform.localPosition = seat;
+                renderer.SetPropertyBlock(null);
+            }
+            arrival.Clear();
         }
 
         public void Dispose()

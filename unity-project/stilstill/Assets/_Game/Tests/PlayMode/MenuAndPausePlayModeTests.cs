@@ -6,6 +6,7 @@ using MistAndEcho.Core;
 using MistAndEcho.Localization;
 using MistAndEcho.Narrative;
 using MistAndEcho.Player;
+using MistAndEcho.Rendering;
 using MistAndEcho.UI;
 using NUnit.Framework;
 using TMPro;
@@ -16,6 +17,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.Rendering.Universal;
+using Selectable = UnityEngine.UI.Selectable;
 #if UNITY_EDITOR
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -353,6 +356,17 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.IsFalse(menu.HasValidCheckpoint);
             Assert.IsFalse(menu.ContinueButton.gameObject.activeSelf, "Continue must be hidden for corrupted checkpoint.");
 
+            // A syntactically valid file with an unknown destination must not enable a dead Continue.
+            File.WriteAllText(corruptSave, "{\"currentScene\":\"Nowhere\"}");
+            menu.RefreshSaveState();
+            Assert.IsFalse(menu.HasValidCheckpoint);
+            menu.OnContinueClicked();
+            Assert.IsNull(loadedScene);
+            menu.OnNewGameClicked();
+            Assert.IsTrue(menu.IsConfirmDialogOpen);
+            menu.CancelNewGameConfirmation();
+            Assert.AreEqual("{\"currentScene\":\"Nowhere\"}", File.ReadAllText(corruptSave));
+
             // 3. Valid checkpoint -> Continue is visible and loads checkpoint scene
             string validSave = Path.Combine(_tempDir, "valid_save.json");
             File.WriteAllText(validSave, "{\"currentScene\":\"Zone_02_House\",\"questStepId\":\"house_arrival\"}");
@@ -473,6 +487,94 @@ namespace MistAndEcho.Tests.PlayMode
 
             menu.SettingsPanel.Close();
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator Settings_AllControlsReachableAndLabelsFitBothLanguages()
+        {
+            yield return LoadScene(MainMenuScenePath);
+            var menu = UnityEngine.Object.FindAnyObjectByType<MainMenuUI>();
+            ExecuteEvents.Execute(menu.SettingsButton.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler);
+            Assert.AreSame(menu.SettingsButton.gameObject, EventSystem.current.currentSelectedGameObject);
+            menu.SettingsButton.onClick.Invoke();
+            yield return null;
+            var panel = menu.SettingsPanel;
+            Assert.AreSame(panel.MasterVolumeSlider.gameObject, EventSystem.current.currentSelectedGameObject);
+
+            foreach (string language in new[] { "ru", "en" })
+            {
+                SettingsManager.SetLanguage(language, saveToPrefs: false);
+                yield return null;
+                Canvas.ForceUpdateCanvases();
+                var reachable = new HashSet<Selectable>();
+                var pending = new Queue<Selectable>();
+                pending.Enqueue(panel.MasterVolumeSlider);
+                while (pending.Count > 0)
+                {
+                    var current = pending.Dequeue();
+                    if (!current || !reachable.Add(current))
+                        continue;
+                    Assert.IsTrue(current.transform.IsChildOf(panel.transform), current.name);
+                    pending.Enqueue(current.FindSelectableOnDown());
+                    pending.Enqueue(current.FindSelectableOnUp());
+                    pending.Enqueue(current.FindSelectableOnLeft());
+                    pending.Enqueue(current.FindSelectableOnRight());
+                }
+                foreach (var control in panel.GetComponentsInChildren<Selectable>())
+                    Assert.IsTrue(reachable.Contains(control), $"{control.transform.parent.name}/{control.name}");
+                foreach (var text in panel.GetComponentsInChildren<TMP_Text>())
+                {
+                    text.ForceMeshUpdate();
+                    Assert.IsFalse(text.isTextOverflowing || text.isTextTruncated, text.text);
+                    Assert.AreEqual(1, text.textInfo.lineCount, text.text);
+                }
+                var cameraBob = panel.CameraBobToggle.transform.parent.Find("Label").GetComponent<TMP_Text>();
+                Assert.AreEqual(language == "ru" ? "Покачивание камеры" : "Camera Bob", cameraBob.text);
+            }
+            panel.Close();
+            Assert.AreSame(menu.SettingsButton.gameObject, EventSystem.current.currentSelectedGameObject);
+        }
+
+        [UnityTest]
+        public IEnumerator Graphics_ButtonsChangeActivePipelineAndPreserveVSyncAndRetroAcrossReload()
+        {
+            yield return LoadScene(MainMenuScenePath);
+            var menu = UnityEngine.Object.FindAnyObjectByType<MainMenuUI>();
+            menu.OpenSettings();
+            SettingsMenuUI panel = menu.SettingsPanel;
+            panel.ResetDefaultsButton.onClick.Invoke();
+            panel.VSyncToggle.isOn = false;
+            yield return null;
+
+            void Check(int level, float scale, int distance, int cascades, int resolution, PixelationPreset retro)
+            {
+                var active = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+                Assert.IsNotNull(active);
+                Assert.AreEqual(level, SettingsManager.Current.qualityLevel);
+                Assert.AreEqual(level, SettingsManager.LoadFromPrefs().qualityLevel);
+                Assert.AreEqual(scale, active.renderScale, 0.001f);
+                Assert.AreEqual(distance, active.shadowDistance);
+                Assert.AreEqual(cascades, active.shadowCascadeCount);
+                Assert.AreEqual(resolution, active.mainLightShadowmapResolution);
+                Assert.AreEqual(0, QualitySettings.vSyncCount);
+                Assert.AreEqual(retro, PixelationRuntimeSettings.Preset);
+            }
+
+            Check(1, 1f, 55, 2, 2048, PixelationPreset.Retro360p);
+            panel.QualityNextButton.onClick.Invoke();
+            yield return null;
+            Check(2, 1.25f, 80, 4, 4096, PixelationPreset.Retro360p);
+            panel.QualityNextButton.onClick.Invoke();
+            yield return null;
+            Check(0, 0.7f, 24, 1, 1024, PixelationPreset.Retro270p);
+            panel.PixelationToggle.isOn = false;
+            panel.QualityPrevButton.onClick.Invoke();
+            panel.ApplyBackButton.onClick.Invoke();
+            SettingsManager.ResetStaticState();
+            SettingsManager.LoadAndApplyAll();
+            yield return null;
+            Check(2, 1.25f, 80, 4, 4096, PixelationPreset.Off);
+            SettingsManager.ResetToDefaults();
         }
 
         [UnityTest]

@@ -4,6 +4,7 @@ using MistAndEcho.Localization;
 using MistAndEcho.Rendering;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.Rendering.Universal;
 
 namespace MistAndEcho.UI
 {
@@ -46,6 +47,8 @@ namespace MistAndEcho.UI
         private static bool _initialized;
         private static bool _suppressLanguageSync;
         private static AudioMixer _audioMixer;
+        private static UniversalRenderPipelineAsset _desktopPipeline;
+        private static UniversalRenderPipelineAsset _runtimePipeline;
 
         public static event Action<GameSettingsData> SettingsChanged;
         public static event Action<bool> PixelationToggled;
@@ -66,6 +69,7 @@ namespace MistAndEcho.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         public static void ResetStaticState()
         {
+            ReleaseGraphicsProfile();
             LocalizationService.LanguageChanged -= HandleExternalLanguageChanged;
             _current = GameSettingsData.CreateDefault();
             _initialized = false;
@@ -223,15 +227,10 @@ namespace MistAndEcho.UI
             if (!_initialized)
                 _current = LoadFromPrefs();
 
+            if (Application.isPlaying)
+                ApplyDesktopProfile();
+            // Unity's quality switch also replaces the VSync setting.
             QualitySettings.vSyncCount = _current.vSyncEnabled ? 1 : 0;
-
-            string[] qualityNames = QualitySettings.names;
-            if (qualityNames != null && qualityNames.Length > 0)
-            {
-                int targetQuality = Mathf.Clamp(_current.qualityLevel, 0, qualityNames.Length - 1);
-                if (QualitySettings.GetQualityLevel() != targetQuality)
-                    QualitySettings.SetQualityLevel(targetQuality, applyExpensiveChanges: true);
-            }
 
             if (!Application.isBatchMode)
             {
@@ -240,7 +239,8 @@ namespace MistAndEcho.UI
                 {
                     int idx = ResolveEffectiveResolutionIndex(_current, resolutions);
                     Vector2Int res = resolutions[idx];
-                    Screen.SetResolution(res.x, res.y, _current.ToUnityFullScreenMode());
+                    if (Screen.width != res.x || Screen.height != res.y || Screen.fullScreenMode != _current.ToUnityFullScreenMode())
+                        Screen.SetResolution(res.x, res.y, _current.ToUnityFullScreenMode());
                 }
                 else
                 {
@@ -253,9 +253,62 @@ namespace MistAndEcho.UI
             SyncPixelationSetting(savePixelationPref);
         }
 
+        // Standalone only includes PC. Mobile has no TASK-09 renderer feature.
+        // Change a session-local copy so the Editor never writes preferences into PC_RPAsset.
+        private static void ApplyDesktopProfile()
+        {
+            if (_runtimePipeline == null)
+            {
+                int pc = Array.IndexOf(QualitySettings.names, "PC");
+                if (pc >= 0 && pc != QualitySettings.GetQualityLevel())
+                    QualitySettings.SetQualityLevel(pc, applyExpensiveChanges: true);
+
+                _desktopPipeline = QualitySettings.renderPipeline as UniversalRenderPipelineAsset;
+                if (_desktopPipeline == null)
+                    return;
+
+                _runtimePipeline = UnityEngine.Object.Instantiate(_desktopPipeline);
+                _runtimePipeline.hideFlags = HideFlags.HideAndDontSave;
+                QualitySettings.renderPipeline = _runtimePipeline;
+                Application.quitting += ReleaseGraphicsProfile;
+            }
+
+            var profile = GraphicsProfile(_current.qualityLevel);
+            _runtimePipeline.renderScale = profile.scale;
+            _runtimePipeline.shadowDistance = profile.distance;
+            _runtimePipeline.shadowCascadeCount = profile.cascades;
+            _runtimePipeline.mainLightShadowmapResolution = profile.shadowMap;
+            _runtimePipeline.upscalingFilter = _current.pixelationEnabled
+                ? UpscalingFilterSelection.Point : _desktopPipeline.upscalingFilter;
+        }
+
+        internal static (float scale, int distance, int cascades, int shadowMap, PixelationPreset retro) GraphicsProfile(int quality)
+        {
+            return quality switch
+            {
+                0 => (0.70f, 24, 1, 1024, PixelationPreset.Retro270p),
+                2 => (1.25f, 80, 4, 4096, PixelationPreset.Retro360p),
+                _ => (1.00f, 55, 2, 2048, PixelationPreset.Retro360p)
+            };
+        }
+
+        private static void ReleaseGraphicsProfile()
+        {
+            Application.quitting -= ReleaseGraphicsProfile;
+            if (_runtimePipeline != null)
+            {
+                if (QualitySettings.renderPipeline == _runtimePipeline)
+                    QualitySettings.renderPipeline = _desktopPipeline;
+                UnityEngine.Object.Destroy(_runtimePipeline);
+            }
+            _runtimePipeline = null;
+            _desktopPipeline = null;
+        }
+
         private static void SyncPixelationSetting(bool saveToPrefs)
         {
-            PixelationRuntimeSettings.SetEnabled(_current.pixelationEnabled, saveToPrefs: saveToPrefs);
+            PixelationRuntimeSettings.SetPreset(_current.pixelationEnabled
+                ? GraphicsProfile(_current.qualityLevel).retro : PixelationPreset.Off, saveToPrefs);
             PixelationToggled?.Invoke(_current.pixelationEnabled);
         }
 
