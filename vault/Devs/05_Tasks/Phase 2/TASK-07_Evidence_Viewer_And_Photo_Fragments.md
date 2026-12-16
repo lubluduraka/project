@@ -94,7 +94,7 @@ phase_doc: "[[Phase_2_Puzzles_And_Quests]]"
 
 - [x] Нажатие `I` / `Tab` в Play Mode открывает `EvidenceViewerUI` со стартовыми `ColdLighter` и `BurnedLetter_Part1`, а движение и камера ставятся на паузу
 - [x] При подборе `BurnedLetter_Part2` (или 2-го фрагмента фото) обе части корректно объединяются в целый документ (`BurnedLetter_Combined`), отображаемый в `EvidenceViewerUI` с локализованной текстурой `T_BurnedLetter_Full`
-- [ ] Закрытие окна по `Esc` / `I` / `Tab` / кнопке мгновенно возвращает залоченный курсор и управление без конфликтов с `DialogueManager` и `NoteReaderUI`
+- [x] Закрытие окна по `Esc` / `I` / `Tab` / кнопке мгновенно возвращает залоченный курсор и управление без конфликтов с `DialogueManager` и `NoteReaderUI`
 - [x] Все EditMode и PlayMode тесты проходят (`0` ошибок в Console, все `.meta`-файлы в наличии)
 
 ## Проверка 14.12.2026

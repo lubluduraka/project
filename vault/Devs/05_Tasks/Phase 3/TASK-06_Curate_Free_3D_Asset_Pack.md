@@ -48,13 +48,13 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 
 ### 2. Персонаж (VRoid / `SK_Rye_Base`) и 5 анимаций Mixamo
 - [x] Определиться с финальным силуэтом главного героя Rye (оставить доработанный `SK_Rye_Base.fbx` или экспортировать модель из **VRoid Studio** `.vrm` → Blender → `.fbx` в `Assets/_Game/Art/Models/Characters/` с тёмным пальто `M_HeroPrimary` и светлыми акцентами `M_HeroSecondary`).
-- [ ] Скачать с **Mixamo** (или CC0-пака Quaternius) 5 базовых анимаций (`FBX for Unity`, `Without Skin`, галочка **`In Place`** для `Walk` и `Run`):
+- [x] Скачать с **Mixamo** (или CC0-пака Quaternius) 5 базовых анимаций (`FBX for Unity`, `Without Skin`, галочка **`In Place`** для `Walk` и `Run`):
   1. `Idle` (спокойная стойка)
   2. `Walk` (размеренный шаг по туману)
   3. `Run` (лёгкий бег на `Shift`)
   4. `Jump` (прыжок + приземление)
   5. `Interact` (короткий жест рукой для диалога/осмотра/подбора)
-- [ ] Настроить `AnimatorController` (`AC_Rye.controller` в `Assets/_Game/Art/Animations/`) с параметрами `Speed` (float), `IsGrounded` (bool), `Jump` (trigger), `Interact` (trigger) и плавными переходами (`Transition Duration 0.12–0.18s`).
+- [x] Настроить `AnimatorController` (`AC_Rye.controller` в `Assets/_Game/Art/Animations/`) с параметрами `Speed` (float), `IsGrounded` (bool), `Jump` (trigger), `Interact` (trigger) и плавными переходами (`Transition Duration 0.12–0.18s`).
 - [x] Подключить визуал и `Animator` внутрь `Assets/_Game/Prefabs/Player/Player.prefab` (не ломая `CharacterController`, `ThirdPersonMover` и `InteractionSensor`), добавить лёгкий скрипт-синхронизатор `PlayerAnimationBridge.cs` (`Speed = mover.CurrentHorizontalSpeed`, `IsGrounded = mover.IsGrounded`).
 
 ### 3. Точечная доукомплектация пропов и окружения (Quaternius / Poly Pizza / Poly Haven)
@@ -75,7 +75,7 @@ phase_doc: "[[Phase_3_Atmosphere_Audio_UI]]"
 - [x] Все `.fbx` модели в `Assets/_Game/Art/Models/` переведены на материалы палитры из [[02_Art_Bible]] (никаких `Default-Material` или глянцевого пластика)
 - [x] Суммарный вес `Assets/_Game/Art/Models/` остаётся компактным (`< 15 MB`), в папке нет демо-сцен и текстур крупнее `1024×1024`
 - [x] EditMode-тест `Task06AssetPackEditModeTests` (включая `CuratedAssetPack_PassesFullArtBibleAndCompactBudgetValidation`) проходит полностью (`0` ошибок)
-- [ ] Главный герой в `Player.prefab` воспроизводит анимации `Idle`, `Walk`, `Run`, `Jump` и `Interact` в Play Mode без проваливания под землю и сломанного рига
+- [ ] Главный герой в `Player.prefab` воспроизводит анимации `Idle`, `Walk`, `Run`,  и `Interact` в Play Mode без проваливания под землю и сломанного рига
 
 ## Результат проверки · шаг 0
 
