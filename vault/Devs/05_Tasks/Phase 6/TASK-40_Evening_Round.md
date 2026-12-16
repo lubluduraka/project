@@ -1,7 +1,7 @@
 ---
 title: "TASK-40 — Просьба сына и ящик у лодки"
 tags: [task, svet-v-okne, ten-seconds, memory-q]
-status: todo
+status: in-progress
 owner: dev-2
 phase: Phase 6
 area: shore
