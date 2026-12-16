@@ -1,7 +1,7 @@
 ---
 title: "TASK-41 — Три огня и ответ катера"
 tags: [task, svet-v-okne, ten-seconds, memory-q]
-status: todo
+status: in-progress
 owner: dev-2
 phase: Phase 6
 area: puzzle
