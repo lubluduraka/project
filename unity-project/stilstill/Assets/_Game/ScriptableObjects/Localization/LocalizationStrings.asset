@@ -83,7 +83,7 @@ MonoBehaviour:
   - key: note.burned_letter_1.body
     translations:
     - languageCode: ru
-      value: "\xAB\u0421\u044B\u043D\u043E\u043A, \u0435\u0441\u043B\u0438 \u0442\u044B \u043A\u043E\u0433\u0434\u0430-\u043D\u0438\u0431\u0443\u0434\u044C \u0432\u0435\u0440\u043D\u0451\u0448\u044C\u0441\u044F \u043A \u043F\u0440\u0438\u0447\u0430\u043B\u0443... \u041C\u044B \u0434\u043E\u043B\u0433\u043E \u0436\u0434\u0430\u043B\u0438, \u0447\u0442\u043E \u0442\u0443\u043C\u0430\u043D \u0440\u0430\u0441\u0441\u0435\u0435\u0442\u0441\u044F \u0438 \u0442\u044B \u0441\u043D\u043E\u0432\u0430 \u043F\u0435\u0440\u0435\u0441\u0442\u0443\u043F\u0438\u0448\u044C \u043D\u0430\u0448 \u043F\u043E\u0440\u043E\u0433. \u041D\u0438\u043A\u0442\u043E \u0437\u0434\u0435\u0441\u044C \u043D\u0435 \u0437\u0430\u0431\u044B\u043B \u0442\u0443 \u043D\u043E\u0447\u044C \u0443 \u0441\u0442\u0430\u0440\u043E\u0439 \u043F\u0440\u0438\u0441\u0442\u0430\u043D\u0438, \u0438 \u0441\u0432\u0435\u0442 \u0432 \u043E\u043A\u043D\u0435 \u0434\u043E \u0441\u0438\u0445 \u043F\u043E\u0440...\xBB"
+      value: "\xAB\u0421\u044B\u043D\u043E\u043A, \u0435\u0441\u043B\u0438 \u0442\u044B \u043A\u043E\u0433\u0434\u0430-\u043D\u0438\u0431\u0443\u0434\u044C \u0432\u0435\u0440\u043D\u0451\u0448\u044C\u0441\u044F \u043A \u043F\u0440\u0438\u0447\u0430\u043B\u0443... \u041C\u044B \u0434\u043E\u043B\u0433\u043E \u0436\u0434\u0430\u043B\u0438, \u0447\u0442\u043E \u0442\u0443\u043C\u0430\u043D \u0440\u0430\u0441\u0441\u0435\u0435\u0442\u0441\u044F \u0438 \u0442\u044B \u0441\u043D\u043E\u0432\u0430 \u043F\u0435\u0440\u0435\u0441\u0442\u0443\u043F\u0438\u0448\u044C \u043D\u0430 \u043D\u0430\u0448 \u043F\u043E\u0440\u043E\u0433. \u041D\u0438\u043A\u0442\u043E \u0437\u0434\u0435\u0441\u044C \u043D\u0435 \u0437\u0430\u0431\u044B\u043B \u0442\u0443 \u043D\u043E\u0447\u044C \u0443 \u0441\u0442\u0430\u0440\u043E\u0439 \u043F\u0440\u0438\u0441\u0442\u0430\u043D\u0438, \u0438 \u0441\u0432\u0435\u0442 \u0432 \u043E\u043A\u043D\u0435 \u0434\u043E \u0441\u0438\u0445 \u043F\u043E\u0440...\xBB"
     - languageCode: en
       value: '"Son, if you ever find your way back to the pier... We waited so long for the fog to lift and for you to cross our threshold again. No one here has forgotten that night by the old dock, and the light in the window still..."'
   - key: note.burned_letter_1.footer
@@ -299,7 +299,7 @@ MonoBehaviour:
   - key: evidence.BurnedLetter_Combined.body
     translations:
     - languageCode: ru
-      value: "\xAB\u0421\u044B\u043D\u043E\u043A, \u0435\u0441\u043B\u0438 \u0442\u044B \u043A\u043E\u0433\u0434\u0430-\u043D\u0438\u0431\u0443\u0434\u044C \u0432\u0435\u0440\u043D\u0451\u0448\u044C\u0441\u044F \u043A \u043F\u0440\u0438\u0447\u0430\u043B\u0443... \u041C\u044B \u0434\u043E\u043B\u0433\u043E \u0436\u0434\u0430\u043B\u0438, \u0447\u0442\u043E \u0442\u0443\u043C\u0430\u043D \u0440\u0430\u0441\u0441\u0435\u0435\u0442\u0441\u044F \u0438 \u0442\u044B \u0441\u043D\u043E\u0432\u0430 \u043F\u0435\u0440\u0435\u0441\u0442\u0443\u043F\u0438\u0448\u044C \u043D\u0430\u0448 \u043F\u043E\u0440\u043E\u0433. \u041D\u0438\u043A\u0442\u043E \u0437\u0434\u0435\u0441\u044C \u043D\u0435 \u0437\u0430\u0431\u044B\u043B \u0442\u0443 \u043D\u043E\u0447\u044C \u0443 \u0441\u0442\u0430\u0440\u043E\u0439 \u043F\u0440\u0438\u0441\u0442\u0430\u043D\u0438, \u0438 \u0441\u0432\u0435\u0442 \u0432 \u043E\u043A\u043D\u0435 \u0434\u043E \u0441\u0438\u0445 \u043F\u043E\u0440 \u0433\u043E\u0440\u0438\u0442 \u043B\u0438\u0448\u044C \u043D\u0430 \u043C\u0430\u044F\u043A\u0435 \u2014 \u043E\u0442 \u043D\u0430\u0448\u0435\u0433\u043E \u0434\u043E\u043C\u0430 \u043E\u0441\u0442\u0430\u043B\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0435\u043F\u0435\u043B. \u041C\u044B \u043D\u0435 \u0441\u0440\u0430\u0437\u0443 \u0443\u0437\u043D\u0430\u043B\u0438 \u043F\u0440\u0430\u0432\u0434\u0443 \u043E \u0432\u0430\u0448\u0435\u0439 \u0441\u0441\u043E\u0440\u0435 \u0441 Ansin \u0438 \u0440\u0430\u0437\u0431\u0438\u0442\u043E\u0439 \u043A\u0435\u0440\u043E\u0441\u0438\u043D\u043E\u0432\u043E\u0439 \u043B\u0430\u043C\u043F\u0435. \u041D\u043E \u0431\u0440\u043E\u0441\u0438\u0432 \u043E\u0433\u043E\u043D\u044C \u0438 \u0441\u0431\u0435\u0436\u0430\u0432 \u0432 \u043F\u043E\u0440\u0442 \u0434\u043E \u0440\u0430\u0441\u0441\u0432\u0435\u0442\u0430, \u0442\u044B \u0441\u0430\u043C \u0432\u044B\u043D\u0435\u0441 \u0441\u0435\u0431\u0435 \u043F\u0440\u0438\u0433\u043E\u0432\u043E\u0440 \u2014 \u0438 \u043E\u0441\u0442\u0430\u0432\u0438\u043B \u0431\u043B\u0438\u0437\u043A\u0438\u0445 \u0432 \u0440\u0443\u0438\u043D\u0430\u0445. \u041C\u044B \u0443\u0435\u0437\u0436\u0430\u0435\u043C \u0441 \u0431\u0435\u0440\u0435\u0433\u0430. \u0415\u0441\u043B\u0438 \u043A\u043E\u0433\u0434\u0430-\u043D\u0438\u0431\u0443\u0434\u044C \u0432\u0435\u0440\u043D\u0451\u0448\u044C\u0441\u044F \u0441\u044E\u0434\u0430 \u2014 \u043D\u0435 \u0438\u0449\u0438 \u043E\u043F\u0440\u0430\u0432\u0434\u0430\u043D\u0438\u0439. \u041B\u0438\u0431\u043E \u043F\u0440\u0438\u043C\u0438 \u0442\u043E, \u0447\u0442\u043E \u043D\u0430\u0442\u0432\u043E\u0440\u0438\u043B, \u043B\u0438\u0431\u043E \u043D\u0435 \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0439\u0441\u044F \u0432\u043E\u0432\u0441\u0435.\xBB"
+      value: "\xAB\u0421\u044B\u043D\u043E\u043A, \u0435\u0441\u043B\u0438 \u0442\u044B \u043A\u043E\u0433\u0434\u0430-\u043D\u0438\u0431\u0443\u0434\u044C \u0432\u0435\u0440\u043D\u0451\u0448\u044C\u0441\u044F \u043A \u043F\u0440\u0438\u0447\u0430\u043B\u0443... \u041C\u044B \u0434\u043E\u043B\u0433\u043E \u0436\u0434\u0430\u043B\u0438, \u0447\u0442\u043E \u0442\u0443\u043C\u0430\u043D \u0440\u0430\u0441\u0441\u0435\u0435\u0442\u0441\u044F \u0438 \u0442\u044B \u0441\u043D\u043E\u0432\u0430 \u043F\u0435\u0440\u0435\u0441\u0442\u0443\u043F\u0438\u0448\u044C \u043D\u0430 \u043D\u0430\u0448 \u043F\u043E\u0440\u043E\u0433. \u041D\u0438\u043A\u0442\u043E \u0437\u0434\u0435\u0441\u044C \u043D\u0435 \u0437\u0430\u0431\u044B\u043B \u0442\u0443 \u043D\u043E\u0447\u044C \u0443 \u0441\u0442\u0430\u0440\u043E\u0439 \u043F\u0440\u0438\u0441\u0442\u0430\u043D\u0438, \u0438 \u0441\u0432\u0435\u0442 \u0432 \u043E\u043A\u043D\u0435 \u0434\u043E \u0441\u0438\u0445 \u043F\u043E\u0440 \u0433\u043E\u0440\u0438\u0442 \u043B\u0438\u0448\u044C \u043D\u0430 \u043C\u0430\u044F\u043A\u0435 \u2014 \u043E\u0442 \u043D\u0430\u0448\u0435\u0433\u043E \u0434\u043E\u043C\u0430 \u043E\u0441\u0442\u0430\u043B\u0441\u044F \u0442\u043E\u043B\u044C\u043A\u043E \u043F\u0435\u043F\u0435\u043B. \u041C\u044B \u043D\u0435 \u0441\u0440\u0430\u0437\u0443 \u0443\u0437\u043D\u0430\u043B\u0438 \u043F\u0440\u0430\u0432\u0434\u0443 \u043E \u0432\u0430\u0448\u0435\u0439 \u0441\u0441\u043E\u0440\u0435 \u0441 Ansin \u0438 \u0440\u0430\u0437\u0431\u0438\u0442\u043E\u0439 \u043A\u0435\u0440\u043E\u0441\u0438\u043D\u043E\u0432\u043E\u0439 \u043B\u0430\u043C\u043F\u0435. \u041D\u043E \u0431\u0440\u043E\u0441\u0438\u0432 \u043E\u0433\u043E\u043D\u044C \u0438 \u0441\u0431\u0435\u0436\u0430\u0432 \u0432 \u043F\u043E\u0440\u0442 \u0434\u043E \u0440\u0430\u0441\u0441\u0432\u0435\u0442\u0430, \u0442\u044B \u0441\u0430\u043C \u0432\u044B\u043D\u0435\u0441 \u0441\u0435\u0431\u0435 \u043F\u0440\u0438\u0433\u043E\u0432\u043E\u0440 \u2014 \u0438 \u043E\u0441\u0442\u0430\u0432\u0438\u043B \u0431\u043B\u0438\u0437\u043A\u0438\u0445 \u0432 \u0440\u0443\u0438\u043D\u0430\u0445. \u041C\u044B \u0443\u0435\u0437\u0436\u0430\u0435\u043C \u0441 \u0431\u0435\u0440\u0435\u0433\u0430. \u0415\u0441\u043B\u0438 \u043A\u043E\u0433\u0434\u0430-\u043D\u0438\u0431\u0443\u0434\u044C \u0432\u0435\u0440\u043D\u0451\u0448\u044C\u0441\u044F \u0441\u044E\u0434\u0430 \u2014 \u043D\u0435 \u0438\u0449\u0438 \u043E\u043F\u0440\u0430\u0432\u0434\u0430\u043D\u0438\u0439. \u041B\u0438\u0431\u043E \u043F\u0440\u0438\u043C\u0438 \u0442\u043E, \u0447\u0442\u043E \u043D\u0430\u0442\u0432\u043E\u0440\u0438\u043B, \u043B\u0438\u0431\u043E \u043D\u0435 \u0432\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0439\u0441\u044F \u0432\u043E\u0432\u0441\u0435.\xBB"
     - languageCode: en
       value: "\"Son, if you ever find your way back to the pier... We waited so long for the fog to lift and for you to cross our threshold again. No one here has forgotten that night by the old dock, and the light in the window still burns only in the lighthouse \u2014 nothing remains of our home but ash. We did not learn the truth at once about your fight with Ansin and the shattered kerosene lantern. Yet by leaving the fire behind and fleeing to the harbor before dawn, you passed judgment on yourself \u2014 and left those who loved you in ruins. We are leaving the shore. If you ever return here \u2014 do not look for excuses. Either face what you have done, or do not come back at all.\""
   - key: cipher.open
@@ -1188,3 +1188,303 @@ MonoBehaviour:
       value: "\u041D\u0435\u0441\u043E\u0445\u0440\u0430\u043D\u0451\u043D\u043D\u044B\u0439 \u043F\u0440\u043E\u0433\u0440\u0435\u0441\u0441 \u0432 \u044D\u0442\u043E\u0439 \u0437\u043E\u043D\u0435 \u0431\u0443\u0434\u0435\u0442 \u043F\u043E\u0442\u0435\u0440\u044F\u043D."
     - languageCode: en
       value: Unsaved progress in this zone will be lost.
+  - key: cabin.morning
+    translations:
+    - languageCode: ru
+      value: "Тише. Это я сапог снимаю."
+    - languageCode: en
+      value: "Easy. Just taking my boot off."
+  - key: cabin.rain
+    translations:
+    - languageCode: ru
+      value: "[Дождь по стеклу. С носка капает в блюдце.]"
+    - languageCode: en
+      value: "[Rain on the window. Water drips from a sock into a saucer.]"
+  - key: cabin.warn
+    translations:
+    - languageCode: ru
+      value: "Если собрался помирать, предупреждай заранее."
+    - languageCode: en
+      value: "If you’re planning to die, give me some warning."
+  - key: cabin.water
+    translations:
+    - languageCode: ru
+      value: "Я тебе уже второй раз воду грею."
+    - languageCode: en
+      value: "That’s twice I’ve heated water for you."
+  - key: cabin.where
+    translations:
+    - languageCode: ru
+      value: "Где я?"
+    - languageCode: en
+      value: "Where am I?"
+  - key: cabin.bed
+    translations:
+    - languageCode: ru
+      value: "В моей кровати. А я, между прочим, сегодня собирался в ней спать."
+    - languageCode: en
+      value: "In my bed. I was planning to sleep in it tonight, as it happens."
+  - key: cabin.ship
+    translations:
+    - languageCode: ru
+      value: "Что с кораблём?"
+    - languageCode: en
+      value: "What happened to the ship?"
+  - key: cabin.bow
+    translations:
+    - languageCode: ru
+      value: "Нос торчит за косой. Троих утром на телеге увезли. За остальными пошёл катер. Как назывался-то?"
+    - languageCode: en
+      value: "Her bow’s sticking up past the spit. Three went by cart this morning. A boat’s gone for the rest. What was her name?"
+  - key: cabin.swallow
+    translations:
+    - languageCode: ru
+      value: "«Ласточка». Шли в Ashwick. Нас к утру должно было…"
+    - languageCode: en
+      value: "The Swallow. Bound for Ashwick. We were supposed to be there by…"
+  - key: cabin.who
+    translations:
+    - languageCode: ru
+      value: "Ну вот. Почти целый день у меня проспал. С тобой кто плыл?"
+    - languageCode: en
+      value: "Well, you’ve slept most of the day away. Who was with you?"
+  - key: cabin.alone
+    translations:
+    - languageCode: ru
+      value: "Один."
+    - languageCode: en
+      value: "I was alone."
+  - key: cabin.we
+    translations:
+    - languageCode: ru
+      value: "А я пока тебя тащил, всё слышал «мы». Думаю, где же второй-то. Два раза к воде ходил."
+    - languageCode: en
+      value: "Kept hearing “we” as I dragged you up. Where’s the other one, I thought. Went back to the water twice."
+  - key: cabin.sorry
+    translations:
+    - languageCode: ru
+      value: "Простите."
+    - languageCode: en
+      value: "I’m sorry."
+  - key: cabin.boot
+    translations:
+    - languageCode: ru
+      value: "Да погоди ты извиняться. Я там на второй раз ещё и сапог твой нашёл."
+    - languageCode: en
+      value: "Hold that apology. Found your other boot on the second trip."
+  - key: cabin.waiting
+    translations:
+    - languageCode: ru
+      value: "Меня здесь ждут."
+    - languageCode: en
+      value: "Someone’s waiting for me here."
+  - key: cabin.family
+    translations:
+    - languageCode: ru
+      value: "Родня?"
+    - languageCode: en
+      value: "Family?"
+  - key: cabin.pocket
+    translations:
+    - languageCode: ru
+      value: "У меня там письмо было."
+    - languageCode: en
+      value: "There was a letter in my pocket."
+  - key: cabin.dry
+    translations:
+    - languageCode: ru
+      value: "Вон оно. Сохнет. Я только развернул. Ну и «сынок» прочитал. Дальше совесть замучила."
+    - languageCode: en
+      value: "There it is, drying. I only unfolded it. Well, I read “Son”. Then my conscience got the better of me."
+  - key: cabin.shelf
+    translations:
+    - languageCode: ru
+      value: "[Старик показывает на полку.]"
+    - languageCode: en
+      value: "[The old man points to the shelf.]"
+  - key: cabin.leg
+    translations:
+    - languageCode: ru
+      value: "Вставать будешь, за спинку держись. У стола ножка короткая."
+    - languageCode: en
+      value: "Hold on to the chair back when you get up. One table leg’s short."
+  - key: cabin.walk
+    translations:
+    - languageCode: ru
+      value: "Дойти до полки"
+    - languageCode: en
+      value: "Walk to the shelf"
+  - key: cabin.Map
+    translations:
+    - languageCode: ru
+      value: "Карта над радио"
+    - languageCode: en
+      value: "Map above the radio"
+  - key: cabin.coast
+    translations:
+    - languageCode: ru
+      value: "Мыс, бухта, три прокола на сгибе. Карандашная линия ведёт к хижине. Отдельная тропа уходит вверх через поле."
+    - languageCode: en
+      value: "A headland, a bay, three pinholes on the fold. A pencil line to the cabin. A separate path climbs through the field."
+  - key: cabin.whale
+    translations:
+    - languageCode: ru
+      value: "На краю карты детской рукой пририсован кит."
+    - languageCode: en
+      value: "A child has drawn a whale in the margin."
+  - key: cabin.whales
+    translations:
+    - languageCode: ru
+      value: "У нас тут киты?"
+    - languageCode: en
+      value: "You get whales here?"
+  - key: cabin.wall
+    translations:
+    - languageCode: ru
+      value: "Один. И тот на стене."
+    - languageCode: en
+      value: "One. And he’s on the wall."
+  - key: cabin.Glasses
+    translations:
+    - languageCode: ru
+      value: "Календарь и очки"
+    - languageCode: en
+      value: "Calendar and glasses"
+  - key: cabin.april
+    translations:
+    - languageCode: ru
+      value: "В прошлогоднем календаре обведено 17 апреля. В кармашке кресла очки с одной дужкой."
+    - languageCode: en
+      value: "April 17 is circled on last year’s calendar. A pair of glasses with one arm in the chair pocket."
+  - key: cabin.near
+    translations:
+    - languageCode: ru
+      value: "В них только вблизи видно. Газету, там, или если кто в карты жульничает."
+    - languageCode: en
+      value: "They only work up close. For the paper, say, or catching someone cheating at cards."
+  - key: cabin.yours
+    translations:
+    - languageCode: ru
+      value: "Ваши?"
+    - languageCode: en
+      value: "Yours?"
+  - key: cabin.cards
+    translations:
+    - languageCode: ru
+      value: "Мне и так видно, кто жульничает."
+    - languageCode: en
+      value: "I can see who’s cheating just fine."
+  - key: cabin.Radio
+    translations:
+    - languageCode: ru
+      value: "Радиоприёмник"
+    - languageCode: en
+      value: "Radio"
+  - key: cabin.dial
+    translations:
+    - languageCode: ru
+      value: "[Треск. Рыбак просит чуть повернуть ручку назад.]"
+    - languageCode: en
+      value: "[Static. The fisherman asks you to turn the dial back a little.]"
+  - key: cabin.signal
+    translations:
+    - languageCode: ru
+      value: "…за косой… видимость с полкабеля… к вечеру домой…"
+    - languageCode: en
+      value: "…past the spit… visibility half a cable… home by evening…"
+  - key: cabin.gone
+    translations:
+    - languageCode: ru
+      value: "[Старик наклоняется вперёд. Голос пропадает.]"
+    - languageCode: en
+      value: "[He leans forward. The voice fades.]"
+  - key: cabin.home
+    translations:
+    - languageCode: ru
+      value: "Ну, хоть идут."
+    - languageCode: en
+      value: "At least they’re on their way."
+  - key: cabin.Letter
+    translations:
+    - languageCode: ru
+      value: "Письмо под камнями"
+    - languageCode: en
+      value: "Letter under the stones"
+  - key: cabin.soot
+    translations:
+    - languageCode: ru
+      value: "В углу письма серое пятно. На большом пальце остаётся сажа."
+    - languageCode: en
+      value: "A grey smudge in the corner. Soot comes off on my thumb."
+  - key: cabin.back
+    translations:
+    - languageCode: ru
+      value: "На обороте проступают те же слова."
+    - languageCode: en
+      value: "The same words show through on the back."
+  - key: cabin.piece
+    translations:
+    - languageCode: ru
+      value: "Там ещё кусочек был?"
+    - languageCode: en
+      value: "Was there another piece?"
+  - key: cabin.change
+    translations:
+    - languageCode: ru
+      value: "Я весь карман вывернул. Только это да мелочь. Мелочь твоя в блюдце."
+    - languageCode: en
+      value: "Turned the pocket inside out. Just that and some change. It’s in the saucer."
+  - key: cabin.Lighter
+    translations:
+    - languageCode: ru
+      value: "Зажигалка"
+    - languageCode: en
+      value: "Lighter"
+  - key: cabin.wet
+    translations:
+    - languageCode: ru
+      value: "Зажигалка лежит на боку. Крышка открыта. Пусть пока сохнет."
+    - languageCode: en
+      value: "The lighter’s on its side, lid open. I’ll let it dry."
+  - key: cabin.Saucer
+    translations:
+    - languageCode: ru
+      value: "Блюдце под носком"
+    - languageCode: en
+      value: "Saucer under the sock"
+  - key: cabin.full
+    translations:
+    - languageCode: ru
+      value: "Там вода."
+    - languageCode: en
+      value: "It’s full of water."
+  - key: cabin.under
+    translations:
+    - languageCode: ru
+      value: "А под водой?"
+    - languageCode: en
+      value: "And under the water?"
+  - key: cabin.button
+    translations:
+    - languageCode: ru
+      value: "На дне одна пуговица."
+    - languageCode: en
+      value: "A single button on the bottom."
+  - key: cabin.luck
+    translations:
+    - languageCode: ru
+      value: "Вот ведь. А я обрадовался за тебя."
+    - languageCode: en
+      value: "Would you look at that. I thought you’d got lucky."
+  - key: cabin.next
+    translations:
+    - languageCode: ru
+      value: "[E] Далее"
+    - languageCode: en
+      value: "[E] Next"
+  - key: cabin.help
+    translations:
+    - languageCode: ru
+      value: "Помочь рыбаку с ужином"
+    - languageCode: en
+      value: "Help the fisherman with supper"
