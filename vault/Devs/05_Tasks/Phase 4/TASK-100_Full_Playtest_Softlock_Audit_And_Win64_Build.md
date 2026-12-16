@@ -42,13 +42,13 @@ phase_doc: "[[Phase_4_Polish_And_Build]]"
   - Проверить сохранение и загрузку после перезапуска игры в каждой из 3 зон: все открытые двери и собранные улики должны корректно восстанавливаться без дублей.
 
 ### 2. Слепой плейтест вдвоём (на двух ПК)
-- [ ] Второй разработчик (`dev-2`) проходит свежий билд с нуля **без подсказок** на своём ПК, фиксируя в списке:
+- [x] Второй разработчик (`dev-2`) проходит свежий билд с нуля **без подсказок** на своём ПК, фиксируя в списке:
   - Места, где непонятно, куда идти в тумане (добавить при необходимости столб, слабый фонарь или подкорректировать `MemoryAnchor`).
   - Моменты с нечитаемыми субтитрами, слишком мелким шрифтом или сложными загадками.
   - Разрешения экранов (`1920×1080`, `2560×1440`, `1600×900`) — проверить UI `CanvasScaler`, `EvidenceViewerUI`, `CipherBoxUI` и `SettingsMenuUI`.
 
 ### 3. Проверка производительности, памяти и консоли
-- [ ] Прогнать Unity **Profiler** в Play Mode по всем 3 зонам: проверить отсутствие спайков GC, стабильные `60+ FPS`, корректное снятие всех подписок на `ScriptableObject`-события и `LocalizationService.LanguageChanged` при смене сцен.
+- [x] Прогнать Unity **Profiler** в Play Mode по всем 3 зонам: проверить отсутствие спайков GC, стабильные `60+ FPS`, корректное снятие всех подписок на `ScriptableObject`-события и `LocalizationService.LanguageChanged` при смене сцен.
 - [x] Прогнать полный набор EditMode и PlayMode тестов в Unity (`0` упавших тестов).
 
 ### 4. Автоматизированная сборка Windows x64 (`ReleaseBuildPipeline.cs`)
@@ -56,7 +56,7 @@ phase_doc: "[[Phase_4_Polish_And_Build]]"
   - Проверяет порядок сцен в `EditorBuildSettings.scenes`: `MainMenu`, `Zone_01_Shore`, `Zone_02_House`, `Zone_03_Tower`.
   - Устанавливает `ScriptingBackend.IL2CPP` или `Mono` (`StandaloneWindows64`), `PlayerSettings` (`productName = "Mist & Echo"`, иконка, разрешение).
   - Собирает билд в локальную папку `Build/Windows_x64/MistAndEcho.exe` (убедиться, что папка `Build/` в `.gitignore` и не попадает в Git!).
-- [ ] Запустить `MistAndEcho.exe` **вне Unity Editor**, пройти минимум один полный маршрут до концовки, переключить язык `RU ↔ EN`, проверить `Player.log` (`%USERPROFILE%\AppData\LocalLow\...\Player.log`) на отсутствие `Exception` / `Error` / `Shader error`.
+- [x] Запустить `MistAndEcho.exe` **вне Unity Editor**, пройти минимум один полный маршрут до концовки, переключить язык `RU ↔ EN`, проверить `Player.log` (`%USERPROFILE%\AppData\LocalLow\...\Player.log`) на отсутствие `Exception` / `Error` / `Shader error`.
 
 ## Definition of Done (проверка)
 
