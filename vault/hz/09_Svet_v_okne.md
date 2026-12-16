@@ -22,6 +22,7 @@ aliases: [Сцены и задачи]
 | Пробный сад и вид на свет в окне | [[TASK-17_Gardens_Test_Route\|TASK-17]] | dev-2 | Стенд |
 | Хронология пожара, двух билетов и дружбы | [[TASK-18_Story_Continuity\|TASK-18]] | pair | [[Svet_v_okne_Story\|Сверка]] |
 | Первый проход вдвоём от насыпи до калитки | [[TASK-20_Q_Garden_Playtest\|TASK-20]] | pair | Стенд |
+| Каталог и производство недостающих 3D-моделей | [[TASK-56_3D_Models_Asset_List\|TASK-56]] | dev-2 | [[02_Art_Bible\|Art Bible]] |
 
 ## Пролог · Чужой огонь
 
