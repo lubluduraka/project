@@ -14,6 +14,8 @@ phase_doc: "[[Phase_1_Movement_And_First_Loop]]"
 
 # TASK-XX — Название задачи
 
+Сохрани карточку в подпапке `Devs/05_Tasks/`, имя которой совпадает с полем `phase` (например, `Phase 5`).
+
 Для задачи «Десяти секунд» добавь тег `ten-seconds` и поля `chapter`, `sprint`, `sequence`, `source` и `focus_q` по образцу [[TASK-41_Lantern_Reply|TASK-41]]. В `depends_on` укажи ссылки на входящие задачи. Добавь обратную ссылку в [[09_Svet_v_okne]] и эпизод.
 
 ## Контекст
