@@ -4,6 +4,7 @@ using MistAndEcho.Localization;
 using MistAndEcho.Rendering;
 using UnityEngine;
 using UnityEngine.Audio;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 namespace MistAndEcho.UI
@@ -269,6 +270,7 @@ namespace MistAndEcho.UI
 
                 _runtimePipeline = UnityEngine.Object.Instantiate(_desktopPipeline);
                 _runtimePipeline.hideFlags = HideFlags.HideAndDontSave;
+                RenderPipelineManager.activeRenderPipelineCreated += ApplyUpscaler;
                 QualitySettings.renderPipeline = _runtimePipeline;
                 Application.quitting += ReleaseGraphicsProfile;
             }
@@ -278,8 +280,15 @@ namespace MistAndEcho.UI
             _runtimePipeline.shadowDistance = profile.distance;
             _runtimePipeline.shadowCascadeCount = profile.cascades;
             _runtimePipeline.mainLightShadowmapResolution = profile.shadowMap;
-            _runtimePipeline.upscalingFilter = _current.pixelationEnabled
-                ? UpscalingFilterSelection.Point : _desktopPipeline.upscalingFilter;
+            ApplyUpscaler();
+        }
+
+        private static void ApplyUpscaler()
+        {
+            // URP can create the pipeline after BeforeSceneLoad. Keep TASK-09 pixels sharp
+            // when a sub-native frame is scaled back up for the display.
+            if (RenderPipelineManager.currentPipeline is UniversalRenderPipeline pipeline)
+                pipeline.SetUpscaler(_current.pixelationEnabled ? "unity.point" : "unity.auto");
         }
 
         internal static (float scale, int distance, int cascades, int shadowMap, PixelationPreset retro) GraphicsProfile(int quality)
@@ -295,6 +304,7 @@ namespace MistAndEcho.UI
         private static void ReleaseGraphicsProfile()
         {
             Application.quitting -= ReleaseGraphicsProfile;
+            RenderPipelineManager.activeRenderPipelineCreated -= ApplyUpscaler;
             if (_runtimePipeline != null)
             {
                 if (QualitySettings.renderPipeline == _runtimePipeline)
