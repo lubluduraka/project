@@ -1,0 +1,201 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41ca0b1565c40a64794583452fae91a0, type: 3}
+  m_Name: DLG_49_Thursday
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Narrative.DialogueSequenceSO
+  sequenceId: 49_Thursday
+  lockPlayerMovement: 1
+  allowManualAdvance: 0
+  allowSkip: 0
+  lines:
+  - speakerName: ""
+    text: "[Дождь. На плите закипает картошка. Ansin кладёт записку обратно.]"
+    displayDuration: 5.08
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep49.thursday0"
+  - speakerName: "Ansin"
+    text: "«Оставь наш снимок у смотрителя». Ты мне это вчера мог сказать? Я там был."
+    displayDuration: 5.70
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.ansin"
+    textKey: "ep49.thursday1"
+  - speakerName: "Rye"
+    text: "Вот и хорошо."
+    displayDuration: 2.20
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep49.thursday2"
+  - speakerName: "Ansin"
+    text: "Хорошо?"
+    displayDuration: 2.20
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.ansin"
+    textKey: "ep49.thursday3"
+  - speakerName: ""
+    text: "[На сумке заедает молния. Ansin поджимает ткань двумя пальцами.]"
+    displayDuration: 4.93
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep49.thursday4"
+  - speakerName: "Ansin"
+    text: "А им ты тоже бумажку оставил?"
+    displayDuration: 2.23
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.ansin"
+    textKey: "ep49.thursday5"
+  - speakerName: "Rye"
+    text: "Я ещё вечером звонил. На станции сказали, у них до сих пор линия не работает."
+    displayDuration: 5.93
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep49.thursday6"
+  - speakerName: "Ansin"
+    text: "Они с ночной смены через час придут. Останься. Сам скажи матери."
+    displayDuration: 4.93
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.ansin"
+    textKey: "ep49.thursday7"
+  - speakerName: "Rye"
+    text: "Через час я уже должен быть на борту."
+    displayDuration: 2.85
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep49.thursday8"
+  - speakerName: "Ansin"
+    text: "Возьми рейс в субботу."
+    displayDuration: 2.20
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.ansin"
+    textKey: "ep49.thursday9"
+  - speakerName: "Rye"
+    text: "А в субботу что? У вас крыша потечёт? Отец опять спину сорвёт? Ты новую доску придумаешь?"
+    displayDuration: 6.85
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep49.thursday10"
+  - speakerName: "Ansin"
+    text: "Мне эту-то теперь с кем вешать?"
+    displayDuration: 2.39
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.ansin"
+    textKey: "ep49.thursday11"
+  - speakerName: "Rye"
+    text: "Да плевать мне на твою вывеску!"
+    displayDuration: 2.39
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep49.thursday12"
+  - speakerName: ""
+    text: "[Вода шипит. Ansin поворачивается к плите.]"
+    displayDuration: 3.31
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep49.thursday13"
+  - speakerName: "Ansin"
+    text: "Знаешь, я даже обрадовался сначала, что ты уедешь."
+    displayDuration: 3.85
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.ansin"
+    textKey: "ep49.thursday14"
+  - speakerName: "Rye"
+    text: "Чему?"
+    displayDuration: 2.20
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep49.thursday15"
+  - speakerName: "Ansin"
+    text: "Хоть один день проснусь и не надо будет угадывать, в каком ты сегодня настроении."
+    displayDuration: 6.24
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.ansin"
+    textKey: "ep49.thursday16"
+  - speakerName: ""
+    text: "[Белая вспышка. Звон стекла. Край скатерти горит.]"
+    displayDuration: 3.85
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep49.thursday17"
+  - speakerName: "Rye"
+    text: "Это была моя рука. Ansin просил меня остаться с родителями. А я ударил его лампой."
+    displayDuration: 6.31
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep49.thursday18"
+  - speakerName: ""
+    text: "[Ansin втягивает воздух. Во дворе лает собака. В соседнем окне загорается свет.]"
+    displayDuration: 6.16
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep49.thursday19"
+  - speakerName: ""
+    text: "[Rye хватает пальто и выбегает во двор.]"
+    displayDuration: 3.08
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep49.thursday20"
+  - speakerName: "Соседка"
+    text: "Кто там? Позвать кого?"
+    displayDuration: 2.20
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.neighbour"
+    textKey: "ep49.thursday21"
+  - speakerName: ""
+    text: "[Из кухни доносится стук.]"
+    displayDuration: 2.20
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep49.thursday22"
+  - speakerName: ""
+    text: "[Ещё один стук, слабее.]"
+    displayDuration: 2.20
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep49.thursday23"
+  - speakerName: "Соседка"
+    text: "Эй! Вы меня слышите?"
+    displayDuration: 2.20
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.neighbour"
+    textKey: "ep49.thursday24"
+  - speakerName: ""
+    text: "[Rye бежит дальше. Под пальцами снова мокрая фотография.]"
+    displayDuration: 4.39
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep49.thursday25"

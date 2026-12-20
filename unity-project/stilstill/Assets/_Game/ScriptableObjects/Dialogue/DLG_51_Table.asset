@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41ca0b1565c40a64794583452fae91a0, type: 3}
+  m_Name: DLG_51_Table
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Narrative.DialogueSequenceSO
+  sequenceId: 51_Table
+  lockPlayerMovement: 1
+  allowManualAdvance: 1
+  allowSkip: 0
+  lines:
+  - speakerName: ""
+    text: "[Шаги снаружи на миг замедляются. Rye не поднимает головы.]"
+    displayDuration: 4.54
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep51.table0"
+  - speakerName: ""
+    text: "[Рыбак кладёт перед ним нож и картофелину. В этот раз Rye меняет ножи сам.]"
+    displayDuration: 5.78
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep51.table1"
+  - speakerName: ""
+    text: "[Крышка тихо постукивает. Одна длинная лента кожуры спускается до пола.]"
+    displayDuration: 5.54
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep51.table2"

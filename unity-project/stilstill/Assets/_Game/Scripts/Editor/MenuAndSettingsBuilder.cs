@@ -578,7 +578,7 @@ namespace MistAndEcho.Editor
                 cornerHlg.childForceExpandWidth = false;
                 cornerHlg.childForceExpandHeight = false;
 
-                TMP_Text versionLbl = CreatePlainText("VersionLabel", cornerBar.transform, font, "v0.1 MVP", 16f, FontStyles.Normal, Color.Lerp(Palette.FogMist, Palette.HeroSecondary, 0.35f), TextAlignmentOptions.Right);
+                TMP_Text versionLbl = CreatePlainText("VersionLabel", cornerBar.transform, font, "0.2.0 BETA", 16f, FontStyles.Normal, Color.Lerp(Palette.FogMist, Palette.HeroSecondary, 0.35f), TextAlignmentOptions.Right);
                 versionLbl.rectTransform.sizeDelta = new Vector2(110f, 36f);
 
                 (UnityEngine.UI.Button langBtn, TMP_Text langLbl) = CreateCompactCornerButton("QuickLanguageButton", cornerBar.transform, font, "RU", 78f, 36f);
@@ -600,6 +600,17 @@ namespace MistAndEcho.Editor
                 SettingsMenuUI settingsUi = settingsInstance.GetComponent<SettingsMenuUI>();
 
                 MainMenuUI controller = root.AddComponent<MainMenuUI>();
+                var menuData = new SerializedObject(controller);
+                var episodes = menuData.FindProperty("episodes");
+                var paths = Directory.GetFiles("Assets/_Game/ScriptableObjects/Dialogue", "DLG_*.asset");
+                Array.Sort(paths, StringComparer.Ordinal);
+                foreach (var path in paths)
+                {
+                    if (!char.IsDigit(Path.GetFileName(path)[4])) continue;
+                    int index = episodes.arraySize++;
+                    episodes.GetArrayElementAtIndex(index).objectReferenceValue = AssetDatabase.LoadMainAssetAtPath(path.Replace('\\','/'));
+                }
+                menuData.ApplyModifiedPropertiesWithoutUndo();
                 controller.BindReferences(
                     contentRoot,
                     contentGroup,

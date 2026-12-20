@@ -2959,7 +2959,41 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.UI.MainMenuUI
   newGameSceneName: Zone_01_Shore
-  versionString: v0.1 MVP
+  episodes:
+  - {fileID: 11400000, guid: 925d458d824aa7a409a2d7eebbef3dc5, type: 2}
+  - {fileID: 11400000, guid: 1db0adebda8ea2bffa440d75c9084855, type: 2}
+  - {fileID: 11400000, guid: 444a519a1c4a0d6a414dfa8e6ca4e106, type: 2}
+  - {fileID: 11400000, guid: c38a791bdfd752cd86519b73d56347ab, type: 2}
+  - {fileID: 11400000, guid: cf596a1210ae04b1da515c83f4a9ae13, type: 2}
+  - {fileID: 11400000, guid: c352c83fe6311a76ede10907628202db, type: 2}
+  - {fileID: 11400000, guid: c11c6c182ffe6cc7952c63d32c9f5708, type: 2}
+  - {fileID: 11400000, guid: c540e09c43a60e5f8e3a3601fbbdd4a9, type: 2}
+  - {fileID: 11400000, guid: 700d3c18b4c72a876c9e32a373fe36ba, type: 2}
+  - {fileID: 11400000, guid: 0ea407aa42411c71819935a4f17dbe4f, type: 2}
+  - {fileID: 11400000, guid: f28bfd327cc07980ee90b6a14f7cde9b, type: 2}
+  - {fileID: 11400000, guid: 94dfa39182cad6a495e9489958ec88d4, type: 2}
+  - {fileID: 11400000, guid: df8d121d34eab864b88f326a876f4395, type: 2}
+  - {fileID: 11400000, guid: 7d97560bed657193db7895be9f45771c, type: 2}
+  - {fileID: 11400000, guid: a6470b361b3dfd872457d5b01a0e2a03, type: 2}
+  - {fileID: 11400000, guid: 78a12db0e3690d7918b58fe1fc64266f, type: 2}
+  - {fileID: 11400000, guid: 665ea7823ddf267cfa21adfb046de2da, type: 2}
+  - {fileID: 11400000, guid: b669d23e1d40e1dd1bb4de498d976ee1, type: 2}
+  - {fileID: 11400000, guid: d646bee7a1122563aee4fd53c58f696e, type: 2}
+  - {fileID: 11400000, guid: fd749e7da26ff32cb4d30e3765d1ff12, type: 2}
+  - {fileID: 11400000, guid: 3913a3db0ed0286255897b42b8e061ee, type: 2}
+  - {fileID: 11400000, guid: 1451e0df5547a698a31a2939ab877551, type: 2}
+  - {fileID: 11400000, guid: 223c9dc639eadd6c5eefa441bfe102c2, type: 2}
+  - {fileID: 11400000, guid: 92e8bb95a38f424cd721e42c7d0d341d, type: 2}
+  - {fileID: 11400000, guid: c1a3cd9629a6d348e33f2ac5ec5d9693, type: 2}
+  - {fileID: 11400000, guid: 6b9889469fa53e3efa25b004aa4bee58, type: 2}
+  - {fileID: 11400000, guid: 500b28f9fa416c02b870e2ee968cd5ff, type: 2}
+  - {fileID: 11400000, guid: 516b1bbdff9498c3e3a3da0a11a6b20b, type: 2}
+  - {fileID: 11400000, guid: 8d44397beec6ad9ab3a3e6fa441fed4e, type: 2}
+  - {fileID: 11400000, guid: 4d8663dd1e79012c063ad4f4444f8711, type: 2}
+  - {fileID: 11400000, guid: ca3a03be251273f96c268e6ce12c5d2e, type: 2}
+  - {fileID: 11400000, guid: 4cd1aa25945f35e61e4ab0a437d67add, type: 2}
+  - {fileID: 11400000, guid: 96a559d669bd0f5987cc88ea5eb88caa, type: 2}
+  versionString: 0.2.0 BETA
   menuContentRoot: {fileID: 1845322016295222716}
   menuCanvasGroup: {fileID: 1592192325719429918}
   settingsMenuUI: {fileID: 1453813010394709730}
@@ -3335,7 +3369,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: v0.1 MVP
+  m_text: 0.2.0 BETA
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

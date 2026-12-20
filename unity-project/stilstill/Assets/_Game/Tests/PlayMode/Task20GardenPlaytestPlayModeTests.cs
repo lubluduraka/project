@@ -490,7 +490,10 @@ namespace MistAndEcho.Tests.PlayMode
         [UnityTest]
         public IEnumerator HouseGateRecoversEarlyUnlockFromOldSave() => WalkToTower(true);
 
-        private IEnumerator WalkToTower(bool alreadySpent)
+        [UnityTest]
+        public IEnumerator HouseGateLoadsTowerAfterSkippingTrigger() => WalkToTower(false, true);
+
+        private IEnumerator WalkToTower(bool alreadySpent, bool skipTrigger = false)
         {
             // Start on the street after guessing 417, before speaking to the neighbour.
             var state = new GameStateManager { currentScene = SceneLoader.House, questStepId = "house.talk" };
@@ -540,7 +543,14 @@ namespace MistAndEcho.Tests.PlayMode
             }
             Assert.IsTrue(quest.gate.IsUnlocked && quest.exit.enabled);
             Assert.IsFalse(quest.pocket.HasItem("Key_TowerPath"));
-            mover.SetMoveInput(Vector2.up);
+            if (skipTrigger)
+            {
+                MovePlayer(mover, new Vector3(8.77f, .04f, 45.74f));
+                yield return null;
+                Assert.IsFalse(SceneLoader.IsLoading);
+                MovePlayer(mover, new Vector3(8.55f, .04f, 51.26f));
+            }
+            else mover.SetMoveInput(Vector2.up);
             float deadline = Time.realtimeSinceStartup + 12;
             while (SceneManager.GetActiveScene().name == SceneLoader.House && Time.realtimeSinceStartup < deadline)
                 yield return null;
@@ -602,7 +612,7 @@ namespace MistAndEcho.Tests.PlayMode
         [UnityTest]
         public IEnumerator BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork()
         {
-            // Verify MainMenu New Game flow points to Zone_01_Shore without error
+            // Shore hosts the shipwreck and loads the cabin additively.
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
                 "Assets/_Game/Scenes/MainMenu.unity",
                 new LoadSceneParameters(LoadSceneMode.Single));

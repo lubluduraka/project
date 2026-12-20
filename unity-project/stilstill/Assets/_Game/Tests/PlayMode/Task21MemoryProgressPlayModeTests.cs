@@ -117,6 +117,34 @@ namespace MistAndEcho.Tests.PlayMode
         private static PlayerContext Context(QuestManager quest) => new(quest.pocket.gameObject, null, null);
 
         [UnityTest]
+        public IEnumerator NewGame_BeginsBelowDeck_ContinueRestoresOpening()
+        {
+            yield return Load("MainMenu");
+            var menu=Object.FindAnyObjectByType<MainMenuUI>();
+            MistAndEcho.Localization.LocalizationService.SetLanguage("ru", false);
+            string language=MistAndEcho.Localization.LocalizationService.CurrentLanguage;
+            // Direct Play from an open MainMenu must not need a sceneLoaded delegate.
+            menu.SceneLoadOverride=null;
+            menu.NewGameButton.onClick.Invoke();
+            yield return PlayIntroduction(language);
+            var items=SaveSystem.Read(SceneLoader.Shore).itemIds;
+            yield return Continue(SceneLoader.Shore);
+            Assert.IsNull(Object.FindAnyObjectByType<CabinPreview>());
+            CollectionAssert.AreEquivalent(items,SaveSystem.Read(SceneLoader.Shore).itemIds);
+            Assert.IsNotNull(Object.FindAnyObjectByType<PrologueShipwreckSequence>());
+        }
+
+        private IEnumerator PlayIntroduction(string language)
+        {
+            yield return Arrive(SceneLoader.Shore);
+            Assert.AreEqual(language, MistAndEcho.Localization.LocalizationService.CurrentLanguage);
+            var wreck = Object.FindAnyObjectByType<PrologueShipwreckSequence>();
+            Assert.IsNotNull(wreck, "New game must begin aboard the ship");
+            Assert.AreEqual(PrologueShipwreckSequence.Beat.Cabin, wreck.Current);
+            Assert.AreEqual("shore.prologue", SaveSystem.Read(SceneLoader.Shore).questStepId);
+        }
+
+        [UnityTest]
         public IEnumerator Continue_DoesNotDuplicateItemsOrResetLateSlotToShore()
         {
             File.WriteAllText(path, "{\"currentScene\":\"Zone_02_House\",\"questStepId\":\"house.box\"," +
@@ -350,13 +378,15 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.IsFalse(SceneLoader.IsLoading);
             menu.OnNewGameClicked();
             Assert.IsTrue(menu.IsConfirmDialogOpen);
+            MistAndEcho.Localization.LocalizationService.SetLanguage("en", false);
             menu.ConfirmNewGameOverwrite();
-            yield return Arrive(SceneLoader.Shore);
+            yield return PlayIntroduction(MistAndEcho.Localization.LocalizationService.CurrentLanguage);
             var fresh = SaveSystem.Read(SceneLoader.Shore);
             Assert.AreEqual(SwingPhotoStates.Missed, fresh.swingPhotoState);
             Assert.IsFalse(fresh.swingPhotoRecorded || fresh.swingJarMemory || fresh.epilogueCompleted);
             Assert.IsEmpty(fresh.endingChoice);
-            Assert.IsEmpty(fresh.prologueStage);
+            Assert.IsFalse(fresh.Solved(StoryFactIds.SupperDone));
+            Assert.IsFalse(fresh.Solved(StoryFactIds.MorningKeyGiven));
             Assert.IsFalse(fresh.Solved(StoryFactIds.Truth) || fresh.Solved(StoryFactIds.TicketInspected));
             Assert.IsFalse(fresh.itemIds.Contains(GameStateManager.ShoreKey));
         }

@@ -24,7 +24,6 @@ namespace MistAndEcho.Tests.PlayMode
         CabinSequence sequence;
         ThirdPersonMover player;
         EvidenceInventory pocket;
-        NoteReaderUI reader;
 
         void StartRoom(string language = "ru", GameStateManager restored = null)
         {
@@ -35,7 +34,7 @@ namespace MistAndEcho.Tests.PlayMode
             player = room.GetComponentInChildren<ThirdPersonMover>();
             pocket = player.GetComponent<EvidenceInventory>();
             sequence = room.GetComponent<CabinSequence>();
-            reader = room.GetComponentInChildren<NoteReaderUI>();
+            Assert.IsNull(room.GetComponentInChildren<NoteReaderUI>(true));
         }
 
         [UnityTearDown]
@@ -86,13 +85,10 @@ namespace MistAndEcho.Tests.PlayMode
         {
             Point(CabinObject.Letter).Interact(new PlayerContext(player.gameObject, null, null));
             Assert.AreEqual("soot", sequence.Line);
-            sequence.Advance();
-            Assert.True(reader.IsOpen);
             Assert.True(player.IsSequenceLocked);
-            Assert.AreEqual("BurnedLetter_Part1", reader.CurrentNote.NoteId);
-            StringAssert.Contains(LocalizationService.CurrentLanguage == "ru" ? "на наш порог" : "cross our threshold",
-                reader.CurrentNote.Body);
-            reader.CloseNote();
+            var ink = room.transform.Find("Burned fragment/Letter ink").GetComponent<TMPro.TMP_Text>();
+            StringAssert.Contains(LocalizationService.CurrentLanguage == "ru" ? "на наш порог" : "cross our threshold", ink.text);
+            sequence.Advance();
             Assert.AreEqual("back", sequence.Line);
             for (int i = 0; i < 3; i++) sequence.Advance();
             Assert.IsFalse(player.IsSequenceLocked || player.IsInputPaused);
@@ -177,16 +173,14 @@ namespace MistAndEcho.Tests.PlayMode
                 InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                 yield return null;
                 Assert.GreaterOrEqual(player.transform.position.z, .88f);
-                for (int i = 0; i < 3; i++)
+                for (int i = 0; i < 2; i++)
                 {
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.E));
                     yield return null;
                     InputSystem.QueueStateEvent(keyboard, new KeyboardState());
                     yield return null;
                     if (i == 0) Assert.AreEqual("soot", sequence.Line);
-                    if (i == 1) Assert.True(reader.IsOpen);
                 }
-                Assert.False(reader.IsOpen);
                 Assert.AreEqual("back", sequence.Line);
                 Assert.True(sequence.EveningReady);
                 sequence.CloseInspection();

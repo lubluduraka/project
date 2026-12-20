@@ -1,0 +1,145 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41ca0b1565c40a64794583452fae91a0, type: 3}
+  m_Name: DLG_42_Portrait
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Narrative.DialogueSequenceSO
+  sequenceId: DLG_42_Portrait
+  lockPlayerMovement: 1
+  allowManualAdvance: 1
+  allowSkip: 0
+  lines:
+  - speakerName: "\u0420\u044b\u0431\u0430\u043a"
+    text: "\u0412\u0441\u0435 \u0442\u0440\u0438 \u0433\u043e\u0440\u044f\u0442."
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.fisherman"
+    textKey: "ep42.Portrait.0"
+  - speakerName: "Rye"
+    text: "\u0412\u044b \u0441\u043e\u043c\u043d\u0435\u0432\u0430\u043b\u0438\u0441\u044c?"
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep42.Portrait.1"
+  - speakerName: "\u0420\u044b\u0431\u0430\u043a"
+    text: "\u041a\u043e\u043d\u0435\u0447\u043d\u043e. \u0422\u044b \u0434\u0432\u0430 \u0447\u0430\u0441\u0430 \u043d\u0430\u0437\u0430\u0434 \u0434\u043e \u043f\u043e\u043b\u043a\u0438 \u0448\u0451\u043b \u0441 \u043f\u0435\u0440\u0435\u0441\u0430\u0434\u043a\u043e\u0439."
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.fisherman"
+    textKey: "ep42.Portrait.2"
+  - speakerName: ""
+    text: "[\u041f\u043e \u0440\u0430\u0434\u0438\u043e: \u043a\u0430\u0442\u0435\u0440 \u0443 \u043f\u0440\u0438\u0447\u0430\u043b\u0430.]"
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep42.Portrait.3"
+  - speakerName: ""
+    text: "[Rye \u043d\u0430 \u043b\u0435\u0442\u0443 \u043b\u043e\u0432\u0438\u0442 \u043b\u043e\u0436\u043a\u0443.]"
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep42.Portrait.4"
+  - speakerName: "\u0420\u044b\u0431\u0430\u043a"
+    text: "\u041e. \u041f\u043e\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u0448\u044c\u0441\u044f."
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.fisherman"
+    textKey: "ep42.Portrait.5"
+  - speakerName: ""
+    text: "[Rye \u043a\u043b\u0430\u0434\u0451\u0442 \u043d\u0430 \u0441\u0442\u043e\u043b \u0444\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u044e \u0441 \u043a\u0430\u043c\u0431\u0430\u043b\u043e\u0439.]"
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep42.Portrait.6"
+  - speakerName: "Rye"
+    text: "\u042d\u0442\u043e \u0432\u0435\u0434\u044c Ansin \u0441\u043d\u0438\u043c\u0430\u043b?"
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep42.Portrait.7"
+  - speakerName: "\u0420\u044b\u0431\u0430\u043a"
+    text: "\u0420\u044b\u0436\u0438\u0439 \u044f\u0449\u0438\u043a \u043d\u0430 \u0442\u0440\u0451\u0445 \u043d\u043e\u0433\u0430\u0445?"
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.fisherman"
+    textKey: "ep42.Portrait.8"
+  - speakerName: "Rye"
+    text: "\u041e\u043d \u0441\u0430\u043c \u0435\u0433\u043e \u043a\u0440\u0430\u0441\u0438\u043b."
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep42.Portrait.9"
+  - speakerName: "\u0420\u044b\u0431\u0430\u043a"
+    text: "\u041f\u0440\u043e\u0434\u0430\u043b \u043c\u043d\u0435 \u043f\u043e\u0440\u0442\u0440\u0435\u0442 \u0436\u0435\u043d\u044b. \u041e\u0442\u043b\u0438\u0447\u043d\u0430\u044f \u0440\u0430\u0431\u043e\u0442\u0430. \u0416\u0435\u043d\u0430 \u0432 \u0432\u043e\u0441\u0442\u043e\u0440\u0433\u0435. \u042f \u0442\u043e\u0436\u0435, \u043f\u043e\u043a\u0430 \u043d\u0435 \u0432\u044b\u044f\u0441\u043d\u0438\u043b\u043e\u0441\u044c, \u0447\u0442\u043e \u043e\u043d\u0430 \u0435\u043c\u0443 \u0443\u0436\u0435 \u0437\u0430\u043f\u043b\u0430\u0442\u0438\u043b\u0430."
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.fisherman"
+    textKey: "ep42.Portrait.10"
+  - speakerName: ""
+    text: "[Rye \u0441\u043c\u0435\u0451\u0442\u0441\u044f, \u043f\u0440\u0438\u043a\u0440\u044b\u0432\u0430\u044f \u0440\u043e\u0442 \u0440\u0443\u043a\u0430\u0432\u043e\u043c.]"
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: ""
+    textKey: "ep42.Portrait.11"
+  - speakerName: "Rye"
+    text: "\u0422\u0430\u043a \u044d\u0442\u043e \u0432\u044b \u0431\u044b\u043b\u0438."
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep42.Portrait.12"
+  - speakerName: "\u0420\u044b\u0431\u0430\u043a"
+    text: "\u0410 \u0442\u044b, \u0437\u043d\u0430\u0447\u0438\u0442, \u0432\u0442\u043e\u0440\u043e\u0439 \u043a\u043e\u043c\u043c\u0435\u0440\u0441\u0430\u043d\u0442?"
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.fisherman"
+    textKey: "ep42.Portrait.13"
+  - speakerName: "Rye"
+    text: "\u042f \u0435\u043c\u0443 \u0433\u043e\u0432\u043e\u0440\u0438\u043b, \u0447\u0442\u043e \u043e\u043d\u0430 \u0443\u0436\u0435 \u0437\u0430\u043f\u043b\u0430\u0442\u0438\u043b\u0430."
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep42.Portrait.14"
+  - speakerName: "\u0420\u044b\u0431\u0430\u043a"
+    text: "\u0418 \u0447\u0442\u043e?"
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.fisherman"
+    textKey: "ep42.Portrait.15"
+  - speakerName: "Rye"
+    text: "\u041a\u0443\u043f\u0438\u043b\u0438 \u043d\u0430 \u0432\u0430\u0448\u0438 \u0434\u0435\u043d\u044c\u0433\u0438 \u043a\u0440\u0430\u0441\u043a\u0443 \u0434\u043b\u044f \u044f\u0449\u0438\u043a\u0430."
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep42.Portrait.16"
+  - speakerName: "\u0420\u044b\u0431\u0430\u043a"
+    text: "\u041d\u0430\u0434\u043e \u0436\u0435. \u0410 \u044f \u0435\u0449\u0451 \u0435\u043c\u0443 \u043a\u0438\u0441\u0442\u043e\u0447\u043a\u0443 \u0434\u0430\u043b."
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.fisherman"
+    textKey: "ep42.Portrait.17"

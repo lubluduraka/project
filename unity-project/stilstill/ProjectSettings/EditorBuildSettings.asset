@@ -23,5 +23,14 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Game/Scenes/Bootstrap.unity
     guid: c9a1f60972c39a74b8da7b5474d23262
+  - enabled: 1
+    path: Assets/_Game/Scenes/Prologue_Cabin.unity
+    guid: b845137a5fdd43f5bd851e6939ef8453
+  - enabled: 1
+    path: Assets/_Game/Dev/SwingBench/TASK24_SwingBench.unity
+    guid: 10e2329a493a61b489ab350bca79357f
+  - enabled: 1
+    path: Assets/_Game/Dev/StationLedgerBench/TASK30_StationLedgerBench.unity
+    guid: 6dd7100a5f7e5c2488952bae9e148182
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

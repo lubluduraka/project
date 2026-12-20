@@ -13,6 +13,7 @@ namespace MistAndEcho.Narrative
     public sealed class QuestManager : MonoBehaviour
     {
         public BoolEventChannelSO overlay;
+        [SerializeField] GameObject shipwreckPrefab;
         public QuestStepSO[] steps;
         public QuestObjectiveUI objectivePrefab;
         public EvidenceInventory pocket;
@@ -42,11 +43,17 @@ namespace MistAndEcho.Narrative
         private string BoxId => zone + ".box";
         private string GateId => zone + ".gate";
 
-        public void Begin(GameStateManager previous)
+        public void Begin(GameStateManager previous, bool fromMenu = false)
         {
             zone = gameObject.scene.name;
             if (zone == SceneLoader.Shore)
             {
+                if (PrologueRun.ShouldEnter(previous, fromMenu))
+                {
+                    State = previous ?? new GameStateManager();
+                    gameObject.AddComponent<PrologueRun>().Begin(this,State,shipwreckPrefab);
+                    return;
+                }
                 shore = GetComponent<ZoneTransitionTrigger>().gate;
                 pocket = shore.player.GetComponent<EvidenceInventory>();
                 witness = FindAnyObjectByType<DialogueInteractable>();
@@ -69,6 +76,14 @@ namespace MistAndEcho.Narrative
             {
                 // One retired catalog entry must not throw away the rest of a late run.
                 pocket.ImportIds(State.itemIds.Where(IsKnownItem));
+            }
+            if (shore && State.Solved(StoryFactIds.TitleShown))
+            {
+                // The old shore starts on the beach. Rejoin it on the road, clear of the wake trigger.
+                shore.AfterPrologue = true;
+                shore.spawn.position = new Vector3(0, .13f, 10.2f);
+                shore.ReturnToShore();
+                if (witness) witness.enabled = false;
             }
             if (witness)
             {
@@ -275,6 +290,8 @@ namespace MistAndEcho.Narrative
                 if (anchor && !anchor.EntryOnly && anchor.mode == MemoryAnchorMode.Story)
                     anchor.SetAnchorActive(anchor.anchorId == anchorId);
         }
+
+        internal CharacterController PlayerController => player;
 
         public bool CanLeave(Collider other) =>
             !garden && other == player && ActiveStep && ActiveStep.stepId == "house.exit";

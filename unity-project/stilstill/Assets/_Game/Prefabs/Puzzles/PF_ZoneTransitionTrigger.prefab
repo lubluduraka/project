@@ -88,6 +88,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Narrative.QuestManager
   overlay: {fileID: 11400000, guid: 5712ebcefc5735e44ad0e28cd22772e4, type: 2}
+  shipwreckPrefab: {fileID: 2663758722240414233, guid: 0019809712273f04b8422905fb962068, type: 3}
   steps:
   - {fileID: 11400000, guid: 11c1335391f90b042ace0c69e2e3d766, type: 2}
   - {fileID: 11400000, guid: 3fdd11ab3be4c154fb758254eb4ecc28, type: 2}

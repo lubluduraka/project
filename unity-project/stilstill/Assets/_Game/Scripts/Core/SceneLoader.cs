@@ -1,5 +1,6 @@
 using System.Collections;
 using MistAndEcho.Narrative;
+using MistAndEcho.Localization;
 using MistAndEcho.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -11,6 +12,7 @@ namespace MistAndEcho.Core
     public sealed class SceneLoader : MonoBehaviour
     {
         public const string Shore = "Zone_01_Shore", House = "Zone_02_House", Tower = "Zone_03_Tower";
+        internal const string Introduction = "Prologue_Cabin";
         private static SceneLoader instance;
         private CanvasGroup curtain;
         private QuestManager quests;
@@ -58,12 +60,6 @@ namespace MistAndEcho.Core
                 return;
             }
             instance.quests = null;
-            if (scene.name == "MainMenu")
-            {
-                var menu = FindAnyObjectByType<MainMenuUI>();
-                if (menu) menu.SceneLoadOverride = target => Request(target);
-                return;
-            }
             if (scene.name is not (Shore or House or Tower)) return;
             var pause = FindAnyObjectByType<PauseMenuController>();
             if (pause) pause.SceneLoadOverride = target => Request(target);
@@ -72,7 +68,9 @@ namespace MistAndEcho.Core
             instance.quests = manager;
             var state = instance.transfer ?? SaveSystem.Read(scene.name);
             instance.transfer = null;
-            manager.Begin(state);
+            // The shore bootstrap reloads preferences in Awake. Preserve the active menu language.
+            if (instance.menuLanguage != null) LocalizationService.SetLanguage(instance.menuLanguage, false);
+            manager.Begin(state, instance.menuLanguage != null);
         }
 
         public static bool Request(string target, bool carryProgress = false)
@@ -84,9 +82,13 @@ namespace MistAndEcho.Core
             return true;
         }
 
+        private string menuLanguage;
+
         private IEnumerator ChangeScene(string target, bool carryProgress)
         {
             IsLoading = true;
+            menuLanguage = target == Shore && SceneManager.GetActiveScene().name == "MainMenu"
+                ? LocalizationService.CurrentLanguage : null;
             Time.timeScale = 1;
             var overlay = quests ? quests.overlay : null;
             UIOverlayGate.Acquire(overlay, this);
@@ -103,6 +105,7 @@ namespace MistAndEcho.Core
                 Debug.LogWarning($"Cannot load {target}: {error.Message}");
             }
             if (load != null) yield return load;
+            menuLanguage = null;
             transfer = null;
             UIOverlayGate.Release(overlay, this);
             yield return Fade(1, 0);
