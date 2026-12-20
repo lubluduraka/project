@@ -20,7 +20,7 @@ status: active
 
 ## Парные кадры «Десяти секунд»
 
-Собрать кадры парами для [[TASK-52_Staging_Review|сверки постановки]]. Оценивать силуэты и жесты в 270p и 360p с включённым туманом. Сохранять палитру ниже.
+Собрать кадры парами для [[TASK-41_Staging_Review|сверки постановки]]. Оценивать силуэты и жесты в 270p и 360p с включённым туманом. Сохранять палитру ниже.
 
 | В первый раз | Когда вернётся | Что должно читаться |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ status: active
 ## Разбор ключевых приёмов из видео-референса
 
 Что именно даёт нужное «киношное» ощущение даже при минимуме ассетов:
-- **Пикселизация и облачный горизонт (см. [[TASK-09_Pixel_Retro_Atmosphere_And_Visual_Pass]]):** фиксированное низкое разрешение рендера (`480×270` или `640×360`, `FilterMode.Point`, без MSAA, отдельный резкий UI) + многослойные серые облака на скайбоксе, растворяющиеся в `FogMist` (`#7E878E`), и чёткие длинные тени от низкого бокового солнца.
+- **Пикселизация и облачный горизонт (см. [[LEGACY-12_Pixel_Retro_Atmosphere_And_Visual_Pass]]):** фиксированное низкое разрешение рендера (`480×270` или `640×360`, `FilterMode.Point`, без MSAA, отдельный резкий UI) + многослойные серые облака на скайбоксе, растворяющиеся в `FogMist` (`#7E878E`), и чёткие длинные тени от низкого бокового солнца.
 - **Плотность тумана скрывает границы мира:** на расстоянии 25–60 м объекты мягко растворяются в `#7E878E`, благодаря чему простые low-poly холмы на горизонте выглядят атмосферно.
 - **Силуэтные ориентиры над линией горизонта:** деревянные столбы с провисающими проводами, крыша с тонкой струйкой дыма, пугало/статуи с воронами — сразу задают точку притяжения в тумане.
 - **Живой фон без нагрузки:** лёгкий ветер в траве и редкие частицы тумана/дыма (а также плавный пианинный эмбиент) мгновенно оживляют пустую сцену.
@@ -68,7 +68,7 @@ status: active
 - **Быстрый грейбоксинг в Unity:** встроенный пакет `ProBuilder` — для прототипов комнат, мостов, плит и стен.
 - **Провода, ленты ветра, трава и дым:** легко делаются процедурно скриптами (`LineRenderer` для проводов между столбами, `ParticleSystem` для дыма и ветра, простой `Terrain` + кисть пучков травы).
 
-## Кураторский каталог бесплатных 3D-ассетов (TASK-06)
+## Кураторский каталог бесплатных 3D-ассетов (LEGACY-11)
 
 ### Кандидаты для подбора
 
@@ -85,7 +85,7 @@ status: active
 
 ### Состав моделей на 15 декабря 2026 года
 
-Контрольная точка [[step 0]] для [[TASK-06_Curate_Free_3D_Asset_Pack|TASK-06]]. Папка `Assets/_Game/Art/Models` содержит **58 FBX** на 14 213 576 байт. С файлами импорта и папками `.meta` объём равен 14 463 163 байтам. В этом каталоге нет сцен и текстур. Предыдущая таблица описывает первый комплект от 14 декабря.
+Контрольная точка [[step 0]] для [[LEGACY-11_Curate_Free_3D_Asset_Pack|LEGACY-11]]. Папка `Assets/_Game/Art/Models` содержит **58 FBX** на 14 213 576 байт. С файлами импорта и папками `.meta` объём равен 14 463 163 байтам. В этом каталоге нет сцен и текстур. Предыдущая таблица описывает первый комплект от 14 декабря.
 
 | Каталог | FBX | Что входит |
 |---|---:|---|
@@ -95,7 +95,7 @@ status: active
 | Props/AshwickProps | 19 | Пристань и катер, касса, часы, качели, предметы сада и мастерской |
 | Wildlife | 1 | `SM_Crow` |
 
-**Rye и NPC.** Сохранили согласованный вариант Б из Blender. У рыбака, соседки и смотрителя отдельные FBX. Движение ведёт `ThirdPersonMover`, связь с `AC_Rye` обеспечивает `PlayerAnimationBridge`. По [[TASK-03_Third_Person_Controller_And_Camera|TASK-03]] прыжок отключён. В актуальном наборе есть Idle, Walk, Run, TurnLeft, TurnRight, WakeUpShore, Inspect, Interact, PickupLow, PickupMid, ReadNote, TalkListen, UnlockDoor, OperatePuzzle и MemoryFlash. Mixamo и VRoid в этом наборе не используются.
+**Rye и NPC.** Сохранили согласованный вариант Б из Blender. У рыбака, соседки и смотрителя отдельные FBX. Движение ведёт `ThirdPersonMover`, связь с `AC_Rye` обеспечивает `PlayerAnimationBridge`. По [[LEGACY-03_Third_Person_Controller_And_Camera|LEGACY-03]] прыжок отключён. В актуальном наборе есть Idle, Walk, Run, TurnLeft, TurnRight, WakeUpShore, Inspect, Interact, PickupLow, PickupMid, ReadNote, TalkListen, UnlockDoor, OperatePuzzle и MemoryFlash. Mixamo и VRoid в этом наборе не используются.
 
 **Берег.** В `Art/Textures/Shore` сверены с локальными манифестами Poly Haven версии 1K. Совпали MD5 для HDR, десяти JPG и двух исходных FBX до обработки. Материалы используют пары Diffuse и nor_gl. Ссылки на источники относятся только к этим наборам.
 
@@ -108,7 +108,7 @@ status: active
 
 **Границы проверки.** Бюджет 15 MB относится к Models. Отдельно хранятся текстуры берега, Woodland, звук и графика улик. Вне Models у двенадцати исходных PNG письма размер 1024 × 1280. Письмо и его локализации сохранены в исходном виде. Размеры и материалы проверяются средствами `AssetPackBuilder` и тестами `Task06AssetPackEditModeTests`. Перед заменой готового префаба сверяйте его с текущей сценой.
 
-### Модели и префабы TASK-06 от 14 декабря 2026 года
+### Модели и префабы LEGACY-11 от 14 декабря 2026 года
 
 14.12.2026 команда выбрала вариант Б и согласовала подключение к `Player.prefab` с сохранением управления и инвентаря. В качестве визуального ориентира использован ролик команды `video_2026-12-14_02-02-48 (1).mp4`. На 8–10 с читается силуэт со спины на фоне тумана. На 12–16 с видны поля шляпы, рваный подол пугала и ворон на перекладине.
 
@@ -135,7 +135,7 @@ status: active
 | `Environment/SM_WoodPlanks.fbx` | `Props/PF_WoodPlanks.prefab` | 60 | 16.7 | `M_ShadowCool`, `M_TimberDark` | Зоны 1–2 — обломки досок и дрова |
 | `Props/SM_BurnedLetter_Part1.fbx` | `Props/PF_BurnedLetter_Part1.prefab` | 4532 | 116.5 | `M_BurnedLetter_Paper`, `M_ShadowCool` | Первая половина письма, локализованная бумага |
 | `Props/SM_BurnedLetter_Part2.fbx` | `Props/PF_BurnedLetter_Part2.prefab` | 5180 | 129.7 | `M_BurnedLetter_Paper`, `M_ShadowCool` | Вторая половина письма, локализованная бумага |
-| `Props/SM_CipherBox.fbx` | `Props/PF_CipherBox.prefab` | 312 | 29.5 | `M_HeroSecondary`, `M_ShadowCool`, `M_TimberDark` | Зоны 2–3 — шкатулка с отдельной крышкой и 3 вращаемыми дисками (`TASK-08`) |
+| `Props/SM_CipherBox.fbx` | `Props/PF_CipherBox.prefab` | 312 | 29.5 | `M_HeroSecondary`, `M_ShadowCool`, `M_TimberDark` | Зоны 2–3 — шкатулка с отдельной крышкой и 3 вращаемыми дисками (`LEGACY-08`) |
 | `Props/SM_ColdLighter.fbx` | `Props/PF_ColdLighter.prefab` | 652 | 36.8 | `M_AccentWarm_Emissive`, `M_FoliageDry`, `M_GroundMuted`, `M_ShadowCool`, `M_TimberDark` | Зажигалка с шарниром `HingedLid`, колесом и фитилём |
 | `Props/SM_Fisherman.fbx` | `Props/PF_Fisherman.prefab` | 1024 | 50.5 | `M_GroundMuted`, `M_HeroSecondary`, `M_ShadowCool`, `M_TimberDark` | Зона 1 · рыбак с посохом и широкополой шляпой |
 | `Props/SM_Keeper.fbx` | `Props/PF_Keeper.prefab` | 1088 | 52.9 | `M_AccentWarm_Emissive`, `M_GroundMuted`, `M_HeroPrimary`, `M_HeroSecondary`, `M_ShadowCool`, `M_TimberDark` | Зона 3 · смотритель с ручным фонарём |

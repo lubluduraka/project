@@ -21,11 +21,11 @@ aliases:
 
 ### 1. Аудит прогресса задач и roadmap
 - Проведена полная сверка и `/swarm`-перепроверка карточек в Obsidian (`TASK-01`–`TASK-100`) и файлов `Phase_0`–`Phase_4` с реальным кодом и ассетами в `unity-project/stilstill/`.
-- Сняты ошибочные галочки выполнения в `TASK-02`, `TASK-05`, [[TASK-06_Curate_Free_3D_Asset_Pack]], [[TASK-10_Stylized_Menu_Settings_And_Localization_UI]] и `Phase_1_Movement_And_First_Loop.md`.
+- Сняты ошибочные галочки выполнения в `TASK-02`, `TASK-05`, [[LEGACY-11_Curate_Free_3D_Asset_Pack]], [[LEGACY-13_Stylized_Menu_Settings_And_Localization_UI]] и `Phase_1_Movement_And_First_Loop.md`.
 - В `Phase_4_Polish_And_Build.md` статус `planned` приведён к `todo`.
 
 ### 2. Разрешение merge-конфликтов
-- Устранены конфликты слияния с `origin/main` (`feat: 1.0.0`) в [[TASK-06_Curate_Free_3D_Asset_Pack]] и [[TASK-10_Stylized_Menu_Settings_And_Localization_UI]].
+- Устранены конфликты слияния с `origin/main` (`feat: 1.0.0`) в [[LEGACY-11_Curate_Free_3D_Asset_Pack]] и [[LEGACY-13_Stylized_Menu_Settings_And_Localization_UI]].
 - Слияние завершено мердж-коммитом `be73f9c`, рабочее дерево после коммита чистое.
 
 ### 3. Реорганизация Obsidian Vault (`Devs/` и `AI/`) и починка ссылок
@@ -37,8 +37,8 @@ aliases:
 - Все **31** карточка (`TASK-21`–`TASK-35`, `TASK-38`–`TASK-53`) переписаны в подробные технические спецификации: привязка к реальным C#-скриптам и ассетам Unity, триггеры, условия приёмки, локализация и тесты.
 - Удалены **18** мёртвых ссылок на упразднённые папки `11_Головоломки` и `12_Решения`; вся логика загадок, решений и состояний перенесена прямо в карточки.
 - Проведено независимое QA-ревью и исправлены расхождения:
-  - Унифицирован контракт `GameStateManager` и `StoryFactIds` в [[TASK-21_Memory_Progress]], [[TASK-24_Swing_Echo]], [[TASK-33_Ending_Echoes]], [[TASK-48_Lighthouse_Cache]], [[TASK-50_Porch]], [[TASK-51_Next_Departure]] (включая `swingPhotoState`, `endingChoice`, `epilogueCompleted`, `ColdLighter` и сохранение `Key_ShoreGate`).
-  - Исправлены вызовы API и настройки атмосферы (`EvidenceInventory.AddItem`, `PixelationRuntimeSettings.SetDithering(true)`, `EndingAtmosphereController.cs` `GameplayFogDensity = 0.048f`, `OvercastBaseline` для эпилога B на `Zone_01_Shore`), добавлены EditMode-тесты для [[TASK-40_Evening_Round]] и [[TASK-47_Keeper_Coat]].
+  - Унифицирован контракт `GameStateManager` и `StoryFactIds` в [[TASK-11_Memory_Progress]], [[TASK-22_Swing_Echo]], [[TASK-38_Ending_Echoes]], [[TASK-35_Lighthouse_Cache]], [[TASK-39_Porch]], [[TASK-40_Next_Departure]] (включая `swingPhotoState`, `endingChoice`, `epilogueCompleted`, `ColdLighter` и сохранение `Key_ShoreGate`).
+  - Исправлены вызовы API и настройки атмосферы (`EvidenceInventory.AddItem`, `PixelationRuntimeSettings.SetDithering(true)`, `EndingAtmosphereController.cs` `GameplayFogDensity = 0.048f`, `OvercastBaseline` для эпилога B на `Zone_01_Shore`), добавлены EditMode-тесты для [[TASK-14_Evening_Round]] и [[TASK-34_Keeper_Coat]].
   - Финальная автопроверка всех 31 карточек: `Files checked: 31 | Errors: 0` (валидный YAML `status: todo`, `0` `[x]`, `0` битых вики-ссылок и устаревших ID).
 
 ### 5. Универсальный промт для выполнения задач
@@ -47,11 +47,11 @@ aliases:
 
 > [!important] Вспышку памяти (Q) планируем сделать главной механикой «Десяти секунд». Обе задачи ниже закладывают её основу. -Илья
 
-### 6. [[TASK-16_Q_Local_Anchors|TASK-16]] — подсказки по Q
+### 6. [[TASK-02_Q_Local_Anchors|TASK-16]] — подсказки по Q
 - Исправили зависание искры. Теперь она гаснет сразу при отключении точки памяти.
 - Проверили, что у качелей срабатывает местное воспоминание, а на тропе Q снова ведёт к текущей цели.
 
-### 7. [[TASK-19_Q_Past_Layer|TASK-19]] — слой прошлого
+### 7. [[TASK-03_Q_Past_Layer|TASK-19]] — слой прошлого
 - Убрали коллизии призрачных копий с первого кадра и восстановили исходное свечение объектов после вспышки.
 - Проверили появление и исчезновение досок, звук и подписи RU/EN. После паузы и повторных вспышек игрок остаётся на земле.
 
@@ -59,13 +59,13 @@ aliases:
 - В Play Mode редактора Unity клавиша F2 показывает и скрывает FPS и время кадра в правом верхнем углу. По умолчанию счётчик скрыт.
 - Исправили наложение панелей. Координаты F3 теперь на 4 пикселя ниже счётчика и поднимаются вверх, когда он скрыт.
 - Проверили F2 и F3 в обоих порядках, в том числе на паузе. Прошли все 13 тестов Play Mode.
-- Включение в Windows-сборку решаем отдельно в [[TASK-35_Five_Chapters_Win64|TASK-35]]. Пока счётчик исключён из билда.
+- Включение в Windows-сборку решаем отдельно в [[TASK-43_Five_Chapters_Win64|TASK-35]]. Пока счётчик исключён из билда.
 
-### 9. [[TASK-36_Inventory_Visual_And_3D_Inspect|TASK-36]] — обгоревшее письмо
+### 9. [[LEGACY-15_Inventory_Visual_And_3D_Inspect|TASK-36]] — обгоревшее письмо
 - У обеих половинок письма убрали зеркальный текст с оборота. При перевороте обратно видна исходная надпись.
 - При приближении скрыли рамку и расширили область осмотра. После отдаления рамка возвращается.
 
-### 10. [[TASK-54_Q_Atmosphere_Study|TASK-54]] — вспышка памяти и тропа
+### 10. [[TASK-07_Q_Atmosphere_Study|TASK-54]] — вспышка памяти и тропа
 - В саду сравнили F5 (исходный), F6 (иней), F7 (прилив) и F8 (угли). В новых вариантах меняются туман и громкость окружения, а в F7 блик показывает путь. [[Q54-comparison.mp4|Первое сравнение]]
 - В F6–F8 Q создаёт [[Q54-wicket.mp4|настил от калитки через качели и телегу до насыпи]] на **20 игровых секунд**. Вспышка длится 3 секунды. Через 5 секунд Q снова доступна и продлевает тропу.
 - Прошли в обе стороны, проверили деревянные шаги, паузу и плавный спуск на грунт. В итоговой выборке прошли 26/26 Edit Mode и 40/40 Play Mode. Осталось вдвоём выбрать эффект и оценить звук.
@@ -75,7 +75,7 @@ aliases:
 - При закрытии Unity прервалась связь с `Unity.ILPP.Trigger`. После перезапуска скрипты скомпилировались, сад открылся в Play Mode.
 - В предыдущем журнале после перезагрузки скриптов повторялась ошибка `AudioManager.LateUpdate` на строке 215. После перезапуска она не повторилась. Отдельной правки в `AudioManager` не делали.
 
-### 12. [[TASK-55_Living_Past|TASK-55]] — Живое прошлое
+### 12. [[TASK-08_Living_Past|TASK-55]] — Живое прошлое
 - Протестировали режим **Ultra** на разработке трёх вариантов вспышки Q для затопленного сада — «Прибой», «Негатив» и «Светлячки».
 - На отдельном стенде по доскам идут мокрые следы, раскачиваются пустые качели и загораются окна дома.
 - Прошли все 4 профильных теста Unity, осталось доработать свет и звук, записать три видео и сравнить производительность перед выбором варианта.

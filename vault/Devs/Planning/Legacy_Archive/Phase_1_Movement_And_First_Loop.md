@@ -16,11 +16,11 @@ status: review
 
 ## Карточки
 
-[[TASK-03_Third_Person_Controller_And_Camera|TASK-03]] — управление, [[TASK-04_Interactable_And_Dialogue_System|TASK-04]] — диалоги и взаимодействия, [[TASK-05_Zone1_Greybox_And_First_Puzzle|TASK-05]] — берег, [[TASK-14_Shore_Respawn_And_Exit|TASK-14]] — возврат и выход. Для первого цикла взять из [[TASK-07_Evidence_Viewer_And_Photo_Fragments|TASK-07]] подбор улик, а из [[TASK-08_Cipher_Box_And_Memory_Flash|TASK-08]] замок и вспышку. Полный осмотр и шкатулки относятся к фазе 2.
+[[LEGACY-03_Third_Person_Controller_And_Camera|TASK-03]] — управление, [[LEGACY-04_Interactable_And_Dialogue_System|TASK-04]] — диалоги и взаимодействия, [[LEGACY-05_Zone1_Greybox_And_First_Puzzle|TASK-05]] — берег, [[LEGACY-06_Shore_Respawn_And_Exit|TASK-14]] — возврат и выход. Для первого цикла взять из [[LEGACY-07_Evidence_Viewer_And_Photo_Fragments|TASK-07]] подбор улик, а из [[LEGACY-08_Cipher_Box_And_Memory_Flash|TASK-08]] замок и вспышку. Полный осмотр и шкатулки относятся к фазе 2.
 
 ## Шаги
 
-- [x] **1.1 Контроллер от 3-го лица:** плавная ходьба, бег, поворот персонажа по направлению движения (Input System + `CharacterController`; прыжок намеренно отключён по [[TASK-03_Third_Person_Controller_And_Camera|TASK-03]]).
+- [x] **1.1 Контроллер от 3-го лица:** плавная ходьба, бег, поворот персонажа по направлению движения (Input System + `CharacterController`; прыжок намеренно отключён по [[LEGACY-03_Third_Person_Controller_And_Camera|TASK-03]]).
 - [x] **1.2 Камера (Cinemachine):** свободное вращение вокруг героя мышью, мягкое демпфирование, защита от проваливания камеры сквозь стены.
 - [x] **1.3 Сенсор взаимодействия (`IInteractable`):** при подходе к объекту на экран выводится минималистичная подсказка (`[E] Осмотреть` / `Взять`).
 - [x] **1.4 Прототип Зоны 1 (`Zone_01_Shore`):**

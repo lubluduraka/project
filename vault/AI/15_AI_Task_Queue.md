@@ -32,14 +32,14 @@ aliases:
 
 | Карточка | Статус | Что делает | Занимает файлы | Блокирует |
 | --- | --- | --- | --- | --- |
-| [[TASK-57_Fix_QuestManager_Begin_NullRef\|TASK-57]] | `ready` | Чинит `NullReferenceException` в `QuestManager.Begin` (`QuestManager.cs:61`), ломающий `BaselineThreeZones` | `QuestManager.cs`, `SceneLoader.cs`, новый PlayMode-тест (сцены не трогает!) | Сквозные автотесты `TASK-21`, `TASK-53`, `TASK-34` |
+| [[TASK-01_Fix_QuestManager_Begin_NullRef\|TASK-01]] | `ready` | Чинит `NullReferenceException` в `QuestManager.Begin` (`QuestManager.cs:61`), ломающий `BaselineThreeZones` | `QuestManager.cs`, `SceneLoader.cs`, новый PlayMode-тест (сцены не трогает!) | Сквозные автотесты `TASK-11`, `TASK-20`, `TASK-42` |
 
-### Готовый промт для Волны 0 (`TASK-57`)
+### Готовый промт для Волны 0 (`TASK-01`)
 
 ```text
-Выполни TASK-57 в проекте Mist & Echo («Десять секунд»).
-Открой vault/Devs/05_Tasks/Phase 5/TASK-57_Fix_QuestManager_Begin_NullRef.md и следуй разделу «Правила выполнения» в vault/AI/06_AI_Prompts_And_Workflow.md.
-Проверь git status -sb (не трогай чужие файлы и не делай коммит). Воспроизведи NullReferenceException в QuestManager.Begin (BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork), устрани корневую причину без правок .unity-сцен и Player.prefab, добавь регрессионный PlayMode-тест и обнови «Результат проверки» в TASK-57.
+Выполни TASK-01 в проекте Mist & Echo («Десять секунд»).
+Открой vault/Devs/05_Tasks/Phase 5/TASK-01_Fix_QuestManager_Begin_NullRef.md и следуй разделу «Правила выполнения» в vault/AI/06_AI_Prompts_And_Workflow.md.
+Проверь git status -sb (не трогай чужие файлы и не делай коммит). Воспроизведи NullReferenceException в QuestManager.Begin (BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork), устрани корневую причину без правок .unity-сцен и Player.prefab, добавь регрессионный PlayMode-тест и обнови «Результат проверки» в TASK-01.
 ```
 
 ---
@@ -50,18 +50,18 @@ aliases:
 
 | Порядок | Карточка | Текущее состояние | Что делает ИИ | Занимает файлы |
 | --- | --- | --- | --- | --- |
-| 1.1 | [[TASK-42_Supper\|TASK-42]] | `todo` (откачено 20.12) | Восстанавливает ужин от 1-го лица: радио, перехват ложки, камбала, 0..4 вопроса, две ложки сахара, шестая зима и якоря стола `TableAnchor_Supper` для `TASK-51` | `Zone_01_Shore.unity`, `Scripts/Shore/`, `PF_SupperTableLayout.prefab`, `LocalizationStrings.asset` |
-| 1.2 | [[TASK-59_Prologue_FirstPerson_Camera_Handoff\|TASK-59]] | `todo` (после `42` и `43`) | Проверяет единую камеру и `AudioListener` пролога и делает плавный переход 1-го лица → 3-го лица за титром `MIST & ECHO` + защиту `Continue` и Эпилога Б | `Scripts/Shore/`, `Scripts/Player/`, `Zone_01_Shore.unity` (без правок `Player.prefab`!) |
+| 1.1 | [[TASK-16_Supper\|TASK-16]] | `todo` (откачено 20.12) | Восстанавливает ужин от 1-го лица: радио, перехват ложки, камбала, 0..4 вопроса, две ложки сахара, шестая зима и якоря стола `TableAnchor_Supper` для `TASK-40` | `Zone_01_Shore.unity`, `Scripts/Shore/`, `PF_SupperTableLayout.prefab`, `LocalizationStrings.asset` |
+| 1.2 | [[TASK-19_Prologue_FirstPerson_Camera_Handoff\|TASK-19]] | `todo` (после `42` и `43`) | Проверяет единую камеру и `AudioListener` пролога и делает плавный переход 1-го лица → 3-го лица за титром `MIST & ECHO` + защиту `Continue` и Эпилога Б | `Scripts/Shore/`, `Scripts/Player/`, `Zone_01_Shore.unity` (без правок `Player.prefab`!) |
 
 > [!tip] Параллельная работа во время Волны 1
-> Пока `Zone_01_Shore` занята `TASK-42` / `TASK-59`, **параллельно** на отдельном стенде (без правок боевых зон!) можно запускать `TASK-24` (`Sandbox_Test` — качели и 10 секунд) или доводить стенд `TASK-30` (`TASK30_StationLedgerBench`).
+> Пока `Zone_01_Shore` занята `TASK-16` / `TASK-19`, **параллельно** на отдельном стенде (без правок боевых зон!) можно запускать `TASK-22` (`Sandbox_Test` — качели и 10 секунд) или доводить стенд `TASK-31` (`TASK30_StationLedgerBench`).
 
-### Готовый промт для `TASK-42` (после отката 20.12)
+### Готовый промт для `TASK-16` (после отката 20.12)
 
 ```text
-Выполни TASK-42 в проекте Mist & Echo («Десять секунд»).
-Открой vault/Devs/05_Tasks/Phase 6/TASK-42_Supper.md, vault/Devs/07_Art/Prologue17/Пролог — Глазами Rye.md (раздел «4 · Ужин»), vault/Devs/Сюжет/00 Пролог — Чужой огонь.md (#Ужин) и правила в vault/AI/06_AI_Prompts_And_Workflow.md.
-Учти пометку от 20.12.2026: прежняя реализация ужина была откатана при слиянии пролога. Сначала проверь, что сейчас есть в Zone_01_Shore и Scripts/Shore/, затем собери ужин от первого лица (камбала, 0..4 вопроса, две кружки, две ложки сахара, шестая зима, сохранение TableAnchor_Supper для TASK-51), прогони PlayMode-тесты для 0 и 4 вопросов и обнови карточку TASK-42. Без коммита в Git.
+Выполни TASK-16 в проекте Mist & Echo («Десять секунд»).
+Открой vault/Devs/05_Tasks/Phase 6/TASK-16_Supper.md, vault/Devs/07_Art/Prologue17/Пролог — Глазами Rye.md (раздел «4 · Ужин»), vault/Devs/Сюжет/00 Пролог — Чужой огонь.md (#Ужин) и правила в vault/AI/06_AI_Prompts_And_Workflow.md.
+Учти пометку от 20.12.2026: прежняя реализация ужина была откатана при слиянии пролога. Сначала проверь, что сейчас есть в Zone_01_Shore и Scripts/Shore/, затем собери ужин от первого лица (камбала, 0..4 вопроса, две кружки, две ложки сахара, шестая зима, сохранение TableAnchor_Supper для TASK-40), прогони PlayMode-тесты для 0 и 4 вопросов и обнови карточку TASK-16. Без коммита в Git.
 ```
 
 ---
@@ -70,33 +70,33 @@ aliases:
 
 | Карточка | Зависит от | Что делает ИИ | Изоляция / стенд |
 | --- | --- | --- | --- |
-| [[TASK-24_Swing_Echo\|TASK-24]] | `TASK-21` | Собирает `PF_Swings.prefab`, 1-й дубль (придержать/отпустить), честный 10-сек автоспуск (8 с → счёт, пауза замораживает время), `Together` / `Late` / `Missed` и факт банки `memory.swing` | Стенд `Sandbox_Test` / `Dev_SwingTrial` — **не трогает боевые зоны!** |
-| [[TASK-58_Q_Item_Transfer_From_Past\|TASK-58]] | `TASK-56Q`, `TASK-21` | Реализует `PastTransferableItem` и ассет **`EV_PorchGlassNegative`** (`memory.transfer.glass_negative`) — перенос целого стеклянного негатива крыльца из 17 апреля в настоящее в 1 экземпляре без дублей | `Stand (Sandbox / Dev)` (`Phase 7/TASK-58`) — передаётся в `TASK-27` / `TASK-46` |
-| [[TASK-44_Field_Call\|TASK-44]] | `TASK-43`, `TASK-59` | Сын у фонаря, необязательный щиток `2 → 1 → 3 → сарай`, сохранение `Key_ShoreGate` при переходе `Shore → House` | `Zone_01_Shore.unity` |
-| [[TASK-23_Flooded_Gardens\|TASK-23]] | `TASK-44`, `TASK-24`, `TASK-56Q` | Интегрирует сады в `Zone_02_House` с **обязательным переходом Q (`TASK-56Q`, F8 «Светлячки»)**, ловушкой 3-й доски, `PF_Swings` и видом на окно дома | `Zone_02_House.unity` |
+| [[TASK-22_Swing_Echo\|TASK-22]] | `TASK-11` | Собирает `PF_Swings.prefab`, 1-й дубль (придержать/отпустить), честный 10-сек автоспуск (8 с → счёт, пауза замораживает время), `Together` / `Late` / `Missed` и факт банки `memory.swing` | Стенд `Sandbox_Test` / `Dev_SwingTrial` — **не трогает боевые зоны!** |
+| [[TASK-24_Q_Item_Transfer_From_Past\|TASK-24]] | `TASK-09`, `TASK-11` | Реализует `PastTransferableItem` и ассет **`EV_PorchGlassNegative`** (`memory.transfer.glass_negative`) — перенос целого стеклянного негатива крыльца из 17 апреля в настоящее в 1 экземпляре без дублей | `Stand (Sandbox / Dev)` (`Phase 7/TASK-24`) — передаётся в `TASK-28` / `TASK-29` |
+| [[TASK-21_Field_Call\|TASK-21]] | `TASK-18`, `TASK-19` | Сын у фонаря, необязательный щиток `2 → 1 → 3 → сарай`, сохранение `Key_ShoreGate` при переходе `Shore → House` | `Zone_01_Shore.unity` |
+| [[TASK-23_Flooded_Gardens\|TASK-23]] | `TASK-21`, `TASK-22`, `TASK-09` | Интегрирует сады в `Zone_02_House` с **обязательным переходом Q (`TASK-09`, F8 «Светлячки»)**, ловушкой 3-й доски, `PF_Swings` и видом на окно дома | `Zone_02_House.unity` |
 
-### Готовый промт для `TASK-24` (безопасно параллельно с прологом)
+### Готовый промт для `TASK-22` (безопасно параллельно с прологом)
 
 ```text
-Выполни TASK-24 в проекте Mist & Echo («Десять секунд»).
-Открой vault/Devs/05_Tasks/Phase 6/TASK-24_Swing_Echo.md, vault/Devs/Сюжет/01 Пока он бежит.md (#Первое лето. Двое в кадре), vault/AI/13_Story_State.md и vault/Devs/Сюжет/Svet_v_okne_Story.md (#Голоса).
-Собери префаб PF_Swings и контроллер 10-секундного автоспуска на отдельном стенде (Sandbox_Test / Dev_SwingTrial), НЕ изменяя Zone_01_Shore, Zone_02_House, Zone_03_Tower и Player.prefab. Сохрани все 4 комбинации дублей, заморозку таймера на паузе, запись факта банки memory.swing после сцены с небом и три варианта снимка (Together/Late/Missed) без нового слота инвентаря. Прогони EditMode и PlayMode тесты и обнови TASK-24. Без коммита.
+Выполни TASK-22 в проекте Mist & Echo («Десять секунд»).
+Открой vault/Devs/05_Tasks/Phase 6/TASK-22_Swing_Echo.md, vault/Devs/Сюжет/01 Пока он бежит.md (#Первое лето. Двое в кадре), vault/AI/13_Story_State.md и vault/Devs/Сюжет/Svet_v_okne_Story.md (#Голоса).
+Собери префаб PF_Swings и контроллер 10-секундного автоспуска на отдельном стенде (Sandbox_Test / Dev_SwingTrial), НЕ изменяя Zone_01_Shore, Zone_02_House, Zone_03_Tower и Player.prefab. Сохрани все 4 комбинации дублей, заморозку таймера на паузе, запись факта банки memory.swing после сцены с небом и три варианта снимка (Together/Late/Missed) без нового слота инвентаря. Прогони EditMode и PlayMode тесты и обнови TASK-22. Без коммита.
 ```
 
 ---
 
 ## Волна 3 — Перенос готовых прототипов фаз 7–9 из `Base` в боевые сцены
 
-По [[Фазы 7–9 — передача 2026-12-17 B|передаче B]], логика и тесты фаз 7–9 уже отработаны в изолированной базе (`Base/Prepared`), а стенд `TASK-30` перенесён в `stilstill`. Запускать ИИ на перенос в боевые сцены **строго по одному владельцу сцены**:
+По [[Фазы 7–9 — передача 2026-12-17 B|передаче B]], логика и тесты фаз 7–9 уже отработаны в изолированной базе (`Base/Prepared`), а стенд `TASK-31` перенесён в `stilstill`. Запускать ИИ на перенос в боевые сцены **строго по одному владельцу сцены**:
 
-1. **`Zone_02_House` (после `TASK-23`):** `TASK-26` (стенд готов) + `TASK-45` (подвал) → `TASK-25` (чердак) → `TASK-27` (рамки) → `TASK-46` (17 апреля) → `TASK-28` (вывеска и калитка).
-2. **`Zone_03_Tower` (после `TASK-28`):** завершить `TASK-30` (Q-подсказка + ручная проверка) → `TASK-29` + `TASK-31` (вокзал и отлив) → `TASK-47` (смотритель и пальто) → `TASK-48` (`071` и пакет) → `TASK-49` (четверг) → `TASK-32` (признание и 2-й отсек) → `TASK-33` (причал) → `TASK-50` (А · На крыльце) → `TASK-51` (Б · До следующего рейса, включая изолированный дневной режим `Zone_01_Shore`).
-3. **Финальная приёмка (только с живыми участниками):** [[TASK-52_Staging_Review|TASK-52]] → [[TASK-34_Five_Chapters_QA|TASK-34]] → [[TASK-35_Five_Chapters_Win64|TASK-35]].
+1. **`Zone_02_House` (после `TASK-23`):** `TASK-25` (стенд готов) + `TASK-26` (подвал) → `TASK-27` (чердак) → `TASK-28` (рамки) → `TASK-29` (17 апреля) → `TASK-30` (вывеска и калитка).
+2. **`Zone_03_Tower` (после `TASK-30`):** завершить `TASK-31` (Q-подсказка + ручная проверка) → `TASK-32` + `TASK-33` (вокзал и отлив) → `TASK-34` (смотритель и пальто) → `TASK-35` (`071` и пакет) → `TASK-36` (четверг) → `TASK-37` (признание и 2-й отсек) → `TASK-38` (причал) → `TASK-39` (А · На крыльце) → `TASK-40` (Б · До следующего рейса, включая изолированный дневной режим `Zone_01_Shore`).
+3. **Финальная приёмка (только с живыми участниками):** [[TASK-41_Staging_Review|TASK-41]] → [[TASK-42_Five_Chapters_QA|TASK-42]] → [[TASK-43_Five_Chapters_Win64|TASK-43]].
 
 ---
 
 ## Что НЕ делегировать ИИ без человека
 
-- **Художественную приёмку 3D-моделей и текстур** (`TASK-06`, `TASK-56`) — сначала 2–3 референса/превью и явный апрув команды.
-- **Слепой плейтест и пересказ сюжета** (`TASK-18`, `TASK-20`, `TASK-52`, `TASK-53`, `TASK-34`) — ответы живого игрока в [[14_Story_Playtest]] никогда не заполняются автоматически.
-- **Коммиты/пуши в `main` и раздачу Win64-билдов** (`TASK-35`) — только по явной команде разработчика.
+- **Художественную приёмку 3D-моделей и текстур** (`LEGACY-11`, `TASK-10`) — сначала 2–3 референса/превью и явный апрув команды.
+- **Слепой плейтест и пересказ сюжета** (`TASK-05`, `TASK-06`, `TASK-41`, `TASK-20`, `TASK-42`) — ответы живого игрока в [[14_Story_Playtest]] никогда не заполняются автоматически.
+- **Коммиты/пуши в `main` и раздачу Win64-билдов** (`TASK-43`) — только по явной команде разработчика.

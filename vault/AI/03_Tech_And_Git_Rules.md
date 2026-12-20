@@ -22,7 +22,7 @@ status: active
 
 ## Структура папок внутри `unity-project/stilstill/Assets/_Game/`
 
-Схема включает запланированные файлы. При прямом запуске зоны из Editor сервисы должны инициализироваться один раз. Исходный срез проверяет [[TASK-100_Full_Playtest_Softlock_Audit_And_Win64_Build|TASK-100]], полный маршрут — [[TASK-35_Five_Chapters_Win64|TASK-35]]. Передача файлов указана в [[10_Sequential_Roadmap#Передача сцен]], переходы и совместимость слотов в [[13_Story_State]].
+Схема включает запланированные файлы. При прямом запуске зоны из Editor сервисы должны инициализироваться один раз. Исходный срез проверяет [[LEGACY-16_Full_Playtest_Softlock_Audit_And_Win64_Build|LEGACY-16]], полный маршрут — [[TASK-43_Five_Chapters_Win64|TASK-43]]. Передача файлов указана в [[10_Sequential_Roadmap#Передача сцен]], переходы и совместимость слотов в [[13_Story_State]].
 
 ```text
 Assets/
@@ -39,7 +39,7 @@ Assets/
       UI/              # Субтитры, экран осмотра улик, окно шифра, меню концовок
     Scenes/
       Sandbox_Test.unity    # Общая песочница, правки по очереди
-      MainMenu.unity        # Стартовая сцена билда по TASK-100
+      MainMenu.unity        # Стартовая сцена билда по LEGACY-16
       Bootstrap.unity       # Инициализация сервисов, аудио, менеджер сцен
       Zone_01_Shore.unity   # Крушение, берег, хижина, поле и возврат в Б
       Zone_02_House.unity   # Сады, Ashwick, подвал, чердак и кухня

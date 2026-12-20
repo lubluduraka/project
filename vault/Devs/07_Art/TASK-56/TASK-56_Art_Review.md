@@ -1,11 +1,11 @@
 ---
-title: "TASK-56 · Оценки моделей"
+title: "TASK-10 · Оценки моделей"
 tags: [art, review, task-56]
-source: "[[TASK-56_3D_Models_Asset_List]]"
+source: "[[TASK-10_3D_Models_Asset_List]]"
 catalog: task56-s01-s02-v1
 ---
 
-# TASK-56 · Оценки моделей
+# TASK-10 · Оценки моделей
 
 Карта мест: [[09_Svet_v_okne|Сцены и задачи]]. Для просмотра в Unity открой `Assets/_Game/Dev/TASK56ArtReview/TASK56_ArtReview.unity` и нажми **Play**. Здесь можно оценить те же кадры, даже если Unity не открыт: коды совпадают с каталогом стенда.
 

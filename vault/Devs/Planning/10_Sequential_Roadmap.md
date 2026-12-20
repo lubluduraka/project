@@ -13,10 +13,10 @@ aliases: [Пошаговый роудмап, Очерёдность задач]
 
 *Актуализация на 20.12.2026.* После слияния пролога от первого лица (`41fa404`, см. [[Пролог — Глазами Rye]]) и сверки [[Фазы 7–9 — передача 2026-12-17 B|передачи B]] актуальная очередь выглядит так (детальная очередь готовых запусков для ИИ — в [[15_AI_Task_Queue]]):
 
-1. **Блокер базового прохода (AI · `ready`):** закрыть [[TASK-57_Fix_QuestManager_Begin_NullRef|TASK-57]] — устранить `NullReferenceException` в `QuestManager.Begin` (`QuestManager.cs:61`), ломающий `BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork`.
-2. **Приёмка фундамента Q (Dev 1 + Dev 2 · `review`):** принять в `done` карточки [[TASK-16_Q_Local_Anchors|16]], [[TASK-17_Gardens_Test_Route|17]], [[TASK-18_Story_Continuity|18]], [[TASK-19_Q_Past_Layer|19]], [[TASK-54_Q_Atmosphere_Study|54]], [[TASK-55_Living_Past|55]] и [[TASK-56Q_Material_Past|56Q]] (`TASK-20` уже отмечена `done`, но требует живой слепой записи напарника).
-3. **Завершение пролога от 1-го лица (Dev 2 + AI):** восстановить откаченный ужин [[TASK-42_Supper|TASK-42]] (с опорой на [[Пролог — Глазами Rye]]), довести `in-progress` карточки [[TASK-21_Memory_Progress|21]], [[TASK-38_Shipwreck|38]], [[TASK-39_Cabin|39]], принять в `review` [[TASK-40_Evening_Round|40]], [[TASK-41_Lantern_Reply|41]], [[TASK-22_Shore_First_Light|22]], [[TASK-43_Morning_Key|43]], собрать переход камеры [[TASK-59_Prologue_FirstPerson_Camera_Handoff|59]] и провести парный прогон [[TASK-53_Prologue_Test|53]].
-4. **Сады и перенос из прошлого (Dev 1 + Dev 2 + AI):** после закрытия `21` и `56Q` запустить [[TASK-24_Swing_Echo|24]] (Dev 1 на стенде), [[TASK-44_Field_Call|44]] → [[TASK-23_Flooded_Gardens|23]] (Dev 2) и [[TASK-58_Q_Item_Transfer_From_Past|58]] (после выбора сюжетного предмета командой). Параллельно Dev 1 доводит стенд [[TASK-30_Departure_Puzzle|TASK-30]].
+1. **Блокер базового прохода (AI · `ready`):** закрыть [[TASK-01_Fix_QuestManager_Begin_NullRef|TASK-01]] — устранить `NullReferenceException` в `QuestManager.Begin` (`QuestManager.cs:61`), ломающий `BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork`.
+2. **Приёмка фундамента Q (Dev 1 + Dev 2 · `review`):** принять в `done` карточки [[TASK-02_Q_Local_Anchors|16]], [[TASK-04_Gardens_Test_Route|17]], [[TASK-05_Story_Continuity|18]], [[TASK-03_Q_Past_Layer|19]], [[TASK-07_Q_Atmosphere_Study|54]], [[TASK-08_Living_Past|55]] и [[TASK-09_Material_Past|56Q]] (`TASK-06` уже отмечена `done`, но требует живой слепой записи напарника).
+3. **Завершение пролога от 1-го лица (Dev 2 + AI):** восстановить откаченный ужин [[TASK-16_Supper|TASK-16]] (с опорой на [[Пролог — Глазами Rye]]), довести `in-progress` карточки [[TASK-11_Memory_Progress|21]], [[TASK-12_Shipwreck|38]], [[TASK-13_Cabin|39]], принять в `review` [[TASK-14_Evening_Round|40]], [[TASK-15_Lantern_Reply|41]], [[TASK-17_Shore_First_Light|22]], [[TASK-18_Morning_Key|43]], собрать переход камеры [[TASK-19_Prologue_FirstPerson_Camera_Handoff|59]] и провести парный прогон [[TASK-20_Prologue_Test|53]].
+4. **Сады и перенос из прошлого (Dev 1 + Dev 2 + AI):** после закрытия `21` и `56Q` запустить [[TASK-22_Swing_Echo|24]] (Dev 1 на стенде), [[TASK-21_Field_Call|44]] → [[TASK-23_Flooded_Gardens|23]] (Dev 2) и [[TASK-24_Q_Item_Transfer_From_Past|58]] (после выбора сюжетного предмета командой). Параллельно Dev 1 доводит стенд [[TASK-31_Departure_Puzzle|TASK-31]].
 
 ## Зависимости работ
 
@@ -59,6 +59,6 @@ flowchart TD
 
 ## Исходный срез
 
-[[TASK-100_Full_Playtest_Softlock_Audit_And_Win64_Build|TASK-100]] относится к исходной версии. [[TASK-35_Five_Chapters_Win64|TASK-35]] проверяет полный сценарий. Для сравнения использовать запись в [[TASK-20_Q_Garden_Playtest|TASK-20]] и [[step 0|отчёт исходного среза Unity]]. У прежних задач сохранены статусы и журналы.
+[[LEGACY-16_Full_Playtest_Softlock_Audit_And_Win64_Build|LEGACY-16]] относится к исходной версии. [[TASK-43_Five_Chapters_Win64|TASK-43]] проверяет полный сценарий. Для сравнения использовать запись в [[TASK-06_Q_Garden_Playtest|TASK-06]] и [[step 0|отчёт исходного среза Unity]]. У прежних задач сохранены статусы и журналы.
 
 ![[Svet_v_okne_Board.base#Все по этапам]]
