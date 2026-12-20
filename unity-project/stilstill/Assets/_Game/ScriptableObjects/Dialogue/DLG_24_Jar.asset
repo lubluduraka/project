@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41ca0b1565c40a64794583452fae91a0, type: 3}
+  m_Name: DLG_24_Jar
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Narrative.DialogueSequenceSO
+  sequenceId: DLG_24_Jar
+  lockPlayerMovement: 1
+  allowManualAdvance: 1
+  allowSkip: 0
+  lines:
+  - speakerName: "Ansin"
+    text: "\u0422\u044b \u0433\u043e\u0432\u043e\u0440\u0438\u043b, \u043e\u043d\u043e \u0442\u0430\u043c \u0441\u0438\u043d\u0435\u0435."
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.ansin"
+    textKey: "ep24.Jar.0"
+  - speakerName: "Rye"
+    text: "\u0422\u0430\u043a \u0438 \u0431\u044b\u043b\u043e. \u042f \u0441\u0430\u043c \u043d\u0430\u0431\u0438\u0440\u0430\u043b."
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep24.Jar.1"
+  - speakerName: "Ansin"
+    text: "\u0410 \u043f\u0440\u0438\u043d\u0451\u0441 \u0442\u044b \u043c\u043d\u0435 \u0447\u0442\u043e?"
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.ansin"
+    textKey: "ep24.Jar.2"
+  - speakerName: "Rye"
+    text: "\u041c\u043e\u0440\u0435."
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.rye"
+    textKey: "ep24.Jar.3"
+  - speakerName: "Ansin"
+    text: "Rye, \u044f \u0442\u0430\u043a\u043e\u0435 \u0438\u0437 \u043a\u0440\u0430\u043d\u0430 \u043f\u044c\u044e."
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.ansin"
+    textKey: "ep24.Jar.4"
+  - speakerName: "Ansin"
+    text: "\u041e. \u0412\u043e\u0442 \u0442\u0435\u043f\u0435\u0440\u044c \u0432\u0435\u0440\u044e."
+    displayDuration: 3.5
+    isMemoryWhisper: 0
+    voiceClip: {fileID: 0}
+    speakerKey: "episode.ansin"
+    textKey: "ep24.Jar.5"

@@ -98,6 +98,23 @@ namespace MistAndEcho.Tests.PlayMode
             return obj;
         }
 
+        [UnityTest]
+        public IEnumerator BetaArchive_OpenAndClose_RestoresMenuAndHasBothPlayableScenes()
+        {
+            yield return LoadScene(MainMenuScenePath);
+            var menu = UnityEngine.Object.FindAnyObjectByType<MainMenuUI>();
+            var keys = InputSystem.AddDevice<Keyboard>();
+            _inputFixture.Press(keys.f4Key);
+            yield return null;
+            _inputFixture.Release(keys.f4Key);
+            yield return null;
+            Assert.IsFalse(menu.NewGameButton.IsInteractable());
+            Assert.IsTrue(Application.CanStreamedLevelBeLoaded("TASK24_SwingBench"));
+            Assert.IsTrue(Application.CanStreamedLevelBeLoaded("TASK30_StationLedgerBench"));
+            yield return TapEscape(keys);
+            Assert.IsTrue(menu.NewGameButton.IsInteractable());
+        }
+
         private IEnumerator TapEscape(Keyboard keyboard)
         {
             _inputFixture.Press(keyboard.escapeKey);
@@ -416,7 +433,7 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.IsTrue(File.Exists(validSave), "Canceling New Game must preserve existing checkpoint file.");
             Assert.IsNull(loadedScene);
 
-            // Confirming New Game deletes checkpoint and loads Zone_01_Shore
+            // Confirming New Game deletes the checkpoint and starts the cutscene.
             menu.OnNewGameClicked();
             menu.ConfirmNewGameOverwrite();
             Assert.IsFalse(File.Exists(validSave), "Confirming New Game must clear previous checkpoint.");

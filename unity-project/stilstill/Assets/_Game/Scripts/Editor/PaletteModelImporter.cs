@@ -14,6 +14,7 @@ namespace MistAndEcho.Editor
     /// </summary>
     public sealed class PaletteModelImporter : AssetPostprocessor
     {
+        const string Closeups = "Assets/_Game/Art/Prologue/";
         public const string ModelsRoot = "Assets/_Game/Art/Models/";
         public const string CharactersRoot = "Assets/_Game/Art/Models/Characters/";
         public const string MaterialsRoot = "Assets/_Game/Art/Materials/";
@@ -33,7 +34,7 @@ namespace MistAndEcho.Editor
 
         private bool IsManagedModel =>
             !string.IsNullOrEmpty(assetPath) &&
-            assetPath.Replace('\\', '/').StartsWith(ModelsRoot, StringComparison.OrdinalIgnoreCase);
+            (assetPath.StartsWith(ModelsRoot, StringComparison.OrdinalIgnoreCase) || assetPath.StartsWith(Closeups, StringComparison.OrdinalIgnoreCase));
 
         private bool IsCharacterModel =>
             !string.IsNullOrEmpty(assetPath) &&
@@ -52,12 +53,16 @@ namespace MistAndEcho.Editor
             importer.importLights = false;
             importer.importVisibility = false;
             importer.importBlendShapes = false;
-            importer.isReadable = false;
+            // These three meshes are posed on the CPU in the prologue, including in players.
+            importer.isReadable = assetPath is Closeups + "Characters/SM_Rye_PrintGrip.obj"
+                or Closeups + "Characters/SM_Rye_Striker.obj" or ModelsRoot + "Props/SM_Fisherman.fbx";
             importer.meshCompression = IsCharacterModel ? ModelImporterMeshCompression.Off : ModelImporterMeshCompression.Medium;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
 
-            if (IsCharacterModel)
+            // Wavefront grip sculpts have no skeleton or clips. Asking for a humanoid
+            // avatar on these meshes reports a missing Hips bone on every clean import.
+            if (IsCharacterModel && !assetPath.EndsWith(".obj", StringComparison.OrdinalIgnoreCase))
             {
                 importer.animationType = ModelImporterAnimationType.Human;
                 importer.importAnimation = true;

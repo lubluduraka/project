@@ -10,9 +10,9 @@ namespace MistAndEcho.Editor
 {
     public static class ReleaseBuildPipeline
     {
-        const string Output = "Build/Windows_x64/MistAndEcho.exe";
+        const string Output = "Build/Beta_0.2.0_Windows_x64/MistAndEcho.exe";
         const string IconPath = "Assets/_Game/ScriptableObjects/Evidence/Lighter.png";
-        static readonly string[] Story = { "MainMenu", "Zone_01_Shore", "Zone_02_House", "Zone_03_Tower" };
+        static readonly string[] Story = { "MainMenu", "Zone_01_Shore", "Zone_02_House", "Zone_03_Tower", "Prologue_Cabin" };
 
         // Also callable with -batchmode -quit -executeMethod MistAndEcho.Editor.ReleaseBuildPipeline.BuildWindows64
         [MenuItem("Tools/Mist & Echo/Build/Build Windows x64")]
@@ -22,12 +22,14 @@ namespace MistAndEcho.Editor
                 throw new BuildFailedException("Leave Play Mode before building.");
             var scenes = Story.Select(n => $"Assets/_Game/Scenes/{n}.unity").ToArray();
             var enabled = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
-            // The editor can retain extra test scenes. Only ship the four story scenes.
+            // The editor can retain extra test scenes. Ship story scenes and the additive cabin.
             if (enabled.FirstOrDefault() != scenes[0] ||
                 !enabled.Where(s => scenes.Contains(s)).SequenceEqual(scenes) ||
                 scenes.Any(path => !AssetDatabase.LoadAssetAtPath<SceneAsset>(path)))
                 throw new BuildFailedException("Enable the story scenes in order, starting with " + string.Join(" > ", Story));
 
+            scenes = scenes.Concat(new[] { "Assets/_Game/Dev/SwingBench/TASK24_SwingBench.unity", "Assets/_Game/Dev/StationLedgerBench/TASK30_StationLedgerBench.unity" }).ToArray();
+            var version = PlayerSettings.bundleVersion;
             var target = NamedBuildTarget.Standalone;
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
             if (!icon) throw new BuildFailedException("Missing build icon " + IconPath);
@@ -41,6 +43,7 @@ namespace MistAndEcho.Editor
             {
                 PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.Mono2x);
                 PlayerSettings.productName = "Mist & Echo";
+                PlayerSettings.bundleVersion = "0.2.0";
                 PlayerSettings.defaultScreenWidth = 1920;
                 PlayerSettings.defaultScreenHeight = 1080;
                 PlayerSettings.SetIcons(target, sizes.Select(_ => icon).ToArray(), IconKind.Any);
@@ -57,6 +60,7 @@ namespace MistAndEcho.Editor
             finally
             {
                 PlayerSettings.productName = name;
+                PlayerSettings.bundleVersion = version;
                 PlayerSettings.defaultScreenWidth = width;
                 PlayerSettings.defaultScreenHeight = height;
                 PlayerSettings.SetScriptingBackend(target, backend);

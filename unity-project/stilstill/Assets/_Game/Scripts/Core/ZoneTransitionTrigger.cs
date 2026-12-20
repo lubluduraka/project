@@ -134,6 +134,23 @@ namespace MistAndEcho.Core
                 _triggerCollider.enabled = enabledState;
         }
 
+        private void LateUpdate()
+        {
+            if (!quests || gate || !_triggerCollider.enabled || targetScene != SceneLoader.Tower)
+                return;
+
+            var player = quests.PlayerController;
+            if (!player || !player.enabled || Time.timeScale <= 0) return;
+
+            // A controller can cross the entire trigger between physics steps.
+            // Keep the approach edge fixed and cover the road up to the trees.
+            const float recoveryDistance = 4f;
+            var road = new Bounds(_triggerCollider.center, _triggerCollider.size);
+            road.max += Vector3.forward * recoveryDistance;
+            if (road.Contains(transform.InverseTransformPoint(player.bounds.center)))
+                TryHandleTrigger(player);
+        }
+
         private void OnTriggerEnter(Collider other)
         {
             TryHandleTrigger(other);
@@ -255,7 +272,13 @@ namespace MistAndEcho.Core
             _demoPanelInstance.Show(
                 overlayChannel,
                 RestartOverride,
-                onClosed: () => _transitionPending = false);
+                onClosed: () =>
+                {
+                    _transitionPending = false;
+                    // Do not reopen on the next physics tick while the player stands in the exit.
+                    // OnTriggerExit rearms this trigger for a later visit.
+                    _retryAvailableAt = float.PositiveInfinity;
+                });
         }
 
         private DemoCompleteUI CreateFallbackDemoPanel()

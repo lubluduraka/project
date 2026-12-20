@@ -1194,12 +1194,18 @@ MonoBehaviour:
       value: "Тише. Это я сапог снимаю."
     - languageCode: en
       value: "Easy. Just taking my boot off."
+  - key: cabin.calendar
+    translations:
+    - languageCode: ru
+      value: "17 Апреля"
+    - languageCode: en
+      value: "April 17"
   - key: cabin.rain
     translations:
     - languageCode: ru
-      value: "[Дождь по стеклу. С носка капает в блюдце.]"
+      value: "[Дождь стучит по крыше. С носка капает в блюдце.]"
     - languageCode: en
-      value: "[Rain on the window. Water drips from a sock into a saucer.]"
+      value: "[Rain on the roof. Water drips from a sock into a saucer.]"
   - key: cabin.warn
     translations:
     - languageCode: ru
@@ -1419,9 +1425,9 @@ MonoBehaviour:
   - key: cabin.back
     translations:
     - languageCode: ru
-      value: "На обороте проступают те же слова."
+      value: "Бумага промокла насквозь. Чернила расплылись даже на обороте."
     - languageCode: en
-      value: "The same words show through on the back."
+      value: "The paper is soaked through. Even the back is stained with ink."
   - key: cabin.piece
     translations:
     - languageCode: ru
@@ -1488,3 +1494,2979 @@ MonoBehaviour:
       value: "Помочь рыбаку с ужином"
     - languageCode: en
       value: "Help the fisherman with supper"
+  - key: prologue.wreck.cabin.apple
+    translations:
+    - languageCode: ru
+      value: "[По полу катается яблоко]"
+    - languageCode: en
+      value: "[An apple rolls across the floor]"
+  - key: prologue.wreck.cabin.tap
+    translations:
+    - languageCode: ru
+      value: "[Тук]"
+    - languageCode: en
+      value: "[Thud]"
+  - key: prologue.wreck.cabin.0
+    translations:
+    - languageCode: ru
+      value: "— Приехали, что ли?"
+    - languageCode: en
+      value: "— Are we there yet?"
+  - key: prologue.wreck.cabin.1
+    translations:
+    - languageCode: ru
+      value: "[Голос с верхней койки] Лежи. До утра ещё далеко."
+    - languageCode: en
+      value: "[Voice from the upper bunk] Stay down. Still a long way till morning."
+  - key: prologue.wreck.cabin.crash
+    translations:
+    - languageCode: ru
+      value: "[Грохот в коридоре]"
+    - languageCode: en
+      value: "[A crash in the corridor]"
+  - key: prologue.wreck.cabin.open
+    translations:
+    - languageCode: ru
+      value: "— Эй, в каюте! От двери отойдите! Я открываю!"
+    - languageCode: en
+      value: "— Anyone in there? Stand back! I'm opening the door!"
+  - key: prologue.wreck.cabin.rescue
+    translations:
+    - languageCode: ru
+      value: "— Давай руку! Скорее!"
+    - languageCode: en
+      value: "— Give me your hand! Quick!"
+  - key: prologue.wreck.cabin.door_sfx
+    translations:
+    - languageCode: ru
+      value: "[За дверью вода. Волна врывается в каюту]"
+    - languageCode: en
+      value: "[Water behind the door. A wave floods the cabin]"
+  - key: prologue.wreck.count
+    translations:
+    - languageCode: ru
+      value: "— Восемь… восемь с четвертью…"
+    - languageCode: en
+      value: "— Eight… eight and a quarter…"
+  - key: prologue.wreck.count.rye
+    translations:
+    - languageCode: ru
+      value: "— Rye, давай же!"
+    - languageCode: en
+      value: "— Rye, come on!"
+  - key: prologue.wreck.sfx.surf
+    translations:
+    - languageCode: ru
+      value: "[Прибой. Вода стекает с рукава]"
+    - languageCode: en
+      value: "[Surf. Water drips from a sleeve]"
+  - key: prologue.wreck.sfx.steps_left
+    translations:
+    - languageCode: ru
+      value: "[Шаги по гальке смещаются левее за шлюпкой]"
+    - languageCode: en
+      value: "[Footsteps on the shingle shift left behind the boat]"
+  - key: prologue.wreck.sfx.croak
+    translations:
+    - languageCode: ru
+      value: "[Вместо крика выходит хрип]"
+    - languageCode: en
+      value: "[Only a rasp comes out]"
+  - key: prologue.wreck.sfx.steps_past
+    translations:
+    - languageCode: ru
+      value: "[Шаги за шлюпкой проходят мимо]"
+    - languageCode: en
+      value: "[Footsteps pass by behind the boat]"
+  - key: prologue.wreck.sfx.knock
+    translations:
+    - languageCode: ru
+      value: "Тук. Тук. Тук."
+    - languageCode: en
+      value: "Tap. Tap. Tap."
+  - key: prologue.wreck.sfx.stop
+    translations:
+    - languageCode: ru
+      value: "[Шаги за шлюпкой стихли]"
+    - languageCode: en
+      value: "[The footsteps behind the boat stop]"
+  - key: prologue.wreck.sfx.breath
+    translations:
+    - languageCode: ru
+      value: "[Rye хватает воздуха только на вдох]"
+    - languageCode: en
+      value: "[Rye barely manages a breath]"
+  - key: prologue.wreck.sfx.reply
+    translations:
+    - languageCode: ru
+      value: "Тук."
+    - languageCode: en
+      value: "Tap."
+  - key: prologue.wreck.sfx.steps_around
+    translations:
+    - languageCode: ru
+      value: "[Шаги возвращаются и огибают шлюпку справа]"
+    - languageCode: en
+      value: "[Footsteps come back around the right side of the boat]"
+  - key: prologue.wreck.prompt.lift
+    translations:
+    - languageCode: ru
+      value: "[W] / [Пробел]  Поднять голову"
+    - languageCode: en
+      value: "[W] / [Space]  Lift head"
+  - key: prologue.wreck.prompt.crawl
+    translations:
+    - languageCode: ru
+      value: "[W]  Подползти к борту"
+    - languageCode: en
+      value: "[W]  Crawl to the boat"
+  - key: prologue.wreck.prompt.call
+    translations:
+    - languageCode: ru
+      value: "[R]  Позвать"
+    - languageCode: en
+      value: "[R]  Call out"
+  - key: prologue.wreck.prompt.knock
+    translations:
+    - languageCode: ru
+      value: "[E]  Постучать зажигалкой по борту"
+    - languageCode: en
+      value: "[E]  Tap the hull with the lighter"
+  - key: prologue.wreck.prompt.reply
+    translations:
+    - languageCode: ru
+      value: "[E]  Постучать в ответ, когда будут силы"
+    - languageCode: en
+      value: "[E]  Knock back when you can"
+  - key: prologue.wreck.fisherman.hey
+    translations:
+    - languageCode: ru
+      value: "— Эй! Есть кто?"
+    - languageCode: en
+      value: "— Hey! Anyone there?"
+  - key: prologue.wreck.fisherman.wait
+    translations:
+    - languageCode: ru
+      value: "[Рыбак за лодкой] Я здесь. Я подожду."
+    - languageCode: en
+      value: "[Fisherman behind the boat] I’m here. I’ll wait."
+  - key: prologue.wreck.fisherman.found_knock
+    translations:
+    - languageCode: ru
+      value: "— Ага. Вот ты где."
+    - languageCode: en
+      value: "— Ah. There you are."
+  - key: prologue.wreck.fisherman.found_idle
+    translations:
+    - languageCode: ru
+      value: "— А я уж на ту сторону собрался. Хорошо, что ещё послушал."
+    - languageCode: en
+      value: "— I was just heading to the other side. Good thing I listened again."
+  - key: prologue.wreck.fisherman.name
+    translations:
+    - languageCode: ru
+      value: "— Глянь на меня, парень. Как зовут?"
+    - languageCode: en
+      value: "— Look at me, lad. What’s your name?"
+  - key: prologue.wreck.rye.name
+    translations:
+    - languageCode: ru
+      value: "— Rye."
+    - languageCode: en
+      value: "— Rye."
+  - key: supper.peel
+    translations:
+    - languageCode: ru
+      value: "[Нож скребёт по картофелине.]"
+    - languageCode: en
+      value: "[A knife scrapes against a potato.]"
+  - key: supper.trade
+    translations:
+    - languageCode: ru
+      value: "[Старик молча меняется с тобой ножами.]"
+    - languageCode: en
+      value: "[Without a word, the old man trades knives with you.]"
+  - key: supper.pot
+    translations:
+    - languageCode: ru
+      value: "[Старик встаёт за котелком, волоча левую ногу.]"
+    - languageCode: en
+      value: "[The old man gets up for the pot, dragging his left foot.]"
+  - key: supper.ankle
+    translations:
+    - languageCode: ru
+      value: "— Это вы когда меня тащили?"
+    - languageCode: en
+      value: "— Did you hurt it dragging me out?"
+  - key: supper.roof
+    translations:
+    - languageCode: ru
+      value: "— Это я когда молодой был, решил, что с крыши сарая по сугробам быстрее."
+    - languageCode: en
+      value: "— When I was young I thought the quickest way down from the shed roof was into a snowdrift."
+  - key: supper.stones
+    translations:
+    - languageCode: ru
+      value: "— А сегодня в камнях опять подвернул."
+    - languageCode: en
+      value: "— Twisted it again on the rocks today."
+  - key: supper.debt
+    translations:
+    - languageCode: ru
+      value: "— Сколько я вам должен?"
+    - languageCode: en
+      value: "— How much do I owe you?"
+  - key: supper.price
+    translations:
+    - languageCode: ru
+      value: "— А сколько у тебя есть?"
+    - languageCode: en
+      value: "— How much have you got?"
+  - key: supper.button
+    translations:
+    - languageCode: ru
+      value: "— Пуговица."
+    - languageCode: en
+      value: "— A button."
+  - key: supper.deal
+    translations:
+    - languageCode: ru
+      value: "— Договорились."
+    - languageCode: en
+      value: "— Deal."
+  - key: supper.help
+    translations:
+    - languageCode: ru
+      value: "— Я серьёзно. Дайте хоть что-нибудь сделать."
+    - languageCode: en
+      value: "— I'm serious. Let me do something to help."
+  - key: supper.call
+    translations:
+    - languageCode: ru
+      value: "— …идём вдоль берега. Отец, если слышишь, у тебя там все три погасли."
+    - languageCode: en
+      value: "— …following the coast. Dad, if you can hear me, all three of your lights are out."
+  - key: supper.son
+    translations:
+    - languageCode: ru
+      value: "— Слышишь? Сын мой. На катере. Сейчас за косу зайдёт."
+    - languageCode: en
+      value: "— Hear that? My son. On the boat. He's about to round the spit."
+  - key: supper.fog
+    translations:
+    - languageCode: ru
+      value: "— Оттуда в тумане наша бухта и соседняя на одно лицо. А в соседней камни по самую середину."
+    - languageCode: en
+      value: "— In the fog our bay looks just like the next one from there. And that one's full of rocks, right out to the middle."
+  - key: supper.path
+    translations:
+    - languageCode: ru
+      value: "— Вот и дело тебе. До сарая дойдёшь? По настилу туда и обратно. Я тебе из окна посвечу."
+    - languageCode: en
+      value: "— Here's your job. Can you make it to the shed? Stay on the boards both ways. I'll keep a light in the window."
+  - key: supper.fall
+    translations:
+    - languageCode: ru
+      value: "— А если опять свалюсь?"
+    - languageCode: en
+      value: "— What if I fall again?"
+  - key: supper.knock
+    translations:
+    - languageCode: ru
+      value: "— Садись на доски, стучи по перилам. Сколько раз — ты уже знаешь."
+    - languageCode: en
+      value: "— Sit on the boards and knock on the railing. You know how many times."
+  - key: supper.book
+    translations:
+    - languageCode: ru
+      value: "[Рыбак протягивает вахтенный журнал.]"
+    - languageCode: en
+      value: "[The fisherman hands you the logbook.]"
+  - key: supper.log
+    translations:
+    - languageCode: ru
+      value: "«С воды шли к суше. У сетей задержались, а у дома я уже сдал смену»."
+    - languageCode: en
+      value: "“We came ashore from the water. Stopped a while by the nets. By the house I'd already handed over the watch.”"
+  - key: supper.chart
+    translations:
+    - languageCode: ru
+      value: "[Рыбак проводит пальцем по трём проколам на карте.]"
+    - languageCode: en
+      value: "[The fisherman traces three pinholes on the chart.]"
+  - key: supper.window
+    translations:
+    - languageCode: ru
+      value: "[В сколе стекла огонёк раздваивается.]"
+    - languageCode: en
+      value: "[The flame splits in two in the chipped pane.]"
+  - key: supper.hull
+    translations:
+    - languageCode: ru
+      value: "[На борту три свежие царапины.]"
+    - languageCode: en
+      value: "[Three fresh scratches on the hull.]"
+  - key: supper.print
+    translations:
+    - languageCode: ru
+      value: "[Из-под обложки выскальзывает снимок.]"
+    - languageCode: en
+      value: "[A photograph slips out of the logbook.]"
+  - key: supper.portrait
+    translations:
+    - languageCode: ru
+      value: "Долг за портрет возвращён."
+    - languageCode: en
+      value: "The debt for the portrait is paid."
+  - key: supper.half
+    translations:
+    - languageCode: ru
+      value: "Половина. Не ври."
+    - languageCode: en
+      value: "Half. Don't lie."
+  - key: supper.wet
+    translations:
+    - languageCode: ru
+      value: "[Колёсико крутится вхолостую. Зажигалка ещё сырая.]"
+    - languageCode: en
+      value: "[The wheel spins without a spark. The lighter is still wet.]"
+  - key: supper.close
+    translations:
+    - languageCode: ru
+      value: "[E] Завершить просмотр"
+    - languageCode: en
+      value: "[E] End preview"
+  - key: watch.catch
+    translations:
+    - languageCode: ru
+      value: "[По радио: катер у причала. Ложка соскальзывает со стола.]"
+    - languageCode: en
+      value: "[On the radio: the launch has docked. A spoon slips off the table.]"
+  - key: watch.clear
+    translations:
+    - languageCode: ru
+      value: "[E] Помочь убрать со стола"
+    - languageCode: en
+      value: "[E] Help clear the table"
+  - key: watch.sugar
+    translations:
+    - languageCode: ru
+      value: "[Две ложки сахара. Ложечка дважды звякает о край.]"
+    - languageCode: en
+      value: "[Two spoonfuls of sugar. The spoon clinks twice against the rim.]"
+  - key: watch.quiet
+    translations:
+    - languageCode: ru
+      value: "[Чай успевает остыть.]"
+    - languageCode: en
+      value: "[The tea grows cold.]"
+  - key: watch.281
+    translations:
+    - languageCode: ru
+      value: "— Все три горят."
+    - languageCode: en
+      value: "— All three are burning."
+  - key: watch.283
+    translations:
+    - languageCode: ru
+      value: "— Вы сомневались?"
+    - languageCode: en
+      value: "— You had doubts?"
+  - key: watch.285
+    translations:
+    - languageCode: ru
+      value: "— Конечно. Ты два часа назад до полки шёл с пересадкой."
+    - languageCode: en
+      value: "— Of course. Two hours ago you needed a stopover on the way to the shelf."
+  - key: watch.289
+    translations:
+    - languageCode: ru
+      value: "— О. Поправляешься."
+    - languageCode: en
+      value: "— Oh. You’re getting better."
+  - key: watch.293
+    translations:
+    - languageCode: ru
+      value: "— Это ведь Ansin снимал?"
+    - languageCode: en
+      value: "— Ansin took this, didn’t he?"
+  - key: watch.295
+    translations:
+    - languageCode: ru
+      value: "— Рыжий ящик на трёх ногах?"
+    - languageCode: en
+      value: "— Ginger box on three legs?"
+  - key: watch.297
+    translations:
+    - languageCode: ru
+      value: "— Он сам его красил."
+    - languageCode: en
+      value: "— He painted it himself."
+  - key: watch.299
+    translations:
+    - languageCode: ru
+      value: "— Продал мне портрет жены. Отличная работа. Жена в восторге. Я тоже, пока не выяснилось, что она ему уже заплатила."
+    - languageCode: en
+      value: "— Sold me my wife’s portrait. Beautiful work. She loved it. So did I, until I found out she’d already paid him."
+  - key: watch.303
+    translations:
+    - languageCode: ru
+      value: "— Так это вы были."
+    - languageCode: en
+      value: "— So that was you!"
+  - key: watch.305
+    translations:
+    - languageCode: ru
+      value: "— А ты, значит, второй коммерсант?"
+    - languageCode: en
+      value: "— And you’re the other businessman, then?"
+  - key: watch.307
+    translations:
+    - languageCode: ru
+      value: "— Я ему говорил, что она уже заплатила."
+    - languageCode: en
+      value: "— I did tell him she’d paid already."
+  - key: watch.309
+    translations:
+    - languageCode: ru
+      value: "— И что?"
+    - languageCode: en
+      value: "— And?"
+  - key: watch.311
+    translations:
+    - languageCode: ru
+      value: "— Купили на ваши деньги краску для ящика."
+    - languageCode: en
+      value: "— We bought paint for the box with your money."
+  - key: watch.315
+    translations:
+    - languageCode: ru
+      value: "— Надо же. А я ещё ему кисточку дал."
+    - languageCode: en
+      value: "— Well, I’ll be. I even gave him a brush."
+  - key: watch.321
+    translations:
+    - languageCode: ru
+      value: "«Почему вы живёте здесь один?»"
+    - languageCode: en
+      value: "Why do you live here alone?"
+  - key: watch.322
+    translations:
+    - languageCode: ru
+      value: "— Сын зовёт к себе в порт. Я у него пробовал. Ляжешь спать, и за стеной кто-то кашляет. Всю ночь лежишь и думаешь, что бы ему дать от кашля."
+    - languageCode: en
+      value: "— My son wants me to move to the port. I tried. You go to bed, someone coughs next door. You lie awake all night thinking what you could give them for it."
+  - key: watch.324
+    translations:
+    - languageCode: ru
+      value: "«Такое часто случается?»"
+    - languageCode: en
+      value: "Does this happen often?"
+  - key: watch.325
+    translations:
+    - languageCode: ru
+      value: "— Чтобы с моря кого-нибудь принесли? Бывает. Чтобы он мне потом сам картошку чистил, первый раз."
+    - languageCode: en
+      value: "— People washing ashore? Sometimes. One of them peeling my potatoes for me? That’s a first."
+  - key: watch.327
+    translations:
+    - languageCode: ru
+      value: "«Как теперь в Ashwick?»"
+    - languageCode: en
+      value: "What’s Ashwick like these days?"
+  - key: watch.328
+    translations:
+    - languageCode: ru
+      value: "— В прошлом месяце опять часы на площади пустили. На полдня. По ним почтальон успел опоздать два раза."
+    - languageCode: en
+      value: "— Got the clock in the square going again last month. For half a day. The postman managed to be late twice by it."
+  - key: watch.330
+    translations:
+    - languageCode: ru
+      value: "— А дом над садами?"
+    - languageCode: en
+      value: "— What about the house above the orchards?"
+  - key: watch.332
+    translations:
+    - languageCode: ru
+      value: "— Я туда давно не поднимался. Тебе у колодца спросить надо. Там женщина бельё сушит даже в дождь."
+    - languageCode: en
+      value: "— Haven’t been up there for ages. Ask by the well. There’s a woman there who hangs the washing out even in the rain."
+  - key: watch.334
+    translations:
+    - languageCode: ru
+      value: "«А Ansin давно видели?»"
+    - languageCode: en
+      value: "Seen Ansin lately?"
+  - key: watch.335
+    translations:
+    - languageCode: ru
+      value: "— Последний раз он приходил этот снимок переснимать. Сказал, аппарат теперь получше."
+    - languageCode: en
+      value: "— Last time he came to take that picture again. Said he had a better camera now."
+  - key: watch.337
+    translations:
+    - languageCode: ru
+      value: "— И как?"
+    - languageCode: en
+      value: "— And?"
+  - key: watch.339
+    translations:
+    - languageCode: ru
+      value: "— Она отказалась. Сказала, второй раз такую большую рыбу в жизни не поймает."
+    - languageCode: en
+      value: "— She said no. Said she’d never catch another fish that big in her life."
+  - key: watch.343
+    translations:
+    - languageCode: ru
+      value: "— А вы кого-то ждали? Когда я глаза открыл, их уже две стояло."
+    - languageCode: en
+      value: "— Were you expecting someone? There were two cups when I opened my eyes."
+  - key: watch.347
+    translations:
+    - languageCode: ru
+      value: "— Смешно. Я утром чай налил, гляжу, она полная. Я ей и говорю из кухни, мол, совсем остыл, тебе другой сделать?"
+    - languageCode: en
+      value: "— Funny. I poured the tea this morning, looked over and hers was full. Called to her from the kitchen, it’s gone cold, shall I make you another?"
+  - key: watch.351
+    translations:
+    - languageCode: ru
+      value: "— А ведь шестую зиму уже."
+    - languageCode: en
+      value: "— Sixth winter now."
+  - key: watch.355
+    translations:
+    - languageCode: ru
+      value: "— Мне можно этот. Я горячий не люблю."
+    - languageCode: en
+      value: "— I’ll have that one. I don’t like it hot."
+  - key: watch.357
+    translations:
+    - languageCode: ru
+      value: "— Она тоже. Я всё время забывал."
+    - languageCode: en
+      value: "— Neither did she. I always forgot."
+  - key: watch.pullMug
+    translations:
+    - languageCode: ru
+      value: "[E] Придвинуть кружку"
+    - languageCode: en
+      value: "[E] Pull the mug closer"
+  - key: watch.kit
+    translations:
+    - languageCode: ru
+      value: "[E] Забрать зажигалку и запасной фитиль"
+    - languageCode: en
+      value: "[E] Take the lighter and spare wick"
+  - key: watch.shelf
+    translations:
+    - languageCode: ru
+      value: "На полке остались зажигалка и фитиль."
+    - languageCode: en
+      value: "The lighter and wick are on the shelf."
+  - key: watch.book
+    translations:
+    - languageCode: ru
+      value: "[J] Вахтенный журнал"
+    - languageCode: en
+      value: "[J] Watch log"
+  - key: watch.oil
+    translations:
+    - languageCode: ru
+      value: "[E] Взять керосин"
+    - languageCode: en
+      value: "[E] Take kerosene"
+  - key: watch.shed
+    translations:
+    - languageCode: ru
+      value: "На пыльной полке светлый след. За проломом — обрывок шнура."
+    - languageCode: en
+      value: "A clean patch in the dust. Torn cord beyond the broken wall."
+  - key: watch.wood
+    translations:
+    - languageCode: ru
+      value: "[За дверью скользит ящик. У шлюпки — глухой удар.]"
+    - languageCode: en
+      value: "[A crate slides across the planks and hits the boat.]"
+  - key: watch.box
+    translations:
+    - languageCode: ru
+      value: "[E] Поднять ящик"
+    - languageCode: en
+      value: "[E] Pick up the crate"
+  - key: watch.crate
+    translations:
+    - languageCode: ru
+      value: "[Сухие спички, стёкла, промасленная тряпка.]"
+    - languageCode: en
+      value: "[Dry matches, panes of glass, an oiled rag.]"
+  - key: watch.return
+    translations:
+    - languageCode: ru
+      value: "[E] Вернуть ящик на верстак"
+    - languageCode: en
+      value: "[E] Set the crate on the bench"
+  - key: watch.spares
+    translations:
+    - languageCode: ru
+      value: "Нужны сухие спички и запасное стекло."
+    - languageCode: en
+      value: "I need dry matches and another pane."
+  - key: watch.needOil
+    translations:
+    - languageCode: ru
+      value: "Жестянка осталась в сарае."
+    - languageCode: en
+      value: "I left the can in the shed."
+  - key: watch.clean
+    translations:
+    - languageCode: ru
+      value: "[E] Протереть стёкла"
+    - languageCode: en
+      value: "[E] Wipe the glass"
+  - key: watch.replace
+    translations:
+    - languageCode: ru
+      value: "[E] Заменить колпак и фитиль"
+    - languageCode: en
+      value: "[E] Replace the cracked globe and wet wick"
+  - key: watch.pour
+    translations:
+    - languageCode: ru
+      value: "[E] Долить керосин"
+    - languageCode: en
+      value: "[E] Fill with kerosene"
+  - key: watch.strike
+    translations:
+    - languageCode: ru
+      value: "[E] Попробовать зажигалку"
+    - languageCode: en
+      value: "[E] Try the lighter"
+  - key: watch.knot
+    translations:
+    - languageCode: ru
+      value: "[E] Поднять пластинку: узел"
+    - languageCode: en
+      value: "[E] Lift plate: knot"
+  - key: watch.roof
+    translations:
+    - languageCode: ru
+      value: "[E] Поднять пластинку: крыша"
+    - languageCode: en
+      value: "[E] Lift plate: roof"
+  - key: watch.wave
+    translations:
+    - languageCode: ru
+      value: "[E] Поднять пластинку: волна"
+    - languageCode: en
+      value: "[E] Lift plate: wave"
+  - key: watch.reset
+    translations:
+    - languageCode: ru
+      value: "[Щелчок. Все пластинки опускаются.]"
+    - languageCode: en
+      value: "[A click. All three plates drop.]"
+  - key: watch.numbers
+    translations:
+    - languageCode: ru
+      value: "[Над стёклами проступают цифры.]"
+    - languageCode: en
+      value: "[Numerals appear over the glass.]"
+  - key: watch.matches
+    translations:
+    - languageCode: ru
+      value: "[E] Зажечь фитили спичками"
+    - languageCode: en
+      value: "[E] Light the wicks with matches"
+  - key: watch.handle
+    translations:
+    - languageCode: ru
+      value: "[E] Открыть створки"
+    - languageCode: en
+      value: "[E] Open the shutters"
+  - key: watch.collar
+    translations:
+    - languageCode: ru
+      value: "— Перестань. Я так ношу."
+    - languageCode: en
+      value: "— Stop it. I wear it like that."
+  - key: watch.slept
+    translations:
+    - languageCode: ru
+      value: "— Ты так спал."
+    - languageCode: en
+      value: "— You slept like that."
+  - key: watch.flashes
+    translations:
+    - languageCode: ru
+      value: "[За косой трижды мигает белый огонёк.]"
+    - languageCode: en
+      value: "[A white light flashes three times beyond the spit.]"
+  - key: watch.reply
+    translations:
+    - languageCode: ru
+      value: "[Хлопок по подоконнику.] — Увидел!"
+    - languageCode: en
+      value: "[A hand slaps the sill.] — He saw it!"
+  - key: watch.wait
+    translations:
+    - languageCode: ru
+      value: "[Прибой. Шаги останавливаются за шлюпкой.]"
+    - languageCode: en
+      value: "[Surf. The footsteps stop behind the boat.]"
+  - key: watch.porch
+    translations:
+    - languageCode: ru
+      value: "[E] Посмотреть за яблони"
+    - languageCode: en
+      value: "[E] Look beyond the apple trees"
+  - key: watch.bed
+    translations:
+    - languageCode: ru
+      value: "[E] Лечь"
+    - languageCode: en
+      value: "[E] Lie down"
+  - key: watch.waveBack
+    translations:
+    - languageCode: ru
+      value: "[E] Помахать в темноту"
+    - languageCode: en
+      value: "[E] Wave into the darkness"
+  - key: watch.chair
+    translations:
+    - languageCode: ru
+      value: "[E] Подвинуть стул под ногу"
+    - languageCode: en
+      value: "[E] Slide the chair under the injured leg"
+  - key: watch.shutter
+    translations:
+    - languageCode: ru
+      value: "[Щелчок затвора. Звон стекла.]"
+    - languageCode: en
+      value: "[The shutter clicks. Glass shatters.]"
+  - key: watch.shoes
+    translations:
+    - languageCode: ru
+      value: "[E] Обуться"
+    - languageCode: en
+      value: "[E] Put on boots"
+  - key: watch.slippers
+    translations:
+    - languageCode: ru
+      value: "[Под кроватью ещё одна пара тапок. Совсем маленьких.]"
+    - languageCode: en
+      value: "[Another pair of slippers under the bed. Tiny ones.]"
+  - key: watch.bread
+    translations:
+    - languageCode: ru
+      value: "[E] Взять хлеб"
+    - languageCode: en
+      value: "[E] Take the bread"
+  - key: watch.button
+    translations:
+    - languageCode: ru
+      value: "[Под короткой ножкой стола — вчерашняя пуговица.]"
+    - languageCode: en
+      value: "[Yesterday’s button props up the short table leg.]"
+  - key: watch.nets
+    translations:
+    - languageCode: ru
+      value: "[E] Поговорить с рыбаком"
+    - languageCode: en
+      value: "[E] Talk to the fisherman"
+  - key: watch.key
+    translations:
+    - languageCode: ru
+      value: "[Латунный ключ с зелёным поплавком стукается о зажигалку.]"
+    - languageCode: en
+      value: "[A brass key with a green float knocks against the lighter.]"
+  - key: watch.again
+    translations:
+    - languageCode: ru
+      value: "— Вдоль столбов иди. За воротами сады."
+    - languageCode: en
+      value: "— Follow the poles. The gardens are beyond the gate."
+  - key: watch.carry
+    translations:
+    - languageCode: ru
+      value: "Ящик надо отнести к сараю."
+    - languageCode: en
+      value: "The crate goes back to the shed."
+  - key: watch.369
+    translations:
+    - languageCode: ru
+      value: "— Вы тоже его видите?"
+    - languageCode: en
+      value: "— Can you see it too?"
+  - key: watch.371
+    translations:
+    - languageCode: ru
+      value: "— Что?"
+    - languageCode: en
+      value: "— What?"
+  - key: watch.373
+    translations:
+    - languageCode: ru
+      value: "— Свет. За деревьями. Вон, опять."
+    - languageCode: en
+      value: "— The light. Behind the trees. There it is again."
+  - key: watch.377
+    translations:
+    - languageCode: ru
+      value: "— Вижу."
+    - languageCode: en
+      value: "— I see it."
+  - key: watch.381
+    translations:
+    - languageCode: ru
+      value: "— Там кто-то живёт?"
+    - languageCode: en
+      value: "— Does someone live there?"
+  - key: watch.383
+    translations:
+    - languageCode: ru
+      value: "— С этого берега я тебе что угодно могу насочинять. Давай утром я тебе дорогу покажу."
+    - languageCode: en
+      value: "— I could spin you any yarn from this shore. Tell you what, I’ll show you the way in the morning."
+  - key: watch.387
+    translations:
+    - languageCode: ru
+      value: "— Давайте я хоть в кресло."
+    - languageCode: en
+      value: "— At least let me take the chair."
+  - key: watch.389
+    translations:
+    - languageCode: ru
+      value: "— Ты ворочаешься. Сломаешь."
+    - languageCode: en
+      value: "— You toss and turn. You’ll break it."
+  - key: watch.397
+    translations:
+    - languageCode: ru
+      value: "— Только не двигайся!"
+    - languageCode: en
+      value: "— Just hold still!"
+  - key: watch.399
+    translations:
+    - languageCode: ru
+      value: "— Я и не двигаюсь."
+    - languageCode: en
+      value: "— I am still."
+  - key: watch.401
+    translations:
+    - languageCode: ru
+      value: "— Ты дышишь."
+    - languageCode: en
+      value: "— You’re breathing."
+  - key: watch.403
+    translations:
+    - languageCode: ru
+      value: "— Мне перестать?"
+    - languageCode: en
+      value: "— Should I stop?"
+  - key: watch.405
+    translations:
+    - languageCode: ru
+      value: "— Было бы неплохо."
+    - languageCode: en
+      value: "— That would help."
+  - key: watch.423
+    translations:
+    - languageCode: ru
+      value: "— Как нога?"
+    - languageCode: en
+      value: "— How’s the leg?"
+  - key: watch.425
+    translations:
+    - languageCode: ru
+      value: "— Моя или твоя?"
+    - languageCode: en
+      value: "— Mine or yours?"
+  - key: watch.427
+    translations:
+    - languageCode: ru
+      value: "— Ваша."
+    - languageCode: en
+      value: "— Yours."
+  - key: watch.429
+    translations:
+    - languageCode: ru
+      value: "— Значит, твоя уже в порядке."
+    - languageCode: en
+      value: "— So yours is fine now."
+  - key: watch.433
+    translations:
+    - languageCode: ru
+      value: "— От ворот на холме. Через поле иди вдоль столбов. За воротами сады. Там держись повыше, вода за ночь прибыла."
+    - languageCode: en
+      value: "— For the gate on the hill. Follow the poles across the field. Orchards beyond the gate. Keep to high ground. Water’s risen overnight."
+  - key: watch.435
+    translations:
+    - languageCode: ru
+      value: "— Ключ куда потом?"
+    - languageCode: en
+      value: "— What do I do with the key after?"
+  - key: watch.437
+    translations:
+    - languageCode: ru
+      value: "— Зайдёшь, отдашь. Или с кем передай."
+    - languageCode: en
+      value: "— Drop by and give it back. Or send it with someone."
+  - key: watch.441
+    translations:
+    - languageCode: ru
+      value: "— Спасибо. За всё."
+    - languageCode: en
+      value: "— Thank you. For everything."
+  - key: watch.443
+    translations:
+    - languageCode: ru
+      value: "— Мы же рассчитались вчера."
+    - languageCode: en
+      value: "— We settled up yesterday."
+  - key: watch.447
+    translations:
+    - languageCode: ru
+      value: "— А если я захочу вернуться?"
+    - languageCode: en
+      value: "— And if I want to come back?"
+  - key: watch.449
+    translations:
+    - languageCode: ru
+      value: "— Ну, кровать я тебе больше не отдам."
+    - languageCode: en
+      value: "— Well, you’re not getting my bed again."
+  - key: watch.453
+    translations:
+    - languageCode: ru
+      value: "— А кружку оставлю."
+    - languageCode: en
+      value: "— But I’ll keep a cup for you."
+  - key: ep22.Windows.0
+    translations:
+    - languageCode: ru
+      value: "\u0412\u044b \u0442\u043e\u0436\u0435 \u0435\u0433\u043e \u0432\u0438\u0434\u0438\u0442\u0435?"
+    - languageCode: en
+      value: "Do you see it too?"
+  - key: ep22.Windows.1
+    translations:
+    - languageCode: ru
+      value: "\u0427\u0442\u043e?"
+    - languageCode: en
+      value: "See what?"
+  - key: ep22.Windows.2
+    translations:
+    - languageCode: ru
+      value: "\u0421\u0432\u0435\u0442. \u0417\u0430 \u0434\u0435\u0440\u0435\u0432\u044c\u044f\u043c\u0438. \u0412\u043e\u043d, \u043e\u043f\u044f\u0442\u044c."
+    - languageCode: en
+      value: "The light. Beyond the trees. There it is again."
+  - key: ep22.Windows.3
+    translations:
+    - languageCode: ru
+      value: "\u0412\u0438\u0436\u0443."
+    - languageCode: en
+      value: "I see it."
+  - key: ep22.Road.0
+    translations:
+    - languageCode: ru
+      value: "\u0422\u0430\u043c \u043a\u0442\u043e-\u0442\u043e \u0436\u0438\u0432\u0451\u0442?"
+    - languageCode: en
+      value: "Does someone live there?"
+  - key: ep22.Road.1
+    translations:
+    - languageCode: ru
+      value: "\u0421 \u044d\u0442\u043e\u0433\u043e \u0431\u0435\u0440\u0435\u0433\u0430 \u044f \u0442\u0435\u0431\u0435 \u0447\u0442\u043e \u0443\u0433\u043e\u0434\u043d\u043e \u043c\u043e\u0433\u0443 \u043d\u0430\u0441\u043e\u0447\u0438\u043d\u044f\u0442\u044c. \u0414\u0430\u0432\u0430\u0439 \u0443\u0442\u0440\u043e\u043c \u044f \u0442\u0435\u0431\u0435 \u0434\u043e\u0440\u043e\u0433\u0443 \u043f\u043e\u043a\u0430\u0436\u0443."
+    - languageCode: en
+      value: "I could spin you any old yarn from this shore. Tell you what, I\u2019ll show you the way in the morning."
+  - key: ep22.Road.2
+    translations:
+    - languageCode: ru
+      value: "\u0414\u0430\u0432\u0430\u0439\u0442\u0435 \u044f \u0445\u043e\u0442\u044c \u0432 \u043a\u0440\u0435\u0441\u043b\u043e."
+    - languageCode: en
+      value: "At least let me take the armchair."
+  - key: ep22.Road.3
+    translations:
+    - languageCode: ru
+      value: "\u0422\u044b \u0432\u043e\u0440\u043e\u0447\u0430\u0435\u0448\u044c\u0441\u044f. \u0421\u043b\u043e\u043c\u0430\u0435\u0448\u044c."
+    - languageCode: en
+      value: "You toss and turn. You\u2019ll break it."
+  - key: ep22.Tripod.0
+    translations:
+    - languageCode: ru
+      value: "\u0422\u043e\u043b\u044c\u043a\u043e \u043d\u0435 \u0434\u0432\u0438\u0433\u0430\u0439\u0441\u044f!"
+    - languageCode: en
+      value: "Now don\u2019t move!"
+  - key: ep22.Tripod.1
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0438 \u043d\u0435 \u0434\u0432\u0438\u0433\u0430\u044e\u0441\u044c."
+    - languageCode: en
+      value: "I\u2019m not moving."
+  - key: ep22.Tripod.2
+    translations:
+    - languageCode: ru
+      value: "\u0422\u044b \u0434\u044b\u0448\u0438\u0448\u044c."
+    - languageCode: en
+      value: "You\u2019re breathing."
+  - key: ep22.Tripod.3
+    translations:
+    - languageCode: ru
+      value: "\u041c\u043d\u0435 \u043f\u0435\u0440\u0435\u0441\u0442\u0430\u0442\u044c?"
+    - languageCode: en
+      value: "Should I stop?"
+  - key: ep22.Tripod.4
+    translations:
+    - languageCode: ru
+      value: "\u0411\u044b\u043b\u043e \u0431\u044b \u043d\u0435\u043f\u043b\u043e\u0445\u043e."
+    - languageCode: en
+      value: "That would help."
+  - key: ep22.Tripod.5
+    translations:
+    - languageCode: ru
+      value: "[\u0421\u043c\u0435\u0445 \u0437\u0430 \u043a\u0430\u043c\u0435\u0440\u043e\u0439.]"
+    - languageCode: en
+      value: "[Laughter behind the camera.]"
+  - key: episode.ansin
+    translations:
+    - languageCode: ru
+      value: "Ansin"
+    - languageCode: en
+      value: "Ansin"
+  - key: ep22.chair
+    translations:
+    - languageCode: ru
+      value: "\u041f\u043e\u0434\u0432\u0438\u043d\u0443\u0442\u044c \u0441\u0442\u0443\u043b \u043f\u043e\u0434 \u043d\u043e\u0433\u0443"
+    - languageCode: en
+      value: "Slide the chair under his foot"
+  - key: ep22.cut
+    translations:
+    - languageCode: ru
+      value: "[\u0429\u0435\u043b\u0447\u043e\u043a \u0437\u0430\u0442\u0432\u043e\u0440\u0430. \u0417\u0432\u043e\u043d \u0441\u0442\u0435\u043a\u043b\u0430.]"
+    - languageCode: en
+      value: "[A shutter clicks. Glass shatters.]"
+  - key: garden.plank.warn
+    translations:
+    - languageCode: ru
+      value: "\u0422\u0440\u0435\u0442\u044c\u044f \u0433\u0443\u043b\u044f\u0435\u0442."
+    - languageCode: en
+      value: "The third one\u2019s loose."
+  - key: garden.plank.chuckle
+    translations:
+    - languageCode: ru
+      value: "[\u0412\u0441\u043f\u043b\u0435\u0441\u043a. \u0417\u0430 \u0434\u0435\u0440\u0435\u0432\u043e\u043c \u0441\u043b\u044b\u0448\u0435\u043d \u0441\u043c\u0435\u0448\u043e\u043a.]"
+    - languageCode: en
+      value: "[A splash. Someone chuckles behind the tree.]"
+  - key: garden.window_glint
+    translations:
+    - languageCode: ru
+      value: "Ansin?"
+    - languageCode: en
+      value: "Ansin?"
+  - key: ep24.Jar.0
+    translations:
+    - languageCode: ru
+      value: "\u0422\u044b \u0433\u043e\u0432\u043e\u0440\u0438\u043b, \u043e\u043d\u043e \u0442\u0430\u043c \u0441\u0438\u043d\u0435\u0435."
+    - languageCode: en
+      value: "You said it was blue there."
+  - key: ep24.Jar.1
+    translations:
+    - languageCode: ru
+      value: "\u0422\u0430\u043a \u0438 \u0431\u044b\u043b\u043e. \u042f \u0441\u0430\u043c \u043d\u0430\u0431\u0438\u0440\u0430\u043b."
+    - languageCode: en
+      value: "It was. I filled the jar myself."
+  - key: ep24.Jar.2
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u043f\u0440\u0438\u043d\u0451\u0441 \u0442\u044b \u043c\u043d\u0435 \u0447\u0442\u043e?"
+    - languageCode: en
+      value: "So what did you bring me?"
+  - key: ep24.Jar.3
+    translations:
+    - languageCode: ru
+      value: "\u041c\u043e\u0440\u0435."
+    - languageCode: en
+      value: "The sea."
+  - key: ep24.Jar.4
+    translations:
+    - languageCode: ru
+      value: "Rye, \u044f \u0442\u0430\u043a\u043e\u0435 \u0438\u0437 \u043a\u0440\u0430\u043d\u0430 \u043f\u044c\u044e."
+    - languageCode: en
+      value: "Rye, I drink that stuff straight from the tap."
+  - key: ep24.Jar.5
+    translations:
+    - languageCode: ru
+      value: "\u041e. \u0412\u043e\u0442 \u0442\u0435\u043f\u0435\u0440\u044c \u0432\u0435\u0440\u044e."
+    - languageCode: en
+      value: "Oh. Now I believe you."
+  - key: ep24.Setup.0
+    translations:
+    - languageCode: ru
+      value: "\u041f\u043e\u0447\u0435\u043c\u0443 \u044f \u0432\u0441\u0451 \u0432\u0440\u0435\u043c\u044f \u0441 \u043a\u0440\u0430\u044e?"
+    - languageCode: en
+      value: "Why am I always at the edge?"
+  - key: ep24.Setup.1
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u043c\u0435\u043d\u044f \u0432\u043e\u043e\u0431\u0449\u0435 \u043d\u0438 \u043d\u0430 \u043e\u0434\u043d\u043e\u0439 \u043d\u0435\u0442. \u0425\u043e\u0447\u0443 \u0445\u043e\u0442\u044c \u043e\u0434\u043d\u0443, \u0433\u0434\u0435 \u043c\u044b \u043e\u0431\u0430."
+    - languageCode: en
+      value: "I\u2019m not in any of them. I want just one with both of us."
+  - key: ep24.Held.0
+    translations:
+    - languageCode: ru
+      value: "[\u041f\u043b\u0435\u0447\u0438 \u0441\u0442\u0430\u043b\u043a\u0438\u0432\u0430\u044e\u0442\u0441\u044f. \u0412\u043e\u0434\u0430 \u0432\u044b\u043f\u043b\u0451\u0441\u043a\u0438\u0432\u0430\u0435\u0442\u0441\u044f \u043d\u0430 \u0431\u0440\u044e\u043a\u0438 Rye.]"
+    - languageCode: en
+      value: "[Their shoulders bump. Water splashes onto Rye\u2019s trousers.]"
+  - key: ep24.Held.1
+    translations:
+    - languageCode: ru
+      value: "\u0423\u0441\u043f\u0435\u043b?"
+    - languageCode: en
+      value: "Did I make it?"
+  - key: ep24.Held.2
+    translations:
+    - languageCode: ru
+      value: "\u0414\u0430. \u0423 \u043c\u0435\u043d\u044f \u0442\u0435\u043f\u0435\u0440\u044c \u043d\u0430 \u0431\u0440\u044e\u043a\u0430\u0445 \u0446\u0435\u043b\u043e\u0435 \u043c\u043e\u0440\u0435."
+    - languageCode: en
+      value: "Yes. I\u2019ve got a whole sea on my trousers now."
+  - key: ep24.Released.0
+    translations:
+    - languageCode: ru
+      value: "[\u0429\u0435\u043b\u0447\u043e\u043a. \u0418\u0437 \u0442\u0440\u0430\u0432\u044b \u0442\u043e\u0440\u0447\u0438\u0442 \u0440\u0443\u043a\u0430 \u0441 \u0431\u0430\u043d\u043a\u043e\u0439.]"
+    - languageCode: en
+      value: "[Click. A hand holding the jar sticks up out of the grass.]"
+  - key: ep24.Released.1
+    translations:
+    - languageCode: ru
+      value: "\u0410\u043f\u043f\u0430\u0440\u0430\u0442 \u0446\u0435\u043b?"
+    - languageCode: en
+      value: "Is the camera all right?"
+  - key: ep24.Released.2
+    translations:
+    - languageCode: ru
+      value: "\u0414\u0430."
+    - languageCode: en
+      value: "Yes."
+  - key: ep24.Released.3
+    translations:
+    - languageCode: ru
+      value: "\u041d\u0443 \u0438 \u0441\u043b\u0430\u0432\u043d\u043e. \u041c\u0435\u043d\u044f \u043c\u0430\u0442\u044c \u0435\u0449\u0451 \u0440\u043e\u0434\u0438\u0442."
+    - languageCode: en
+      value: "Good. Mum can always have another me."
+  - key: ep24.After.0
+    translations:
+    - languageCode: ru
+      value: "\u0422\u044b \u0436\u0435 \u0441\u0430\u043c \u0441\u043a\u0430\u0437\u0430\u043b, \u0447\u0442\u043e \u043e\u043d \u043d\u0430 \u0434\u0435\u0441\u044f\u0442\u044c \u0441\u0435\u043a\u0443\u043d\u0434."
+    - languageCode: en
+      value: "You said it was set for ten seconds."
+  - key: ep24.After.1
+    translations:
+    - languageCode: ru
+      value: "\u041d\u0443, \u044f \u0434\u0443\u043c\u0430\u043b, \u043e\u043d \u043c\u0435\u043d\u044f \u0441\u043b\u0443\u0448\u0430\u0435\u0442."
+    - languageCode: en
+      value: "Well, I thought it would listen to me."
+  - key: ep24.touch
+    translations:
+    - languageCode: ru
+      value: "\u041f\u043e\u043b\u043e\u0436\u0438\u0442\u044c \u043b\u0430\u0434\u043e\u043d\u044c \u043d\u0430 \u0441\u0442\u0432\u043e\u043b"
+    - languageCode: en
+      value: "Place your palm on the trunk"
+  - key: ep24.press
+    translations:
+    - languageCode: ru
+      value: "\u041d\u0430\u0436\u0430\u0442\u044c \u0441\u043f\u0443\u0441\u043a"
+    - languageCode: en
+      value: "Press the shutter"
+  - key: ep24.hold
+    translations:
+    - languageCode: ru
+      value: "\u041f\u0440\u0438\u0434\u0435\u0440\u0436\u0430\u0442\u044c \u0441\u0438\u0434\u0435\u043d\u044c\u0435"
+    - languageCode: en
+      value: "Hold the seat"
+  - key: ep24.release
+    translations:
+    - languageCode: ru
+      value: "\u041e\u0442\u043f\u0443\u0441\u0442\u0438\u0442\u044c"
+    - languageCode: en
+      value: "Let go"
+  - key: ep24.count
+    translations:
+    - languageCode: ru
+      value: "\u0412\u043e\u0441\u0435\u043c\u044c\u2026 \u0432\u043e\u0441\u0435\u043c\u044c \u0441 \u0447\u0435\u0442\u0432\u0435\u0440\u0442\u044c\u044e\u2026 \u0432\u043e\u0441\u0435\u043c\u044c \u0441 \u043f\u043e\u043b\u043e\u0432\u0438\u043d\u043e\u0439\u2026"
+    - languageCode: en
+      value: "Eight\u2026 eight and a quarter\u2026 eight and a half\u2026"
+  - key: ep24.cold
+    translations:
+    - languageCode: ru
+      value: "[\u041f\u043e\u0434 \u043b\u0430\u0434\u043e\u043d\u044c\u044e \u043c\u043e\u043a\u0440\u0430\u044f \u0446\u0435\u043f\u044c.]"
+    - languageCode: en
+      value: "[A wet chain against your palm.]"
+  - key: ep24.bench.start
+    translations:
+    - languageCode: ru
+      value: "E \u00b7 \u041a\u043e\u0441\u043d\u0443\u0442\u044c\u0441\u044f \u0441\u0442\u0432\u043e\u043b\u0430       L \u00b7 RU / EN"
+    - languageCode: en
+      value: "E \u00b7 Touch the trunk       L \u00b7 RU / EN"
+  - key: ep24.bench.hold
+    translations:
+    - languageCode: ru
+      value: "\u0423\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0439 E, \u0447\u0442\u043e\u0431\u044b \u043f\u0440\u0438\u0434\u0435\u0440\u0436\u0430\u0442\u044c \u0441\u0438\u0434\u0435\u043d\u044c\u0435, \u0438\u043b\u0438 \u043e\u0442\u043f\u0443\u0441\u0442\u0438."
+    - languageCode: en
+      value: "Hold E to steady the seat, or let go."
+  - key: ep24.bench.second
+    translations:
+    - languageCode: ru
+      value: "E \u00b7 \u041d\u0430\u0436\u0430\u0442\u044c \u0441\u043f\u0443\u0441\u043a       WASD \u00b7 \u0411\u0435\u0436\u0430\u0442\u044c \u043a \u0441\u0432\u043e\u0431\u043e\u0434\u043d\u043e\u043c\u0443 \u0441\u0438\u0434\u0435\u043d\u044c\u044e"
+    - languageCode: en
+      value: "E \u00b7 Press the shutter       WASD \u00b7 Run to the empty seat"
+  - key: ep24.bench.run
+    translations:
+    - languageCode: ru
+      value: "WASD \u00b7 \u0411\u0435\u0433 \u043a \u043a\u0430\u0447\u0435\u043b\u044f\u043c       Tab \u00b7 \u041f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c \u043f\u0430\u0443\u0437\u0443"
+    - languageCode: en
+      value: "WASD \u00b7 Run to the swings       Tab \u00b7 Test pause"
+  - key: ep24.bench.paused
+    translations:
+    - languageCode: ru
+      value: "\u041f\u0430\u0443\u0437\u0430. \u0421\u0435\u043a\u0443\u043d\u0434\u044b \u043d\u0435 \u0438\u0434\u0443\u0442. Tab \u00b7 \u0412\u0435\u0440\u043d\u0443\u0442\u044c\u0441\u044f"
+    - languageCode: en
+      value: "Paused. The shutter is on hold. Tab \u00b7 Resume"
+  - key: ep24.bench.reset
+    translations:
+    - languageCode: ru
+      value: "R \u00b7 \u0415\u0449\u0451 \u043e\u0434\u0438\u043d \u043f\u0440\u043e\u0433\u043e\u043d       L \u00b7 RU / EN"
+    - languageCode: en
+      value: "R \u00b7 Another run       L \u00b7 RU / EN"
+  - key: ep25.Sill.0
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u044f \u0435\u043c\u0443 \u0432\u0447\u0435\u0440\u0430 \u0440\u0443\u043a\u043e\u0439 \u043c\u0430\u0445\u0430\u043b."
+    - languageCode: en
+      value: "And I waved to him yesterday."
+  - key: ep25.Sill.1
+    translations:
+    - languageCode: ru
+      value: "\u0414\u0443\u043c\u0430\u043b, \u043e\u0442\u0441\u044e\u0434\u0430 \u043c\u0435\u043d\u044f \u0442\u043e\u0436\u0435 \u0432\u0438\u0434\u044f\u0442."
+    - languageCode: en
+      value: "I thought someone could see me from here, too."
+  - key: ep25.open
+    translations:
+    - languageCode: ru
+      value: "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0441\u0442\u0430\u0432\u043d\u044e"
+    - languageCode: en
+      value: "Open the shutter"
+  - key: ep25.close
+    translations:
+    - languageCode: ru
+      value: "\u0417\u0430\u043a\u0440\u044b\u0442\u044c \u0434\u0430\u043b\u044c\u043d\u044e\u044e \u0441\u0442\u0430\u0432\u043d\u044e"
+    - languageCode: en
+      value: "Close the far shutter"
+  - key: ep25.marks
+    translations:
+    - languageCode: ru
+      value: "[\u0412 \u043f\u043e\u043b\u0443 \u0434\u0432\u0435 \u044f\u043c\u043a\u0438 \u043e\u0442 \u0431\u0430\u0448\u043c\u0430\u043a\u043e\u0432.]"
+    - languageCode: en
+      value: "[Two boot marks in the floor.]"
+  - key: ep25.air
+    translations:
+    - languageCode: ru
+      value: "[\u0421\u043b\u044b\u0448\u043d\u043e \u0442\u043e\u043b\u044c\u043a\u043e \u0434\u044b\u0445\u0430\u043d\u0438\u0435.]"
+    - languageCode: en
+      value: "[Only breathing.]"
+  - key: ep25.creak
+    translations:
+    - languageCode: ru
+      value: "[\u0421\u043d\u0438\u0437\u0443 \u0442\u044f\u043d\u0435\u0442\u0441\u044f \u0441\u043a\u0440\u0438\u043f.]"
+    - languageCode: en
+      value: "[A long creak from below.]"
+  - key: ep25.steps
+    translations:
+    - languageCode: ru
+      value: "[\u0414\u043e\u0441\u043a\u0430 \u043f\u043e\u0434\u043d\u0438\u043c\u0430\u0435\u0442\u0441\u044f. \u0414\u0432\u0435 \u043a\u043e\u0440\u043e\u0442\u043a\u0438\u0435 \u0434\u0440\u043e\u0431\u0438, \u043e\u0434\u043d\u0430 \u0434\u043b\u0438\u043d\u043d\u0430\u044f.]"
+    - languageCode: en
+      value: "[The board lifts. Two short knocks, one long.]"
+  - key: ep25.light
+    translations:
+    - languageCode: ru
+      value: "[\u0417\u0430 \u0449\u0435\u043b\u044c\u044e \u0441\u0432\u0435\u0442\u043b\u0435\u0435\u0442 \u043c\u043e\u0440\u0435. \u0412 \u043e\u043a\u043d\u0435 \u0440\u044b\u0431\u0430\u043a\u0430 \u0437\u0430\u0436\u0438\u0433\u0430\u0435\u0442\u0441\u044f \u043e\u0433\u043e\u043d\u044c.]"
+    - languageCode: en
+      value: "[The sea brightens through the gap. A light comes on in the fisherman\u2019s window.]"
+  - key: ep25.cat
+    translations:
+    - languageCode: ru
+      value: "[\u0412\u043d\u0438\u0437\u0443 \u0441\u043e\u0441\u0435\u0434\u043a\u0430 \u0437\u043e\u0432\u0451\u0442 \u043a\u043e\u0442\u0430 \u0443\u0436\u0438\u043d\u0430\u0442\u044c. \u041a\u043e\u0442 \u043d\u0435\u0445\u043e\u0442\u044f \u043e\u0442\u0437\u044b\u0432\u0430\u0435\u0442\u0441\u044f.]"
+    - languageCode: en
+      value: "[Downstairs the neighbour calls the cat for tea. A reluctant meow.]"
+  - key: ep25.plank
+    translations:
+    - languageCode: ru
+      value: "\u041f\u0440\u0438\u043f\u043e\u0434\u043d\u044f\u0442\u044c \u0434\u043e\u0441\u043a\u0443 \u0441 \u0442\u0440\u0435\u0449\u0438\u043d\u043e\u0439"
+    - languageCode: en
+      value: "Lift the cracked board"
+  - key: ep25.back
+    translations:
+    - languageCode: ru
+      value: "[\u041d\u043e\u043c\u0435\u0440 \u0434\u043e\u043c\u0430 \u0438 \u0434\u0430\u0442\u0430. \u0412\u0438\u0434\u043d\u043e 17. \u041f\u043e \u043a\u0440\u0430\u044e \u0441\u043d\u0438\u043c\u043a\u0430 \u0442\u044f\u043d\u0435\u0442\u0441\u044f \u0442\u0435\u043d\u044c.]"
+    - languageCode: en
+      value: "[A house number and a date. 17 is visible. A shadow stretches along the edge.]"
+  - key: ep26.Street.0
+    translations:
+    - languageCode: ru
+      value: "\u0412\u044b \u043c\u0435\u043d\u044f \u043f\u043e\u043c\u043d\u0438\u0442\u0435?"
+    - languageCode: en
+      value: "Do you remember me?"
+  - key: ep26.Street.1
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0436\u0435 \u0442\u0435\u0431\u0435 \u044d\u0442\u0438 \u0431\u0440\u044e\u043a\u0438 \u043f\u043e\u0434\u0448\u0438\u0432\u0430\u043b\u0430."
+    - languageCode: en
+      value: "I hemmed those trousers for you."
+  - key: ep26.Street.2
+    translations:
+    - languageCode: ru
+      value: "\u0412\u0438\u0434\u0438\u0448\u044c, \u043f\u043e \u043d\u0438\u0437\u0443 \u0434\u0432\u043e\u0439\u043d\u0430\u044f \u0441\u0442\u0440\u043e\u0447\u043a\u0430."
+    - languageCode: en
+      value: "See the double row of stitches along the hem?"
+  - key: ep26.Street.3
+    translations:
+    - languageCode: ru
+      value: "\u0425\u043e\u0442\u044f \u043a\u0430\u043a \u0436\u0435\u2026 \u0422\u0432\u043e\u0438-\u0442\u043e \u0443 \u043c\u0435\u043d\u044f. \u0422\u0432\u043e\u044f \u043c\u0430\u0442\u044c \u043f\u0440\u0438\u043d\u0435\u0441\u043b\u0430 \u0438\u0445 \u043f\u0435\u0440\u0435\u0434 \u0441\u0430\u043c\u044b\u043c \u043f\u043e\u0436\u0430\u0440\u043e\u043c. \u041f\u043e\u0442\u043e\u043c \u043d\u0438\u043a\u0442\u043e \u0437\u0430 \u043d\u0438\u043c\u0438 \u043d\u0435 \u043f\u0440\u0438\u0448\u0451\u043b. \u042f \u0442\u0435\u0431\u0435 \u0438\u0445 \u0441\u0435\u0439\u0447\u0430\u0441 \u0432\u044b\u043d\u0435\u0441\u0443."
+    - languageCode: en
+      value: "No, wait\u2026 I\u2019ve still got yours. Your mum brought them over just before the fire. Nobody came to collect them. I\u2019ll fetch them for you."
+  - key: ep26.Street.4
+    translations:
+    - languageCode: ru
+      value: "\u042d\u0442\u043e \u0434\u0440\u0443\u0433\u0438\u0435 \u0431\u0440\u044e\u043a\u0438."
+    - languageCode: en
+      value: "These are a different pair."
+  - key: ep26.Street.5
+    translations:
+    - languageCode: ru
+      value: "\u0412\u0438\u0436\u0443 \u0443\u0436\u0435."
+    - languageCode: en
+      value: "I see that now."
+  - key: ep26.Street.6
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0435\u0449\u0451 \u0432\u0447\u0435\u0440\u0430 \u0441 \u0431\u0435\u0440\u0435\u0433\u0430 \u0432\u0438\u0434\u0435\u043b. \u0423 \u0432\u0430\u0441 \u043d\u0430\u0432\u0435\u0440\u0445\u0443 \u043a\u0442\u043e-\u0442\u043e \u0437\u0430\u0436\u0438\u0433\u0430\u0435\u0442 \u0441\u0432\u0435\u0442."
+    - languageCode: en
+      value: "I saw it from the shore yesterday. Someone\u2019s putting a light on upstairs."
+  - key: ep26.Street.7
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u0442\u044b \u0433\u0434\u0435 \u043d\u043e\u0447\u0435\u0432\u0430\u043b?"
+    - languageCode: en
+      value: "Where did you sleep last night?"
+  - key: ep26.Street.8
+    translations:
+    - languageCode: ru
+      value: "\u0423 \u0440\u044b\u0431\u0430\u043a\u0430. \u041e\u043d \u043c\u0435\u043d\u044f \u0441 \u0432\u043e\u0434\u044b \u043f\u043e\u0434\u043e\u0431\u0440\u0430\u043b."
+    - languageCode: en
+      value: "At the fisherman\u2019s. He pulled me out of the water."
+  - key: ep26.Street.9
+    translations:
+    - languageCode: ru
+      value: "\u0422\u043e\u0433\u0434\u0430 \u0445\u043e\u0442\u044c \u043d\u0430\u043a\u043e\u0440\u043c\u0438\u043b \u0442\u0435\u0431\u044f \u043a\u0442\u043e-\u0442\u043e."
+    - languageCode: en
+      value: "At least somebody\u2019s fed you, then."
+  - key: ep26.Street.10
+    translations:
+    - languageCode: ru
+      value: "\u042f \u043e\u0442\u0442\u0443\u0434\u0430 \u043b\u0435\u0441\u0442\u043d\u0438\u0446\u0443 \u0443\u0431\u0440\u0430\u0442\u044c \u043f\u0440\u043e\u0441\u0438\u043b\u0430. \u041e\u043f\u044f\u0442\u044c \u043f\u0440\u0438\u0441\u0442\u0430\u0432\u0438\u043b\u0438."
+    - languageCode: en
+      value: "I asked them to take that ladder away. They\u2019ve put it back again."
+  - key: ep26.Street.11
+    translations:
+    - languageCode: ru
+      value: "\u0410 Ansin?"
+    - languageCode: en
+      value: "What about Ansin?"
+  - key: ep26.Street.12
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0432 \u0442\u0443 \u043d\u043e\u0447\u044c \u0438\u0437 \u0441\u0432\u043e\u0435\u0433\u043e \u043e\u043a\u043d\u0430 \u0441\u043b\u044b\u0448\u0430\u043b\u0430, \u043a\u0430\u043a \u0432\u044b \u0440\u0443\u0433\u0430\u043b\u0438\u0441\u044c. \u041f\u043e\u0442\u043e\u043c \u0441\u0442\u0435\u043a\u043b\u043e \u0437\u0432\u044f\u043a\u043d\u0443\u043b\u043e."
+    - languageCode: en
+      value: "I heard you two arguing through my window that night. Then I heard glass break."
+  - key: ep26.Street.13
+    translations:
+    - languageCode: ru
+      value: "\u041f\u043e\u043a\u0430 \u0442\u0443\u0444\u043b\u0438 \u043d\u0430\u0448\u043b\u0430, \u043a\u0442\u043e-\u0442\u043e \u0443\u0436\u0435 \u0431\u0435\u0436\u0430\u043b \u043a \u043f\u0440\u0438\u0441\u0442\u0430\u043d\u0438. \u0412 \u0435\u0433\u043e \u043f\u0430\u043b\u044c\u0442\u043e. \u041b\u0438\u0446\u0430 \u044f \u043d\u0435 \u0432\u0438\u0434\u0435\u043b\u0430. \u042f \u0441\u0442\u043e\u043b\u044c\u043a\u043e \u043b\u0435\u0442 \u0431\u044b\u043b\u0430 \u0443\u0432\u0435\u0440\u0435\u043d\u0430, \u0447\u0442\u043e \u043e\u043d \u0438 \u0443\u0431\u0435\u0436\u0430\u043b."
+    - languageCode: en
+      value: "By the time I\u2019d found my shoes, someone was running to the pier. In his coat. I never saw a face. All those years I was sure he\u2019d run away."
+  - key: ep26.Street.14
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u0441\u0435\u0439\u0447\u0430\u0441?"
+    - languageCode: en
+      value: "And now?"
+  - key: ep26.Street.15
+    translations:
+    - languageCode: ru
+      value: "\u041f\u043e\u0442\u043e\u043c\u0443 \u0447\u0442\u043e \u0442\u0435\u043f\u0435\u0440\u044c \u0442\u044b \u0437\u0434\u0435\u0441\u044c. \u0418 \u0441\u043f\u0440\u0430\u0448\u0438\u0432\u0430\u0435\u0448\u044c \u043c\u0435\u043d\u044f, \u0433\u0434\u0435 \u043e\u043d."
+    - languageCode: en
+      value: "Because now you\u2019re here. Asking me where he is."
+  - key: ep26.Street.16
+    translations:
+    - languageCode: ru
+      value: "\u0415\u0441\u043b\u0438 \u043f\u043e\u043f\u0430\u0434\u0451\u0442\u0441\u044f \u0444\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u044f \u0441 \u043a\u0440\u044b\u043b\u044c\u0446\u0430, \u0433\u0434\u0435 \u0442\u0432\u043e\u0438 \u0441\u0438\u0434\u044f\u0442, \u043f\u0435\u0440\u0435\u0432\u0435\u0440\u043d\u0438. \u042f \u0442\u0430\u043c \u0441\u0437\u0430\u0434\u0438 \u0430\u0434\u0440\u0435\u0441 \u0437\u0430\u043f\u0438\u0441\u0430\u043b\u0430, \u043a\u0443\u0434\u0430 \u043e\u043d\u0438 \u0443\u0435\u0445\u0430\u043b\u0438."
+    - languageCode: en
+      value: "If you find that photograph of your parents on the porch, turn it over. I wrote their new address on the back."
+  - key: ep26.StreetPhoto.0
+    translations:
+    - languageCode: ru
+      value: "\u0412\u044b \u043c\u0435\u043d\u044f \u043f\u043e\u043c\u043d\u0438\u0442\u0435?"
+    - languageCode: en
+      value: "Do you remember me?"
+  - key: ep26.StreetPhoto.1
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0436\u0435 \u0442\u0435\u0431\u0435 \u044d\u0442\u0438 \u0431\u0440\u044e\u043a\u0438 \u043f\u043e\u0434\u0448\u0438\u0432\u0430\u043b\u0430."
+    - languageCode: en
+      value: "I hemmed those trousers for you."
+  - key: ep26.StreetPhoto.2
+    translations:
+    - languageCode: ru
+      value: "\u0412\u0438\u0434\u0438\u0448\u044c, \u043f\u043e \u043d\u0438\u0437\u0443 \u0434\u0432\u043e\u0439\u043d\u0430\u044f \u0441\u0442\u0440\u043e\u0447\u043a\u0430."
+    - languageCode: en
+      value: "See the double row of stitches along the hem?"
+  - key: ep26.StreetPhoto.3
+    translations:
+    - languageCode: ru
+      value: "\u0425\u043e\u0442\u044f \u043a\u0430\u043a \u0436\u0435\u2026 \u0422\u0432\u043e\u0438-\u0442\u043e \u0443 \u043c\u0435\u043d\u044f. \u0422\u0432\u043e\u044f \u043c\u0430\u0442\u044c \u043f\u0440\u0438\u043d\u0435\u0441\u043b\u0430 \u0438\u0445 \u043f\u0435\u0440\u0435\u0434 \u0441\u0430\u043c\u044b\u043c \u043f\u043e\u0436\u0430\u0440\u043e\u043c. \u041f\u043e\u0442\u043e\u043c \u043d\u0438\u043a\u0442\u043e \u0437\u0430 \u043d\u0438\u043c\u0438 \u043d\u0435 \u043f\u0440\u0438\u0448\u0451\u043b. \u042f \u0442\u0435\u0431\u0435 \u0438\u0445 \u0441\u0435\u0439\u0447\u0430\u0441 \u0432\u044b\u043d\u0435\u0441\u0443."
+    - languageCode: en
+      value: "No, wait\u2026 I\u2019ve still got yours. Your mum brought them over just before the fire. Nobody came to collect them. I\u2019ll fetch them for you."
+  - key: ep26.StreetPhoto.4
+    translations:
+    - languageCode: ru
+      value: "\u042d\u0442\u043e \u0434\u0440\u0443\u0433\u0438\u0435 \u0431\u0440\u044e\u043a\u0438."
+    - languageCode: en
+      value: "These are a different pair."
+  - key: ep26.StreetPhoto.5
+    translations:
+    - languageCode: ru
+      value: "\u0412\u0438\u0436\u0443 \u0443\u0436\u0435."
+    - languageCode: en
+      value: "I see that now."
+  - key: ep26.StreetPhoto.6
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0435\u0449\u0451 \u0432\u0447\u0435\u0440\u0430 \u0441 \u0431\u0435\u0440\u0435\u0433\u0430 \u0432\u0438\u0434\u0435\u043b. \u0423 \u0432\u0430\u0441 \u043d\u0430\u0432\u0435\u0440\u0445\u0443 \u043a\u0442\u043e-\u0442\u043e \u0437\u0430\u0436\u0438\u0433\u0430\u0435\u0442 \u0441\u0432\u0435\u0442."
+    - languageCode: en
+      value: "I saw it from the shore yesterday. Someone\u2019s putting a light on upstairs."
+  - key: ep26.StreetPhoto.7
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u0442\u044b \u0433\u0434\u0435 \u043d\u043e\u0447\u0435\u0432\u0430\u043b?"
+    - languageCode: en
+      value: "Where did you sleep last night?"
+  - key: ep26.StreetPhoto.8
+    translations:
+    - languageCode: ru
+      value: "\u0423 \u0440\u044b\u0431\u0430\u043a\u0430. \u041e\u043d \u043c\u0435\u043d\u044f \u0441 \u0432\u043e\u0434\u044b \u043f\u043e\u0434\u043e\u0431\u0440\u0430\u043b."
+    - languageCode: en
+      value: "At the fisherman\u2019s. He pulled me out of the water."
+  - key: ep26.StreetPhoto.9
+    translations:
+    - languageCode: ru
+      value: "\u0422\u043e\u0433\u0434\u0430 \u0445\u043e\u0442\u044c \u043d\u0430\u043a\u043e\u0440\u043c\u0438\u043b \u0442\u0435\u0431\u044f \u043a\u0442\u043e-\u0442\u043e."
+    - languageCode: en
+      value: "At least somebody\u2019s fed you, then."
+  - key: ep26.StreetPhoto.10
+    translations:
+    - languageCode: ru
+      value: "\u042f \u043e\u0442\u0442\u0443\u0434\u0430 \u043b\u0435\u0441\u0442\u043d\u0438\u0446\u0443 \u0443\u0431\u0440\u0430\u0442\u044c \u043f\u0440\u043e\u0441\u0438\u043b\u0430. \u041e\u043f\u044f\u0442\u044c \u043f\u0440\u0438\u0441\u0442\u0430\u0432\u0438\u043b\u0438."
+    - languageCode: en
+      value: "I asked them to take that ladder away. They\u2019ve put it back again."
+  - key: ep26.StreetPhoto.11
+    translations:
+    - languageCode: ru
+      value: "\u0410 Ansin?"
+    - languageCode: en
+      value: "What about Ansin?"
+  - key: ep26.StreetPhoto.12
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0432 \u0442\u0443 \u043d\u043e\u0447\u044c \u0438\u0437 \u0441\u0432\u043e\u0435\u0433\u043e \u043e\u043a\u043d\u0430 \u0441\u043b\u044b\u0448\u0430\u043b\u0430, \u043a\u0430\u043a \u0432\u044b \u0440\u0443\u0433\u0430\u043b\u0438\u0441\u044c. \u041f\u043e\u0442\u043e\u043c \u0441\u0442\u0435\u043a\u043b\u043e \u0437\u0432\u044f\u043a\u043d\u0443\u043b\u043e."
+    - languageCode: en
+      value: "I heard you two arguing through my window that night. Then I heard glass break."
+  - key: ep26.StreetPhoto.13
+    translations:
+    - languageCode: ru
+      value: "\u041f\u043e\u043a\u0430 \u0442\u0443\u0444\u043b\u0438 \u043d\u0430\u0448\u043b\u0430, \u043a\u0442\u043e-\u0442\u043e \u0443\u0436\u0435 \u0431\u0435\u0436\u0430\u043b \u043a \u043f\u0440\u0438\u0441\u0442\u0430\u043d\u0438. \u0412 \u0435\u0433\u043e \u043f\u0430\u043b\u044c\u0442\u043e. \u041b\u0438\u0446\u0430 \u044f \u043d\u0435 \u0432\u0438\u0434\u0435\u043b\u0430. \u042f \u0441\u0442\u043e\u043b\u044c\u043a\u043e \u043b\u0435\u0442 \u0431\u044b\u043b\u0430 \u0443\u0432\u0435\u0440\u0435\u043d\u0430, \u0447\u0442\u043e \u043e\u043d \u0438 \u0443\u0431\u0435\u0436\u0430\u043b."
+    - languageCode: en
+      value: "By the time I\u2019d found my shoes, someone was running to the pier. In his coat. I never saw a face. All those years I was sure he\u2019d run away."
+  - key: ep26.StreetPhoto.14
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u0441\u0435\u0439\u0447\u0430\u0441?"
+    - languageCode: en
+      value: "And now?"
+  - key: ep26.StreetPhoto.15
+    translations:
+    - languageCode: ru
+      value: "\u041f\u043e\u0442\u043e\u043c\u0443 \u0447\u0442\u043e \u0442\u0435\u043f\u0435\u0440\u044c \u0442\u044b \u0437\u0434\u0435\u0441\u044c. \u0418 \u0441\u043f\u0440\u0430\u0448\u0438\u0432\u0430\u0435\u0448\u044c \u043c\u0435\u043d\u044f, \u0433\u0434\u0435 \u043e\u043d."
+    - languageCode: en
+      value: "Because now you\u2019re here. Asking me where he is."
+  - key: ep26.StreetPhoto.16
+    translations:
+    - languageCode: ru
+      value: "\u0414\u0430\u0439-\u043a\u0430 \u0441\u044e\u0434\u0430. \u041d\u0430 \u043e\u0431\u043e\u0440\u043e\u0442\u0435\u2026 \u0414\u0430, \u044d\u0442\u043e \u044f \u043f\u0438\u0441\u0430\u043b\u0430."
+    - languageCode: en
+      value: "Let me see. On the back\u2026 Yes, that\u2019s my writing."
+  - key: ep26.StreetPhoto.17
+    translations:
+    - languageCode: ru
+      value: "\u0412\u043e\u0442 \u0441\u044e\u0434\u0430 \u0442\u0432\u043e\u0438 \u0438 \u0443\u0435\u0445\u0430\u043b\u0438. \u0421\u043c\u043e\u0442\u0440\u0438, \u043d\u0435 \u043f\u043e\u0442\u0435\u0440\u044f\u0439."
+    - languageCode: en
+      value: "That\u2019s where your folks moved to. Don\u2019t lose it."
+  - key: ep26.Reminder.0
+    translations:
+    - languageCode: ru
+      value: "\u0421\u0441\u043e\u0440\u0443 \u0441\u043b\u044b\u0448\u0430\u043b\u0430, \u0438 \u0441\u0442\u0435\u043a\u043b\u043e \u0437\u0432\u044f\u043a\u043d\u0443\u043b\u043e. \u041a \u043f\u0440\u0438\u0441\u0442\u0430\u043d\u0438 \u043a\u0442\u043e-\u0442\u043e \u043f\u043e\u0431\u0435\u0436\u0430\u043b \u0432 \u0435\u0433\u043e \u043f\u0430\u043b\u044c\u0442\u043e. \u041b\u0438\u0446\u0430 \u043d\u0435 \u0432\u0438\u0434\u0435\u043b\u0430."
+    - languageCode: en
+      value: "I heard the argument and the glass. Someone ran to the pier in his coat. I didn\u2019t see a face."
+  - key: ep26.Reminder.1
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u0441\u043d\u0438\u043c\u043e\u043a \u0441 \u043a\u0440\u044b\u043b\u044c\u0446\u0430 \u043f\u0435\u0440\u0435\u0432\u0435\u0440\u043d\u0438. \u0422\u0430\u043c \u0430\u0434\u0440\u0435\u0441 \u0442\u0432\u043e\u0438\u0445."
+    - languageCode: en
+      value: "Turn over the porch photograph. Your parents\u2019 address is on the back."
+  - key: ep26.Confirmed.0
+    translations:
+    - languageCode: ru
+      value: "\u0414\u0430\u0439-\u043a\u0430 \u0441\u044e\u0434\u0430. \u041d\u0430 \u043e\u0431\u043e\u0440\u043e\u0442\u0435\u2026 \u0414\u0430, \u044d\u0442\u043e \u044f \u043f\u0438\u0441\u0430\u043b\u0430."
+    - languageCode: en
+      value: "Let me see. On the back\u2026 Yes, that\u2019s my writing."
+  - key: ep26.Confirmed.1
+    translations:
+    - languageCode: ru
+      value: "\u0412\u043e\u0442 \u0441\u044e\u0434\u0430 \u0442\u0432\u043e\u0438 \u0438 \u0443\u0435\u0445\u0430\u043b\u0438. \u0421\u043c\u043e\u0442\u0440\u0438, \u043d\u0435 \u043f\u043e\u0442\u0435\u0440\u044f\u0439."
+    - languageCode: en
+      value: "That\u2019s where your folks moved to. Don\u2019t lose it."
+  - key: episode.neighbour
+    translations:
+    - languageCode: ru
+      value: "\u0421\u043e\u0441\u0435\u0434\u043a\u0430"
+    - languageCode: en
+      value: "Neighbour"
+  - key: ep26.talk
+    translations:
+    - languageCode: ru
+      value: "\u041f\u043e\u0433\u043e\u0432\u043e\u0440\u0438\u0442\u044c \u0441 \u0441\u043e\u0441\u0435\u0434\u043a\u043e\u0439"
+    - languageCode: en
+      value: "Talk to the neighbour"
+  - key: ep27.inspect
+    translations:
+    - languageCode: ru
+      value: "\u0421\u0440\u0430\u0432\u043d\u0438\u0442\u044c \u0440\u0430\u043c\u043a\u0438 \u0441 \u0444\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u0435\u0439"
+    - languageCode: en
+      value: "Compare the frames with the photograph"
+  - key: ep27.pick
+    translations:
+    - languageCode: ru
+      value: "\u0413\u0434\u0435 \u043d\u0430\u0448\u0435 \u043a\u0440\u044b\u043b\u044c\u0446\u043e?"
+    - languageCode: en
+      value: "Which porch is ours?"
+  - key: ep27.post
+    translations:
+    - languageCode: ru
+      value: "\u0421\u0442\u043e\u043b\u0431 \u0438 \u0442\u0440\u0443\u0431\u0430 \u043d\u0435 \u0441\u0445\u043e\u0434\u044f\u0442\u0441\u044f."
+    - languageCode: en
+      value: "The post and the chimney don\u2019t line up."
+  - key: ep27.window
+    translations:
+    - languageCode: ru
+      value: "\u041e\u043a\u043d\u043e \u043d\u0435 \u0441 \u0442\u043e\u0439 \u0441\u0442\u043e\u0440\u043e\u043d\u044b."
+    - languageCode: en
+      value: "The window is on the wrong side."
+  - key: ep27.hint
+    translations:
+    - languageCode: ru
+      value: "\u0421\u043c\u043e\u0442\u0440\u0438 \u043d\u0430 \u0442\u0440\u0443\u0431\u0443 \u0437\u0430 \u0441\u0442\u043e\u043b\u0431\u043e\u043c. \u0418 \u0433\u0434\u0435 \u0434\u043e\u043b\u0436\u043d\u043e \u0431\u044b\u0442\u044c \u043e\u043a\u043d\u043e."
+    - languageCode: en
+      value: "Look for the chimney behind the post. Which side was the window on?"
+  - key: ep27.select
+    translations:
+    - languageCode: ru
+      value: "\u0412\u044b\u0431\u0440\u0430\u0442\u044c \u0440\u0430\u043c\u043a\u0443"
+    - languageCode: en
+      value: "Change frame"
+  - key: ep27.flip
+    translations:
+    - languageCode: ru
+      value: "\u041e\u0442\u0440\u0430\u0437\u0438\u0442\u044c \u043d\u0435\u0433\u0430\u0442\u0438\u0432"
+    - languageCode: en
+      value: "Flip negative"
+  - key: ep27.align
+    translations:
+    - languageCode: ru
+      value: "\u0421\u043e\u0432\u043c\u0435\u0441\u0442\u0438\u0442\u044c"
+    - languageCode: en
+      value: "Align"
+  - key: ep27.branch
+    translations:
+    - languageCode: ru
+      value: "\u0412\u0435\u0442\u043a\u0430"
+    - languageCode: en
+      value: "Branch"
+  - key: ep27.swallow
+    translations:
+    - languageCode: ru
+      value: "\u041b\u0430\u0441\u0442\u043e\u0447\u043a\u0430"
+    - languageCode: en
+      value: "Swallow"
+  - key: ep27.date
+    translations:
+    - languageCode: ru
+      value: "\u041c\u0435\u0441\u044f\u0446 / \u0434\u0435\u043d\u044c"
+    - languageCode: en
+      value: "Month / day"
+  - key: ep27.photo
+    translations:
+    - languageCode: ru
+      value: "\u041e\u0431\u043e\u0440\u043e\u0442 \u0441\u043d\u0438\u043c\u043a\u0430"
+    - languageCode: en
+      value: "Back of the print"
+  - key: ep27.help
+    translations:
+    - languageCode: ru
+      value: "\u2190 \u2192  \u0420\u0430\u043c\u043a\u0430     F  \u041e\u0442\u0440\u0430\u0437\u0438\u0442\u044c     Enter  \u0421\u043e\u0432\u043c\u0435\u0441\u0442\u0438\u0442\u044c     Q  \u042d\u0445\u043e     Esc  \u041d\u0430\u0437\u0430\u0434"
+    - languageCode: en
+      value: "\u2190 \u2192  Frame     F  Flip     Enter  Align     Q  Echo     Esc  Back"
+  - key: ep27.back
+    translations:
+    - languageCode: ru
+      value: "Esc  \u041d\u0430\u0437\u0430\u0434"
+    - languageCode: en
+      value: "Esc  Back"
+  - key: ep28.sign
+    translations:
+    - languageCode: ru
+      value: "\u041e\u0442\u043e\u0433\u043d\u0443\u0442\u044c \u043c\u0435\u0448\u043a\u043e\u0432\u0438\u043d\u0443"
+    - languageCode: en
+      value: "Lift the sacking"
+  - key: ep29.line0
+    translations:
+    - languageCode: ru
+      value: "\u0412 \u043e\u0434\u0438\u043d \u043a\u043e\u043d\u0435\u0446?"
+    - languageCode: en
+      value: "One way?"
+  - key: ep29.line1
+    translations:
+    - languageCode: ru
+      value: "\u0414\u0430."
+    - languageCode: en
+      value: "Yes."
+  - key: ep29.line2
+    translations:
+    - languageCode: ru
+      value: "\u041e\u0431\u0440\u0430\u0442\u043d\u043e \u0434\u043e\u0440\u043e\u0436\u0435 \u0431\u0443\u0434\u0435\u0442, \u0435\u0441\u043b\u0438 \u043e\u0442\u0434\u0435\u043b\u044c\u043d\u043e \u0431\u0440\u0430\u0442\u044c."
+    - languageCode: en
+      value: "It\u2019ll cost more coming back if you buy separately."
+  - key: ep29.line3
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0437\u043d\u0430\u044e."
+    - languageCode: en
+      value: "I know."
+  - key: ep29.line4
+    translations:
+    - languageCode: ru
+      value: "[\u0417\u0430 \u0444\u0430\u043d\u0435\u0440\u043e\u0439 \u043f\u0430\u0434\u0430\u0435\u0442 \u043a\u0430\u0440\u0430\u043d\u0434\u0430\u0448.]"
+    - languageCode: en
+      value: "[A pencil drops behind the plywood.]"
+  - key: ep29.listen
+    translations:
+    - languageCode: ru
+      value: "\u041f\u0440\u0438\u0441\u043b\u0443\u0448\u0430\u0442\u044c\u0441\u044f \u0443 \u043a\u0430\u0441\u0441\u044b"
+    - languageCode: en
+      value: "Listen at the ticket window"
+  - key: station.ledger.prompt
+    translations:
+    - languageCode: ru
+      value: "\u041f\u0440\u043e\u0441\u043c\u043e\u0442\u0440\u0435\u0442\u044c \u043f\u043e\u0440\u0442\u043e\u0432\u044b\u0435 \u0432\u0435\u0434\u043e\u043c\u043e\u0441\u0442\u0438"
+    - languageCode: en
+      value: "Inspect harbour ledgers"
+  - key: station.ledger.anchor
+    translations:
+    - languageCode: ru
+      value: "\u00ab\u042f\u043a\u043e\u0440\u044c\u00bb \u00b7 \u0413\u0440\u0443\u0437\u043e\u0432\u043e\u0439 \u0440\u0435\u0439\u0441 \u00b7 \u041f\u0440\u0438\u0447\u0430\u043b 07"
+    - languageCode: en
+      value: "Anchor \u00b7 Cargo \u00b7 Pier 07"
+  - key: station.ledger.seagull
+    translations:
+    - languageCode: ru
+      value: "\u00ab\u0427\u0430\u0439\u043a\u0430\u00bb \u00b7 \u041f\u0430\u0441\u0441\u0430\u0436\u0438\u0440\u0441\u043a\u0438\u0439 \u00b7 \u041f\u0440\u0438\u0447\u0430\u043b 03"
+    - languageCode: en
+      value: "Seagull \u00b7 Passenger \u00b7 Pier 03"
+  - key: station.ledger.shell
+    translations:
+    - languageCode: ru
+      value: "\u00ab\u0420\u0430\u043a\u0443\u0448\u043a\u0430\u00bb \u00b7 \u041f\u0430\u0441\u0441\u0430\u0436\u0438\u0440\u0441\u043a\u0438\u0439 \u00b7 \u041e\u0442\u043c\u0435\u043d\u0451\u043d"
+    - languageCode: en
+      value: "Shell \u00b7 Passenger \u00b7 Cancelled"
+  - key: station.ledger.volna
+    translations:
+    - languageCode: ru
+      value: "\u00ab\u0412\u043e\u043b\u043d\u0430\u00bb \u00b7 \u041f\u0430\u0441\u0441\u0430\u0436\u0438\u0440\u0441\u043a\u0438\u0439 \u00b7 \u041f\u0440\u0438\u0447\u0430\u043b 07 \u00b7 \u0414\u043e \u0440\u0430\u0441\u0441\u0432\u0435\u0442\u0430"
+    - languageCode: en
+      value: "Volna \u00b7 Passenger \u00b7 Pier 07 \u00b7 Before dawn"
+  - key: station.ledger.order28.front
+    translations:
+    - languageCode: ru
+      value: "\u0417\u0430\u043a\u0430\u0437 \u2116 28 \u00b7 \u0414\u0432\u0435 \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0438\u0438: R. / A. \u00b7 \u041e\u0434\u043d\u0430 \u043f\u043e\u0441\u0430\u0434\u043e\u0447\u043d\u0430\u044f \u043f\u0440\u043e\u0441\u0435\u0447\u043a\u0430"
+    - languageCode: en
+      value: "Order No. 28 \u00b7 Two receipts: R. / A. \u00b7 One boarding punch"
+  - key: station.ledger.order28.back
+    translations:
+    - languageCode: ru
+      value: "\u041f\u0435\u0440\u0435\u0434\u0430\u0442\u044c \u0441\u043c\u043e\u0442\u0440\u0438\u0442\u0435\u043b\u044e. \u0415\u0441\u043b\u0438 \u0431\u0443\u0434\u0435\u0442 \u0441\u043f\u043e\u0440\u0438\u0442\u044c, \u0441\u043a\u0430\u0436\u0438\u0442\u0435, \u0447\u0442\u043e \u0441\u0434\u0430\u0447\u0438 \u043d\u0435 \u0431\u044b\u043b\u043e."
+    - languageCode: en
+      value: "Give to the keeper. If he argues, tell him there was no change."
+  - key: station.ledger.guess_prompt
+    translations:
+    - languageCode: ru
+      value: "\u041a\u0430\u043a \u0442\u044b \u0434\u0443\u043c\u0430\u0435\u0448\u044c, \u043a\u0442\u043e \u0443\u0435\u0445\u0430\u043b? \u041d\u0435 \u0442\u043e\u0440\u043e\u043f\u0438\u0441\u044c \u043f\u0435\u0440\u0435\u0432\u043e\u0440\u0430\u0447\u0438\u0432\u0430\u0442\u044c \u043a\u043e\u0440\u0435\u0448\u043a\u0438."
+    - languageCode: en
+      value: "Who do you think got on board? Take a moment before turning the stubs over."
+  - key: station.ledger.shaded
+    translations:
+    - languageCode: ru
+      value: "\u0423 \u043a\u0440\u0430\u044f \u0432\u0438\u0434\u0435\u043d \u043f\u0440\u043e\u0434\u0430\u0432\u043b\u0435\u043d\u043d\u044b\u0439 \u0441\u043b\u0435\u0434."
+    - languageCode: en
+      value: "An indentation catches the edge of the light."
+  - key: station.ledger.remark
+    translations:
+    - languageCode: ru
+      value: "\u0413\u043e\u0441\u043f\u043e\u0434\u0438. \u041e\u043d \u0438 \u0441 \u043a\u0430\u0441\u0441\u0438\u0440\u0448\u0435\u0439 \u0442\u043e\u0440\u0433\u043e\u0432\u0430\u043b\u0441\u044f."
+    - languageCode: en
+      value: "Good grief. He even haggled with the ticket clerk."
+  - key: station.ledger.flip
+    translations:
+    - languageCode: ru
+      value: "F \u00b7 \u041f\u0435\u0440\u0435\u0432\u0435\u0440\u043d\u0443\u0442\u044c"
+    - languageCode: en
+      value: "F \u00b7 Turn over"
+  - key: station.ledger.light
+    translations:
+    - languageCode: ru
+      value: "E \u00b7 \u041f\u043e\u0434\u043d\u0435\u0441\u0442\u0438 \u043a \u043e\u043a\u043d\u0443"
+    - languageCode: en
+      value: "E \u00b7 Hold to the window"
+  - key: station.ledger.away
+    translations:
+    - languageCode: ru
+      value: "E \u00b7 \u0423\u0431\u0440\u0430\u0442\u044c \u043e\u0442 \u043e\u043a\u043d\u0430"
+    - languageCode: en
+      value: "E \u00b7 Move out of the light"
+  - key: ep31.sit
+    translations:
+    - languageCode: ru
+      value: "\u0421\u0435\u0441\u0442\u044c \u043d\u0430 \u0441\u043a\u0430\u043c\u044c\u044e"
+    - languageCode: en
+      value: "Sit on the bench"
+  - key: ep31.bread
+    translations:
+    - languageCode: ru
+      value: "\u0425\u043b\u0435\u0431 \u0432 \u043a\u043b\u0435\u0442\u0447\u0430\u0442\u043e\u0439 \u0441\u0430\u043b\u0444\u0435\u0442\u043a\u0435. \u0421\u043e\u043b\u044c \u0437\u0430\u0432\u0451\u0440\u043d\u0443\u0442\u0430 \u0432 \u043f\u043e\u043b\u043e\u0432\u0438\u043d\u0443 \u043a\u0440\u043e\u0441\u0441\u0432\u043e\u0440\u0434\u0430. \u0422\u0440\u0438 \u043a\u043b\u0435\u0442\u043a\u0438: \u041a \u0418 \u0422."
+    - languageCode: en
+      value: "Bread in a checked napkin. The salt is wrapped in half a crossword. Three pencilled Cyrillic cells: \u041a \u0418 \u0422 (whale)."
+  - key: ep31.sleep
+    translations:
+    - languageCode: ru
+      value: "E \u00b7 \u0417\u0430\u043a\u0440\u044b\u0442\u044c \u0433\u043b\u0430\u0437\u0430"
+    - languageCode: en
+      value: "E \u00b7 Close your eyes"
+  - key: ep31.stand
+    translations:
+    - languageCode: ru
+      value: "Esc \u00b7 \u0412\u0441\u0442\u0430\u0442\u044c"
+    - languageCode: en
+      value: "Esc \u00b7 Stand up"
+  - key: ep32.confession0
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0431\u0435\u0436\u0430\u043b \u0432 \u043f\u043e\u0440\u0442. Ansin \u0442\u0430\u043a \u0438 \u043d\u0435 \u043e\u0447\u043d\u0443\u043b\u0441\u044f. \u041e\u043d \u043f\u043e\u0433\u0438\u0431 \u0432 \u043e\u0433\u043d\u0435, \u043f\u043e\u043a\u0430 \u044f \u0436\u0434\u0430\u043b \u043f\u0430\u0440\u043e\u0445\u043e\u0434."
+    - languageCode: en
+      value: "I ran to the harbour. Ansin never woke up. He died in the fire while I waited for the ferry."
+  - key: ep32.confession1
+    translations:
+    - languageCode: ru
+      value: "[\u0421\u043c\u043e\u0442\u0440\u0438\u0442\u0435\u043b\u044c \u0441\u0430\u0434\u0438\u0442\u0441\u044f \u0440\u044f\u0434\u043e\u043c. \u041d\u0430\u0432\u0435\u0440\u0445\u0443 \u043f\u043e\u0432\u043e\u0440\u0430\u0447\u0438\u0432\u0430\u0435\u0442\u0441\u044f \u043c\u0435\u0445\u0430\u043d\u0438\u0437\u043c \u043c\u0430\u044f\u043a\u0430.]"
+    - languageCode: en
+      value: "[The keeper sits down beside him. The mechanism turns overhead.]"
+  - key: ep32.confession2
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0432\u0435\u0434\u044c \u0435\u0451 \u0441\u043b\u044b\u0448\u0430\u043b."
+    - languageCode: en
+      value: "I heard her, you know."
+  - key: ep32.confession3
+    translations:
+    - languageCode: ru
+      value: "\u041a\u043e\u0433\u043e?"
+    - languageCode: en
+      value: "Who?"
+  - key: ep32.confession4
+    translations:
+    - languageCode: ru
+      value: "\u0421\u043e\u0441\u0435\u0434\u043a\u0443."
+    - languageCode: en
+      value: "The neighbour."
+  - key: ep32.confession5
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u043f\u043e\u0442\u043e\u043c \u044f \u0447\u0442\u043e-\u0442\u043e \u0443\u0441\u043b\u044b\u0448\u0430\u043b \u0443 \u043d\u0430\u0441 \u043d\u0430 \u043a\u0443\u0445\u043d\u0435. \u0420\u0435\u0448\u0438\u043b, \u0447\u0442\u043e \u044d\u0442\u043e \u0432\u0435\u0442\u0435\u0440 \u0434\u0432\u0435\u0440\u0446\u0435\u0439 \u0445\u043b\u043e\u043f\u0430\u0435\u0442."
+    - languageCode: en
+      value: "Then I heard something in our kitchen. I told myself it was the wind rattling a door."
+  - key: ep32.confession6
+    translations:
+    - languageCode: ru
+      value: "\u0414\u0430\u0436\u0435 \u043d\u0435 \u0432\u0435\u0440\u043d\u0443\u043b\u0441\u044f \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c."
+    - languageCode: en
+      value: "I didn\u2019t even go back to check."
+  - key: ep32.confession7
+    translations:
+    - languageCode: ru
+      value: "[\u041b\u043e\u0434\u043a\u0430 \u0441\u0442\u0443\u043a\u0430\u0435\u0442\u0441\u044f \u043e \u043a\u0430\u043c\u0435\u043d\u044c. \u041d\u0430 \u044d\u0442\u043e\u0442 \u0440\u0430\u0437 Rye \u0432\u0441\u0442\u0430\u0451\u0442 \u0438 \u0441\u043c\u043e\u0442\u0440\u0438\u0442 \u0437\u0430 \u043f\u0435\u0440\u0438\u043b\u0430.]"
+    - languageCode: en
+      value: "[A boat knocks against the rock. This time Rye stands and looks over the railing.]"
+  - key: ep32.ticket0
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0437\u0430 \u0434\u043e\u0440\u043e\u0433\u0443 \u0441\u044e\u0434\u0430 \u043f\u043e\u043b\u0433\u043e\u0434\u0430 \u043e\u0442\u043a\u043b\u0430\u0434\u044b\u0432\u0430\u043b."
+    - languageCode: en
+      value: "I spent six months saving up for the trip back."
+  - key: ep32.ticket1
+    translations:
+    - languageCode: ru
+      value: "\u041e\u043d \u0433\u043e\u0432\u043e\u0440\u0438\u043b, \u0442\u044b \u0438\u0437-\u0437\u0430 \u0434\u0435\u043d\u0435\u0433 \u043c\u043e\u0436\u0435\u0448\u044c \u043d\u0435 \u043f\u0440\u0438\u0435\u0445\u0430\u0442\u044c."
+    - languageCode: en
+      value: "He said you might not come back because of the money."
+  - key: ep32.open
+    translations:
+    - languageCode: ru
+      value: "\u041a\u043e\u0433\u0434\u0430 \u0431\u0443\u0434\u0435\u0448\u044c \u0433\u043e\u0442\u043e\u0432, \u043e\u0442\u043a\u0440\u043e\u0439 \u0432\u0442\u043e\u0440\u043e\u0439 \u043e\u0442\u0441\u0435\u043a"
+    - languageCode: en
+      value: "When you\u2019re ready, open the second compartment"
+  - key: ep32.title
+    translations:
+    - languageCode: ru
+      value: "\u0411\u0438\u043b\u0435\u0442 \u0441 \u043e\u0442\u043a\u0440\u044b\u0442\u043e\u0439 \u0434\u0430\u0442\u043e\u0439"
+    - languageCode: en
+      value: "Open-date ticket"
+  - key: ep32.front
+    translations:
+    - languageCode: ru
+      value: "\u0412 Ashwick. \u0414\u0430\u0442\u0430 \u043e\u0442\u043a\u0440\u044b\u0442\u0430\u044f. \u041f\u0430\u0441\u0441\u0430\u0436\u0438\u0440 \u2014 Rye. \u041e\u043f\u043b\u0430\u0447\u0435\u043d \u0432 \u0441\u0440\u0435\u0434\u0443, \u0437\u0430 \u0434\u0435\u043d\u044c \u0434\u043e \u0441\u0441\u043e\u0440\u044b."
+    - languageCode: en
+      value: "To Ashwick. Open date. Passenger: Rye. Paid for on Wednesday, the day before the fight."
+  - key: ep32.fold
+    translations:
+    - languageCode: ru
+      value: "\u0415\u0441\u043b\u0438 \u043d\u0430\u0434\u0443\u043c\u0430\u0435\u0448\u044c \u043e\u0431\u0440\u0430\u0442\u043d\u043e, \u043d\u0430\u043f\u0438\u0448\u0438, \u043a\u0430\u043a\u0438\u043c \u0440\u0435\u0439\u0441\u043e\u043c. \u0423 \u043c\u0435\u043d\u044f \u0442\u0435\u043f\u0435\u0440\u044c \u043f\u043e \u043f\u044f\u0442\u043d\u0438\u0446\u0430\u043c \u0432\u044b\u0445\u043e\u0434\u043d\u043e\u0439."
+    - languageCode: en
+      value: "If you decide to come back, write and tell me which boat. I\u2019ve got Fridays off now."
+  - key: ep33.papers
+    translations:
+    - languageCode: ru
+      value: "\u041f\u0438\u0441\u044c\u043c\u043e \u0438 \u0441\u043d\u0438\u043c\u043a\u0438"
+    - languageCode: en
+      value: "The letter and photographs"
+  - key: ep33.porch
+    translations:
+    - languageCode: ru
+      value: "\u041e\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u043f\u043e\u0434 \u0444\u043e\u043d\u0430\u0440\u0451\u043c \u0438 \u043f\u043e\u0439\u0442\u0438 \u043a \u0441\u043e\u0441\u0435\u0434\u043a\u0435"
+    - languageCode: en
+      value: "Leave them under the lantern and go to the neighbour"
+  - key: ep33.burn
+    translations:
+    - languageCode: ru
+      value: "\u0421\u0436\u0435\u0447\u044c \u043f\u0438\u0441\u044c\u043c\u043e \u0438 \u0441\u043d\u0438\u043c\u043a\u0438"
+    - languageCode: en
+      value: "Burn the letter and photographs"
+  - key: ep33.back
+    translations:
+    - languageCode: ru
+      value: "\u041e\u0442\u043e\u0439\u0442\u0438 \u043e\u0442 \u0444\u043e\u043d\u0430\u0440\u044f"
+    - languageCode: en
+      value: "Step away from the lantern"
+  - key: ep42.Portrait.0
+    translations:
+    - languageCode: ru
+      value: "\u0412\u0441\u0435 \u0442\u0440\u0438 \u0433\u043e\u0440\u044f\u0442."
+    - languageCode: en
+      value: "All three are lit."
+  - key: ep42.Portrait.1
+    translations:
+    - languageCode: ru
+      value: "\u0412\u044b \u0441\u043e\u043c\u043d\u0435\u0432\u0430\u043b\u0438\u0441\u044c?"
+    - languageCode: en
+      value: "Did you have doubts?"
+  - key: ep42.Portrait.2
+    translations:
+    - languageCode: ru
+      value: "\u041a\u043e\u043d\u0435\u0447\u043d\u043e. \u0422\u044b \u0434\u0432\u0430 \u0447\u0430\u0441\u0430 \u043d\u0430\u0437\u0430\u0434 \u0434\u043e \u043f\u043e\u043b\u043a\u0438 \u0448\u0451\u043b \u0441 \u043f\u0435\u0440\u0435\u0441\u0430\u0434\u043a\u043e\u0439."
+    - languageCode: en
+      value: "Of course. Two hours ago you needed a stopover just to reach the shelf."
+  - key: ep42.Portrait.3
+    translations:
+    - languageCode: ru
+      value: "[\u041f\u043e \u0440\u0430\u0434\u0438\u043e: \u043a\u0430\u0442\u0435\u0440 \u0443 \u043f\u0440\u0438\u0447\u0430\u043b\u0430.]"
+    - languageCode: en
+      value: "[Radio: the launch has docked.]"
+  - key: ep42.Portrait.4
+    translations:
+    - languageCode: ru
+      value: "[Rye \u043d\u0430 \u043b\u0435\u0442\u0443 \u043b\u043e\u0432\u0438\u0442 \u043b\u043e\u0436\u043a\u0443.]"
+    - languageCode: en
+      value: "[Rye catches the falling spoon.]"
+  - key: ep42.Portrait.5
+    translations:
+    - languageCode: ru
+      value: "\u041e. \u041f\u043e\u043f\u0440\u0430\u0432\u043b\u044f\u0435\u0448\u044c\u0441\u044f."
+    - languageCode: en
+      value: "Oh. You\u2019re on the mend."
+  - key: ep42.Portrait.6
+    translations:
+    - languageCode: ru
+      value: "[Rye \u043a\u043b\u0430\u0434\u0451\u0442 \u043d\u0430 \u0441\u0442\u043e\u043b \u0444\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u044e \u0441 \u043a\u0430\u043c\u0431\u0430\u043b\u043e\u0439.]"
+    - languageCode: en
+      value: "[Rye lays the photograph of the flounder on the table.]"
+  - key: ep42.Portrait.7
+    translations:
+    - languageCode: ru
+      value: "\u042d\u0442\u043e \u0432\u0435\u0434\u044c Ansin \u0441\u043d\u0438\u043c\u0430\u043b?"
+    - languageCode: en
+      value: "Ansin took this, didn\u2019t he?"
+  - key: ep42.Portrait.8
+    translations:
+    - languageCode: ru
+      value: "\u0420\u044b\u0436\u0438\u0439 \u044f\u0449\u0438\u043a \u043d\u0430 \u0442\u0440\u0451\u0445 \u043d\u043e\u0433\u0430\u0445?"
+    - languageCode: en
+      value: "The orange box on three legs?"
+  - key: ep42.Portrait.9
+    translations:
+    - languageCode: ru
+      value: "\u041e\u043d \u0441\u0430\u043c \u0435\u0433\u043e \u043a\u0440\u0430\u0441\u0438\u043b."
+    - languageCode: en
+      value: "He painted it himself."
+  - key: ep42.Portrait.10
+    translations:
+    - languageCode: ru
+      value: "\u041f\u0440\u043e\u0434\u0430\u043b \u043c\u043d\u0435 \u043f\u043e\u0440\u0442\u0440\u0435\u0442 \u0436\u0435\u043d\u044b. \u041e\u0442\u043b\u0438\u0447\u043d\u0430\u044f \u0440\u0430\u0431\u043e\u0442\u0430. \u0416\u0435\u043d\u0430 \u0432 \u0432\u043e\u0441\u0442\u043e\u0440\u0433\u0435. \u042f \u0442\u043e\u0436\u0435, \u043f\u043e\u043a\u0430 \u043d\u0435 \u0432\u044b\u044f\u0441\u043d\u0438\u043b\u043e\u0441\u044c, \u0447\u0442\u043e \u043e\u043d\u0430 \u0435\u043c\u0443 \u0443\u0436\u0435 \u0437\u0430\u043f\u043b\u0430\u0442\u0438\u043b\u0430."
+    - languageCode: en
+      value: "Sold me a portrait of my wife. Fine work. She loved it. So did I, until I found out she\u2019d already paid him."
+  - key: ep42.Portrait.11
+    translations:
+    - languageCode: ru
+      value: "[Rye \u0441\u043c\u0435\u0451\u0442\u0441\u044f, \u043f\u0440\u0438\u043a\u0440\u044b\u0432\u0430\u044f \u0440\u043e\u0442 \u0440\u0443\u043a\u0430\u0432\u043e\u043c.]"
+    - languageCode: en
+      value: "[Rye laughs into his sleeve.]"
+  - key: ep42.Portrait.12
+    translations:
+    - languageCode: ru
+      value: "\u0422\u0430\u043a \u044d\u0442\u043e \u0432\u044b \u0431\u044b\u043b\u0438."
+    - languageCode: en
+      value: "So it was you."
+  - key: ep42.Portrait.13
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u0442\u044b, \u0437\u043d\u0430\u0447\u0438\u0442, \u0432\u0442\u043e\u0440\u043e\u0439 \u043a\u043e\u043c\u043c\u0435\u0440\u0441\u0430\u043d\u0442?"
+    - languageCode: en
+      value: "And you were his business partner?"
+  - key: ep42.Portrait.14
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0435\u043c\u0443 \u0433\u043e\u0432\u043e\u0440\u0438\u043b, \u0447\u0442\u043e \u043e\u043d\u0430 \u0443\u0436\u0435 \u0437\u0430\u043f\u043b\u0430\u0442\u0438\u043b\u0430."
+    - languageCode: en
+      value: "I told him she\u2019d already paid."
+  - key: ep42.Portrait.15
+    translations:
+    - languageCode: ru
+      value: "\u0418 \u0447\u0442\u043e?"
+    - languageCode: en
+      value: "And?"
+  - key: ep42.Portrait.16
+    translations:
+    - languageCode: ru
+      value: "\u041a\u0443\u043f\u0438\u043b\u0438 \u043d\u0430 \u0432\u0430\u0448\u0438 \u0434\u0435\u043d\u044c\u0433\u0438 \u043a\u0440\u0430\u0441\u043a\u0443 \u0434\u043b\u044f \u044f\u0449\u0438\u043a\u0430."
+    - languageCode: en
+      value: "We spent your money on paint for the box."
+  - key: ep42.Portrait.17
+    translations:
+    - languageCode: ru
+      value: "\u041d\u0430\u0434\u043e \u0436\u0435. \u0410 \u044f \u0435\u0449\u0451 \u0435\u043c\u0443 \u043a\u0438\u0441\u0442\u043e\u0447\u043a\u0443 \u0434\u0430\u043b."
+    - languageCode: en
+      value: "Would you believe it. I even gave him the brush."
+  - key: ep42.Tea1.0
+    translations:
+    - languageCode: ru
+      value: "\u041f\u043e\u0447\u0435\u043c\u0443 \u0432\u044b \u0436\u0438\u0432\u0451\u0442\u0435 \u0437\u0434\u0435\u0441\u044c \u043e\u0434\u0438\u043d?"
+    - languageCode: en
+      value: "Why do you live here on your own?"
+  - key: ep42.Tea1.1
+    translations:
+    - languageCode: ru
+      value: "\u0421\u044b\u043d \u0437\u043e\u0432\u0451\u0442 \u043a \u0441\u0435\u0431\u0435 \u0432 \u043f\u043e\u0440\u0442. \u042f \u0443 \u043d\u0435\u0433\u043e \u043f\u0440\u043e\u0431\u043e\u0432\u0430\u043b. \u041b\u044f\u0436\u0435\u0448\u044c \u0441\u043f\u0430\u0442\u044c, \u0438 \u0437\u0430 \u0441\u0442\u0435\u043d\u043e\u0439 \u043a\u0442\u043e-\u0442\u043e \u043a\u0430\u0448\u043b\u044f\u0435\u0442."
+    - languageCode: en
+      value: "My son wants me to live with him in the port. I tried it. You go to bed and someone\u2019s coughing on the other side of the wall."
+  - key: ep42.Tea1.2
+    translations:
+    - languageCode: ru
+      value: "\u0412\u0441\u044e \u043d\u043e\u0447\u044c \u043b\u0435\u0436\u0438\u0448\u044c \u0438 \u0434\u0443\u043c\u0430\u0435\u0448\u044c, \u0447\u0442\u043e \u0431\u044b \u0435\u043c\u0443 \u0434\u0430\u0442\u044c \u043e\u0442 \u043a\u0430\u0448\u043b\u044f."
+    - languageCode: en
+      value: "You lie awake all night wondering what to give them for it."
+  - key: ep42.Tea2.0
+    translations:
+    - languageCode: ru
+      value: "\u0422\u0430\u043a\u043e\u0435 \u0447\u0430\u0441\u0442\u043e \u0441\u043b\u0443\u0447\u0430\u0435\u0442\u0441\u044f?"
+    - languageCode: en
+      value: "Does this happen often?"
+  - key: ep42.Tea2.1
+    translations:
+    - languageCode: ru
+      value: "\u0427\u0442\u043e\u0431\u044b \u0441 \u043c\u043e\u0440\u044f \u043a\u043e\u0433\u043e-\u043d\u0438\u0431\u0443\u0434\u044c \u043f\u0440\u0438\u043d\u0435\u0441\u043b\u0438? \u0411\u044b\u0432\u0430\u0435\u0442. \u0427\u0442\u043e\u0431\u044b \u043e\u043d \u043c\u043d\u0435 \u043f\u043e\u0442\u043e\u043c \u0441\u0430\u043c \u043a\u0430\u0440\u0442\u043e\u0448\u043a\u0443 \u0447\u0438\u0441\u0442\u0438\u043b, \u043f\u0435\u0440\u0432\u044b\u0439 \u0440\u0430\u0437."
+    - languageCode: en
+      value: "Someone washing up? It happens. Having him peel my potatoes afterwards, that\u2019s a first."
+  - key: ep42.Tea3.0
+    translations:
+    - languageCode: ru
+      value: "\u041a\u0430\u043a \u0442\u0435\u043f\u0435\u0440\u044c \u0432 Ashwick?"
+    - languageCode: en
+      value: "What\u2019s Ashwick like these days?"
+  - key: ep42.Tea3.1
+    translations:
+    - languageCode: ru
+      value: "\u0412 \u043f\u0440\u043e\u0448\u043b\u043e\u043c \u043c\u0435\u0441\u044f\u0446\u0435 \u043e\u043f\u044f\u0442\u044c \u0447\u0430\u0441\u044b \u043d\u0430 \u043f\u043b\u043e\u0449\u0430\u0434\u0438 \u043f\u0443\u0441\u0442\u0438\u043b\u0438. \u041d\u0430 \u043f\u043e\u043b\u0434\u043d\u044f. \u041f\u043e \u043d\u0438\u043c \u043f\u043e\u0447\u0442\u0430\u043b\u044c\u043e\u043d \u0443\u0441\u043f\u0435\u043b \u043e\u043f\u043e\u0437\u0434\u0430\u0442\u044c \u0434\u0432\u0430 \u0440\u0430\u0437\u0430."
+    - languageCode: en
+      value: "They got the clock in the square going again last month. For half a day. Just long enough to make the postman late twice."
+  - key: ep42.Tea3.2
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u0434\u043e\u043c \u043d\u0430\u0434 \u0441\u0430\u0434\u0430\u043c\u0438?"
+    - languageCode: en
+      value: "And the house up above the orchards?"
+  - key: ep42.Tea3.3
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0442\u0443\u0434\u0430 \u0434\u0430\u0432\u043d\u043e \u043d\u0435 \u043f\u043e\u0434\u043d\u0438\u043c\u0430\u043b\u0441\u044f. \u0422\u0435\u0431\u0435 \u0443 \u043a\u043e\u043b\u043e\u0434\u0446\u0430 \u0441\u043f\u0440\u043e\u0441\u0438\u0442\u044c \u043d\u0430\u0434\u043e. \u0422\u0430\u043c \u0436\u0435\u043d\u0449\u0438\u043d\u0430 \u0431\u0435\u043b\u044c\u0451 \u0441\u0443\u0448\u0438\u0442 \u0434\u0430\u0436\u0435 \u0432 \u0434\u043e\u0436\u0434\u044c."
+    - languageCode: en
+      value: "I haven\u2019t been up there for ages. Ask by the well. There\u2019s a woman there who hangs the washing out even when it rains."
+  - key: ep42.Tea4.0
+    translations:
+    - languageCode: ru
+      value: "\u0410 Ansin \u0434\u0430\u0432\u043d\u043e \u0432\u0438\u0434\u0435\u043b\u0438?"
+    - languageCode: en
+      value: "When did you last see Ansin?"
+  - key: ep42.Tea4.1
+    translations:
+    - languageCode: ru
+      value: "\u041f\u043e\u0441\u043b\u0435\u0434\u043d\u0438\u0439 \u0440\u0430\u0437 \u043e\u043d \u043f\u0440\u0438\u0445\u043e\u0434\u0438\u043b \u044d\u0442\u043e\u0442 \u0441\u043d\u0438\u043c\u043e\u043a \u043f\u0435\u0440\u0435\u0441\u043d\u0438\u043c\u0430\u0442\u044c. \u0421\u043a\u0430\u0437\u0430\u043b, \u0430\u043f\u043f\u0430\u0440\u0430\u0442 \u0442\u0435\u043f\u0435\u0440\u044c \u043f\u043e\u043b\u0443\u0447\u0448\u0435."
+    - languageCode: en
+      value: "Last time he came by, he wanted to take this picture again. Said he had a better camera now."
+  - key: ep42.Tea4.2
+    translations:
+    - languageCode: ru
+      value: "\u0418 \u043a\u0430\u043a?"
+    - languageCode: en
+      value: "Did he?"
+  - key: ep42.Tea4.3
+    translations:
+    - languageCode: ru
+      value: "\u041e\u043d\u0430 \u043e\u0442\u043a\u0430\u0437\u0430\u043b\u0430\u0441\u044c. \u0421\u043a\u0430\u0437\u0430\u043b\u0430, \u0432\u0442\u043e\u0440\u043e\u0439 \u0440\u0430\u0437 \u0442\u0430\u043a\u0443\u044e \u0431\u043e\u043b\u044c\u0448\u0443\u044e \u0440\u044b\u0431\u0443 \u0432 \u0436\u0438\u0437\u043d\u0438 \u043d\u0435 \u043f\u043e\u0439\u043c\u0430\u0435\u0442."
+    - languageCode: en
+      value: "She wouldn\u2019t let him. Said she\u2019d never catch another fish that big."
+  - key: ep42.TwoSpoons.0
+    translations:
+    - languageCode: ru
+      value: "[\u0411\u0435\u043b\u0430\u044f \u043a\u0440\u0443\u0436\u043a\u0430 \u0443 \u0440\u044b\u0431\u0430\u043a\u0430. \u0412 \u043a\u0440\u0443\u0436\u043a\u0443 \u0441 \u0441\u0438\u043d\u0435\u0439 \u043f\u043e\u043b\u043e\u0441\u043a\u043e\u0439 \u043e\u043d \u043a\u043b\u0430\u0434\u0451\u0442 \u0434\u0432\u0435 \u043b\u043e\u0436\u043a\u0438 \u0441\u0430\u0445\u0430\u0440\u0430.]"
+    - languageCode: en
+      value: "[The fisherman sets the white mug by his plate and puts two spoonfuls of sugar in the blue-striped one.]"
+  - key: ep42.TwoSpoons.1
+    translations:
+    - languageCode: ru
+      value: "[\u041b\u043e\u0436\u0435\u0447\u043a\u0430 \u0434\u0432\u0430\u0436\u0434\u044b \u0437\u0432\u044f\u043a\u0430\u0435\u0442 \u043e \u043a\u0440\u0430\u0439 \u043a\u0440\u0443\u0436\u043a\u0438]"
+    - languageCode: en
+      value: "[The spoon clinks twice against the rim of the mug]"
+  - key: ep42.TwoSpoons.2
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u0432\u044b \u043a\u043e\u0433\u043e-\u0442\u043e \u0436\u0434\u0430\u043b\u0438? \u041a\u043e\u0433\u0434\u0430 \u044f \u0433\u043b\u0430\u0437\u0430 \u043e\u0442\u043a\u0440\u044b\u043b, \u0438\u0445 \u0443\u0436\u0435 \u0434\u0432\u0435 \u0441\u0442\u043e\u044f\u043b\u043e."
+    - languageCode: en
+      value: "Were you expecting someone? There were already two when I opened my eyes."
+  - key: ep42.TwoSpoons.3
+    translations:
+    - languageCode: ru
+      value: "\u0421\u043c\u0435\u0448\u043d\u043e. \u042f \u0443\u0442\u0440\u043e\u043c \u0447\u0430\u0439 \u043d\u0430\u043b\u0438\u043b, \u0433\u043b\u044f\u0436\u0443, \u043e\u043d\u0430 \u043f\u043e\u043b\u043d\u0430\u044f. \u042f \u0435\u0439 \u0438 \u0433\u043e\u0432\u043e\u0440\u044e \u0438\u0437 \u043a\u0443\u0445\u043d\u0438, \u043c\u043e\u043b, \u0441\u043e\u0432\u0441\u0435\u043c \u043e\u0441\u0442\u044b\u043b, \u0442\u0435\u0431\u0435 \u0434\u0440\u0443\u0433\u043e\u0439 \u0441\u0434\u0435\u043b\u0430\u0442\u044c?"
+    - languageCode: en
+      value: "Funny. This morning I poured the tea and saw her mug was still full. I called out from the kitchen, \u201cIt\u2019s gone cold. Shall I make you another?\u201d"
+  - key: ep42.TwoSpoons.4
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u0432\u0435\u0434\u044c \u0448\u0435\u0441\u0442\u0443\u044e \u0437\u0438\u043c\u0443 \u0443\u0436\u0435."
+    - languageCode: en
+      value: "And here it is, the sixth winter already."
+  - key: ep42.TwoSpoons.5
+    translations:
+    - languageCode: ru
+      value: "\u041c\u043d\u0435 \u043c\u043e\u0436\u043d\u043e \u044d\u0442\u043e\u0442. \u042f \u0433\u043e\u0440\u044f\u0447\u0438\u0439 \u043d\u0435 \u043b\u044e\u0431\u043b\u044e."
+    - languageCode: en
+      value: "I\u2019ll have that one. I don\u2019t like it hot."
+  - key: ep42.TwoSpoons.6
+    translations:
+    - languageCode: ru
+      value: "\u041e\u043d\u0430 \u0442\u043e\u0436\u0435. \u042f \u0432\u0441\u0451 \u0432\u0440\u0435\u043c\u044f \u0437\u0430\u0431\u044b\u0432\u0430\u043b."
+    - languageCode: en
+      value: "Neither did she. I kept forgetting."
+  - key: ep42.TwoSpoons.7
+    translations:
+    - languageCode: ru
+      value: "[\u041f\u043e\u043a\u0430 \u043e\u043d\u0438 \u0441\u0438\u0434\u044f\u0442, \u0447\u0430\u0439 \u043e\u0441\u0442\u044b\u0432\u0430\u0435\u0442.]"
+    - languageCode: en
+      value: "[They sit together until the tea goes cold.]"
+  - key: ep42.clear
+    translations:
+    - languageCode: ru
+      value: "\u041f\u043e\u043c\u043e\u0447\u044c \u0443\u0431\u0440\u0430\u0442\u044c \u0441\u043e \u0441\u0442\u043e\u043b\u0430"
+    - languageCode: en
+      value: "Help clear the table"
+  - key: episode.rye
+    translations:
+    - languageCode: ru
+      value: "Rye"
+    - languageCode: en
+      value: "Rye"
+  - key: episode.fisherman
+    translations:
+    - languageCode: ru
+      value: "\u0420\u044b\u0431\u0430\u043a"
+    - languageCode: en
+      value: "Fisherman"
+  - key: ep43.Nets.0
+    translations:
+    - languageCode: ru
+      value: "\u041a\u0430\u043a \u043d\u043e\u0433\u0430?"
+    - languageCode: en
+      value: "How\u2019s the leg?"
+  - key: ep43.Nets.1
+    translations:
+    - languageCode: ru
+      value: "\u041c\u043e\u044f \u0438\u043b\u0438 \u0442\u0432\u043e\u044f?"
+    - languageCode: en
+      value: "Mine or yours?"
+  - key: ep43.Nets.2
+    translations:
+    - languageCode: ru
+      value: "\u0412\u0430\u0448\u0430."
+    - languageCode: en
+      value: "Yours."
+  - key: ep43.Nets.3
+    translations:
+    - languageCode: ru
+      value: "\u0417\u043d\u0430\u0447\u0438\u0442, \u0442\u0432\u043e\u044f \u0443\u0436\u0435 \u0432 \u043f\u043e\u0440\u044f\u0434\u043a\u0435."
+    - languageCode: en
+      value: "So yours is all right now."
+  - key: ep43.Nets.4
+    translations:
+    - languageCode: ru
+      value: "\u041e\u0442 \u0432\u043e\u0440\u043e\u0442 \u043d\u0430 \u0445\u043e\u043b\u043c\u0435. \u0427\u0435\u0440\u0435\u0437 \u043f\u043e\u043b\u0435 \u0438\u0434\u0438 \u0432\u0434\u043e\u043b\u044c \u0441\u0442\u043e\u043b\u0431\u043e\u0432. \u0417\u0430 \u0432\u043e\u0440\u043e\u0442\u0430\u043c\u0438 \u0441\u0430\u0434\u044b. \u0422\u0430\u043c \u0434\u0435\u0440\u0436\u0438\u0441\u044c \u043f\u043e\u0432\u044b\u0448\u0435, \u0432\u043e\u0434\u0430 \u0437\u0430 \u043d\u043e\u0447\u044c \u043f\u0440\u0438\u0431\u044b\u043b\u0430."
+    - languageCode: en
+      value: "For the gate on the hill. Follow the poles across the field. The orchards are beyond the gate. Stick to high ground. The water rose overnight."
+  - key: ep43.Nets.5
+    translations:
+    - languageCode: ru
+      value: "\u041a\u043b\u044e\u0447 \u043a\u0443\u0434\u0430 \u043f\u043e\u0442\u043e\u043c?"
+    - languageCode: en
+      value: "What do I do with the key?"
+  - key: ep43.Nets.6
+    translations:
+    - languageCode: ru
+      value: "\u0417\u0430\u0439\u0434\u0451\u0448\u044c, \u043e\u0442\u0434\u0430\u0448\u044c. \u0418\u043b\u0438 \u0441 \u043a\u0435\u043c \u043f\u0435\u0440\u0435\u0434\u0430\u0439."
+    - languageCode: en
+      value: "Bring it back when you\u2019re passing. Or send it with someone."
+  - key: ep43.Nets.7
+    translations:
+    - languageCode: ru
+      value: "[\u041f\u043e\u043f\u043b\u0430\u0432\u043e\u043a \u0441\u0442\u0443\u043a\u0430\u0435\u0442\u0441\u044f \u043e \u0437\u0430\u0436\u0438\u0433\u0430\u043b\u043a\u0443.]"
+    - languageCode: en
+      value: "[The float taps against the lighter.]"
+  - key: ep43.Nets.8
+    translations:
+    - languageCode: ru
+      value: "\u0421\u043f\u0430\u0441\u0438\u0431\u043e. \u0417\u0430 \u0432\u0441\u0451."
+    - languageCode: en
+      value: "Thank you. For everything."
+  - key: ep43.Nets.9
+    translations:
+    - languageCode: ru
+      value: "\u041c\u044b \u0436\u0435 \u0440\u0430\u0441\u0441\u0447\u0438\u0442\u0430\u043b\u0438\u0441\u044c \u0432\u0447\u0435\u0440\u0430."
+    - languageCode: en
+      value: "We settled up yesterday."
+  - key: ep43.Nets.10
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u0435\u0441\u043b\u0438 \u044f \u0437\u0430\u0445\u043e\u0447\u0443 \u0432\u0435\u0440\u043d\u0443\u0442\u044c\u0441\u044f?"
+    - languageCode: en
+      value: "What if I want to come back?"
+  - key: ep43.Nets.11
+    translations:
+    - languageCode: ru
+      value: "\u041d\u0443, \u043a\u0440\u043e\u0432\u0430\u0442\u044c \u044f \u0442\u0435\u0431\u0435 \u0431\u043e\u043b\u044c\u0448\u0435 \u043d\u0435 \u043e\u0442\u0434\u0430\u043c."
+    - languageCode: en
+      value: "Well, I\u2019m not giving up my bed again."
+  - key: ep43.Nets.12
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u043a\u0440\u0443\u0436\u043a\u0443 \u043e\u0441\u0442\u0430\u0432\u043b\u044e."
+    - languageCode: en
+      value: "But I\u2019ll keep your mug."
+  - key: ep43.Way.0
+    translations:
+    - languageCode: ru
+      value: "\u0412\u0434\u043e\u043b\u044c \u0441\u0442\u043e\u043b\u0431\u043e\u0432 \u0438\u0434\u0438. \u0417\u0430 \u0432\u043e\u0440\u043e\u0442\u0430\u043c\u0438 \u0441\u0430\u0434\u044b."
+    - languageCode: en
+      value: "Follow the poles. The orchards are beyond the gate."
+  - key: ep43.bread
+    translations:
+    - languageCode: ru
+      value: "\u0412\u0437\u044f\u0442\u044c \u0445\u043b\u0435\u0431"
+    - languageCode: en
+      value: "Take the bread"
+  - key: ep43.shoes
+    translations:
+    - languageCode: ru
+      value: "\u041e\u0431\u0443\u0442\u044c\u0441\u044f"
+    - languageCode: en
+      value: "Put on your shoes"
+  - key: ep43.green
+    translations:
+    - languageCode: ru
+      value: "\u041b\u0430\u0442\u0443\u043d\u043d\u044b\u0439 \u043a\u043b\u044e\u0447 \u0441 \u0432\u044b\u0446\u0432\u0435\u0442\u0448\u0438\u043c \u0437\u0435\u043b\u0451\u043d\u044b\u043c \u043f\u043e\u043f\u043b\u0430\u0432\u043a\u043e\u043c."
+    - languageCode: en
+      value: "A brass key with a faded green float."
+  - key: ep44.FishermanSonIntro.0
+    translations:
+    - languageCode: ru
+      value: "\u0422\u044b \u0432\u0447\u0435\u0440\u0430 \u0437\u0434\u0435\u0441\u044c \u0432\u043e\u0437\u0438\u043b\u0441\u044f?"
+    - languageCode: en
+      value: "Was that you out here last night?"
+  - key: ep44.FishermanSonIntro.1
+    translations:
+    - languageCode: ru
+      value: "\u042f. \u0410 \u0447\u0442\u043e?"
+    - languageCode: en
+      value: "It was. Why?"
+  - key: ep44.FishermanSonIntro.2
+    translations:
+    - languageCode: ru
+      value: "\u0414\u0430 \u044f \u0441 \u0432\u043e\u0434\u044b \u0441\u043c\u043e\u0442\u0440\u044e, \u0441\u043d\u0430\u0447\u0430\u043b\u0430 \u0443 \u0442\u0435\u0431\u044f \u043e\u0434\u0438\u043d \u0433\u043e\u0440\u0438\u0442, \u043f\u043e\u0442\u043e\u043c \u0434\u0440\u0443\u0433\u043e\u0439. \u0410 \u0442\u0440\u0435\u0442\u044c\u0435\u0433\u043e \u0432\u0441\u0451 \u043d\u0435\u0442. \u041e\u0442\u0435\u0446 \u043e\u0431\u044b\u0447\u043d\u043e \u0431\u044b\u0441\u0442\u0440\u0435\u0435."
+    - languageCode: en
+      value: "I was watching from the water. First one light, then another. Still no third one. Dad\u2019s usually quicker."
+  - key: ep44.FishermanSonIntro.3
+    translations:
+    - languageCode: ru
+      value: "\u0418\u0437\u0432\u0438\u043d\u0438."
+    - languageCode: en
+      value: "Sorry."
+  - key: ep44.FishermanSonIntro.4
+    translations:
+    - languageCode: ru
+      value: "\u042f \u043a \u0442\u043e\u043c\u0443, \u0447\u0442\u043e \u043c\u044b \u0442\u043e\u0436\u0435 \u0442\u0435\u0431\u044f \u0432\u0438\u0434\u0435\u043b\u0438."
+    - languageCode: en
+      value: "I mean we could see you too."
+  - key: ep44.FishermanSonIntro.5
+    translations:
+    - languageCode: ru
+      value: "\u0417\u0430 \u043a\u043e\u0441\u043e\u0439 \u0435\u0449\u0451 \u0434\u0432\u043e\u0438\u0445 \u0441\u043d\u044f\u043b\u0438. \u041e\u0434\u043d\u043e\u043c\u0443 \u0438\u0437 \u043d\u0438\u0445 \u044f \u0442\u0432\u043e\u0439 \u0441\u0430\u043f\u043e\u0433 \u0447\u0443\u0442\u044c \u043d\u0435 \u043e\u0442\u0434\u0430\u043b."
+    - languageCode: en
+      value: "We picked up two more beyond the spit. I nearly gave one of them your boot."
+  - key: ep44.FishermanSonIntro.6
+    translations:
+    - languageCode: ru
+      value: "\u0422\u044b \u0442\u0430\u043c \u043f\u043e \u0434\u043e\u0440\u043e\u0433\u0435, \u0435\u0441\u043b\u0438 \u043d\u0435 \u0442\u0440\u0443\u0434\u043d\u043e, \u043f\u043e\u043f\u0440\u043e\u0431\u0443\u0439 \u0434\u043e\u0437\u0432\u043e\u043d\u0438\u0442\u044c\u0441\u044f \u043e\u0442\u0446\u0443. \u0425\u043e\u0447\u0443 \u0437\u043d\u0430\u0442\u044c, \u043a\u0430\u043a \u043d\u043e\u0433\u0430. \u0410 \u0442\u043e \u043e\u043d \u043c\u043d\u0435 \u043f\u043e \u0440\u0430\u0434\u0438\u043e \u0432\u0441\u0451 \u043f\u0440\u043e \u0443\u043b\u043e\u0432."
+    - languageCode: en
+      value: "Would you try calling Dad on your way up? I want to know how his leg is. All he talks about on the radio is the catch."
+  - key: ep44.FishermanSonIntro.7
+    translations:
+    - languageCode: ru
+      value: "\u0423 \u043c\u0435\u043d\u044f \u0432 \u0431\u0443\u0434\u043a\u0435 \u043f\u0430\u0440\u0430\u043b\u043b\u0435\u043b\u044c\u043d\u0430\u044f \u0442\u0440\u0443\u0431\u043a\u0430, \u044f \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0443\u0441\u044c."
+    - languageCode: en
+      value: "There\u2019s an extension in the booth. I\u2019ll listen in."
+  - key: ep44.FishermanSonRepeat.0
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0432 \u0431\u0443\u0434\u043a\u0435 \u0437\u0430 \u0441\u0430\u0440\u0430\u0435\u043c. \u0415\u0441\u043b\u0438 \u0434\u043e\u0437\u0432\u043e\u043d\u0438\u0448\u044c\u0441\u044f, \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0443\u0441\u044c."
+    - languageCode: en
+      value: "I\u2019ll be in the booth behind the shed. If you get through, I\u2019ll pick up."
+  - key: ep44.FieldPhoneCall.0
+    translations:
+    - languageCode: ru
+      value: "[\u0429\u0435\u043b\u0447\u043e\u043a. \u041b\u043e\u0436\u0435\u0447\u043a\u0430 \u0434\u0432\u0430\u0436\u0434\u044b \u0437\u0432\u044f\u043a\u0430\u0435\u0442 \u043e \u043a\u0440\u0430\u0439 \u043a\u0440\u0443\u0436\u043a\u0438.]"
+    - languageCode: en
+      value: "[A click. A spoon clinks twice against the rim of a mug.]"
+  - key: ep44.FieldPhoneCall.1
+    translations:
+    - languageCode: ru
+      value: "\u0414\u0430?"
+    - languageCode: en
+      value: "Hello?"
+  - key: ep44.FieldPhoneCall.2
+    translations:
+    - languageCode: ru
+      value: "\u042d\u0442\u043e \u044f. \u0412\u0430\u0448 \u0441\u044b\u043d \u043f\u0440\u043e \u043d\u043e\u0433\u0443 \u0441\u043f\u0440\u0430\u0448\u0438\u0432\u0430\u0435\u0442."
+    - languageCode: en
+      value: "It\u2019s me. Your son\u2019s asking about your leg."
+  - key: ep44.FieldPhoneCall.3
+    translations:
+    - languageCode: ru
+      value: "\u0421\u043a\u0430\u0436\u0438 \u0435\u043c\u0443, \u0447\u0442\u043e \u0441 \u0443\u0442\u0440\u0430 \u0431\u0435\u0433\u0430\u044e."
+    - languageCode: en
+      value: "Tell him I\u2019ve been running around all morning."
+  - key: ep44.FieldPhoneCall.4
+    translations:
+    - languageCode: ru
+      value: "\u041e\u043d \u0432\u0430\u043c \u043d\u0435 \u043f\u043e\u0432\u0435\u0440\u0438\u0442."
+    - languageCode: en
+      value: "He won\u2019t believe you."
+  - key: ep44.FieldPhoneCall.5
+    translations:
+    - languageCode: ru
+      value: "\u0411\u0430\u0442\u044f, \u044f \u0432\u043e\u043e\u0431\u0449\u0435-\u0442\u043e \u0432\u0441\u0451 \u0441\u043b\u044b\u0448\u0443."
+    - languageCode: en
+      value: "Dad, you know I can hear all this."
+  - key: ep44.FieldPhoneCall.6
+    translations:
+    - languageCode: ru
+      value: "\u0421\u044b\u043d\u043e\u043a, \u044f \u043d\u0430 \u044d\u0442\u043e \u0438 \u043d\u0430\u0434\u0435\u044f\u043b\u0441\u044f. \u0417\u0430 \u0445\u043b\u0435\u0431\u043e\u043c \u0441\u0430\u043c \u0441\u0445\u043e\u0434\u0438\u0448\u044c."
+    - languageCode: en
+      value: "Son, I was counting on it. You can get the bread yourself."
+  - key: ep44.FieldPhoneCall.7
+    translations:
+    - languageCode: ru
+      value: "[\u0412\u043d\u0438\u0437\u0443 \u0445\u043b\u043e\u043f\u0430\u0435\u0442 \u0434\u0432\u0435\u0440\u044c. \u0420\u044b\u0431\u0430\u043a \u0432\u044b\u0445\u043e\u0434\u0438\u0442 \u043d\u0430 \u043a\u0440\u044b\u043b\u044c\u0446\u043e \u0441 \u0442\u0440\u0443\u0431\u043a\u043e\u0439.]"
+    - languageCode: en
+      value: "[A door slams below. The fisherman steps out onto the porch, receiver in hand.]"
+  - key: ep44.FieldPhoneCall.8
+    translations:
+    - languageCode: ru
+      value: "\u0414\u0430 \u0432\u0438\u0436\u0443 \u044f, \u0432\u0438\u0436\u0443."
+    - languageCode: en
+      value: "Yes, I see you, I see you."
+  - key: episode.son
+    translations:
+    - languageCode: ru
+      value: "\u0421\u044b\u043d \u0440\u044b\u0431\u0430\u043a\u0430"
+    - languageCode: en
+      value: "Fisherman\u2019s son"
+  - key: puzzle.field_line.open
+    translations:
+    - languageCode: ru
+      value: "\u041f\u0440\u043e\u0432\u0435\u0440\u0438\u0442\u044c \u0449\u0438\u0442\u043e\u043a"
+    - languageCode: en
+      value: "Check the switchboard"
+  - key: puzzle.field_line.mark
+    translations:
+    - languageCode: ru
+      value: "\u0420\u044b\u0431\u0430\u043a \u2014 \u0432\u0442\u043e\u0440\u043e\u0439 \u0432\u044b\u0432\u043e\u0434"
+    - languageCode: en
+      value: "Fisherman \u2014 terminal 2"
+  - key: puzzle.field_line.no_answer
+    translations:
+    - languageCode: ru
+      value: "[\u0413\u0443\u0434\u043a\u0438. \u041d\u0438\u043a\u0442\u043e \u043d\u0435 \u043e\u0442\u0432\u0435\u0447\u0430\u0435\u0442.]"
+    - languageCode: en
+      value: "[Ringing. No answer.]"
+  - key: puzzle.field_line.ditch
+    translations:
+    - languageCode: ru
+      value: "\u041a\u0430\u043d\u0430\u0432\u0430"
+    - languageCode: en
+      value: "Ditch"
+  - key: puzzle.field_line.cart
+    translations:
+    - languageCode: ru
+      value: "\u0422\u0435\u043b\u0435\u0433\u0430"
+    - languageCode: en
+      value: "Cart"
+  - key: puzzle.field_line.ridge
+    translations:
+    - languageCode: ru
+      value: "\u0413\u0440\u0435\u0431\u0435\u043d\u044c"
+    - languageCode: en
+      value: "Ridge"
+  - key: puzzle.field_line.mill
+    translations:
+    - languageCode: ru
+      value: "\u041c\u0435\u043b\u044c\u043d\u0438\u0446\u0430"
+    - languageCode: en
+      value: "Mill"
+  - key: puzzle.field_line.well
+    translations:
+    - languageCode: ru
+      value: "\u041a\u043e\u043b\u043e\u0434\u0435\u0446"
+    - languageCode: en
+      value: "Well"
+  - key: puzzle.field_line.shed
+    translations:
+    - languageCode: ru
+      value: "\u0421\u0430\u0440\u0430\u0439"
+    - languageCode: en
+      value: "Shed"
+  - key: puzzle.field_line.connect
+    translations:
+    - languageCode: ru
+      value: "\u041f\u043e\u0437\u0432\u043e\u043d\u0438\u0442\u044c"
+    - languageCode: en
+      value: "Connect"
+  - key: shore.gate.float
+    translations:
+    - languageCode: ru
+      value: "[\u0417\u0435\u043b\u0451\u043d\u044b\u0439 \u043f\u043e\u043f\u043b\u0430\u0432\u043e\u043a \u0441\u0442\u0443\u043a\u0430\u0435\u0442\u0441\u044f \u043e \u0441\u0442\u0432\u043e\u0440\u043a\u0443.]"
+    - languageCode: en
+      value: "[The green float taps against the gate.]"
+  - key: ep45.Inflow
+    translations:
+    - languageCode: ru
+      value: "\u041f\u0435\u0440\u0435\u043a\u0440\u044b\u0442\u044c \u043f\u0440\u0438\u0442\u043e\u043a"
+    - languageCode: en
+      value: "Shut off the inlet"
+  - key: ep45.Handle
+    translations:
+    - languageCode: ru
+      value: "\u041a\u0430\u0447\u043d\u0443\u0442\u044c \u043d\u0430\u0441\u043e\u0441"
+    - languageCode: en
+      value: "Work the pump"
+  - key: ep45.Short
+    translations:
+    - languageCode: ru
+      value: "\u041a\u043e\u0440\u043e\u0442\u043a\u0438\u0439 \u0445\u043e\u0434"
+    - languageCode: en
+      value: "Short stroke"
+  - key: ep45.Envelope
+    translations:
+    - languageCode: ru
+      value: "\u0414\u043e\u0441\u0442\u0430\u0442\u044c \u043a\u043e\u043d\u0432\u0435\u0440\u0442 \u0441\u043e \u0441\u0432\u0430\u044f\u043c\u0438"
+    - languageCode: en
+      value: "Take the envelope with the pilings"
+  - key: ep45.Proof
+    translations:
+    - languageCode: ru
+      value: "\u041f\u0435\u0440\u0435\u0432\u0435\u0440\u043d\u0443\u0442\u044c \u043f\u0440\u043e\u0431\u043d\u044b\u0439 \u043e\u0442\u043f\u0435\u0447\u0430\u0442\u043e\u043a"
+    - languageCode: en
+      value: "Turn over the test print"
+  - key: ep45.Marks
+    translations:
+    - languageCode: ru
+      value: "\u0420\u0430\u0441\u0441\u043c\u043e\u0442\u0440\u0435\u0442\u044c \u043e\u0442\u043c\u0435\u0442\u043a\u0438 \u0440\u043e\u0441\u0442\u0430"
+    - languageCode: en
+      value: "Read the height marks"
+  - key: ep45.dry
+    translations:
+    - languageCode: ru
+      value: "[\u041d\u0430\u0441\u043e\u0441 \u0442\u044f\u043d\u0435\u0442 \u0432\u043e\u0437\u0434\u0443\u0445.]"
+    - languageCode: en
+      value: "[The pump draws air.]"
+  - key: ep45.flood
+    translations:
+    - languageCode: ru
+      value: "\u0412\u043e\u0434\u0430 \u0441\u043d\u043e\u0432\u0430 \u043f\u0440\u0438\u0431\u044b\u0432\u0430\u0435\u0442. \u0412\u043e\u043d, \u0433\u0434\u0435 \u0440\u044b\u0431\u0430."
+    - languageCode: en
+      value: "It\u2019s coming back in. There, by the fish."
+  - key: ep45.steps
+    translations:
+    - languageCode: ru
+      value: "[\u041d\u0430\u0432\u0435\u0440\u0445\u0443 \u0434\u0432\u0435 \u0431\u044b\u0441\u0442\u0440\u044b\u0435 \u043f\u043e\u043b\u043e\u0432\u0438\u0446\u044b, \u043e\u0434\u043d\u0430 \u0434\u043b\u0438\u043d\u043d\u0430\u044f.]"
+    - languageCode: en
+      value: "[Floorboards upstairs. Two quick creaks, one long.]"
+  - key: ep45.again
+    translations:
+    - languageCode: ru
+      value: "\u041e\u043f\u044f\u0442\u044c \u044d\u0442\u0430 \u0434\u043e\u0441\u043a\u0430."
+    - languageCode: en
+      value: "That board again."
+  - key: ep45.ash
+    translations:
+    - languageCode: ru
+      value: "[\u0421 \u043f\u043e\u0442\u043e\u043b\u043a\u0430 \u043d\u0430 \u0432\u043e\u0434\u0443 \u0441\u044b\u043f\u043b\u0435\u0442\u0441\u044f \u0437\u043e\u043b\u0430.]"
+    - languageCode: en
+      value: "[Ash drifts down onto the water.]"
+  - key: ep45.boots
+    translations:
+    - languageCode: ru
+      value: "\u0412 \u0431\u043e\u0442\u0438\u043d\u043a\u0430\u0445. \u041f\u0435\u0440\u0435\u043c\u0435\u0440\u0438\u0442\u044c."
+    - languageCode: en
+      value: "Boots on. Measure again."
+  - key: ep45.back
+    translations:
+    - languageCode: ru
+      value: "[\u041d\u0430 \u043e\u0431\u043e\u0440\u043e\u0442\u0435: \u043d\u0430\u0437\u0432\u0430\u043d\u0438\u0435 \u0443\u043b\u0438\u0446\u044b, \u0441\u043b\u043e\u0432\u043e \u00ab\u0434\u043e\u043c\u00bb \u0438 \u043e\u0442\u0434\u0435\u043b\u044c\u043d\u043e 4. \u0420\u043e\u0432\u043d\u044b\u0439 \u0441\u0440\u0435\u0437.]"
+    - languageCode: en
+      value: "[On the back: a street, \u201chouse\u201d and a separate 4. A straight cut.]"
+  - key: ep45.mustache
+    translations:
+    - languageCode: ru
+      value: "Ansin \u0432 \u043e\u0442\u0446\u043e\u0432\u0441\u043a\u043e\u043c \u043f\u0438\u0434\u0436\u0430\u043a\u0435. \u00ab\u041f\u0440\u043e\u0432\u0435\u0440\u043a\u0430 \u0440\u0435\u0437\u043a\u043e\u0441\u0442\u0438 \u043f\u043e \u0443\u0441\u0430\u043c\u00bb."
+    - languageCode: en
+      value: "Ansin in Dad\u2019s jacket. \u201cCheck the focus on the moustache.\u201d"
+  - key: episode.mother
+    translations:
+    - languageCode: ru
+      value: "\u041c\u0430\u0442\u044c Ansin"
+    - languageCode: en
+      value: "Ansin\u2019s mother"
+  - key: ep46.line0
+    translations:
+    - languageCode: ru
+      value: "\u0413\u043e\u0442\u043e\u0432\u044b? \u0421\u043c\u043e\u0442\u0440\u0438\u043c \u043d\u0430 \u043c\u0435\u043d\u044f."
+    - languageCode: en
+      value: "Ready? Look this way."
+  - key: ep46.line1
+    translations:
+    - languageCode: ru
+      value: "\u0418\u0434\u0438 \u0441\u044e\u0434\u0430, \u0442\u0435\u0431\u044f \u043e\u043f\u044f\u0442\u044c \u043d\u0435 \u0431\u0443\u0434\u0435\u0442."
+    - languageCode: en
+      value: "Come here. You\u2019ll be missing from the picture again."
+  - key: ep46.line2
+    translations:
+    - languageCode: ru
+      value: "\u0423 \u043c\u0435\u043d\u044f \u0442\u0435\u043f\u0435\u0440\u044c \u0430\u0442\u0435\u043b\u044c\u0435. \u042f \u0437\u0430 \u044d\u0442\u043e \u0434\u0435\u043d\u044c\u0433\u0438 \u0431\u0435\u0440\u0443."
+    - languageCode: en
+      value: "I run a studio now. I charge for this."
+  - key: ep46.line3
+    translations:
+    - languageCode: ru
+      value: "\u0422\u043e\u0433\u0434\u0430 \u044f \u043a\u0430\u043a \u0437\u0430\u043a\u0430\u0437\u0447\u0438\u0446\u0430 \u043f\u0440\u043e\u0448\u0443 \u0442\u0435\u0431\u044f \u0441\u0435\u0441\u0442\u044c \u0440\u044f\u0434\u043e\u043c \u0441 \u043c\u043e\u0438\u043c \u0441\u044b\u043d\u043e\u043c."
+    - languageCode: en
+      value: "Then as your customer I\u2019m asking you to sit beside my son."
+  - key: ep46.line4
+    translations:
+    - languageCode: ru
+      value: "\u041f\u043e \u0434\u0432\u043e\u0439\u043d\u043e\u043c\u0443 \u0442\u0430\u0440\u0438\u0444\u0443?"
+    - languageCode: en
+      value: "At double my rate?"
+  - key: ep46.line5
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0441 \u0436\u0435\u043d\u043e\u0439 \u0440\u044b\u0431\u0430\u043a\u0430 \u0440\u0430\u0437\u0433\u043e\u0432\u0430\u0440\u0438\u0432\u0430\u043b\u0430. \u041e\u043d\u0430 \u043c\u043d\u0435 \u043f\u0440\u043e \u043a\u0430\u043c\u0431\u0430\u043b\u0443 \u0432\u0441\u0451 \u0440\u0430\u0441\u0441\u043a\u0430\u0437\u0430\u043b\u0430."
+    - languageCode: en
+      value: "I spoke to the fisherman\u2019s wife. She told me all about the flounder."
+  - key: ep46.line6
+    translations:
+    - languageCode: ru
+      value: "[Ansin \u0441\u043c\u0435\u0451\u0442\u0441\u044f. \u0429\u0451\u043b\u043a\u0430\u0435\u0442 \u0437\u0430\u0442\u0432\u043e\u0440.]"
+    - languageCode: en
+      value: "[Ansin laughs. The shutter clicks.]"
+  - key: ep46.line7
+    translations:
+    - languageCode: ru
+      value: "[\u0420\u043e\u0434\u0438\u0442\u0435\u043b\u0438 \u0443\u0448\u043b\u0438. Ansin \u0440\u0430\u0437\u0440\u0435\u0437\u0430\u0435\u0442 \u043d\u0435\u0443\u0434\u0430\u0447\u043d\u044b\u0439 \u043e\u0442\u043f\u0435\u0447\u0430\u0442\u043e\u043a \u043f\u043e\u043f\u043e\u043b\u0430\u043c.]"
+    - languageCode: en
+      value: "[The parents have left. Ansin cuts a spoiled print in two.]"
+  - key: ep46.line8
+    translations:
+    - languageCode: ru
+      value: "\u041d\u0430, \u0431\u0443\u0434\u0435\u0448\u044c \u0437\u0430\u043a\u043b\u0430\u0434\u044b\u0432\u0430\u0442\u044c \u0441\u0432\u043e\u0438 \u0440\u0430\u0441\u043f\u0438\u0441\u0430\u043d\u0438\u044f. \u0410 \u043c\u043d\u0435 \u0432\u043e\u043d \u0442\u0430, \u0441 \u0442\u0432\u043e\u0438\u043c \u043e\u0442\u0446\u043e\u043c. \u0412\u043d\u0438\u0437\u0443 \u043e\u043f\u044f\u0442\u044c \u0442\u0435\u0447\u0451\u0442, \u0437\u0430\u0439\u043c\u0443\u0441\u044c \u043a\u043e\u043d\u0432\u0435\u0440\u0442\u0430\u043c\u0438."
+    - languageCode: en
+      value: "Here. Mark the pages in your timetables. I\u2019ll take that one, with your father. It\u2019s leaking downstairs again. I\u2019ll see to the envelopes."
+  - key: ep46.line9
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0432 \u0447\u0435\u0442\u0432\u0435\u0440\u0433 \u0443\u0435\u0437\u0436\u0430\u044e."
+    - languageCode: en
+      value: "I\u2019m leaving on Thursday."
+  - key: ep46.line10
+    translations:
+    - languageCode: ru
+      value: "[\u041d\u043e\u0436\u043d\u0438\u0446\u044b \u0441\u043c\u044b\u043a\u0430\u044e\u0442\u0441\u044f.]"
+    - languageCode: en
+      value: "[The scissors snap shut.]"
+  - key: ep46.line11
+    translations:
+    - languageCode: ru
+      value: "\u0412 \u044d\u0442\u043e\u0442?"
+    - languageCode: en
+      value: "This Thursday?"
+  - key: ep46.line12
+    translations:
+    - languageCode: ru
+      value: "\u0414\u0430."
+    - languageCode: en
+      value: "Yes."
+  - key: ep46.line13
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u043a\u043e\u0433\u0434\u0430 \u0442\u044b \u043c\u043d\u0435 \u0441\u043e\u0431\u0438\u0440\u0430\u043b\u0441\u044f \u0441\u043a\u0430\u0437\u0430\u0442\u044c?"
+    - languageCode: en
+      value: "When were you going to tell me?"
+  - key: ep46.line14
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0442\u0435\u0431\u0435 \u0441\u0435\u0439\u0447\u0430\u0441 \u0433\u043e\u0432\u043e\u0440\u044e."
+    - languageCode: en
+      value: "I\u2019m telling you now."
+  - key: ep46.line15
+    translations:
+    - languageCode: ru
+      value: "[\u041a\u043e\u043d\u0447\u0438\u043a \u043d\u043e\u0436\u043d\u0438\u0446 \u0434\u0432\u0430\u0436\u0434\u044b \u043f\u0440\u043e\u0445\u043e\u0434\u0438\u0442 \u043c\u0438\u043c\u043e \u043a\u043e\u0436\u0430\u043d\u043e\u0433\u043e \u0447\u0435\u0445\u043b\u0430.]"
+    - languageCode: en
+      value: "[The tips of the scissors miss the leather sheath twice.]"
+  - key: ep46.line16
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0432 \u043f\u044f\u0442\u043d\u0438\u0446\u0443 \u0432\u044b\u0432\u0435\u0441\u043a\u0443 \u0432\u0435\u0448\u0430\u044e. \u0422\u044b \u043e\u0431\u0435\u0449\u0430\u043b \u043f\u043e\u0434\u0435\u0440\u0436\u0430\u0442\u044c \u043b\u0435\u0441\u0442\u043d\u0438\u0446\u0443."
+    - languageCode: en
+      value: "I\u2019m putting the sign up on Friday. You promised to hold the ladder."
+  - key: ep46.line17
+    translations:
+    - languageCode: ru
+      value: "\u041f\u043e\u043f\u0440\u043e\u0441\u0438 \u043e\u0442\u0446\u0430."
+    - languageCode: en
+      value: "Ask your father."
+  - key: ep46.line18
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0443 \u0442\u0435\u0431\u044f \u043f\u043e\u043f\u0440\u043e\u0441\u0438\u043b."
+    - languageCode: en
+      value: "I asked you."
+  - key: ep46.line19
+    translations:
+    - languageCode: ru
+      value: "[Ansin \u0441\u043f\u0443\u0441\u043a\u0430\u0435\u0442\u0441\u044f. \u0412\u043e\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u0442\u0441\u044f \u0437\u0430 \u043d\u043e\u0436\u043d\u0438\u0446\u0430\u043c\u0438. \u041e\u043d\u0438 \u0443 \u043d\u0435\u0433\u043e \u0432 \u0440\u0443\u043a\u0435.]"
+    - languageCode: en
+      value: "[Ansin goes downstairs. He comes back for the scissors. They\u2019re in his hand.]"
+  - key: ep46.recall
+    translations:
+    - languageCode: ru
+      value: "\u0420\u0430\u0441\u0441\u043c\u043e\u0442\u0440\u0435\u0442\u044c \u0440\u0430\u043c\u043a\u0438"
+    - languageCode: en
+      value: "Look at the frames"
+  - key: ep47.coat0
+    translations:
+    - languageCode: ru
+      value: "\u0422\u044b \u043c\u043d\u0435 \u043b\u0430\u043c\u043f\u0443 \u0437\u0430\u0433\u043e\u0440\u043e\u0434\u0438\u043b."
+    - languageCode: en
+      value: "You\u2019re blocking my lamp."
+  - key: ep47.coat1
+    translations:
+    - languageCode: ru
+      value: "[Rye \u043f\u0435\u0440\u0435\u0441\u0430\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044f. \u0420\u0430\u0437\u043e\u0440\u0432\u0430\u043d\u043d\u044b\u0439 \u0440\u0443\u043a\u0430\u0432 \u043b\u0435\u0436\u0438\u0442 \u0440\u044f\u0434\u043e\u043c \u0441 \u0438\u0433\u043e\u043b\u043a\u043e\u0439.]"
+    - languageCode: en
+      value: "[Rye changes seats. A torn uniform sleeve lies beside the needle.]"
+  - key: ep47.coat2
+    translations:
+    - languageCode: ru
+      value: "\u041c\u043d\u0435 \u0434\u043e\u043b\u0436\u043d\u044b \u0431\u044b\u043b\u0438 \u043e\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u0444\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u044e."
+    - languageCode: en
+      value: "Someone was going to leave a photograph for me."
+  - key: ep47.coat3
+    translations:
+    - languageCode: ru
+      value: "\u0418\u043c\u044f?"
+    - languageCode: en
+      value: "Name?"
+  - key: ep47.coat4
+    translations:
+    - languageCode: ru
+      value: "Rye."
+    - languageCode: en
+      value: "Rye."
+  - key: ep47.coat5
+    translations:
+    - languageCode: ru
+      value: "\u0414\u0443\u043c\u0430\u043b, \u0443\u0437\u043d\u0430\u044e, \u043a\u043e\u0433\u0434\u0430 \u0443\u0432\u0438\u0436\u0443. \u0410 \u0432\u043e\u0442 \u043f\u043e\u0434\u0438 \u0436 \u0442\u044b."
+    - languageCode: en
+      value: "Thought I\u2019d know you when I saw you. There you are."
+  - key: ep47.coat6
+    translations:
+    - languageCode: ru
+      value: "Ansin \u0441\u044e\u0434\u0430 \u043f\u0440\u0438\u0445\u043e\u0434\u0438\u043b?"
+    - languageCode: en
+      value: "Did Ansin come here?"
+  - key: ep47.coat7
+    translations:
+    - languageCode: ru
+      value: "\u0412 \u0441\u0440\u0435\u0434\u0443. \u0421 \u0444\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u0435\u0439 \u0438 \u043a\u043e\u043d\u0432\u0435\u0440\u0442\u043e\u043c. \u041e\u0431\u0435\u0449\u0430\u043b \u0432 \u043f\u044f\u0442\u043d\u0438\u0446\u0443 \u0441\u043d\u044f\u0442\u044c \u043c\u0435\u043d\u044f \u043d\u0430 \u0444\u043e\u043d\u0435 \u043d\u043e\u0432\u043e\u0439 \u0432\u044b\u0432\u0435\u0441\u043a\u0438. \u042f \u0434\u0430\u0436\u0435 \u0431\u043e\u0440\u043e\u0434\u0443 \u043f\u043e\u0434\u0440\u043e\u0432\u043d\u044f\u043b."
+    - languageCode: en
+      value: "On Wednesday. With a photo and an envelope. Said he\u2019d take my picture in front of his new sign on Friday. I even trimmed my beard."
+  - key: ep47.coat8
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u0432 \u0447\u0435\u0442\u0432\u0435\u0440\u0433?"
+    - languageCode: en
+      value: "And on Thursday?"
+  - key: ep47.coat9
+    translations:
+    - languageCode: ru
+      value: "\u0412 \u0447\u0435\u0442\u0432\u0435\u0440\u0433 \u044f \u043d\u0430 \u0442\u0440\u0430\u043f\u0435 \u0441\u0442\u043e\u044f\u043b. \u0422\u0430\u043c \u043c\u0430\u043b\u044c\u0447\u0438\u0448\u043a\u0430 \u043e\u0434\u0438\u043d \u043d\u0438\u043a\u0430\u043a \u043c\u043e\u043d\u0435\u0442\u0443 \u0438\u0437 \u043a\u0430\u0440\u043c\u0430\u043d\u0430 \u0434\u043e\u0441\u0442\u0430\u0442\u044c \u043d\u0435 \u043c\u043e\u0433. \u0412\u0441\u0451 \u043b\u0435\u0432\u043e\u0439 \u0440\u0443\u043a\u043e\u0439 \u0448\u0430\u0440\u0438\u043b. \u041f\u0440\u0430\u0432\u0443\u044e \u0432\u043e\u0442 \u0442\u0430\u043a \u0434\u0435\u0440\u0436\u0430\u043b."
+    - languageCode: en
+      value: "On Thursday I was on the gangway. A boy couldn\u2019t get a coin out of his pocket. Kept feeling for it with his left. Held his right like this."
+  - key: ep47.coat10
+    translations:
+    - languageCode: ru
+      value: "[\u0421\u043c\u043e\u0442\u0440\u0438\u0442\u0435\u043b\u044c \u0441\u0436\u0438\u043c\u0430\u0435\u0442 \u043a\u0443\u043b\u0430\u043a. \u041f\u043e\u0434 \u0441\u0442\u043e\u043b\u043e\u043c Rye \u0440\u0430\u0437\u0436\u0438\u043c\u0430\u0435\u0442 \u0441\u0432\u043e\u0439.]"
+    - languageCode: en
+      value: "[The keeper closes his fist. Under the table Rye opens his.]"
+  - key: ep47.coat11
+    translations:
+    - languageCode: ru
+      value: "\u041e\u0442 \u043f\u0430\u043b\u044c\u0442\u043e \u043a\u0435\u0440\u043e\u0441\u0438\u043d\u043e\u043c \u043d\u0435\u0441\u043b\u043e. \u041f\u0430\u0440\u043e\u0445\u043e\u0434 \u0434\u0430\u043b \u0433\u0443\u0434\u043e\u043a. \u042f \u043e\u0431\u0435\u0440\u043d\u0443\u043b\u0441\u044f \u043d\u0430 \u0441\u043a\u0430\u043b\u0443, \u0430 \u043e\u043d \u0443\u0436\u0435 \u043d\u0430 \u043f\u0430\u043b\u0443\u0431\u0435."
+    - languageCode: en
+      value: "His coat reeked of kerosene. The ferry sounded its horn. I turned towards the rock and he was already aboard."
+  - key: ep47.coat12
+    translations:
+    - languageCode: ru
+      value: "\u0412\u044b \u043b\u0438\u0446\u043e \u0432\u0438\u0434\u0435\u043b\u0438?"
+    - languageCode: en
+      value: "Did you see his face?"
+  - key: ep47.coat13
+    translations:
+    - languageCode: ru
+      value: "\u0422\u0435\u043c\u043d\u043e \u0431\u044b\u043b\u043e. \u042f \u0435\u0433\u043e \u0437\u0430 \u0440\u0443\u043a\u0430\u0432 \u043f\u043e\u0439\u043c\u0430\u043b, \u0445\u043e\u0442\u0435\u043b \u0441\u043f\u0440\u043e\u0441\u0438\u0442\u044c, \u0433\u0434\u0435 \u0433\u043e\u0440\u0438\u0442. \u0410 \u043e\u043d \u0438\u0437 \u043f\u0430\u043b\u044c\u0442\u043e \u0432\u044b\u0441\u043a\u043e\u043b\u044c\u0437\u043d\u0443\u043b. \u0422\u0430\u043a \u0443 \u043c\u0435\u043d\u044f \u0432 \u0440\u0443\u043a\u0430\u0445 \u0438 \u043e\u0441\u0442\u0430\u043b\u043e\u0441\u044c."
+    - languageCode: en
+      value: "It was dark. I caught his sleeve to ask where the fire was. He slipped out of the coat and left me holding it."
+  - key: ep47.coat14
+    translations:
+    - languageCode: ru
+      value: "[\u041d\u0430 \u0434\u0432\u0435\u0440\u0438 \u0432\u0438\u0441\u0438\u0442 \u043f\u0430\u043b\u044c\u0442\u043e. \u0412\u043e\u0440\u043e\u0442\u043d\u0438\u043a \u0437\u0430\u0448\u0442\u043e\u043f\u0430\u043d \u043a\u043b\u0435\u0442\u0447\u0430\u0442\u043e\u0439 \u0442\u043a\u0430\u043d\u044c\u044e.]"
+    - languageCode: en
+      value: "[A coat hangs on the door. Checked fabric patches the collar.]"
+  - key: ep47.coat15
+    translations:
+    - languageCode: ru
+      value: "\u0412\u043d\u0438\u0437\u0443 \u043e\u0442\u043a\u0440\u043e\u0435\u0448\u044c \u044f\u0449\u0438\u043a. \u0422\u0432\u043e\u0438 \u043f\u043e\u0442\u043e\u043c \u0442\u043e\u0436\u0435 \u043a\u043e\u0435-\u0447\u0442\u043e \u043f\u0435\u0440\u0435\u0434\u0430\u043b\u0438. \u041a\u043e\u0433\u0434\u0430 \u043f\u0440\u043e\u0447\u0442\u0451\u0448\u044c, \u043f\u043e\u0434\u043d\u0438\u043c\u0430\u0442\u044c\u0441\u044f \u043e\u0431\u0440\u0430\u0442\u043d\u043e \u043d\u0435 \u043d\u0430\u0434\u043e. \u042f \u0441\u0430\u043c \u0441\u043f\u0443\u0449\u0443\u0441\u044c."
+    - languageCode: en
+      value: "There\u2019s a box downstairs. Your folks left something too. When you\u2019ve read it, no need to come back up. I\u2019ll come down."
+  - key: ep47.ask
+    translations:
+    - languageCode: ru
+      value: "\u0421\u043f\u0440\u043e\u0441\u0438\u0442\u044c \u043e \u0444\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u0438"
+    - languageCode: en
+      value: "Ask about the photograph"
+  - key: ep48.letter0
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u044f \u0434\u0443\u043c\u0430\u043b, \u043e\u0441\u0442\u0430\u043b\u044c\u043d\u043e\u0435 \u0432 \u0434\u043e\u0440\u043e\u0433\u0435 \u043f\u043e\u0442\u0435\u0440\u044f\u043b\u043e\u0441\u044c."
+    - languageCode: en
+      value: "I thought the rest had been lost in the post."
+  - key: ep48.letter1
+    translations:
+    - languageCode: ru
+      value: "\u0422\u0432\u043e\u044f \u043c\u0430\u0442\u044c \u0441\u0430\u043c\u0430 \u043e\u0442\u043e\u0440\u0432\u0430\u043b\u0430. \u041f\u0440\u0438 \u043c\u043d\u0435. \u0412\u0435\u043b\u0435\u043b\u0430 \u043d\u0430\u0447\u0430\u043b\u043e \u043e\u0442\u043f\u0440\u0430\u0432\u0438\u0442\u044c \u0442\u0435\u0431\u0435, \u0430 \u044d\u0442\u043e \u043e\u0441\u0442\u0430\u0432\u0438\u0442\u044c \u0437\u0434\u0435\u0441\u044c. \u0421\u043a\u0430\u0437\u0430\u043b\u0430, \u0447\u0442\u043e \u0435\u0441\u043b\u0438 \u0442\u044b \u0441\u0440\u0430\u0437\u0443 \u0432\u0441\u0451 \u043f\u0440\u043e\u0447\u0442\u0451\u0448\u044c, \u0442\u043e \u043d\u0438 \u0437\u0430 \u0447\u0442\u043e \u043d\u0435 \u043f\u0440\u0438\u0435\u0434\u0435\u0448\u044c."
+    - languageCode: en
+      value: "Your mother tore it herself. I saw her. She told me to send you the beginning and keep this here. Said if you read it all at once, you\u2019d never come."
+  - key: ep49.thursday0
+    translations:
+    - languageCode: ru
+      value: "[\u0414\u043e\u0436\u0434\u044c. \u041d\u0430 \u043f\u043b\u0438\u0442\u0435 \u0437\u0430\u043a\u0438\u043f\u0430\u0435\u0442 \u043a\u0430\u0440\u0442\u043e\u0448\u043a\u0430. Ansin \u043a\u043b\u0430\u0434\u0451\u0442 \u0437\u0430\u043f\u0438\u0441\u043a\u0443 \u043e\u0431\u0440\u0430\u0442\u043d\u043e.]"
+    - languageCode: en
+      value: "[Rain. Potatoes boil on the stove. Ansin puts the note back.]"
+  - key: ep49.thursday1
+    translations:
+    - languageCode: ru
+      value: "\u00ab\u041e\u0441\u0442\u0430\u0432\u044c \u043d\u0430\u0448 \u0441\u043d\u0438\u043c\u043e\u043a \u0443 \u0441\u043c\u043e\u0442\u0440\u0438\u0442\u0435\u043b\u044f\u00bb. \u0422\u044b \u043c\u043d\u0435 \u044d\u0442\u043e \u0432\u0447\u0435\u0440\u0430 \u043c\u043e\u0433 \u0441\u043a\u0430\u0437\u0430\u0442\u044c? \u042f \u0442\u0430\u043c \u0431\u044b\u043b."
+    - languageCode: en
+      value: "\u201cLeave our picture with the keeper.\u201d Couldn\u2019t you have told me yesterday? I was there."
+  - key: ep49.thursday2
+    translations:
+    - languageCode: ru
+      value: "\u0412\u043e\u0442 \u0438 \u0445\u043e\u0440\u043e\u0448\u043e."
+    - languageCode: en
+      value: "Well, that\u2019s good."
+  - key: ep49.thursday3
+    translations:
+    - languageCode: ru
+      value: "\u0425\u043e\u0440\u043e\u0448\u043e?"
+    - languageCode: en
+      value: "Good?"
+  - key: ep49.thursday4
+    translations:
+    - languageCode: ru
+      value: "[\u041d\u0430 \u0441\u0443\u043c\u043a\u0435 \u0437\u0430\u0435\u0434\u0430\u0435\u0442 \u043c\u043e\u043b\u043d\u0438\u044f. Ansin \u043f\u043e\u0434\u0436\u0438\u043c\u0430\u0435\u0442 \u0442\u043a\u0430\u043d\u044c \u0434\u0432\u0443\u043c\u044f \u043f\u0430\u043b\u044c\u0446\u0430\u043c\u0438.]"
+    - languageCode: en
+      value: "[The zip on the bag catches. Ansin pinches the fabric between two fingers.]"
+  - key: ep49.thursday5
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u0438\u043c \u0442\u044b \u0442\u043e\u0436\u0435 \u0431\u0443\u043c\u0430\u0436\u043a\u0443 \u043e\u0441\u0442\u0430\u0432\u0438\u043b?"
+    - languageCode: en
+      value: "Did you leave them a little note too?"
+  - key: ep49.thursday6
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0435\u0449\u0451 \u0432\u0435\u0447\u0435\u0440\u043e\u043c \u0437\u0432\u043e\u043d\u0438\u043b. \u041d\u0430 \u0441\u0442\u0430\u043d\u0446\u0438\u0438 \u0441\u043a\u0430\u0437\u0430\u043b\u0438, \u0443 \u043d\u0438\u0445 \u0434\u043e \u0441\u0438\u0445 \u043f\u043e\u0440 \u043b\u0438\u043d\u0438\u044f \u043d\u0435 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442."
+    - languageCode: en
+      value: "I called last night. The station said their line was still down."
+  - key: ep49.thursday7
+    translations:
+    - languageCode: ru
+      value: "\u041e\u043d\u0438 \u0441 \u043d\u043e\u0447\u043d\u043e\u0439 \u0441\u043c\u0435\u043d\u044b \u0447\u0435\u0440\u0435\u0437 \u0447\u0430\u0441 \u043f\u0440\u0438\u0434\u0443\u0442. \u041e\u0441\u0442\u0430\u043d\u044c\u0441\u044f. \u0421\u0430\u043c \u0441\u043a\u0430\u0436\u0438 \u043c\u0430\u0442\u0435\u0440\u0438."
+    - languageCode: en
+      value: "They\u2019ll be home from the night shift in an hour. Stay. Tell your mother yourself."
+  - key: ep49.thursday8
+    translations:
+    - languageCode: ru
+      value: "\u0427\u0435\u0440\u0435\u0437 \u0447\u0430\u0441 \u044f \u0443\u0436\u0435 \u0434\u043e\u043b\u0436\u0435\u043d \u0431\u044b\u0442\u044c \u043d\u0430 \u0431\u043e\u0440\u0442\u0443."
+    - languageCode: en
+      value: "In an hour I need to be on board."
+  - key: ep49.thursday9
+    translations:
+    - languageCode: ru
+      value: "\u0412\u043e\u0437\u044c\u043c\u0438 \u0440\u0435\u0439\u0441 \u0432 \u0441\u0443\u0431\u0431\u043e\u0442\u0443."
+    - languageCode: en
+      value: "Take the boat on Saturday."
+  - key: ep49.thursday10
+    translations:
+    - languageCode: ru
+      value: "\u0410 \u0432 \u0441\u0443\u0431\u0431\u043e\u0442\u0443 \u0447\u0442\u043e? \u0423 \u0432\u0430\u0441 \u043a\u0440\u044b\u0448\u0430 \u043f\u043e\u0442\u0435\u0447\u0451\u0442? \u041e\u0442\u0435\u0446 \u043e\u043f\u044f\u0442\u044c \u0441\u043f\u0438\u043d\u0443 \u0441\u043e\u0440\u0432\u0451\u0442? \u0422\u044b \u043d\u043e\u0432\u0443\u044e \u0434\u043e\u0441\u043a\u0443 \u043f\u0440\u0438\u0434\u0443\u043c\u0430\u0435\u0448\u044c?"
+    - languageCode: en
+      value: "And what happens on Saturday? Your roof leaks? Father puts his back out again? You find another sign to make?"
+  - key: ep49.thursday11
+    translations:
+    - languageCode: ru
+      value: "\u041c\u043d\u0435 \u044d\u0442\u0443-\u0442\u043e \u0442\u0435\u043f\u0435\u0440\u044c \u0441 \u043a\u0435\u043c \u0432\u0435\u0448\u0430\u0442\u044c?"
+    - languageCode: en
+      value: "Who\u2019s going to hang this one with me?"
+  - key: ep49.thursday12
+    translations:
+    - languageCode: ru
+      value: "\u0414\u0430 \u043f\u043b\u0435\u0432\u0430\u0442\u044c \u043c\u043d\u0435 \u043d\u0430 \u0442\u0432\u043e\u044e \u0432\u044b\u0432\u0435\u0441\u043a\u0443!"
+    - languageCode: en
+      value: "I don\u2019t give a damn about your sign!"
+  - key: ep49.thursday13
+    translations:
+    - languageCode: ru
+      value: "[\u0412\u043e\u0434\u0430 \u0448\u0438\u043f\u0438\u0442. Ansin \u043f\u043e\u0432\u043e\u0440\u0430\u0447\u0438\u0432\u0430\u0435\u0442\u0441\u044f \u043a \u043f\u043b\u0438\u0442\u0435.]"
+    - languageCode: en
+      value: "[Water hisses. Ansin turns towards the stove.]"
+  - key: ep49.thursday14
+    translations:
+    - languageCode: ru
+      value: "\u0417\u043d\u0430\u0435\u0448\u044c, \u044f \u0434\u0430\u0436\u0435 \u043e\u0431\u0440\u0430\u0434\u043e\u0432\u0430\u043b\u0441\u044f \u0441\u043d\u0430\u0447\u0430\u043b\u0430, \u0447\u0442\u043e \u0442\u044b \u0443\u0435\u0434\u0435\u0448\u044c."
+    - languageCode: en
+      value: "You know, at first I was glad you were going."
+  - key: ep49.thursday15
+    translations:
+    - languageCode: ru
+      value: "\u0427\u0435\u043c\u0443?"
+    - languageCode: en
+      value: "Why?"
+  - key: ep49.thursday16
+    translations:
+    - languageCode: ru
+      value: "\u0425\u043e\u0442\u044c \u043e\u0434\u0438\u043d \u0434\u0435\u043d\u044c \u043f\u0440\u043e\u0441\u043d\u0443\u0441\u044c \u0438 \u043d\u0435 \u043d\u0430\u0434\u043e \u0431\u0443\u0434\u0435\u0442 \u0443\u0433\u0430\u0434\u044b\u0432\u0430\u0442\u044c, \u0432 \u043a\u0430\u043a\u043e\u043c \u0442\u044b \u0441\u0435\u0433\u043e\u0434\u043d\u044f \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043d\u0438\u0438."
+    - languageCode: en
+      value: "I\u2019d get one morning when I didn\u2019t have to guess what mood you\u2019d be in."
+  - key: ep49.thursday17
+    translations:
+    - languageCode: ru
+      value: "[\u0411\u0435\u043b\u0430\u044f \u0432\u0441\u043f\u044b\u0448\u043a\u0430. \u0417\u0432\u043e\u043d \u0441\u0442\u0435\u043a\u043b\u0430. \u041a\u0440\u0430\u0439 \u0441\u043a\u0430\u0442\u0435\u0440\u0442\u0438 \u0433\u043e\u0440\u0438\u0442.]"
+    - languageCode: en
+      value: "[A white flash. Breaking glass. The edge of the tablecloth burns.]"
+  - key: ep49.thursday18
+    translations:
+    - languageCode: ru
+      value: "\u042d\u0442\u043e \u0431\u044b\u043b\u0430 \u043c\u043e\u044f \u0440\u0443\u043a\u0430. Ansin \u043f\u0440\u043e\u0441\u0438\u043b \u043c\u0435\u043d\u044f \u043e\u0441\u0442\u0430\u0442\u044c\u0441\u044f \u0441 \u0440\u043e\u0434\u0438\u0442\u0435\u043b\u044f\u043c\u0438. \u0410 \u044f \u0443\u0434\u0430\u0440\u0438\u043b \u0435\u0433\u043e \u043b\u0430\u043c\u043f\u043e\u0439."
+    - languageCode: en
+      value: "It was my hand. Ansin asked me to stay with my parents. And I hit him with the lamp."
+  - key: ep49.thursday19
+    translations:
+    - languageCode: ru
+      value: "[Ansin \u0432\u0442\u044f\u0433\u0438\u0432\u0430\u0435\u0442 \u0432\u043e\u0437\u0434\u0443\u0445. \u0412\u043e \u0434\u0432\u043e\u0440\u0435 \u043b\u0430\u0435\u0442 \u0441\u043e\u0431\u0430\u043a\u0430. \u0412 \u0441\u043e\u0441\u0435\u0434\u043d\u0435\u043c \u043e\u043a\u043d\u0435 \u0437\u0430\u0433\u043e\u0440\u0430\u0435\u0442\u0441\u044f \u0441\u0432\u0435\u0442.]"
+    - languageCode: en
+      value: "[Ansin draws breath. A dog barks in the yard. A light comes on next door.]"
+  - key: ep49.thursday20
+    translations:
+    - languageCode: ru
+      value: "[Rye \u0445\u0432\u0430\u0442\u0430\u0435\u0442 \u043f\u0430\u043b\u044c\u0442\u043e \u0438 \u0432\u044b\u0431\u0435\u0433\u0430\u0435\u0442 \u0432\u043e \u0434\u0432\u043e\u0440.]"
+    - languageCode: en
+      value: "[Rye grabs a coat and runs into the yard.]"
+  - key: ep49.thursday21
+    translations:
+    - languageCode: ru
+      value: "\u041a\u0442\u043e \u0442\u0430\u043c? \u041f\u043e\u0437\u0432\u0430\u0442\u044c \u043a\u043e\u0433\u043e?"
+    - languageCode: en
+      value: "Who\u2019s there? Shall I get someone?"
+  - key: ep49.thursday22
+    translations:
+    - languageCode: ru
+      value: "[\u0418\u0437 \u043a\u0443\u0445\u043d\u0438 \u0434\u043e\u043d\u043e\u0441\u0438\u0442\u0441\u044f \u0441\u0442\u0443\u043a.]"
+    - languageCode: en
+      value: "[A knock comes from the kitchen.]"
+  - key: ep49.thursday23
+    translations:
+    - languageCode: ru
+      value: "[\u0415\u0449\u0451 \u043e\u0434\u0438\u043d \u0441\u0442\u0443\u043a, \u0441\u043b\u0430\u0431\u0435\u0435.]"
+    - languageCode: en
+      value: "[Another knock, fainter.]"
+  - key: ep49.thursday24
+    translations:
+    - languageCode: ru
+      value: "\u042d\u0439! \u0412\u044b \u043c\u0435\u043d\u044f \u0441\u043b\u044b\u0448\u0438\u0442\u0435?"
+    - languageCode: en
+      value: "Hey! Can you hear me?"
+  - key: ep49.thursday25
+    translations:
+    - languageCode: ru
+      value: "[Rye \u0431\u0435\u0436\u0438\u0442 \u0434\u0430\u043b\u044c\u0448\u0435. \u041f\u043e\u0434 \u043f\u0430\u043b\u044c\u0446\u0430\u043c\u0438 \u0441\u043d\u043e\u0432\u0430 \u043c\u043e\u043a\u0440\u0430\u044f \u0444\u043e\u0442\u043e\u0433\u0440\u0430\u0444\u0438\u044f.]"
+    - languageCode: en
+      value: "[Rye runs on. The photograph is wet under his fingers again.]"
+  - key: ep50.door0
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0441\u0430\u043c."
+    - languageCode: en
+      value: "I\u2019ll do it."
+  - key: ep50.door1
+    translations:
+    - languageCode: ru
+      value: "[\u0422\u0440\u0438 \u043d\u0435\u0433\u0440\u043e\u043c\u043a\u0438\u0445 \u0443\u0434\u0430\u0440\u0430. \u0422\u0438\u0448\u0438\u043d\u0430.]"
+    - languageCode: en
+      value: "[Three soft knocks. Silence.]"
+  - key: ep50.door2
+    translations:
+    - languageCode: ru
+      value: "[\u0417\u0430 \u0434\u0432\u0435\u0440\u044c\u044e \u0442\u0438\u0445\u043e \u0441\u0442\u0443\u043a\u0430\u0435\u0442. \u0415\u0449\u0451 \u0440\u0430\u0437, \u0441\u043b\u0430\u0431\u0435\u0435.]"
+    - languageCode: en
+      value: "[A quiet knock behind the door. Another, fainter.]"
+  - key: ep50.door3
+    translations:
+    - languageCode: ru
+      value: "\u042f \u0437\u0434\u0435\u0441\u044c. \u042f \u043f\u043e\u0434\u043e\u0436\u0434\u0443."
+    - languageCode: en
+      value: "I\u2019m here. I\u2019ll wait."
+  - key: ep50.door4
+    translations:
+    - languageCode: ru
+      value: "[\u0417\u0430 \u0434\u0432\u0435\u0440\u044c\u044e \u043c\u0435\u0434\u043b\u0435\u043d\u043d\u043e \u043e\u0442\u043e\u0434\u0432\u0438\u0433\u0430\u044e\u0442 \u0437\u0430\u0441\u043e\u0432.]"
+    - languageCode: en
+      value: "[A bolt slides slowly back behind the door.]"
+  - key: ep50.door5
+    translations:
+    - languageCode: ru
+      value: "\u041a\u0442\u043e \u0442\u0430\u043c?"
+    - languageCode: en
+      value: "Who\u2019s there?"
+  - key: ep50.door6
+    translations:
+    - languageCode: ru
+      value: "\u042d\u0442\u043e Rye."
+    - languageCode: en
+      value: "It\u2019s Rye."
+  - key: ep51.table0
+    translations:
+    - languageCode: ru
+      value: "[\u0428\u0430\u0433\u0438 \u0441\u043d\u0430\u0440\u0443\u0436\u0438 \u043d\u0430 \u043c\u0438\u0433 \u0437\u0430\u043c\u0435\u0434\u043b\u044f\u044e\u0442\u0441\u044f. Rye \u043d\u0435 \u043f\u043e\u0434\u043d\u0438\u043c\u0430\u0435\u0442 \u0433\u043e\u043b\u043e\u0432\u044b.]"
+    - languageCode: en
+      value: "[The footsteps outside slow for a moment. Rye doesn\u2019t look up.]"
+  - key: ep51.table1
+    translations:
+    - languageCode: ru
+      value: "[\u0420\u044b\u0431\u0430\u043a \u043a\u043b\u0430\u0434\u0451\u0442 \u043f\u0435\u0440\u0435\u0434 \u043d\u0438\u043c \u043d\u043e\u0436 \u0438 \u043a\u0430\u0440\u0442\u043e\u0444\u0435\u043b\u0438\u043d\u0443. \u0412 \u044d\u0442\u043e\u0442 \u0440\u0430\u0437 Rye \u043c\u0435\u043d\u044f\u0435\u0442 \u043d\u043e\u0436\u0438 \u0441\u0430\u043c.]"
+    - languageCode: en
+      value: "[The fisherman sets a knife and a potato before him. This time Rye swaps the knives himself.]"
+  - key: ep51.table2
+    translations:
+    - languageCode: ru
+      value: "[\u041a\u0440\u044b\u0448\u043a\u0430 \u0442\u0438\u0445\u043e \u043f\u043e\u0441\u0442\u0443\u043a\u0438\u0432\u0430\u0435\u0442. \u041e\u0434\u043d\u0430 \u0434\u043b\u0438\u043d\u043d\u0430\u044f \u043b\u0435\u043d\u0442\u0430 \u043a\u043e\u0436\u0443\u0440\u044b \u0441\u043f\u0443\u0441\u043a\u0430\u0435\u0442\u0441\u044f \u0434\u043e \u043f\u043e\u043b\u0430.]"
+    - languageCode: en
+      value: "[The lid taps softly. A single ribbon of peel reaches the floor.]"

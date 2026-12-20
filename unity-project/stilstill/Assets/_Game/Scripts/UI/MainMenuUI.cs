@@ -15,11 +15,11 @@ namespace MistAndEcho.UI
     /// coastal diorama in MainMenu.unity. Handles Continue (only when a valid checkpoint exists),
     /// New Game with overwrite confirmation, Settings overlay, Quit, and corner RU/EN quick toggle.
     /// </summary>
-    public sealed class MainMenuUI : MonoBehaviour
+    public sealed partial class MainMenuUI : MonoBehaviour
     {
         [Header("Scene Flow")]
         [SerializeField] private string newGameSceneName = CheckpointSaveProbe.DefaultStartSceneName;
-        [SerializeField] private string versionString = "v0.1 MVP";
+        [SerializeField] private string versionString = "0.2.0 BETA";
 
         [Header("Panels")]
         [SerializeField] private GameObject menuContentRoot;
@@ -148,6 +148,7 @@ namespace MistAndEcho.UI
             if (IsSettingsOpen)
                 return;
 
+            if (!IsConfirmDialogOpen && ArchiveInput()) return;
             if (IsConfirmDialogOpen && Time.frameCount != _confirmOpenedFrame)
             {
                 Keyboard keyboard = Keyboard.current;
@@ -368,6 +369,19 @@ namespace MistAndEcho.UI
 
         private void StartNewGameConfirmed()
         {
+            if (SceneLoader.IsLoading) return;
+            string start = string.IsNullOrWhiteSpace(newGameSceneName)
+                ? CheckpointSaveProbe.DefaultStartSceneName
+                : newGameSceneName;
+            // Never replace a checkpoint if the active editor profile omits a required scene.
+            if (SceneLoadOverride == null && start == SceneLoader.Shore &&
+                (!Application.CanStreamedLevelBeLoaded(start) || !Application.CanStreamedLevelBeLoaded(SceneLoader.Introduction)))
+            {
+                Debug.LogError("New Game requires Prologue_Cabin and Zone_01_Shore in the active scene list.");
+                SetMenuInteractable(true);
+                SelectPrimaryButton();
+                return;
+            }
             if (!CheckpointSaveProbe.TryDeleteCheckpoint(_customSaveFilePath) && CheckpointFileExists())
             {
                 SetMenuInteractable(true);
@@ -376,9 +390,7 @@ namespace MistAndEcho.UI
             }
             _hasValidCheckpoint = false;
             _cachedCheckpoint = default;
-            LoadTargetScene(string.IsNullOrWhiteSpace(newGameSceneName)
-                ? CheckpointSaveProbe.DefaultStartSceneName
-                : newGameSceneName);
+            LoadTargetScene(start);
         }
 
         private void LoadTargetScene(string sceneName)
@@ -401,6 +413,12 @@ namespace MistAndEcho.UI
                 }
             }
 
+            // Also use the story loader when MainMenu was already open before Play.
+            if (resolvedScene is SceneLoader.Shore or SceneLoader.House or SceneLoader.Tower)
+            {
+                SceneLoader.Request(resolvedScene);
+                return;
+            }
             Time.timeScale = 1f;
             SceneManager.LoadScene(resolvedScene, LoadSceneMode.Single);
         }

@@ -20,6 +20,7 @@ namespace MistAndEcho.Core
 
     public static class StoryFactIds
     {
+        public const string KnockMarks = "shore.knocked";
         public const string Rescued = "shore.rescued", CabinAwake = "shore.cabin_awake",
             LetterPart1 = "shore.letter_part1", RoundStarted = "shore.round_started",
             CrateFound = "shore.crate_found", FlounderPhoto = "shore.flounder_photo",
@@ -102,6 +103,7 @@ namespace MistAndEcho.Core
                 case StoryFactIds.LanternsLit: prologueStage = PrologueStages.LanternsLit; break;
                 case StoryFactIds.BoatReplied: prologueStage = PrologueStages.BoatReplied; break;
                 case StoryFactIds.SupperDone: prologueStage = PrologueStages.SupperDone; break;
+                case StoryFactIds.NightWindows: prologueStage = PrologueStages.NightComplete; break;
                 case StoryFactIds.MorningKeyGiven: prologueStage = PrologueStages.MorningKeyGiven; break;
                 case StoryFactIds.SwingJar:
                     swingJarMemory = true;

@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System.Collections.Generic;
 using UnityEngine;
 using static MistAndEcho.Core.Palette;
@@ -7,9 +6,11 @@ namespace MistAndEcho.Shore
 {
     public sealed partial class CabinPreview
     {
-        readonly Dictionary<Color, Material> palette = new();
-        readonly List<Transform> streaks = new();
-        Transform fisherman, spoon, mug, chair, slippers, drop, net, glint;
+        PrologueLook look;
+        Transform fisherman, spoon, mug, chair, drop, glint, net, boot;
+        float doorProgress;
+        BoxCollider chairStop, doorStop;
+        CapsuleCollider fishermanStop;
         GameObject door, clothes, rain, reverse;
         Light window, fire;
         AudioSource radio, weather;
@@ -23,15 +24,19 @@ namespace MistAndEcho.Shore
             return obj;
         }
 
-        Material Paint(Color color)
+        Transform craftSource;
+        Transform Craft(Transform parent,string part,Material material,string label=null)
         {
-            if (palette.TryGetValue(color, out var paint)) return paint;
-            paint = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = color };
-            paint.SetFloat("_Smoothness", .12f);
-            palette.Add(color, paint);
-            owned.Add(paint);
-            return paint;
+            if(!craftSource) craftSource=Load<GameObject>("Art/Prologue/Props/SM_EveningCraft.obj").transform;
+            var item=Child(label??part,Vector3.zero);
+            item.transform.SetParent(parent,false);
+            item.transform.localPosition=Vector3.zero;
+            item.AddComponent<MeshFilter>().sharedMesh=craftSource.Find(part).GetComponent<MeshFilter>().sharedMesh;
+            item.AddComponent<MeshRenderer>().sharedMaterial=material;
+            return item.transform;
         }
+
+        Material Paint(Color color) => look.Lit(color);
 
         Transform Shape(string label, Vector3 pos, Vector3 size, Color tint, bool solid = false,
             PrimitiveType type = PrimitiveType.Cube, Transform parent = null)
@@ -85,87 +90,123 @@ namespace MistAndEcho.Shore
             return lamp;
         }
 
+        Transform TurnedPart(Transform parent,string label,Material finish,bool caps,params (float y,float radius)[] rings)
+        {
+            var part=Child(label,Vector3.zero).transform;
+            part.SetParent(parent,false);
+            Vessel(part,label,finish,caps,rings);
+            return part;
+        }
+
+        void Vessel(Transform part,string label,Material glaze,bool caps,params (float y,float radius)[] rings)
+        {
+            part.gameObject.AddComponent<MeshFilter>().sharedMesh=PrologueForms.Pottery(look,label,caps,rings);
+            part.gameObject.AddComponent<MeshRenderer>().sharedMaterial=glaze;
+        }
+
+        void Liquid(Transform parent,float height,float radius,Color tint,string label)
+        {
+            var surface=new GameObject(label).transform;
+            surface.SetParent(parent,false);
+            surface.localPosition=Vector3.up*height;
+            // Concave meniscus returns a fine highlight along the inside of the vessel.
+            Vessel(surface,label,look.Finish(tint,.72f),true,(-.003f,radius),(.0018f,radius),
+                (.002f,radius*.993f),(.0004f,radius*.966f),(0,radius*.91f),(0,radius*.6f));
+            Plane("Window reflection",new(0,.0006f,0),new(radius*1.9f,radius*1.9f,1),
+                new(90,0,0),look.SoftLight(HeroSecondary,.43f,7),surface);
+        }
+
         void Furnish()
         {
             var oak = Color.Lerp(TimberDark, AccentWarm, .23f);
-            var ash = Color.Lerp(FogMist, TimberDark, .48f);
-            Shape("Floor", new(0,-.1f,0), new(6,.2f,6), TimberDark, true);
-            Shape("Ceiling", new(0,3,0), new(6,.1f,6), ash);
-            Shape("Headboard wall", new(0,1.5f,-3), new(6,3,.1f), TimberDark, true);
-            for (int i = 0; i < 20; i++)
-            {
-                float x = i * .3f - 2.85f;
-                Shape("Pine", new(x,.002f,0), new(.292f,.006f,6), Color.Lerp(oak, TimberDark, (i*7%11)*.055f));
-                if (i % 5 == 0) Shape("Beam", new(x,2.85f,0), new(.14f,.22f,6), TimberDark);
-            }
-            foreach (int side in new[]{-1,1})
-                Shape("Wall", new(side*3,1.5f,0), new(.1f,3,6), oak, true);
-            for (int i = 0; i < 12; i++)
-                Shape("Plank", new(0,i*.25f+.125f,3), new(6,.246f,.12f), i%3==0 ? ash : GroundMuted, true);
-            Shape("Mattress", new(0,.27f,-2.36f), new(1.35f,.54f,1.2f), FogMist, true);
-            Shape("Blanket", new(0,.55f,-1.98f), new(1.4f,.12f,.58f), GroundMuted);
-            Shape("Daylight", new(-1.95f,1.1f,2.86f), new(1.18f,2.2f,.1f), HeroSecondary);
-            foreach (float x in new[] {-2.6f,-1.3f,1.1f,2.8f})
-                Shape("Post", new(x,1.5f,2.79f), new(.15f,3,.18f), oak);
-            Shape("Lintel", new(-1.95f,2.25f,2.8f), new(1.4f,.16f,.2f), TimberDark);
-            Shape("Sill", new(1.95f,1.15f,2.72f), new(1.66f,.11f,.36f), oak);
-            Shape("Skirting", new(.75f,.11f,2.82f), new(4.4f,.22f,.13f), TimberDark);
-            door = Shape("Door", new(-1.95f,1.1f,2.74f), new(1.2f,2.2f,.12f), TimberDark).gameObject;
-            foreach (float y in new[] {-.84f,.84f})
-                Shape("Brace", new(0,y,-.09f), new(1.12f,.12f,.05f), oak, parent:door.transform);
-            Shape("Latch", new(.4f,-.1f,-.09f), new(.22f,.055f,.1f), AccentWarm,parent:door.transform);
-            Shape("Glass", new(1.95f,1.85f,2.88f), new(1.5f,1.3f,.04f), FogMist);
-            rain = Child("Rain", Vector3.zero);
-            for (int i = 0; i < 38; i++)
-                streaks.Add(Shape("Rain", new(1.25f+i*.037f,2,2.84f), new(.016f,.085f+i%4*.043f,.01f),
-                    HeroSecondary, parent: rain.transform));
-            for (int i = -1; i <= 1; i++)
-            {
-                Shape("Frame", new(1.95f+i*.75f,1.85f,2.78f), new(.06f,1.36f,.1f), TimberDark);
-                Shape("Frame", new(1.95f,1.85f+i*.65f,2.78f), new(1.56f,.06f,.1f), TimberDark);
-            }
-            window = Lamp(new(1.65f,2,1.9f), HeroSecondary, 7);
-            fire = Lamp(new(1.6f,1,.65f), AccentWarm, 5);
-            Lamp(new(-1.6f,1.9f,.4f), FogMist, 5).intensity = 2;
-            Lamp(new(0,1.8f,2), AccentWarm, 2).intensity = 1.5f;
-            glint = Lamp(new(0,2.65f,1.85f), AccentWarm, 1).transform;
+            BuildShell();
+            Daylight();
 
-            Shape("Table", new(-2.39f,.79f,-.2f), new(1,.1f,1.45f), oak, true);
+            Board("Table", new(-2.39f,.79f,-.2f), new(1,.1f,1.45f), HeroSecondary, true);
             foreach (int side in new[]{-1,1})
-                Shape("Trestle", new(-2.39f,.38f,side*.54f-.2f), new(.8f,.76f,.09f), TimberDark, true);
-            Shape("Bowl", new(-2.3f,.89f,0), new(.37f,.14f,.37f), HeroSecondary, type:PrimitiveType.Sphere);
-            Shape("Water", new(-2.3f,.945f,0), new(.27f,.012f,.27f), FogMist, type:PrimitiveType.Cylinder);
+                Board("Trestle", new(-2.39f,.38f,side*.54f-.2f), new(.8f,.76f,.09f), TimberDark, true);
+            var bowl=Child("Bowl",new(-2.3f,.841f,.14f)).transform;
+            Vessel(bowl,"Stoneware",look.Finish(HeroSecondary,.36f),true,
+                (0,.081f),(.003f,.087f),(.011f,.088f),(.014f,.111f),(.023f,.136f),
+                (.044f,.155f),(.077f,.166f),(.107f,.17f),(.114f,.168f),(.115f,.161f),
+                (.111f,.157f),(.078f,.154f),(.051f,.144f),(.032f,.121f),(.025f,.091f));
+            var cobalt=look.Finish(Color.Lerp(OvercastSky,AccentMemory,.42f),.47f);
+            Vessel(Child("Painted lip",bowl.position).transform,"Cobalt lip",cobalt,false,
+                (.101f,.169f),(.106f,.171f),(.112f,.171f),(.115f,.168f),(.116f,.165f),(.114f,.162f));
+            Liquid(bowl,.104f,.157f,FogMist,"Water");
+            Plane("Bowl contact",bowl.position,new(.32f,.32f,1),new(90,0,0),look.SoftLight(Color.white,.83f,3));
             spoon = Child("Spoon", Vector3.zero).transform;
             Shape("Handle", Vector3.zero, new(.03f,.25f,.022f), oak, parent:spoon);
             Shape("Scoop", new(0,.15f,0), new(.085f,.115f,.028f), oak, type:PrimitiveType.Sphere, parent:spoon);
             fisherman = Prop("Prefabs/Props/PF_Fisherman.prefab", new(-1.95f,0,2.32f), .71f, new(0,180,0));
-            Shape("Boot", new(-1.68f,.12f,2.02f), new(.18f,.24f,.32f), HeroPrimary);
-            net = Child("Net", new(-.46f,1,.75f)).transform;
-            for (int i=-5; i<=5; i++)
-                foreach (int side in new[]{-1,1})
-                    Shape("Twine",new(i*.08f,0,0),new(.008f,.57f,.008f),FoliageDry,parent:net).localRotation = Quaternion.Euler(0,0,side*27);
+            boot = Child("Boot",new(-1.38f,0,1.88f)).transform;
+            boot.localEulerAngles=new(0,-36,0);
+            Shape("Upper",new(0,.15f,0),new(.145f,.12f,.164f),HeroPrimary,type:PrimitiveType.Cylinder,parent:boot);
+            Shape("Toe",new(0,.066f,-.076f),new(.16f,.127f,.31f),HeroPrimary,type:PrimitiveType.Sphere,parent:boot);
+            Shape("Welt",new(0,.034f,-.07f),new(.174f,.064f,.32f),TimberDark,type:PrimitiveType.Sphere,parent:boot);
+            Shape("Cuff",new(0,.26f,0),new(.16f,.02f,.18f),TimberDark,type:PrimitiveType.Cylinder,parent:boot);
+            net = BuildNet();
             chair = Child("Chair", Vector3.zero).transform;
-            Shape("Seat", new(0,.5f,0), new(.54f,.07f,.54f), oak, parent:chair);
+            Board("Seat", new(0,.5f,0), new(.54f,.07f,.54f), HeroSecondary, parent:chair);
             foreach (int side in new[]{-1,1})
             {
                 Shape("Leg", new(side*.2f,.25f,-.2f), new(.05f,.5f,.05f), TimberDark, parent:chair);
                 Shape("Back", new(side*.2f,.5f,.2f), new(.05f,1,.05f), TimberDark, parent:chair);
             }
-            Shape("Rail", new(0,.91f,.2f),new(.5f,.12f,.05f), oak, parent:chair);
-            mug = Prop("Art/Models/Props/AshwickProps/SM_EnamelMug.fbx", Vector3.zero, .22f, new(-90,0,0));
-            foreach (var part in mug.GetComponentsInChildren<Renderer>()) part.sharedMaterial = Paint(HeroSecondary);
-            // Rim offset accounts for the handle in the bounding box of the Ashwick mug.
+            Board("Backrest",new(0,.847f,.2f),new(.444f,.113f,.048f),oak,parent:chair);
+            // A slim upper rail leaves a gap for the knuckles above the broader backrest.
+            Board("Rail",new(0,.991f,.2f),new(.4f,.014f,.014f),HeroSecondary,parent:chair);
+            foreach (int side in new[] {-1,1})
+                Shape("Tenon",new(side*.20f,.852f,.173f),new(.016f,.016f,.009f),Brass,
+                    type:PrimitiveType.Sphere,parent:chair);
+            mug=Child("Enamel mug",Vector3.zero).transform;
+            var enamel=look.Finish(HeroSecondary,.43f);
+            var body=Child("Enamel body",Vector3.zero).transform;
+            body.SetParent(mug,false);
+            body.localPosition=CupAxis;
+            Vessel(body,"Thrown cup",enamel,true,(0,.059f),(.002f,.065f),(.007f,.068f),
+                (.019f,.069f),(.095f,.073f),(.136f,.076f),(.149f,.076f),(.15f,.069f),
+                (.144f,.068f),(.021f,.061f),(.011f,.057f));
+            var handle=Child("Curved handle",Vector3.zero).transform;
+            handle.SetParent(mug,false);
+            handle.gameObject.AddComponent<MeshFilter>().sharedMesh=PrologueForms.MugHandle(look);
+            handle.gameObject.AddComponent<MeshRenderer>().sharedMaterial=enamel;
             var blue = Color.Lerp(OvercastSky, AccentMemory, .4f);
             blue.r *= .4f;
-            Shape("Enamel stripe",new(.035f,.142f,0),new(.156f,.008f,.156f),blue,type:PrimitiveType.Cylinder,parent:mug);
-            Shape("Tea",new(.035f,.151f,0),new(.135f,.002f,.135f),TimberDark,type:PrimitiveType.Cylinder,parent:mug);
-            slippers = Child("Slippers", Vector3.zero).transform;
-            foreach (int side in new[]{-1,1})
-                Shape("Felt",new(side*.135f,.055f,0),new(.2f,.1f,.4f),FogMist,type:PrimitiveType.Sphere,parent:slippers);
+            var rim = new GameObject("Enamel stripe");
+            rim.transform.SetParent(mug,false);
+            rim.transform.localPosition=CupAxis;
+            Vessel(rim.transform,"Rolled enamel",look.Finish(blue,.51f),false,
+                (.134f,.075f),(.135f,.078f),(.146f,.078f),(.151f,.079f),(.154f,.078f),
+                (.156f,.075f),(.156f,.071f),(.154f,.068f),(.151f,.067f),(.146f,.067f));
+            Liquid(body,.145f,.0682f,Color.Lerp(TimberDark,AccentWarm,.24f),"Tea");
+            teaSurface=body.Find("Tea");
+            cupShadow = Plane("Cup contact",Vector3.zero,new(.208f,.208f,1),new(90,0,0),
+                look.SoftLight(Color.white,.83f,3));
+            cupShadow.gameObject.SetActive(false);
+            cupArms=Child("Rye • hold the cup",Vector3.zero).transform;
+            cupLeft=new FishermanPose.Arm(cupArms,-1,look,true,PrologueHand.Fit.Cup);
+            cupRight=new FishermanPose.Arm(cupArms,1,look,true,PrologueHand.Fit.Cup);
+
+            chairStop=chair.gameObject.AddComponent<BoxCollider>();
+            chairStop.center=new(0,.477f,0);
+            chairStop.size=new(.54f,.954f,.54f);
+            fishermanStop=fisherman.gameObject.AddComponent<CapsuleCollider>();
+            fishermanStop.height=1.73f;
+            fishermanStop.center=Vector3.up*.865f;
+            fishermanStop.radius=.357f;
+            doorStop=door.AddComponent<BoxCollider>();
+            doorStop.size=new(1.2f,2.2f,.108f);
+            FurnishBunk();
             ShelfAndStove();
             Keepsakes();
             radio = gameObject.AddComponent<AudioSource>();
             weather = gameObject.AddComponent<AudioSource>();
+            if (Sounds)
+            {
+                radio.outputAudioMixerGroup = Sounds.sfx;
+                weather.outputAudioMixerGroup = Sounds.ambience;
+            }
             weather.loop = true;
             weather.clip = Load<AudioClip>("Art/Audio/Ambience/House.ogg");
             weather.volume = .35f;
@@ -187,101 +228,97 @@ namespace MistAndEcho.Shore
 
         void ShelfAndStove()
         {
-            Shape("Shelf", new(.05f,1.14f,2.65f), new(1.95f,.075f,.57f), TimberDark, true);
-            Prop("Prefabs/Props/PF_BurnedLetter_Part1.prefab", new(-.18f,1.18f,2.58f), .38f, new(0,180,0));
+            Board("Shelf", new(.05f,1.14f,2.65f), new(1.95f,.075f,.57f), HeroSecondary, true);
+            BurnedPage();
             foreach (int side in new[]{-1,1})
-                Shape("Stone",new(-.18f+side*.155f,1.211f,2.68f),new(.084f,.05f,.09f),GroundMuted,type:PrimitiveType.Sphere);
-            Shape("Soot",new(-.32f,1.203f,2.53f),new(.045f,.009f,.04f),GroundMuted,type:PrimitiveType.Sphere);
-            // On turning the page, only the first fragment shows through the paper.
-            reverse = Child("Reverse",new(-.18f,1.27f,2.53f));
-            reverse.transform.rotation = Quaternion.Euler(61,0,0);
-            Shape("Paper",Vector3.zero,new(.5f,.29f,.005f),HeroSecondary,parent:reverse.transform);
-            var ghost = Child("Ink showing through",Vector3.zero).AddComponent<TMPro.TextMeshPro>();
-            ghost.transform.SetParent(reverse.transform,false);
-            ghost.transform.localPosition = new Vector3(0,0,-.004f);
-            ghost.transform.localScale = new Vector3(-.01f,.01f,.01f);
-            ghost.rectTransform.sizeDelta = new Vector2(44,24);
-            ghost.font = reader.BodyText.font;
-            ghost.fontSize = 23;
-            ghost.alignment = TMPro.TextAlignmentOptions.MidlineLeft;
-            ghost.text = Localization.LocalizationService.GetText("note.burned_letter_1.body");
-            ghost.color = OvercastSky;
+                Shape("Stone",new(-.18f+side*.155f,1.211f,2.68f),new(.091f,.048f,.077f),GroundMuted,type:PrimitiveType.Sphere).GetComponent<Renderer>().sharedMaterial=Load<Material>("Art/Materials/M_RyeCliff.mat");
+            for (int i=0;i<13;i++)
+                Shape("Soot",new(-.32f+.011f*Mathf.Cos(i*21),1.203f,2.53f+.013f*Mathf.Sin(3*i)),new(.022f-i*.0014f,.004f,.014f),GroundMuted,type:PrimitiveType.Sphere);
             reverse.SetActive(false);
             foreach (float x in new[] {-.68f,.78f})
                 Shape("Bracket",new(x,.99f,2.72f),new(.06f,.46f,.07f),TimberDark).rotation=Quaternion.Euler(45,0,0);
-            Prop("Prefabs/Props/PF_ColdLighter.prefab",new(.52f,1.18f,2.58f),.16f,new(90,0,0));
+            shelfKit=Child("Lighter and wick",Vector3.zero).transform;
+            var lighter=Prop("Prefabs/Props/PF_ColdLighter.prefab",new(.52f,1.178f,2.58f),.16f,new(-90,180,0));
+            lighter.SetParent(shelfKit,true);
+            look.ColdMetal(lighter);
+            Tube(shelfKit,"Cotton wick",new Vector3[]{new(.63f,1.186f,2.52f),new(.691f,1.186f,2.54f),new(.712f,1.186f,2.603f),new(.66f,1.186f,2.635f)},.007f,Paint(HeroSecondary));
+            Lamp(new(.46f,1.51f,2.52f),Color.Lerp(FogMist,AccentMemory,.42f),.65f).intensity=.65f;
+            // Recessed tower between the two chased borders on the reverse of the case.
+            var enamel=look.Lit(new Color(1f,.653f,.025f),.09f);
+            void Etch(float x,float z,float width,float height,float angle=0)
+            {
+                var stroke=Shape("Engraving",new(.5557f+x*.001f,1.21312f,2.540f+z*.001f),
+                    new(width*.001f,.00053f,height*.001f),HeroSecondary);
+                stroke.SetParent(shelfKit,true);
+                stroke.localEulerAngles=new(0,angle,0);
+                stroke.GetComponent<Renderer>().sharedMaterial=enamel;
+                stroke.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            Etch(0,-18,26,2.7f);
+            Etch(0,-14,16,6);
+            Etch(0,-5,9,16);
+            Etch(0,5,16,3);
+            Etch(0,12,12,2);
+            Etch(0,14,7,2);
+            Etch(0,16,4,3);
+            foreach (int side in new[]{-1,1})
+            {
+                Etch(5*side,9,2,6);
+                Etch(5.5f*side,-5,2,17,-6*side);
+                Etch(10*side,9,7,2,-8*side);
+            }
             Point(CabinObject.Letter,new(-.18f,1.2f,2.58f),new(0,1,-.55f));
             Point(CabinObject.Lighter,new(.52f,1.2f,2.58f),new(0,1,-.55f));
 
-            Shape("Stove",new(2.57f,.44f,1.36f),new(.71f,.88f,.76f),HeroPrimary,true);
-            Shape("Pipe",new(2.59f,1.9f,1.5f),new(.19f,1.08f,.19f),ShadowCool,type:PrimitiveType.Cylinder);
-            Shape("Grate",new(2.57f,.42f,.97f),new(.48f,.23f,.025f),AccentWarm);
+            BuildStove();
             clothes = Child("Clothes", Vector3.zero);
-            foreach (int side in new[]{-1,1})
-                Shape("Trouser leg",new(2.3f+side*.1f,1.78f,2.38f),new(.18f,.84f,.12f),HeroPrimary,parent:clothes.transform);
-            Shape("Sock",new(1.57f,1.52f,2.27f),new(.12f,.4f,.1f),GroundMuted,parent:clothes.transform);
-            Shape("Toe",new(1.51f,1.34f,2.27f),new(.24f,.1f,.1f),GroundMuted,parent:clothes.transform);
+            DryingLine();
             drop = Shape("Drop",Vector3.zero,new(.023f,.05f,.023f),HeroSecondary,type:PrimitiveType.Sphere,parent:clothes.transform);
-            Shape("Saucer",new(1.47f,.04f,2.27f),new(.42f,.035f,.42f),HeroSecondary,type:PrimitiveType.Cylinder);
-            Shape("Water",new(1.47f,.073f,2.27f),new(.36f,.005f,.36f),FogMist,type:PrimitiveType.Cylinder);
-            Shape("Button",new(1.48f,.08f,2.25f),new(.075f,.005f,.075f),TimberDark,type:PrimitiveType.Cylinder);
-            for (int i=0;i<4;i++)
-                Shape("Hole",new(1.47f+i%2*.02f,.086f,2.24f+i/2*.02f),new(.01f,.002f,.01f),FogMist);
+            drop.GetComponent<Renderer>().sharedMaterial=look.SoftLight(AccentMemory,1.2f,5);
+            var porcelain=Color.Lerp(HeroSecondary,FogMist,.12f);
+            var trim=Color.Lerp(OvercastSky,AccentMemory,.29f);
+            var centre=new Vector3(1.47f,0,2.27f);
+            // The profile returns to the centre along the inner bowl, leaving a hollow lip.
+            Vessel(Child("Saucer",centre).transform,"Porcelain",look.Finish(porcelain,.4f),true,
+                (.006f,.096f),(.016f,.105f),(.021f,.139f),(.046f,.178f),(.079f,.208f),(.093f,.212f),
+                (.095f,.205f),(.082f,.197f),(.057f,.17f),(.041f,.138f),(.036f,.105f));
+            Vessel(Child("Glazed rim",centre).transform,"Raised rim",look.Finish(trim,.51f),false,
+                (.087f,.211f),(.092f,.214f),(.098f,.211f),(.098f,.204f),(.092f,.202f));
+            Plane("Saucer contact",centre+Vector3.up*.0056f,new(.49f,.49f,1),new(90,0,0),look.SoftLight(Color.white,.94f,3));
+            var water=Shape("Water",centre+Vector3.up*.067f,new(.365f,.365f,1),trim,type:PrimitiveType.Quad);
+            water.localRotation=Quaternion.Euler(90,0,0);
+            water.GetComponent<Renderer>().sharedMaterial=look.SoftLight(AccentMemory,.52f,7);
+            var button=centre+new Vector3(.041f,.042f,-.04f);
+            var sewing=Child("Lost button",button).transform;
+            sewing.localRotation=Quaternion.Euler(0,23,0);
+            Craft(sewing,"Horn",look.Finish(new Color(.225f,.116f,.055f),.41f),"Button");
+            Craft(sewing,"HornTrim",look.Finish(new Color(.81f,.46f,.185f),.47f,.31f));
+            Craft(sewing,"Thread",look.Lit(new Color(.9f,.65f,.4f)));
+            Plane("Button shadow",button-Vector3.up*.0052f,new(.107f,.107f,1),new(90,0,0),look.SoftLight(Color.white,.78f,3));
+            TurnedPart(transform,"Porcelain pinstripe",look.Lit(trim),false,(.071f,.182f),(.074f,.185f)).position=centre;
             Point(CabinObject.Saucer,new(1.47f,.08f,2.27f),new(0,1,-.65f));
         }
 
         void Keepsakes()
         {
             Shape("Chart",new(-2.87f,1.72f,-.2f),new(.03f,.66f,.92f),HeroSecondary);
-            void Ink(Color color, params Vector2[] path)
+            Plane("Pilot chart",new(-2.852f,1.72f,-.2f),new(.92f,.66f,1),new(0,-90,0),Engraving("Chart"));
+            foreach (int side in new[]{-1,1})
+                Shape("Tack", new(-2.848f,2.018f,-.2f+side*.419f), new(.022f,.033f,.033f), Brass, type:PrimitiveType.Sphere);
+            for (int i = -1; i <= 1; i++)
             {
-                for (int i=1;i<path.Length;i++)
-                {
-                    Vector2 mid = (path[i-1]+path[i])*.5f, d = path[i]-path[i-1];
-                    Shape("Ink",new(-2.845f,1.72f+mid.y,-.2f+mid.x),new(.006f,.009f,d.magnitude),color)
-                        .rotation = Quaternion.Euler(-Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg,0,0);
-                }
+                var hole = new Vector3(-2.842f,1.72f+i*.05f,-.2f);
+                Shape("Torn edge",hole,new(.009f,.023f,.021f),Color.Lerp(TimberDark,AccentWarm,.52f),
+                    type:PrimitiveType.Sphere).localEulerAngles = new(25*i,0,0);
+                Shape("Pinhole",hole+Vector3.right*.003f,new(.007f,.014f,.014f),ShadowCool,type:PrimitiveType.Sphere);
             }
-            Ink(OvercastSky,new(-.33f,.32f),new(-.22f,.13f),new(-.36f,.06f),new(-.25f,-.14f),new(0,-.1f),new(.36f,-.32f));
-            Ink(TimberDark,new(0,0),new(.18f,.09f),new(.18f,.16f),new(.26f,.16f),new(.26f,.09f),new(.18f,.09f));
-            Ink(TimberDark,new(.16f,.16f),new(.22f,.21f),new(.28f,.16f));
-            Ink(FoliageDry,new(.28f,.11f),new(.37f,.16f),new(.32f,.22f),new(.39f,.32f));
-            Ink(HeroPrimary,new(-.18f,-.21f),new(-.16f,-.17f),new(-.12f,-.15f),new(-.07f,-.15f),
-                new(.02f,-.21f),new(.05f,-.2f),new(.045f,-.16f),new(.09f,-.18f),new(.14f,-.15f),new(.12f,-.21f),
-                new(.08f,-.22f),new(.05f,-.25f),new(-.04f,-.28f),new(-.13f,-.27f),new(-.18f,-.24f),new(-.18f,-.21f));
-            Ink(HeroPrimary,new(-.18f,-.22f),new(-.14f,-.23f),new(-.11f,-.22f));
-            Ink(OvercastSky,new(-.1f,-.15f),new(-.11f,-.1f),new(-.14f,-.085f),new(-.16f,-.1f));
-            Ink(OvercastSky,new(-.1f,-.15f),new(-.08f,-.095f),new(-.05f,-.1f));
-            Shape("Eye",new(-2.844f,1.52f,-.32f),new(.012f,.016f,.016f),HeroPrimary,type:PrimitiveType.Sphere);
-            for(int i=-1;i<=1;i++) Shape("Pinhole",new(-2.84f,1.72f+i*.05f,-.2f),new(.01f,.02f,.02f),ShadowCool);
             Point(CabinObject.Map,new(-2.84f,1.62f,-.2f),Vector3.right);
-            Shape("Radio",new(-2.55f,1,-.38f),new(.28f,.32f,.56f),TimberDark);
-            for(int i=0;i<8;i++) Shape("Slat",new(-2.4f,1,-.6f+i*.035f),new(.02f,.2f,.012f),GroundMuted);
-            Shape("Dial",new(-2.39f,1,-.21f),new(.05f,.11f,.11f),AccentWarm,type:PrimitiveType.Sphere);
+            Board("Radio",new(-2.55f,1,-.38f),new(.28f,.32f,.56f),HeroSecondary);
+            RadioPanel();
             Point(CabinObject.Radio,new(-2.4f,1,-.38f),new(1,.32f,0));
 
-            Shape("Armchair",new(2.47f,.29f,-.52f),new(.89f,.58f,.95f),FoliageDry,true);
-            Shape("Back",new(2.82f,.83f,-.52f),new(.19f,.6f,.95f),GroundMuted);
-            Shape("Pocket",new(2.44f,.67f,-.16f),new(.55f,.26f,.17f),GroundMuted);
-            Shape("Calendar",new(2.88f,1.52f,-.38f),new(.06f,.54f,.41f),HeroSecondary);
-            var date = Child("April",new(2.84f,1.52f,-.38f)).AddComponent<TMPro.TextMeshPro>();
-            date.transform.rotation = Quaternion.Euler(0,90,0);
-            date.font = reader.BodyText.font;
-            date.text = "17 / IV";
-            date.alignment = TMPro.TextAlignmentOptions.Center;
-            date.fontSize = 1;
-            date.color = TimberDark;
-            void Ring(Vector3 center, float radius, Color tint)
-            {
-                for(int i=0;i<24;i++)
-                {
-                    var q = Quaternion.Euler(i*15,0,0);
-                    Shape("Ring",center+q*Vector3.up*radius,new(.008f,.008f,.27f*radius),tint).rotation=q;
-                }
-            }
-            Ring(new(2.83f,1.52f,-.38f),.17f,AccentWarm);
-            foreach(int side in new[]{-1,1}) Ring(new(2.15f,.8f,-.16f+side*.065f),.063f,HeroPrimary);
-            Shape("Single arm",new(2.24f,.8f,-.03f),new(.2f,.012f,.012f),HeroPrimary);
+            ReadingCorner();
+            Bedside();
             Point(CabinObject.Glasses,new(2.49f,1.04f,-.29f),Vector3.left);
         }
 
@@ -290,37 +327,23 @@ namespace MistAndEcho.Shore
             bool morning = phase == CabinPhase.Morning, noon = phase == CabinPhase.Noon;
             bool evening = !morning && !noon;
             if (evening && !weather.isPlaying) weather.Play();
-            reverse.SetActive(sequence.Line == "back");
-            door.SetActive(!morning);
-            window.intensity = morning ? 5 : noon ? 8 : .85f;
-            fire.intensity = evening ? 3.2f + .16f*Mathf.Sin(Time.time*7) : 0;
-            glint.gameObject.SetActive(noon);
-            glint.position = new Vector3(-1.6f+t*.75f,2.7f,2);
-            rain.SetActive(evening);
-            clothes.SetActive(evening);
-            for (int i=0;i<streaks.Count;i++)
+            bool walkable=phase is CabinPhase.Walking or CabinPhase.Inspecting;
+            chairStop.enabled=fishermanStop.enabled=doorStop.enabled=walkable;
+            if (phase != CabinPhase.Inspecting || sequence.Focus!=CabinObject.Letter)
             {
-                var pos = streaks[i].position;
-                pos.y = 2.45f - Mathf.Repeat(Time.time*(.35f+i%5*.28f)+(i*i*17%53)*.022f,1.19f);
-                streaks[i].position = pos;
+                if(pageHand) pageHand.gameObject.SetActive(false);
+                reverse.SetActive(false);
+                fragment.SetPositionAndRotation(PaperCentre,Quaternion.Euler(90,0,0));
+                letterInk.gameObject.SetActive(true);
             }
-            drop.position = new(1.47f,1.28f-Mathf.Pow(Mathf.Repeat(Time.time,1.4f)/1.4f,3)*1.2f,2.27f);
-            spoon.SetPositionAndRotation(morning ? new(-1.67f,.96f,2.05f) : new(-1.99f,.87f,.1f),
-                Quaternion.Euler(morning ? 0 : 90,0,15));
-            bool mending = phase == CabinPhase.Rain || sequence.Line is "warn" or "water" or "where" or "bed";
-            bool talking = phase is CabinPhase.Conversation or CabinPhase.Choice;
-            net.gameObject.SetActive(mending);
-            fisherman.gameObject.SetActive(!noon);
-            fisherman.SetPositionAndRotation(morning ? new(-1.95f,0,2.32f) : mending ? new(-1,0,.8f) :
-                talking ? new(-.83f,0,-.27f) : new(2.47f,0,.55f),Quaternion.Euler(0,mending ? 180 : 0,0));
-            float slide = sequence.Line == "ship" ? Mathf.SmoothStep(0,1,t*1.5f) : 1;
-            chair.gameObject.SetActive(evening);
-            chair.position = mending ? new(-1,0,.8f) : talking ?
-                Vector3.Lerp(new(-1,0,.8f),new(-.34f,0,-1.14f),slide) : new(-1.45f,0,-.35f);
-            mug.position = talking && !mending ? chair.position + new Vector3(.1f,.54f+.003f*Mathf.Sin(38*Time.time),-.06f)
-                : new(-2.29f,.85f,-.79f);
-            slippers.gameObject.SetActive(!talking && phase >= CabinPhase.Sitting);
-            slippers.position = new(0,0,phase == CabinPhase.Sitting ? -.95f*Mathf.Min(1,t) : -.95f);
+            door.SetActive(!morning);
+            if (phase==CabinPhase.Walking)
+                doorProgress=Mathf.MoveTowards(doorProgress,1,Time.deltaTime/.62f);
+            else if (phase != CabinPhase.Inspecting) doorProgress=0;
+            var pivot = Quaternion.Euler(0,-98*BeatAt(doorProgress,0,1),0);
+            door.transform.SetPositionAndRotation(new Vector3(-2.55f,1.1f,2.86f) + pivot*Vector3.right*.60f,pivot);
+            SkyAndFire(phase, t);
+            PoseAtBed(phase, t);
             if (sequence.Line == "dial" && lastLine != "dial") radio.PlayOneShot(Load<AudioClip>("Art/Audio/SFX/Dial.ogg"));
             if (sequence.Line == "signal" && lastLine != "signal") radio.Play();
             if (lastLine == "signal" && sequence.Line != "signal") radio.Stop();
@@ -328,4 +351,3 @@ namespace MistAndEcho.Shore
         }
     }
 }
-#endif

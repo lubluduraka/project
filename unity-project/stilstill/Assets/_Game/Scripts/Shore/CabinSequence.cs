@@ -8,7 +8,7 @@ using UnityEngine;
 namespace MistAndEcho.Shore
 {
     public enum CabinObject { Map, Glasses, Radio, Letter, Lighter, Saucer }
-    public enum CabinPhase { Morning, Noon, Rain, Conversation, Choice, Sitting, Walking, Inspecting, Reading }
+    public enum CabinPhase { Morning, Noon, Rain, Conversation, Choice, Sitting, Walking, Inspecting }
 
     public sealed class CabinSequence : MonoBehaviour
     {
@@ -33,15 +33,13 @@ namespace MistAndEcho.Shore
         EvidenceInventory pocket;
         EvidenceItemSO letter;
         ThirdPersonMover mover;
-        NoteReaderUI reader;
-        ReadableNoteSO note;
         string[] lines;
         int index;
         bool started;
 
         // The owner imports the pocket first. QuestManager observes ProgressChanged in the shared scene.
         public void Begin(GameStateManager progress, EvidenceInventory inventory, EvidenceItemSO first,
-            ThirdPersonMover player, NoteReaderUI noteReader, ReadableNoteSO page)
+            ThirdPersonMover player)
         {
             if (started || !progress.Solved(StoryFactIds.Rescued) ||
                 progress.prologueStage is not (PrologueStages.ShipwreckDone or PrologueStages.CabinAwake))
@@ -52,9 +50,6 @@ namespace MistAndEcho.Shore
             pocket = inventory;
             letter = first;
             mover = player;
-            reader = noteReader;
-            note = page;
-            reader.NoteClosed += FinishReading;
             started = true;
             Enter(state.Solved(StoryFactIds.CabinAwake) || EveningReady ? CabinPhase.Walking : CabinPhase.Morning);
         }
@@ -63,11 +58,6 @@ namespace MistAndEcho.Shore
         {
             if (!started) return;
             started = false;
-            if (reader)
-            {
-                reader.NoteClosed -= FinishReading;
-                if (Phase == CabinPhase.Reading) reader.CloseNote();
-            }
             if (mover) mover.SetSequenceLocked(false);
         }
 
@@ -103,6 +93,21 @@ namespace MistAndEcho.Shore
             }
         }
 
+#if UNITY_EDITOR
+        internal void SkipConversation()
+        {
+            if (!started) return;
+            if (Phase is CabinPhase.Morning or CabinPhase.Noon or CabinPhase.Rain ||
+                (Phase == CabinPhase.Conversation && lines == Opening))
+                Enter(CabinPhase.Choice);
+            else if (Phase is CabinPhase.Conversation or CabinPhase.Sitting)
+            {
+                Enter(CabinPhase.Sitting);
+                Tick(2);
+            }
+        }
+#endif
+
         public void Choose(bool waiting)
         {
             if (Phase == CabinPhase.Choice) Say(CabinPhase.Conversation, waiting ? Waiting : Alone);
@@ -113,9 +118,11 @@ namespace MistAndEcho.Shore
             if (Phase is not (CabinPhase.Conversation or CabinPhase.Inspecting)) return;
             if (Line == "soot")
             {
-                if (reader.OpenNote(note.ToNoteData())) Enter(CabinPhase.Reading);
+                TurnPage();
                 return;
             }
+            // Animation beats are relative to the current line, even within one conversation.
+            Elapsed = 0;
             if (++index < lines.Length) return;
             if (Phase == CabinPhase.Inspecting) Enter(CabinPhase.Walking);
             else Enter(lines == Opening ? CabinPhase.Choice : CabinPhase.Sitting);
@@ -145,9 +152,9 @@ namespace MistAndEcho.Shore
             if (Phase == CabinPhase.Inspecting) Enter(CabinPhase.Walking);
         }
 
-        void FinishReading()
+        void TurnPage()
         {
-            if (Phase != CabinPhase.Reading || !started) return;
+            if (!started) return;
             if (!EveningReady)
             {
                 if (!pocket.HasItem(letter.itemId) && !state.collectedIds.Contains(letter.itemId) &&

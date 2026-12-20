@@ -25,6 +25,7 @@ namespace MistAndEcho.Shore
         public bool HasKey => player && player.TryGetComponent<EvidenceInventory>(out var inventory) &&
                               inventory.HasItem("Key_ShoreGate");
         public bool Open { get; private set; }
+        public bool AfterPrologue { get; set; }
         bool finished;
 
         static string Text(string id) => LocalizationService.GetText("shore." + id);
@@ -32,6 +33,7 @@ namespace MistAndEcho.Shore
         IEnumerator Start()
         {
             restart.onClick.AddListener(Restart);
+            if (AfterPrologue) yield break;
             yield return new WaitForSeconds(1.25f);
             if (!UIOverlayGate.IsLocked(overlay))
                 dialogue.ShowTransientSubtitle(Text("wake"), duration: 6);

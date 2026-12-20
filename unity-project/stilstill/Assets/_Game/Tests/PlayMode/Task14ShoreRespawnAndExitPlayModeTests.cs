@@ -387,6 +387,7 @@ namespace MistAndEcho.Tests.PlayMode
             Assert.IsTrue(UIOverlayGate.IsLocked(overlay));
 
             panel.TriggerRestart();
+            yield return new WaitForFixedUpdate();
             yield return null;
             Assert.IsTrue(restarted, "Restart button must invoke restart handler.");
             Assert.IsFalse(UIOverlayGate.IsLocked(overlay), "Restarting demo must release UIOverlayGate.");
