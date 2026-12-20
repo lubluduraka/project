@@ -1,6 +1,6 @@
 ---
 title: "TASK-29 — Ночной вокзал и затопленный мол"
-tags: [task, svet-v-okne, ten-seconds]
+tags: [task, svet-v-okne, ten-seconds, memory-q]
 status: todo
 owner: dev-2
 phase: Phase 8
@@ -12,7 +12,7 @@ sprint: 5
 sequence: 24
 chapter: "III · Один пассажир · вокзал"
 source: "[[03 Один пассажир#Морской вокзал]]"
-focus_q: false
+focus_q: true
 depends_on: ["[[TASK-28_Ansin_House_And_Ashwick]]"]
 ---
 
@@ -60,7 +60,7 @@ depends_on: ["[[TASK-28_Ansin_House_And_Ashwick]]"]
    - При переходе из `Zone_02_House` через `ZoneTransitionTrigger` (`targetScene = SceneLoader.Tower`) игрок спавнится на входе в береговой вокзал (`StationEntrySpawn`), откуда по прямой оси взгляда одновременно читаются: фанерное окно кассы (`SM_HarbourTicketWindow`), тёплое окно со скамьёй (`SM_WaitingBench`), табло/часы (`SM_QuayClock`) и уходящий в воду мол.
    - Прежняя точка спавна/чекпоинта у маяка (`LighthouseSpawn` / `QuestManager.spawn`) и прежние взаимодействия маяка (`PF_Keeper`, `CipherBoxPuzzle`) сохраняются в сцене без удаления, чтобы старые слоты сохранения (или прямая загрузка `Zone_03_Tower` в состоянии после отлива) работали без падения.
 3. **Эхо за фанерой кассы (`StationTicketEchoTrigger` — новый лёгкий компонент + `DialogueSequenceSO`):**
-   - На полу перед `SM_HarbourTicketWindow` размещается полукруглый вытертый след от тысяч ботинок (`FloorShoePrintSemiCircle`).
+   - На полу перед `SM_HarbourTicketWindow` размещается полукруглый вытертый след от тысяч ботинок (`FloorShoePrintSemiCircle`), а сбоку — служебная дверь кассы, заколоченная и заклиненная изнутри. Для желающих осмотреть папки заказа № 28 (`TASK-30`) у двери кассы стоит локальный `MemoryAnchor` + `MemoryPastLayer`: нажатие **`Q`** на несколько секунд открывает дверь прошлого, пуская Rye внутрь кассы (после угасания `Q` игрок остаётся внутри, а обратно в зал его выпускает внутренняя щеколда — без риска запереться). Проход в кассу остаётся добровольным: можно сразу идти к скамье у окна.
    - Когда игрок встаёт в центр полукруга (`BoxCollider`/`SphereCollider` trigger) или взаимодействует с окном кассы (`IInteractable`), один раз (по факту `station.ticket_echo` в `GameStateManager.solvedIds`, без спама при повторном проходе) запускается короткая голосовая сцена (`DLG_Station_TicketEcho.asset` через `DialogueManager` или пространственные `AudioSource` + `DialogueManager.ShowTransientSubtitle`):
      - Женский голос из-за фанеры и ответ (4 короткие реплики о билете в один конец);
      - После последней реплики — резкий обрыв речи и отчётливый звук падения карандаша по ту сторону фанеры (`PencilDropAudioSource` с `spatialBlend = 1f`, задержка `~0.25s`, микшер `AudioBank.sfx`).

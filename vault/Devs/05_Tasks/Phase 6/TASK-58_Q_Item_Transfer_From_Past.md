@@ -1,36 +1,38 @@
 ---
-title: "TASK-58 — Перенос сюжетного предмета из воспоминания Q в настоящее"
+title: "TASK-58 — Перенос стеклянного негатива из 17 апреля через Q"
 tags: [task, ten-seconds, memory-q, mechanic]
 status: todo
 owner: ai
 phase: Phase 6
 area: mechanic
-priority: 2
+priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
-summary: "Реализовать редкое сюжетное исключение Q: забрать предмет из прошлого в настоящее без дублей"
-sprint: 3
-sequence: 18
-chapter: "I · Пока он бежит"
-source: "[[01_GDD_Concept#Что можно делать во время Q]]"
+summary: "Реализовать перенос целого стеклянного негатива крыльца из воспоминания Q в настоящее без дублей"
+sprint: 4
+sequence: 20
+chapter: "II · В доме кто-то есть"
+source: "[[02 В доме кто-то есть#Кухня. Семнадцатое апреля]]"
 focus_q: true
 depends_on: ["[[TASK-56Q_Material_Past]]", "[[TASK-21_Memory_Progress]]"]
 ---
 
-# TASK-58 — Перенос сюжетного предмета из воспоминания Q в настоящее
+# TASK-58 — Перенос стеклянного негатива из 17 апреля через Q
 
-[[09_Svet_v_okne#I · Пока он бежит|I · Пока он бежит]] · [[01_GDD_Concept#Что можно делать во время Q|Правила Q в GDD]] · [[13_Story_State#Что остаётся после Q|Сохранение переноса]] · [[14_Story_Playtest#Взаимодействие с прошлым|Чек-лист прогона]]
+[[09_Svet_v_okne#II · В доме кто-то есть|II · В доме кто-то есть]] · [[02 В доме кто-то есть#Кухня. Семнадцатое апреля|Сцена в кухне]] · [[01_GDD_Concept#Что можно делать во время Q|Правила Q в GDD]] · [[13_Story_State#Что остаётся после Q|Сохранение переноса]]
 
 ## Контекст и сюжетная цель
 
-По [[01_GDD_Concept#Что можно делать во время Q|GDD]] и [[13_Story_State#Что остаётся после Q|13_Story_State]], обычные предметы и поверхности воспоминания **Q** исчезают, когда вспышка гаснет. Но в игре предусмотрено **редкое сюжетное исключение**: в выбранной командой сцене Rye может забрать конкретную вещь прямо из воспоминания — после угасания Q она остаётся у него в настоящем, сохраняется в слоте и не появляется повторно при следующей вспышке.
+По обновлённому сценарию и [[01_GDD_Concept#Где обязательно потребуется Q (6 ключевых точек маршрута)|6 обязательным точкам Q]], обычные предметы, двери и поверхности воспоминания исчезают, когда вспышка гаснет. Но в игре есть **единственное сюжетное исключение переноса вещи в настоящее**: на кухне сгоревшего дома (`Zone_02_House`) стеклянный негатив крыльца оплавился в пожаре. Когда Rye кладёт собранный семейный снимок (`EV_Photo_Ashwick_Full`) на обугленный стол и нажимает **Q**, на столе на несколько секунд проступает весенняя кухня 17 апреля, и игрок **забирает целый стеклянный негатив (`EV_PorchGlassNegative`) прямо из воспоминания**.
 
-> [!warning] Условие перед монтажом в игровую сцену
-> Конкретный предмет и сцену утверждает команда. Пока выбор не зафиксирован, ИИ-агент реализует **универсальный переиспользуемый компонент и контракт сохранения** на тестовом стенде (`Sandbox_Test` / `Dev_GardenTrial`), не меняя игровые зоны.
+После угасания Q скатерть исчезает, **а холодный стеклянный негатив остаётся у Rye в руках** (в единственном экземпляре, сохраняется в слоте с флагом `memory.transfer.glass_negative` и не появляется повторно при следующей вспышке), позволяя пройти головоломку рамок [[TASK-27_Photo_Alignment|TASK-27]] и сцену [[TASK-46_April_Kitchen|TASK-46]].
+
+> [!note] Изоляция разработки
+> ИИ-агент реализует компонент `PastTransferableItem` и ассет `EV_PorchGlassNegative` на тестовом стенде (`Sandbox_Test`), не редактируя боевую `Zone_02_House.unity`; монтаж на кухню выполняет владелец сцены в [[TASK-27_Photo_Alignment|TASK-27]] / [[TASK-46_April_Kitchen|TASK-46]].
 
 ## Порядок работы и зависимости
 
 - **Вход:** приёмка [[TASK-56Q_Material_Past|TASK-56Q]] (актуальная система материального прошлого F8) и [[TASK-21_Memory_Progress|TASK-21]] (контракт `GameStateManager` / `SaveSystem`).
-- **Выход:** готовый компонент `PastTransferableItem` + интеграция с `MemoryPastLayer` и `GameStateManager` для подключения в выбранную командой сцену.
+- **Выход:** готовый компонент `PastTransferableItem` + ассет `EV_PorchGlassNegative` (`memory.transfer.glass_negative`) и интеграция с `MemoryPastLayer` / `GameStateManager` для передачи в [[TASK-27_Photo_Alignment|TASK-27]] и [[TASK-46_April_Kitchen|TASK-46]].
 
 ## Границы правок (разрешённые и запрещённые файлы)
 
@@ -46,7 +48,7 @@ depends_on: ["[[TASK-56Q_Material_Past]]", "[[TASK-21_Memory_Progress]]"]
 ## Техническая спецификация для ИИ-агента
 
 1. **Контракт `PastTransferableItem` (`IInteractable`):**
-   - Поля: `string transferFactId` (например `memory.transfer.<key>`), `EvidenceItemSO targetEvidence` (или целевой сюжетный флаг), ссылка на родительский `MemoryPastLayer`, `GameObject pastVisualRoot`.
+   - Поля: `string transferFactId = "memory.transfer.glass_negative"`, `EvidenceItemSO targetEvidence` (`EV_PorchGlassNegative`, с RU/EN описанием без спойлера кода `417`), опциональный предикат предусловия (`requiredItemId = "Photo_Ashwick_Full"`), ссылка на родительский `MemoryPastLayer`, `GameObject pastVisualRoot`.
    - `CanInteract()` возвращает `true` **только когда** активна вспышка `MemoryPastLayer` **и** `!State.Solved(transferFactId)`.
    - При `Interact()`:
      1. Выдаёт предмет через `EvidenceInventory.AddItem(targetEvidence)` (строго 1 экземпляр).

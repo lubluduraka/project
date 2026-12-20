@@ -71,7 +71,7 @@ aliases:
 | Карточка | Зависит от | Что делает ИИ | Изоляция / стенд |
 | --- | --- | --- | --- |
 | [[TASK-24_Swing_Echo\|TASK-24]] | `TASK-21` | Собирает `PF_Swings.prefab`, 1-й дубль (придержать/отпустить), честный 10-сек автоспуск (8 с → счёт, пауза замораживает время), `Together` / `Late` / `Missed` и факт банки `memory.swing` | Стенд `Sandbox_Test` / `Dev_SwingTrial` — **не трогает боевые зоны!** |
-| [[TASK-58_Q_Item_Transfer_From_Past\|TASK-58]] | `TASK-56Q`, `TASK-21` | Реализует переиспользуемый `PastTransferableItem` (перенос сюжетной вещи из Q в настоящее в 1 экземпляре с сохранением и без дублей на повторной вспышке) | Скрипты + тесты на стенде — **не трогает боевые зоны до выбора предмета командой!** |
+| [[TASK-58_Q_Item_Transfer_From_Past\|TASK-58]] | `TASK-56Q`, `TASK-21` | Реализует `PastTransferableItem` и ассет **`EV_PorchGlassNegative`** (`memory.transfer.glass_negative`) — перенос целого стеклянного негатива крыльца из 17 апреля в настоящее в 1 экземпляре без дублей | Скрипты + тесты на стенде `Sandbox_Test` — передаётся в `TASK-27` / `TASK-46` |
 | [[TASK-44_Field_Call\|TASK-44]] | `TASK-43`, `TASK-59` | Сын у фонаря, необязательный щиток `2 → 1 → 3 → сарай`, сохранение `Key_ShoreGate` при переходе `Shore → House` | `Zone_01_Shore.unity` |
 | [[TASK-23_Flooded_Gardens\|TASK-23]] | `TASK-44`, `TASK-24`, `TASK-56Q` | Интегрирует сады в `Zone_02_House` с **обязательным переходом Q (`TASK-56Q`, F8 «Светлячки»)**, ловушкой 3-й доски, `PF_Swings` и видом на окно дома | `Zone_02_House.unity` |
 
