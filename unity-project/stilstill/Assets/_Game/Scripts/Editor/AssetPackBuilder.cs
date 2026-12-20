@@ -298,6 +298,9 @@ namespace MistAndEcho.Editor
 
                     if (rootName == "PF_Scarecrow")
                     {
+                        var wind = root.AddComponent<MistAndEcho.Shore.ScarecrowWind>();
+                        wind.clip = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/_Game/Art/Animations/WestWind06.bytes");
+                        if (!wind.clip) throw new InvalidOperationException("Missing West Wind animation.");
                         var perch = new GameObject("CrowPerch").transform;
                         perch.SetParent(root.transform, false);
                         perch.localPosition = new Vector3(.82f, 1.96f, 0);

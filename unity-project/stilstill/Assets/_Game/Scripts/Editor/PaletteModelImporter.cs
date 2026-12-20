@@ -53,10 +53,11 @@ namespace MistAndEcho.Editor
             importer.importLights = false;
             importer.importVisibility = false;
             importer.importBlendShapes = false;
-            // These three meshes are posed on the CPU in the prologue, including in players.
-            importer.isReadable = assetPath is Closeups + "Characters/SM_Rye_PrintGrip.obj"
+            // The prologue poses and straw wind need CPU access. Preserve exact strand IDs in UV2.
+            bool wind = assetPath == ModelsRoot + "Environment/SM_Scarecrow.fbx";
+            importer.isReadable = wind || assetPath is Closeups + "Characters/SM_Rye_PrintGrip.obj"
                 or Closeups + "Characters/SM_Rye_Striker.obj" or ModelsRoot + "Props/SM_Fisherman.fbx";
-            importer.meshCompression = IsCharacterModel ? ModelImporterMeshCompression.Off : ModelImporterMeshCompression.Medium;
+            importer.meshCompression = (wind || IsCharacterModel) ? ModelImporterMeshCompression.Off : ModelImporterMeshCompression.Medium;
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
 

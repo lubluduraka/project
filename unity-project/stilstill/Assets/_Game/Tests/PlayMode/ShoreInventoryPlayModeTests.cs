@@ -41,6 +41,54 @@ namespace MistAndEcho.Tests.PlayMode
             input.TearDown();
         }
 
+        [UnityTest]
+        public IEnumerator Scarecrow_WindMovesOnlyLooseStrawAndStopsOnPause()
+        {
+            var prop = GameObject.Find("Scarecrow").transform;
+            var perch = prop.Find("CrowPerch");
+            var anchor = perch.position;
+            var mesh = prop.Find("Model").GetComponentInChildren<MeshFilter>().sharedMesh;
+            Assert.IsTrue(mesh.isReadable, "The animated scarecrow needs a readable instance mesh");
+            var ids = mesh.uv2;
+            Assert.AreEqual(mesh.vertexCount, ids.Length);
+            // Off-screen props skip animation. The player's starting camera faces away from the road.
+            var view = new GameObject("Wind test view").AddComponent<Camera>();
+            var target = RenderTexture.GetTemporary(128, 128, 24);
+            float speed = Time.timeScale;
+            try
+            {
+                view.targetTexture = target;
+                view.transform.position = prop.position + new Vector3(0, 1.5f, -4);
+                view.Render();
+                yield return null;
+                var start = mesh.vertices;
+                yield return new WaitForSeconds(.65f);
+                var end = mesh.vertices;
+                var moved = new System.Collections.Generic.HashSet<int>();
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    if (start[i] == end[i]) continue;
+                    Assert.Greater(ids[i].x, 0, "A fixed point moved");
+                    Assert.Less((start[i] - end[i]).magnitude, .06f);
+                    moved.Add(Mathf.RoundToInt(ids[i].x));
+                }
+                Assert.Greater(moved.Count, 425);
+                Assert.AreEqual(anchor, perch.position);
+                Time.timeScale = 0;
+                yield return null;
+                var held = mesh.vertices;
+                yield return null;
+                CollectionAssert.AreEqual(held, mesh.vertices);
+            }
+            finally
+            {
+                Time.timeScale = speed;
+                view.targetTexture = null;
+                Object.Destroy(view.gameObject);
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
+
         IEnumerator Tap(Key key)
         {
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
