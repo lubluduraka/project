@@ -97,4 +97,4 @@ aliases:
 
 | Дата и ревизия | Вход и действия | Фактический результат | Что осталось и кому передано |
 | --- | --- | --- | --- |
-| — | — | — | — |
+| 21.12.2026 · аудит кода и XML | `QuestManager.cs:68` + `passB-current-baseline.xml` | В `stilstill` падение `pocket.GetComponent<CharacterController>()` всё ещё на месте (строка сместилась с `61` → `68` после вставки `PrologueRun`) | Запустить фикс в Волне 0 и проверить `BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork` |
