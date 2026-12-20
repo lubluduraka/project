@@ -3,7 +3,7 @@ title: "Phase 4 — Плейтест и билд"
 tags:
   - roadmap
   - phase-4
-status: todo
+status: in-progress
 ---
 
 # Phase 4 — Финальный плейтест и сборка `.exe`

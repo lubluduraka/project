@@ -11,6 +11,7 @@ phase_doc: "[[09_Svet_v_okne]]"
 source: "[[01 Пока он бежит]]"
 summary: "Три постановки Q в пробном саду, видеозаписи и сравнение времени кадра"
 sprint: 1
+sequence: 7
 focus_q: true
 depends_on: ["[[TASK-16_Q_Local_Anchors]]", "[[TASK-17_Gardens_Test_Route]]", "[[TASK-19_Q_Past_Layer]]", "[[TASK-54_Q_Atmosphere_Study]]"]
 ---

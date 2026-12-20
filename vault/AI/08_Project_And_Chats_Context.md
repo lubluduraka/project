@@ -6,7 +6,7 @@ tags:
   - chat-history
   - unity
 status: active
-updated: 2026-12-15
+updated: 2026-12-20
 engine: Unity (URP 3D)
 unity_version: 6000.7.0f1
 repo: https://github.com/lubluduraka/project
@@ -66,7 +66,7 @@ repo: https://github.com/lubluduraka/project
 
 ## 4. Текущая работа
 
-[[Tasks_Board.base|Все статусы]] · [[Svet_v_okne_Board.base|Сценарные задачи]] · [[01 Текущая сборка Unity|Прохождение исходной версии]] · [[14_Story_Playtest|Лист приёмки]]
+[[Tasks_Board.base|Все статусы]] · [[Svet_v_okne_Board.base|Сценарные задачи]] · [[15_AI_Task_Queue|Очередь задач ИИ]] · [[step 0|Прохождение исходного среза]] · [[Фазы 7–9 — передача 2026-12-17 B|Передача фаз 7–9]] · [[14_Story_Playtest|Лист приёмки]]
 
 История ниже описывает прошлые решения. Состояние игры проверять по файлам Unity и записям конкретной карточки.
 

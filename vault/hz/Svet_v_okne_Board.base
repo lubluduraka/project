@@ -170,3 +170,44 @@ views:
         direction: ASC
       - property: sequence
         direction: ASC
+  - type: table
+    name: Задачи для ИИ
+    filters:
+      and:
+        - owner == "ai"
+    order:
+      - file.name
+      - summary
+      - chapter
+      - status
+      - sprint
+      - priority
+      - depends_on
+      - source
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: sequence
+        direction: ASC
+  - type: kanban
+    name: Канбан по статусу
+    groupBy:
+      property: note.status
+      direction: ASC
+    groupOrder:
+      - ready
+      - in-progress
+      - review
+      - todo
+      - done
+    order:
+      - file.name
+      - summary
+      - owner
+      - sprint
+      - priority
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: sequence
+        direction: ASC

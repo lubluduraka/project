@@ -10,6 +10,8 @@ priority: 1
 phase_doc: "[[09_Svet_v_okne]]"
 summary: "Сравнить три варианта Q и пройти по настилу от калитки до насыпи"
 sprint: 1
+sequence: 6
+source: "[[01_GDD_Concept#Где потребуется Q]]"
 focus_q: true
 depends_on: ["[[TASK-16_Q_Local_Anchors]]", "[[TASK-19_Q_Past_Layer]]"]
 ---

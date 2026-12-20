@@ -8,7 +8,9 @@ phase: Phase 6
 area: mechanic
 priority: 1
 sprint: 3
+sequence: 14
 chapter: "I · Пока он бежит"
+source: "[[01 Пока он бежит#Затопленные сады]]"
 summary: "Восстановить настил через Q и пройти через калитку к дому"
 focus_q: true
 depends_on: ["[[TASK-55_Living_Past]]", "[[TASK-54_Q_Atmosphere_Study]]"]
