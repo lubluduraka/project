@@ -52,7 +52,7 @@ namespace MistAndEcho.Editor
             importer.importCameras = false;
             importer.importLights = false;
             importer.importVisibility = false;
-            importer.importBlendShapes = false;
+            importer.importBlendShapes = assetPath == CharactersRoot + "SK_Rye_Base.fbx";
             // The prologue poses and straw wind need CPU access. Preserve exact strand IDs in UV2.
             bool wind = assetPath == ModelsRoot + "Environment/SM_Scarecrow.fbx";
             importer.isReadable = wind || assetPath is Closeups + "Characters/SM_Rye_PrintGrip.obj"
