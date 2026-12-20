@@ -1,18 +1,27 @@
 ---
-title: "TASK-19 — Q показывает прошлое и даёт услышать его"
+title: TASK-19 — Q показывает прошлое и даёт услышать его
+summary: Q показывает прошлое и даёт услышать его
+slice: ten-seconds
+chapter: Основа и Q
+phase: Phase 5
+sprint: 1
 sequence: 2
-chapter: "Проверка основы"
-tags: [task, ten-seconds, svet-v-okne, memory-q]
 status: review
 owner: dev-1
-phase: Phase 5
-area: mechanic
+ai_mode: ai-safe
+scene_lock: Stand (Sandbox / Dev)
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Q показывает прошлое и даёт услышать его"
-sprint: 1
+area: mechanic
 focus_q: true
-depends_on: ["[[TASK-16_Q_Local_Anchors]]"]
+depends_on:
+- '[[TASK-16_Q_Local_Anchors]]'
+source: '[[01_GDD_Concept#Что можно делать во время Q]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- ten-seconds
+- svet-v-okne
+- memory-q
 ---
 
 # TASK-19 — Q показывает прошлое и даёт услышать его

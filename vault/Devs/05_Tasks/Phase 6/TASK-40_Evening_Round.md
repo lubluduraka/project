@@ -1,19 +1,27 @@
 ---
-title: "TASK-40 — Просьба сына и ящик у лодки"
-tags: [task, svet-v-okne, ten-seconds, memory-q]
-status: review
-owner: dev-2
+title: TASK-40 — Просьба сына и ящик у лодки
+summary: Просьба сына и ящик у лодки
+slice: ten-seconds
+chapter: Пролог · Чужой огонь
 phase: Phase 6
-area: shore
-priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Просьба сына и ящик у лодки"
 sprint: 2
-sequence: 9
-chapter: "Пролог · Чужой огонь"
-source: "[[00 Пролог — Чужой огонь#Пока не погас свет]]"
+sequence: 13
+status: in-progress
+owner: dev-2
+ai_mode: ai-with-review
+scene_lock: Zone_01_Shore
+priority: 1
+area: shore
 focus_q: true
-depends_on: ["[[TASK-39_Cabin]]"]
+depends_on:
+- '[[TASK-39_Cabin]]'
+source: '[[00 Пролог — Чужой огонь#Пока не погас свет]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
+- memory-q
 ---
 
 # TASK-40 — Просьба сына и ящик у лодки

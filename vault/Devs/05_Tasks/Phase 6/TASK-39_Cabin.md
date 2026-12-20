@@ -1,19 +1,26 @@
 ---
-title: "TASK-39 — Пробуждение в хижине и письмо"
-tags: [task, svet-v-okne, ten-seconds]
+title: TASK-39 — Пробуждение в хижине и письмо
+summary: Пробуждение в хижине и письмо
+slice: ten-seconds
+chapter: Пролог · Чужой огонь
+phase: Phase 6
+sprint: 2
+sequence: 12
 status: in-progress
 owner: dev-2
-phase: Phase 6
-area: shore
+ai_mode: ai-with-review
+scene_lock: Zone_01_Shore
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Пробуждение в хижине и письмо"
-sprint: 2
-sequence: 8
-chapter: "Пролог · Чужой огонь"
-source: "[[00 Пролог — Чужой огонь#Чужая кровать]]"
+area: shore
 focus_q: false
-depends_on: ["[[TASK-38_Shipwreck]]"]
+depends_on:
+- '[[TASK-38_Shipwreck]]'
+source: '[[00 Пролог — Чужой огонь#Чужая кровать]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
 ---
 
 # TASK-39 — Пробуждение в хижине и письмо

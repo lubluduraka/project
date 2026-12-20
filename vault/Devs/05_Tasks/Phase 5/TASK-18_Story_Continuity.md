@@ -1,18 +1,25 @@
 ---
-title: "TASK-18 — Хронология пожара, двух билетов и дружбы"
+title: TASK-18 — Хронология пожара, двух билетов и дружбы
+summary: Хронология пожара, двух билетов и дружбы
+slice: ten-seconds
+chapter: Основа и Q
+phase: Phase 5
+sprint: 1
 sequence: 4
-chapter: "Проверка основы"
-tags: [task, ten-seconds, svet-v-okne]
 status: review
 owner: pair
-phase: Phase 5
-area: story
+ai_mode: human-only
+scene_lock: Docs / Narrative
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Хронология пожара, двух билетов и дружбы"
-sprint: 1
+area: story
 focus_q: false
 depends_on: []
+source: '[[Svet_v_okne_Story]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- ten-seconds
+- svet-v-okne
 ---
 
 # TASK-18 — Хронология пожара, двух билетов и дружбы

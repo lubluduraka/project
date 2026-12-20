@@ -1,19 +1,29 @@
 ---
-title: "TASK-56Q — Материальное прошлое"
-tags: [task, ten-seconds, memory-q]
-aliases: ["TASK-56 «Материальное прошлое»"]
+title: TASK-56Q — Материальное прошлое
+summary: Восстановить настил через Q и пройти через калитку к дому
+slice: ten-seconds
+chapter: I · Пока он бежит
+phase: Phase 6
+sprint: 3
+sequence: 20
 status: review
 owner: ai
-phase: Phase 6
-area: mechanic
+ai_mode: ai-with-review
+scene_lock: Zone_02_House (Сады)
 priority: 1
-sprint: 3
-sequence: 14
-chapter: "I · Пока он бежит"
-source: "[[01 Пока он бежит#Затопленные сады]]"
-summary: "Восстановить настил через Q и пройти через калитку к дому"
+area: mechanic
 focus_q: true
-depends_on: ["[[TASK-55_Living_Past]]", "[[TASK-54_Q_Atmosphere_Study]]"]
+depends_on:
+- '[[TASK-55_Living_Past]]'
+- '[[TASK-54_Q_Atmosphere_Study]]'
+source: '[[01 Пока он бежит#Затопленные сады]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- ten-seconds
+- memory-q
+aliases:
+- TASK-56 «Материальное прошлое»
 ---
 
 # TASK-56Q — Материальное прошлое

@@ -1,24 +1,27 @@
 ---
-title: "TASK-56 — Каталог и производство недостающих 3D-моделей «Десяти секунд»"
-tags:
-  - task
-  - ten-seconds
-  - art
-  - blender
-summary: "Полный список 3D-моделей по стилистике, концептам и сценам с ТЗ для Blender/Unity"
-chapter: "Арт и ассеты"
-source: "[[02_Art_Bible]]"
-sprint: 2
-sequence: 56
-owner: dev-2
-status: in-progress
+title: TASK-56 — Каталог и производство недостающих 3D-моделей «Десяти секунд»
+summary: Полный список 3D-моделей по стилистике, концептам и сценам с ТЗ для Blender/Unity
+slice: ten-seconds
+chapter: Основа и Q
 phase: Phase 5
-area: art
+sprint: 1
+sequence: 9
+status: in-progress
+owner: dev-2
+ai_mode: human-only
+scene_lock: Art / 3D Models
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
+area: art
 focus_q: false
 depends_on:
-  - "[[TASK-06_Curate_Free_3D_Asset_Pack]]"
+- '[[TASK-06_Curate_Free_3D_Asset_Pack]]'
+source: '[[02_Art_Bible]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- ten-seconds
+- art
+- blender
 ---
 
 # TASK-56 — Каталог и производство недостающих 3D-моделей «Десяти секунд»

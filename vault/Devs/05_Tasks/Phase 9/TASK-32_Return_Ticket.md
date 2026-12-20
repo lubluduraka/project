@@ -1,19 +1,26 @@
 ---
-title: "TASK-32 — Признание и билет с открытой датой"
-tags: [task, svet-v-okne, ten-seconds]
+title: TASK-32 — Признание и билет с открытой датой
+summary: Признание и билет с открытой датой
+slice: ten-seconds
+chapter: III · Один пассажир · маяк
+phase: Phase 9
+sprint: 6
+sequence: 37
 status: todo
 owner: dev-1
-phase: Phase 9
-area: story
+ai_mode: ai-with-review
+scene_lock: Zone_03_Tower
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Признание и билет с открытой датой"
-sprint: 6
-sequence: 30
-chapter: "III · Один пассажир · маяк"
-source: "[[03 Один пассажир#Настоящее]]"
+area: story
 focus_q: false
-depends_on: ["[[TASK-49_Thursday]]"]
+depends_on:
+- '[[TASK-49_Thursday]]'
+source: '[[03 Один пассажир#Настоящее]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
 ---
 
 # TASK-32 — Признание и билет с открытой датой

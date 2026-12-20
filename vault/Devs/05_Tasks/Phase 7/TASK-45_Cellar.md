@@ -1,19 +1,27 @@
 ---
-title: "TASK-45 — Насос, шаги и конверт со сваями"
-tags: [task, svet-v-okne, ten-seconds, memory-q]
+title: TASK-45 — Насос, шаги и конверт со сваями
+summary: Насос, шаги и конверт со сваями
+slice: ten-seconds
+chapter: II · В доме кто-то есть
+phase: Phase 7
+sprint: 4
+sequence: 25
 status: todo
 owner: dev-2
-phase: Phase 7
-area: puzzle
+ai_mode: ai-with-review
+scene_lock: Zone_02_House
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Насос, шаги и конверт со сваями"
-sprint: 4
-sequence: 19
-chapter: "II · В доме кто-то есть"
-source: "[[02 В доме кто-то есть#Подвал. Конверт со сваями]]"
+area: puzzle
 focus_q: true
-depends_on: ["[[TASK-23_Flooded_Gardens]]"]
+depends_on:
+- '[[TASK-23_Flooded_Gardens]]'
+source: '[[02 В доме кто-то есть#Подвал. Конверт со сваями]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
+- memory-q
 ---
 
 # TASK-45 — Насос, шаги и конверт со сваями

@@ -1,19 +1,28 @@
 ---
-title: "TASK-53 — Первый проход от каюты до титра"
-tags: [task, svet-v-okne, ten-seconds, memory-q]
+title: TASK-53 — Первый проход от каюты до титра
+summary: Первый проход от каюты до титра
+slice: ten-seconds
+chapter: Пролог · Чужой огонь
+phase: Phase 6
+sprint: 2
+sequence: 19
 status: todo
 owner: pair
-phase: Phase 6
-area: playtest
+ai_mode: human-only
+scene_lock: Zone_01_Shore (QA)
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Первый проход от каюты до титра"
-sprint: 2
-sequence: 15
-chapter: "Пролог · Чужой огонь"
-source: "[[07 После чтения — разбор и постановка#Зачем оставаться до утра]]"
+area: playtest
 focus_q: true
-depends_on: ["[[TASK-43_Morning_Key]]", "[[TASK-59_Prologue_FirstPerson_Camera_Handoff]]"]
+depends_on:
+- '[[TASK-43_Morning_Key]]'
+- '[[TASK-59_Prologue_FirstPerson_Camera_Handoff]]'
+source: '[[07 После чтения — разбор и постановка#Зачем оставаться до утра]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
+- memory-q
 ---
 
 # TASK-53 — Первый проход от каюты до титра

@@ -1,18 +1,26 @@
 ---
-title: "TASK-17 — Пробный сад и вид на свет в окне"
+title: TASK-17 — Пробный сад и вид на свет в окне
+summary: Пробный сад и вид на свет в окне
+slice: ten-seconds
+chapter: Основа и Q
+phase: Phase 5
+sprint: 1
 sequence: 3
-chapter: "Проверка основы"
-tags: [task, ten-seconds, svet-v-okne, memory-q]
 status: review
 owner: dev-2
-phase: Phase 5
-area: level
+ai_mode: ai-with-review
+scene_lock: Stand (Dev_GardenTrial)
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Пробный сад и вид на свет в окне"
-sprint: 1
+area: level
 focus_q: true
 depends_on: []
+source: '[[01 Пока он бежит#Затопленные сады]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- ten-seconds
+- svet-v-okne
+- memory-q
 ---
 
 # TASK-17 — Пробный сад и вид на свет в окне

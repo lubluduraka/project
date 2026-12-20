@@ -1,19 +1,28 @@
 ---
-title: "TASK-27 — Рамки, негатив и семейный снимок"
-tags: [task, svet-v-okne, ten-seconds, memory-q]
+title: TASK-27 — Рамки, негатив и семейный снимок
+summary: Рамки, негатив и семейный снимок
+slice: ten-seconds
+chapter: II · В доме кто-то есть
+phase: Phase 7
+sprint: 4
+sequence: 28
 status: todo
 owner: dev-1
-phase: Phase 7
-area: puzzle
+ai_mode: ai-safe
+scene_lock: Stand (Sandbox / Dev)
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Рамки, негатив и семейный снимок"
-sprint: 4
-sequence: 21
-chapter: "II · В доме кто-то есть"
-source: "[[02 В доме кто-то есть#Кухня. Семнадцатое апреля]]"
+area: puzzle
 focus_q: true
-depends_on: ["[[TASK-26_Witness_View]]", "[[TASK-58_Q_Item_Transfer_From_Past]]"]
+depends_on:
+- '[[TASK-26_Witness_View]]'
+- '[[TASK-58_Q_Item_Transfer_From_Past]]'
+source: '[[02 В доме кто-то есть#Кухня. Семнадцатое апреля]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
+- memory-q
 ---
 
 # TASK-27 — Рамки, негатив и семейный снимок

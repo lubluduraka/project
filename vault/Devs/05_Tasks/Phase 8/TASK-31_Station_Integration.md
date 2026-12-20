@@ -1,19 +1,27 @@
 ---
-title: "TASK-31 — Скамья, хлеб и отлив"
-tags: [task, svet-v-okne, ten-seconds]
+title: TASK-31 — Скамья, хлеб и отлив
+summary: Скамья, хлеб и отлив
+slice: ten-seconds
+chapter: III · Один пассажир · вокзал
+phase: Phase 8
+sprint: 5
+sequence: 33
 status: todo
 owner: pair
-phase: Phase 8
-area: integration
+ai_mode: ai-with-review
+scene_lock: Zone_03_Tower
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Скамья, хлеб и отлив"
-sprint: 5
-sequence: 26
-chapter: "III · Один пассажир · вокзал"
-source: "[[03 Один пассажир#До отлива]]"
+area: integration
 focus_q: false
-depends_on: ["[[TASK-29_Maritime_Station]]", "[[TASK-30_Departure_Puzzle]]"]
+depends_on:
+- '[[TASK-29_Maritime_Station]]'
+- '[[TASK-30_Departure_Puzzle]]'
+source: '[[03 Один пассажир#До отлива]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
 ---
 
 # TASK-31 — Скамья, хлеб и отлив

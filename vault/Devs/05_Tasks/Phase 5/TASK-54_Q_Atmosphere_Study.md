@@ -1,19 +1,29 @@
 ---
-title: "TASK-54 — Художественная проработка вспышки Q"
-chapter: "Проверка основы"
-tags: [task, ten-seconds, memory-q, art, audio]
-status: review
-owner: dev-1
+title: TASK-54 — Художественная проработка вспышки Q
+summary: Сравнить три варианта Q и пройти по настилу от калитки до насыпи
+slice: ten-seconds
+chapter: Основа и Q
 phase: Phase 5
-area: mechanic
-priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Сравнить три варианта Q и пройти по настилу от калитки до насыпи"
 sprint: 1
 sequence: 6
-source: "[[01_GDD_Concept#Где обязательно потребуется Q (6 ключевых точек маршрута)]]"
+status: review
+owner: dev-1
+ai_mode: ai-with-review
+scene_lock: Stand (Dev_GardenTrial)
+priority: 1
+area: mechanic
 focus_q: true
-depends_on: ["[[TASK-16_Q_Local_Anchors]]", "[[TASK-19_Q_Past_Layer]]"]
+depends_on:
+- '[[TASK-16_Q_Local_Anchors]]'
+- '[[TASK-19_Q_Past_Layer]]'
+source: '[[01_GDD_Concept#Где обязательно потребуется Q (6 ключевых точек маршрута)]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- ten-seconds
+- memory-q
+- art
+- audio
 ---
 
 # TASK-54 — Художественная проработка вспышки Q

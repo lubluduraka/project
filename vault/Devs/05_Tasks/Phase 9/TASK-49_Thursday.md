@@ -1,19 +1,27 @@
 ---
-title: "TASK-49 — Четверг на кухне и голос во дворе"
-tags: [task, svet-v-okne, ten-seconds, memory-q]
+title: TASK-49 — Четверг на кухне и голос во дворе
+summary: Четверг на кухне и голос во дворе
+slice: ten-seconds
+chapter: III · Один пассажир · маяк
+phase: Phase 9
+sprint: 6
+sequence: 36
 status: todo
 owner: dev-1
-phase: Phase 9
-area: story
+ai_mode: ai-with-review
+scene_lock: Zone_03_Tower
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Четверг на кухне и голос во дворе"
-sprint: 6
-sequence: 29
-chapter: "III · Один пассажир · маяк"
-source: "[[03 Один пассажир#Четверг. Кухня]]"
+area: story
 focus_q: true
-depends_on: ["[[TASK-48_Lighthouse_Cache]]"]
+depends_on:
+- '[[TASK-48_Lighthouse_Cache]]'
+source: '[[03 Один пассажир#Четверг. Кухня]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
+- memory-q
 ---
 
 # TASK-49 — Четверг на кухне и голос во дворе

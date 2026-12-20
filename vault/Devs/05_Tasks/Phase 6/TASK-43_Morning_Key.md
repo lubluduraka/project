@@ -1,19 +1,26 @@
 ---
-title: "TASK-43 — Утренний ключ и первый титр"
-tags: [task, svet-v-okne, ten-seconds]
+title: TASK-43 — Утренний ключ и первый титр
+summary: Утренний ключ и первый титр
+slice: ten-seconds
+chapter: Пролог · Чужой огонь
+phase: Phase 6
+sprint: 2
+sequence: 17
 status: review
 owner: dev-2
-phase: Phase 6
-area: shore
+ai_mode: ai-with-review
+scene_lock: Zone_01_Shore
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Утренний ключ и первый титр"
-sprint: 2
-sequence: 13
-chapter: "Пролог · Чужой огонь"
-source: "[[00 Пролог — Чужой огонь#Кружку оставлю]]"
+area: shore
 focus_q: false
-depends_on: ["[[TASK-22_Shore_First_Light]]"]
+depends_on:
+- '[[TASK-22_Shore_First_Light]]'
+source: '[[00 Пролог — Чужой огонь#Кружку оставлю]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
 ---
 
 # TASK-43 — Утренний ключ и первый титр

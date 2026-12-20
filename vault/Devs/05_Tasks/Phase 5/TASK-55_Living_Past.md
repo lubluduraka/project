@@ -1,19 +1,31 @@
 ---
-title: "TASK-55 — Живое прошлое"
-chapter: "Проверка основы"
-tags: [task, ten-seconds, memory-q, art, audio]
-status: review
-owner: ai
+title: TASK-55 — Живое прошлое
+summary: Три постановки Q в пробном саду, видеозаписи и сравнение времени кадра
+slice: ten-seconds
+chapter: Основа и Q
 phase: Phase 5
-area: mechanic
-priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-source: "[[01 Пока он бежит]]"
-summary: "Три постановки Q в пробном саду, видеозаписи и сравнение времени кадра"
 sprint: 1
 sequence: 7
+status: review
+owner: ai
+ai_mode: ai-with-review
+scene_lock: Stand (Dev_GardenTrial)
+priority: 1
+area: mechanic
 focus_q: true
-depends_on: ["[[TASK-16_Q_Local_Anchors]]", "[[TASK-17_Gardens_Test_Route]]", "[[TASK-19_Q_Past_Layer]]", "[[TASK-54_Q_Atmosphere_Study]]"]
+depends_on:
+- '[[TASK-16_Q_Local_Anchors]]'
+- '[[TASK-17_Gardens_Test_Route]]'
+- '[[TASK-19_Q_Past_Layer]]'
+- '[[TASK-54_Q_Atmosphere_Study]]'
+source: '[[01 Пока он бежит#Затопленные сады]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- ten-seconds
+- memory-q
+- art
+- audio
 ---
 
 # TASK-55 — Живое прошлое

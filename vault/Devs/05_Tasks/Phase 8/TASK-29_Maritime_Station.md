@@ -1,19 +1,27 @@
 ---
-title: "TASK-29 — Ночной вокзал и затопленный мол"
-tags: [task, svet-v-okne, ten-seconds, memory-q]
+title: TASK-29 — Ночной вокзал и затопленный мол
+summary: Ночной вокзал и затопленный мол
+slice: ten-seconds
+chapter: III · Один пассажир · вокзал
+phase: Phase 8
+sprint: 5
+sequence: 31
 status: todo
 owner: dev-2
-phase: Phase 8
-area: level
+ai_mode: ai-with-review
+scene_lock: Zone_03_Tower
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Ночной вокзал и затопленный мол"
-sprint: 5
-sequence: 24
-chapter: "III · Один пассажир · вокзал"
-source: "[[03 Один пассажир#Морской вокзал]]"
+area: level
 focus_q: true
-depends_on: ["[[TASK-28_Ansin_House_And_Ashwick]]"]
+depends_on:
+- '[[TASK-28_Ansin_House_And_Ashwick]]'
+source: '[[03 Один пассажир#Морской вокзал]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
+- memory-q
 ---
 
 # TASK-29 — Ночной вокзал и затопленный мол

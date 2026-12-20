@@ -79,7 +79,7 @@ aliases:
 
 ```text
 Выполни TASK-24 в проекте Mist & Echo («Десять секунд»).
-Открой vault/Devs/05_Tasks/Phase 6/TASK-24_Swing_Echo.md, vault/Devs/Сюжет/01 Пока он бежит.md (#Первое лето. Двое в кадре), vault/AI/13_Story_State.md и vault/Devs/04_Roadmap/Svet_v_okne_Story.md (#Голоса).
+Открой vault/Devs/05_Tasks/Phase 6/TASK-24_Swing_Echo.md, vault/Devs/Сюжет/01 Пока он бежит.md (#Первое лето. Двое в кадре), vault/AI/13_Story_State.md и vault/Devs/Сюжет/Svet_v_okne_Story.md (#Голоса).
 Собери префаб PF_Swings и контроллер 10-секундного автоспуска на отдельном стенде (Sandbox_Test / Dev_SwingTrial), НЕ изменяя Zone_01_Shore, Zone_02_House, Zone_03_Tower и Player.prefab. Сохрани все 4 комбинации дублей, заморозку таймера на паузе, запись факта банки memory.swing после сцены с небом и три варианта снимка (Together/Late/Missed) без нового слота инвентаря. Прогони EditMode и PlayMode тесты и обнови TASK-24. Без коммита.
 ```
 

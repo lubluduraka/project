@@ -1,19 +1,26 @@
 ---
-title: "TASK-22 — Два окна и сон о штативе"
-tags: [task, svet-v-okne, ten-seconds]
+title: TASK-22 — Два окна и сон о штативе
+summary: Два окна и сон о штативе
+slice: ten-seconds
+chapter: Пролог · Чужой огонь
+phase: Phase 6
+sprint: 2
+sequence: 16
 status: review
 owner: dev-2
-phase: Phase 6
-area: shore
+ai_mode: ai-with-review
+scene_lock: Zone_01_Shore
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Два окна и сон о штативе"
-sprint: 2
-sequence: 12
-chapter: "Пролог · Чужой огонь"
-source: "[[00 Пролог — Чужой огонь#Окно над садами]]"
+area: shore
 focus_q: false
-depends_on: ["[[TASK-42_Supper]]"]
+depends_on:
+- '[[TASK-42_Supper]]'
+source: '[[00 Пролог — Чужой огонь#Окно над садами]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
 ---
 
 # TASK-22 — Два окна и сон о штативе

@@ -1,19 +1,26 @@
 ---
-title: "TASK-24 — Два дубля у качелей и автоспуск"
-tags: [task, svet-v-okne, ten-seconds]
+title: TASK-24 — Два дубля у качелей и автоспуск
+summary: Два дубля у качелей и автоспуск
+slice: ten-seconds
+chapter: I · Пока он бежит
+phase: Phase 6
+sprint: 3
+sequence: 22
 status: todo
 owner: dev-1
-phase: Phase 6
-area: memory
+ai_mode: ai-safe
+scene_lock: Stand (Sandbox / Dev)
 priority: 2
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Два дубля у качелей и автоспуск"
-sprint: 3
-sequence: 17
-chapter: "I · Пока он бежит"
-source: "[[01 Пока он бежит#Первое лето. Двое в кадре]]"
+area: memory
 focus_q: false
-depends_on: ["[[TASK-21_Memory_Progress]]"]
+depends_on:
+- '[[TASK-21_Memory_Progress]]'
+source: '[[01 Пока он бежит#Первое лето. Двое в кадре]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
 ---
 
 # TASK-24 — Два дубля у качелей и автоспуск

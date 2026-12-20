@@ -1,19 +1,27 @@
 ---
-title: "TASK-28 — Вывеска, калитка и выход из Ashwick"
-tags: [task, svet-v-okne, ten-seconds]
+title: TASK-28 — Вывеска, калитка и выход из Ashwick
+summary: Вывеска, калитка и выход из Ashwick
+slice: ten-seconds
+chapter: II · В доме кто-то есть
+phase: Phase 7
+sprint: 4
+sequence: 30
 status: todo
 owner: dev-2
-phase: Phase 7
-area: level
+ai_mode: ai-with-review
+scene_lock: Zone_02_House
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Вывеска, калитка и выход из Ashwick"
-sprint: 4
-sequence: 23
-chapter: "II · В доме кто-то есть"
-source: "[[02 В доме кто-то есть#Шкатулка]]"
+area: level
 focus_q: false
-depends_on: ["[[TASK-46_April_Kitchen]]", "[[TASK-26_Witness_View]]"]
+depends_on:
+- '[[TASK-46_April_Kitchen]]'
+- '[[TASK-26_Witness_View]]'
+source: '[[02 В доме кто-то есть#Шкатулка]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
 ---
 
 # TASK-28 — Вывеска, калитка и выход из Ashwick

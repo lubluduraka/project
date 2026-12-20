@@ -1,19 +1,27 @@
 ---
-title: "TASK-33 — Четыре кадра, свой снимок и выбор"
-tags: [task, svet-v-okne, ten-seconds, memory-q]
+title: TASK-33 — Четыре кадра, свой снимок и выбор
+summary: Четыре кадра, свой снимок и выбор
+slice: ten-seconds
+chapter: IV · Ещё немного и две развязки
+phase: Phase 9
+sprint: 7
+sequence: 38
 status: todo
 owner: dev-2
-phase: Phase 9
-area: ending
+ai_mode: ai-with-review
+scene_lock: Zone_03_Tower
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Четыре кадра, свой снимок и выбор"
-sprint: 7
-sequence: 31
-chapter: "IV · Ещё немного и две развязки"
-source: "[[04 Ещё немного]]"
+area: ending
 focus_q: true
-depends_on: ["[[TASK-32_Return_Ticket]]"]
+depends_on:
+- '[[TASK-32_Return_Ticket]]'
+source: '[[04 Ещё немного]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
+- memory-q
 ---
 
 # TASK-33 — Четыре кадра, свой снимок и выбор

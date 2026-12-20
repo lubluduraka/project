@@ -1,19 +1,26 @@
 ---
-title: "TASK-50 — А · На крыльце"
-tags: [task, svet-v-okne, ten-seconds]
+title: TASK-50 — А · На крыльце
+summary: А · На крыльце
+slice: ten-seconds
+chapter: IV · Ещё немного и две развязки
+phase: Phase 9
+sprint: 7
+sequence: 39
 status: todo
 owner: dev-2
-phase: Phase 9
-area: ending
+ai_mode: ai-with-review
+scene_lock: Zone_03_Tower
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "А · На крыльце"
-sprint: 7
-sequence: 32
-chapter: "IV · Ещё немного и две развязки"
-source: "[[05 На крыльце]]"
+area: ending
 focus_q: false
-depends_on: ["[[TASK-33_Ending_Echoes]]"]
+depends_on:
+- '[[TASK-33_Ending_Echoes]]'
+source: '[[05 На крыльце]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
 ---
 
 # TASK-50 — А · На крыльце

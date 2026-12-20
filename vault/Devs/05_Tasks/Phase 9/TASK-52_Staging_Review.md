@@ -1,19 +1,26 @@
 ---
-title: "TASK-52 — Сверка звука, текста и повторяющихся деталей"
-tags: [task, svet-v-okne, ten-seconds]
+title: TASK-52 — Сверка звука, текста и повторяющихся деталей
+summary: Сверка звука, текста и повторяющихся деталей
+slice: ten-seconds
+chapter: Проверка и сборка
+phase: Phase 9
+sprint: 8
+sequence: 41
 status: todo
 owner: pair
-phase: Phase 9
-area: review
+ai_mode: human-only
+scene_lock: Все сцены (QA)
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Сверка звука, текста и повторяющихся деталей"
-sprint: 8
-sequence: 34
-chapter: "Проверка и сборка"
-source: "[[07 После чтения — разбор и постановка#Как познакомить игрока с Ansin]]"
+area: review
 focus_q: false
-depends_on: ["[[TASK-51_Next_Departure]]"]
+depends_on:
+- '[[TASK-51_Next_Departure]]'
+source: '[[07 После чтения — разбор и постановка#Как познакомить игрока с Ansin]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
 ---
 
 # TASK-52 — Сверка звука, текста и повторяющихся деталей

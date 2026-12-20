@@ -1,19 +1,26 @@
 ---
-title: "TASK-26 — Соседка, пальто и просьба найти адрес"
-tags: [task, svet-v-okne, ten-seconds]
+title: TASK-26 — Соседка, пальто и просьба найти адрес
+summary: Соседка, пальто и просьба найти адрес
+slice: ten-seconds
+chapter: II · В доме кто-то есть
+phase: Phase 7
+sprint: 4
+sequence: 24
 status: todo
 owner: dev-1
-phase: Phase 7
-area: dialogue
+ai_mode: ai-safe
+scene_lock: Stand (Sandbox / Dev)
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Соседка, пальто и просьба найти адрес"
-sprint: 4
-sequence: 18
-chapter: "II · В доме кто-то есть"
-source: "[[02 В доме кто-то есть#Улица]]"
+area: dialogue
 focus_q: false
-depends_on: ["[[TASK-23_Flooded_Gardens]]"]
+depends_on:
+- '[[TASK-23_Flooded_Gardens]]'
+source: '[[02 В доме кто-то есть#Улица]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
 ---
 
 # TASK-26 — Соседка, пальто и просьба найти адрес

@@ -1,19 +1,30 @@
 ---
-title: "TASK-59 — Стык камеры пролога (1-е лицо) и основной игры (3-е лицо)"
-tags: [task, ten-seconds, prologue, first-person, camera]
+title: TASK-59 — Стык камеры пролога (1-е лицо) и основной игры (3-е лицо)
+summary: Обеспечить единую камеру 1-го лица в прологе и плавный переход к 3-му лицу
+  после титра MIST & ECHO
+slice: ten-seconds
+chapter: Пролог · Чужой огонь
+phase: Phase 6
+sprint: 2
+sequence: 18
 status: todo
 owner: ai
-phase: Phase 6
-area: shore
+ai_mode: ai-with-review
+scene_lock: Zone_01_Shore
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Обеспечить единую камеру 1-го лица в прологе и плавный переход к 3-му лицу после титра MIST & ECHO"
-sprint: 2
-sequence: 14
-chapter: "Пролог · Чужой огонь"
-source: "[[Пролог — Глазами Rye]]"
+area: shore
 focus_q: false
-depends_on: ["[[TASK-43_Morning_Key]]", "[[TASK-42_Supper]]"]
+depends_on:
+- '[[TASK-43_Morning_Key]]'
+- '[[TASK-42_Supper]]'
+source: '[[Пролог — Глазами Rye]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- ten-seconds
+- prologue
+- first-person
+- camera
 ---
 
 # TASK-59 — Стык камеры пролога (1-е лицо) и основной игры (3-е лицо)

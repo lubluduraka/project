@@ -1,24 +1,28 @@
 ---
 title: TASK-20 — Первый проход вдвоём от насыпи до калитки
-sequence: 5
-chapter: Проверка основы
-tags:
-  - task
-  - ten-seconds
-  - svet-v-okne
-  - memory-q
-status: done
-owner: pair
-phase: Phase 5
-area: playtest
-priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
 summary: Первый проход вдвоём от насыпи до калитки
+slice: ten-seconds
+chapter: Основа и Q
+phase: Phase 5
 sprint: 1
+sequence: 5
+status: review
+owner: pair
+ai_mode: human-only
+scene_lock: Stand (Dev_GardenTrial)
+priority: 1
+area: playtest
 focus_q: true
 depends_on:
-  - "[[TASK-17_Gardens_Test_Route]]"
-  - "[[TASK-19_Q_Past_Layer]]"
+- '[[TASK-17_Gardens_Test_Route]]'
+- '[[TASK-19_Q_Past_Layer]]'
+source: '[[14_Story_Playtest]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- ten-seconds
+- svet-v-okne
+- memory-q
 ---
 
 # TASK-20 — Первый проход вдвоём от насыпи до калитки
@@ -81,3 +85,6 @@ Dev 2 подключает готовый компонент в Dev_GardenTrial 
 | Дата и ревизия | Сценарий | Что получилось | Что осталось и кому передать |
 | --- | --- | --- | --- |
 | 15.12.2026 · working tree поверх `9bfda6e` | `Task20GardenPlaytestPlayModeTests` + полный EditMode (`-nographics`) и PlayMode (GPU) | EditMode **61/62** (1 сторонний сбой `Task06`); PlayMode **72/72** (`Failed=0`), включая `GardenPrefabAndScene_IsolateJunctionsExcludeFromBuildAndWireHud`, `GardenPlaytest_QRevealsOnlyNearestStretch_BoundaryCooldownAndInventoryWork` (точная 3D-граница `localRadius = 3.5м`, изоляция сегментов, кулдаун, `Tab`-инвентарь во время Q, обход ложного прямого хода до ограды и возврат, проход маршрута без Q до `garden.exit`), `GardenSceneSingleLaunch_WiresAudioFovPulseLocalizationAndPauseMenuCleanly` (`LoadSceneMode.Single`: авто-инициализация `LocalizationBootstrap`, `AudioManager` + `MemoryFovPulse`, пауза по `Esc` посреди вспышки и защита кадра выхода) и `BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork`. На рендер-кадрах `360p`/`270p` свет маячка и призрачные доски `AccentMemory` различимы в `FogMist`. | Перевести `TASK-20` в `ready` после приёмки `TASK-17` и `TASK-19` в `done`; провести слепой проход с напарником без подсказок (включая проход без звука), записать ответы и решение о поправках. |
+
+> [!note] Аудит хранилища 20.12.2026
+> Статус переведён в `review`: техническая сборка и 72/72 PlayMode пройдены, но 6 пунктов живого слепого прогона с напарником ещё открыты.

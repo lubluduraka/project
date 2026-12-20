@@ -1,19 +1,28 @@
 ---
-title: "TASK-34 — Сквозной тест обеих веток и сохранений"
-tags: [task, svet-v-okne, ten-seconds, memory-q]
+title: TASK-34 — Сквозной тест обеих веток и сохранений
+summary: Сквозной тест обеих веток и сохранений
+slice: ten-seconds
+chapter: Проверка и сборка
+phase: Phase 9
+sprint: 8
+sequence: 42
 status: todo
 owner: pair
-phase: Phase 9
-area: playtest
+ai_mode: human-only
+scene_lock: Все сцены (QA)
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Сквозной тест обеих веток и сохранений"
-sprint: 8
-sequence: 35
-chapter: "Проверка и сборка"
-source: "[[07 После чтения — разбор и постановка#После первого прогона]]"
+area: playtest
 focus_q: true
-depends_on: ["[[TASK-52_Staging_Review]]", "[[TASK-53_Prologue_Test]]"]
+depends_on:
+- '[[TASK-52_Staging_Review]]'
+- '[[TASK-53_Prologue_Test]]'
+source: '[[07 После чтения — разбор и постановка#После первого прогона]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
+- memory-q
 ---
 
 # TASK-34 — Сквозной тест обеих веток и сохранений

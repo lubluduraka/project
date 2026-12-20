@@ -1,19 +1,27 @@
 ---
-title: "TASK-35 — Контрольная сборка Windows x64"
-tags: [task, svet-v-okne, ten-seconds, memory-q]
+title: TASK-35 — Контрольная сборка Windows x64
+summary: Контрольная сборка Windows x64
+slice: ten-seconds
+chapter: Проверка и сборка
+phase: Phase 9
+sprint: 8
+sequence: 43
 status: todo
 owner: pair
-phase: Phase 9
-area: build
+ai_mode: human-only
+scene_lock: Build / Win64
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Контрольная сборка Windows x64"
-sprint: 8
-sequence: 36
-chapter: "Проверка и сборка"
-source: "[[07 После чтения — разбор и постановка#После первого прогона]]"
+area: build
 focus_q: true
-depends_on: ["[[TASK-34_Five_Chapters_QA]]"]
+depends_on:
+- '[[TASK-34_Five_Chapters_QA]]'
+source: '[[07 После чтения — разбор и постановка#После первого прогона]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
+- memory-q
 ---
 
 # TASK-35 — Контрольная сборка Windows x64

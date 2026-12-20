@@ -1,19 +1,26 @@
 ---
-title: "TASK-47 — Смотритель и оставленное пальто"
-tags: [task, svet-v-okne, ten-seconds]
+title: TASK-47 — Смотритель и оставленное пальто
+summary: Смотритель и оставленное пальто
+slice: ten-seconds
+chapter: III · Один пассажир · маяк
+phase: Phase 9
+sprint: 6
+sequence: 34
 status: todo
 owner: dev-2
-phase: Phase 9
-area: dialogue
+ai_mode: ai-with-review
+scene_lock: Zone_03_Tower
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Смотритель и оставленное пальто"
-sprint: 6
-sequence: 27
-chapter: "III · Один пассажир · маяк"
-source: "[[03 Один пассажир#Маяк. Наверху]]"
+area: dialogue
 focus_q: false
-depends_on: ["[[TASK-31_Station_Integration]]"]
+depends_on:
+- '[[TASK-31_Station_Integration]]'
+source: '[[03 Один пассажир#Маяк. Наверху]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
 ---
 
 # TASK-47 — Смотритель и оставленное пальто

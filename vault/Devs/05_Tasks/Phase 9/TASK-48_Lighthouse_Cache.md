@@ -1,19 +1,27 @@
 ---
-title: "TASK-48 — Ленты, 071 и первый отсек"
-tags: [task, svet-v-okne, ten-seconds, memory-q]
+title: TASK-48 — Ленты, 071 и первый отсек
+summary: Ленты, 071 и первый отсек
+slice: ten-seconds
+chapter: III · Один пассажир · маяк
+phase: Phase 9
+sprint: 6
+sequence: 35
 status: todo
 owner: dev-1
-phase: Phase 9
-area: puzzle
+ai_mode: ai-with-review
+scene_lock: Zone_03_Tower
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Ленты, 071 и первый отсек"
-sprint: 6
-sequence: 28
-chapter: "III · Один пассажир · маяк"
-source: "[[03 Один пассажир#Внизу. Один настоящий гудок]]"
+area: puzzle
 focus_q: true
-depends_on: ["[[TASK-47_Keeper_Coat]]"]
+depends_on:
+- '[[TASK-47_Keeper_Coat]]'
+source: '[[03 Один пассажир#Внизу. Один настоящий гудок]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
+- memory-q
 ---
 
 # TASK-48 — Ленты, 071 и первый отсек

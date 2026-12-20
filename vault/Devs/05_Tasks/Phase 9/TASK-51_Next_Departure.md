@@ -1,19 +1,26 @@
 ---
-title: "TASK-51 — Б · До следующего рейса"
-tags: [task, svet-v-okne, ten-seconds]
+title: TASK-51 — Б · До следующего рейса
+summary: Б · До следующего рейса
+slice: ten-seconds
+chapter: IV · Ещё немного и две развязки
+phase: Phase 9
+sprint: 7
+sequence: 40
 status: todo
 owner: dev-2
-phase: Phase 9
-area: ending
+ai_mode: ai-with-review
+scene_lock: Zone_03_Tower + Zone_01_Shore
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Б · До следующего рейса"
-sprint: 7
-sequence: 33
-chapter: "IV · Ещё немного и две развязки"
-source: "[[06 До следующего рейса]]"
+area: ending
 focus_q: false
-depends_on: ["[[TASK-50_Porch]]"]
+depends_on:
+- '[[TASK-50_Porch]]'
+source: '[[06 До следующего рейса]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
 ---
 
 # TASK-51 — Б · До следующего рейса

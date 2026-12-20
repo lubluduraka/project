@@ -1,18 +1,26 @@
 ---
-title: "TASK-16 — Q рядом с воспоминанием и вдали от него"
+title: TASK-16 — Q рядом с воспоминанием и вдали от него
+summary: Q рядом с воспоминанием и вдали от него
+slice: ten-seconds
+chapter: Основа и Q
+phase: Phase 5
+sprint: 1
 sequence: 1
-chapter: "Проверка основы"
-tags: [task, ten-seconds, svet-v-okne, memory-q]
 status: review
 owner: dev-1
-phase: Phase 5
-area: code
+ai_mode: ai-safe
+scene_lock: Stand (Sandbox / Dev)
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Q рядом с воспоминанием и вдали от него"
-sprint: 1
+area: code
 focus_q: true
 depends_on: []
+source: '[[01_GDD_Concept#Где обязательно потребуется Q (6 ключевых точек маршрута)]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- ten-seconds
+- svet-v-okne
+- memory-q
 ---
 
 # TASK-16 — Q рядом с воспоминанием и вдали от него

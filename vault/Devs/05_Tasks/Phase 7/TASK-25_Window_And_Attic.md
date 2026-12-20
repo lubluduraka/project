@@ -1,19 +1,27 @@
 ---
-title: "TASK-25 — Чердак и восемь секунд за ставней"
-tags: [task, svet-v-okne, ten-seconds, memory-q]
+title: TASK-25 — Чердак и восемь секунд за ставней
+summary: Чердак и восемь секунд за ставней
+slice: ten-seconds
+chapter: II · В доме кто-то есть
+phase: Phase 7
+sprint: 4
+sequence: 26
 status: todo
 owner: dev-2
-phase: Phase 7
-area: puzzle
+ai_mode: ai-with-review
+scene_lock: Zone_02_House
 priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Чердак и восемь секунд за ставней"
-sprint: 4
-sequence: 20
-chapter: "II · В доме кто-то есть"
-source: "[[02 В доме кто-то есть#Чердак. Эксперимент]]"
+area: puzzle
 focus_q: true
-depends_on: ["[[TASK-45_Cellar]]"]
+depends_on:
+- '[[TASK-45_Cellar]]'
+source: '[[02 В доме кто-то есть#Чердак. Эксперимент]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- svet-v-okne
+- ten-seconds
+- memory-q
 ---
 
 # TASK-25 — Чердак и восемь секунд за ставней

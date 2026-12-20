@@ -1,19 +1,26 @@
 ---
-title: "TASK-57 — Исправить NullReferenceException в QuestManager.Begin"
-tags: [task, ten-seconds, bugfix, core]
-status: ready
-owner: ai
+title: TASK-57 — Исправить NullReferenceException в QuestManager.Begin
+summary: Исправить падение QuestManager.Begin (NullReferenceException на pocket.GetComponent<CharacterController>)
+slice: ten-seconds
+chapter: Основа и Q
 phase: Phase 5
-area: core
-priority: 1
-phase_doc: "[[09_Svet_v_okne]]"
-summary: "Исправить падение QuestManager.Begin (NullReferenceException на pocket.GetComponent<CharacterController>)"
 sprint: 1
 sequence: 8
-chapter: "Проверка основы"
-source: "[[Фазы 7–9 — передача 2026-12-17 B]]"
+status: ready
+owner: ai
+ai_mode: ai-safe
+scene_lock: Scripts / Core
+priority: 1
+area: core
 focus_q: false
 depends_on: []
+source: '[[Фазы 7–9 — передача 2026-12-17 B]]'
+phase_doc: '[[09_Svet_v_okne]]'
+tags:
+- task
+- ten-seconds
+- bugfix
+- core
 ---
 
 # TASK-57 — Исправить NullReferenceException в QuestManager.Begin
