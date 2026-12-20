@@ -5,4 +5,5 @@
   <Project Path="MistAndEcho.PlayModeTests.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="MistAndEcho.Task56ArtReview.csproj" />
 </Solution>
