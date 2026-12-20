@@ -22,12 +22,41 @@ using Object = UnityEngine.Object;
 
 namespace MistAndEcho.Tests.PlayMode
 {
+    // Route all autosaves through a disposable directory, including direct scene loads.
+    internal sealed class TemporaryCheckpointSlot : IDisposable
+    {
+        private readonly string directory, original, previousOverride;
+        private readonly byte[] backup;
+        public string FilePath { get; }
+
+        public TemporaryCheckpointSlot()
+        {
+            previousOverride = CheckpointSaveProbe.TestSavePath;
+            original = CheckpointSaveProbe.GetDefaultSavePath();
+            backup = File.Exists(original) ? File.ReadAllBytes(original) : null;
+            directory = Path.Combine(Path.GetTempPath(), "Mist21_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            FilePath = Path.Combine(directory, CheckpointSaveProbe.DefaultSaveFileName);
+            CheckpointSaveProbe.TestSavePath = FilePath;
+        }
+
+        public void Dispose()
+        {
+            // Restore the original path, never replace a live user's file with stale bytes.
+            CheckpointSaveProbe.TestSavePath = previousOverride;
+            Directory.Delete(directory, true);
+            Assert.AreEqual(original, CheckpointSaveProbe.GetDefaultSavePath());
+            if (backup == null) Assert.IsFalse(File.Exists(original));
+            else CollectionAssert.AreEqual(backup, File.ReadAllBytes(original));
+        }
+    }
+
     public sealed class Task21MemoryProgressPlayModeTests
     {
         private readonly InputTestFixture input = new();
         private Keyboard keyboard;
-        private string directory, path, original;
-        private byte[] backup;
+        private TemporaryCheckpointSlot slot;
+        private string path => slot.FilePath;
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -36,12 +65,7 @@ namespace MistAndEcho.Tests.PlayMode
             UIOverlayGate.ResetAll();
             input.Setup();
             keyboard = InputSystem.AddDevice<Keyboard>();
-            directory = Path.Combine(Path.GetTempPath(), "Mist21_" + Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(directory);
-            path = Path.Combine(directory, CheckpointSaveProbe.DefaultSaveFileName);
-            original = CheckpointSaveProbe.GetDefaultSavePath();
-            backup = File.Exists(original) ? File.ReadAllBytes(original) : null;
-            CheckpointSaveProbe.TestSavePath = path;
+            slot = new TemporaryCheckpointSlot();
             yield return null;
         }
 
@@ -58,15 +82,10 @@ namespace MistAndEcho.Tests.PlayMode
             }
             finally
             {
-                // Restore the original path, never replace a live user's file with stale bytes.
-                CheckpointSaveProbe.TestSavePath = null;
                 input.TearDown();
                 UIOverlayGate.ResetAll();
-                Directory.Delete(directory, true);
+                slot?.Dispose();
             }
-            Assert.AreEqual(original, CheckpointSaveProbe.GetDefaultSavePath());
-            if (backup == null) Assert.IsFalse(File.Exists(original));
-            else CollectionAssert.AreEqual(backup, File.ReadAllBytes(original));
         }
 
         private static IEnumerator Load(string scene)
@@ -155,6 +174,8 @@ namespace MistAndEcho.Tests.PlayMode
                 "\"itemIds\":[\"BurnedLetter_Part1\",\"ColdLighter\"],\"solvedIds\":[\"Zone_01_Shore.witness\"]}");
             yield return Continue(SceneLoader.Shore);
             var shore = Quest;
+            Assert.IsTrue(shore.State.Solved(StoryFactIds.Rescued));
+            Assert.IsFalse(Object.FindAnyObjectByType<ShoreWakeUpSequence>().IsPlaying);
             var key = shore.pickups.Single(p => p.evidenceItem.itemId == GameStateManager.ShoreKey);
             key.Interact(Context(shore));
             var gate = Object.FindAnyObjectByType<ShoreGateDemo>();

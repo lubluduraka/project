@@ -216,7 +216,7 @@ MonoBehaviour:
       Enabled: 0
       Input:
         InputAction: {fileID: 0}
-        Gain: -1
+        Gain: 1
         CancelDeltaTime: 0
       InputValue: 0
       Driver:

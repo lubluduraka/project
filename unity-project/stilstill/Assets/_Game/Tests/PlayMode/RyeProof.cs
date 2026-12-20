@@ -10,6 +10,17 @@ using UnityEngine.TestTools;
 
 public class RyeProof
 {
+#if UNITY_EDITOR
+    // The opening clip is only played on a fresh shore. A migrated save skips it.
+    private MistAndEcho.Tests.PlayMode.TemporaryCheckpointSlot freshStart;
+
+    [SetUp]
+    public void StartWithEmptySlot() => freshStart = new MistAndEcho.Tests.PlayMode.TemporaryCheckpointSlot();
+
+    [TearDown]
+    public void RestoreSlot() => freshStart?.Dispose();
+#endif
+
     Animator rig;
     ThirdPersonMover player;
     PlayerAnimationBridge bridge;
