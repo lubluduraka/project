@@ -4,9 +4,14 @@ filters:
     - file.hasTag("task")
     - file.ext == "md"
 formulas:
-  priority_label: if(priority == 100, "⚪ P100", if(priority == 1, "🔴 P1", if(priority == 2, "🟡 P2", "🟢 P3")))
-  owner_badge: if(owner == "ai", "🤖 AI", if(owner == "dev-1", "👤 Dev 1", if(owner == "dev-2", "👤 Dev 2", "🤝 Pair")))
+  priority_label: 'if(priority == 100, "⚪ P100", if(priority == 1, "🔴 P1", if(priority == 2, "🟡 P2", "🟢 P3")))'
+  owner_badge: 'if(owner == "ai", "🤖 AI", if(owner == "dev-1", "👤 Dev 1", if(owner == "dev-2", "👤 Dev 2", "🤝 Pair")))'
+  status_badge: 'if(status == "ready", "🟢 Ready", if(status == "in-progress", "🔵 In Progress", if(status == "review", "🟣 Review", if(status == "done", "✅ Done", "⚪ Todo"))))'
+  ai_badge: 'if(ai_mode == "ai-safe", "🤖 AI-safe", if(ai_mode == "ai-with-review", "🤖+👁️ AI+Review", "👁️ Human"))'
+  slice_badge: 'if(slice == "ten-seconds", "🎬 Десять секунд", "📦 Исходный срез")'
 properties:
+  file.name:
+    displayName: Карточка
   note.summary:
     displayName: Задача
   note.chapter:
@@ -19,39 +24,49 @@ properties:
     displayName: Фаза
   note.area:
     displayName: Область
-  note.priority:
-    displayName: Приоритет (число)
+  note.scene_lock:
+    displayName: Сцена / Lock
+  note.slice:
+    displayName: Ветка
   formula.priority_label:
     displayName: Приоритет
   formula.owner_badge:
-    displayName: Кто делает
+    displayName: Кто
+  formula.status_badge:
+    displayName: Статус
+  formula.ai_badge:
+    displayName: ИИ / Человек
+  formula.slice_badge:
+    displayName: Срез
 views:
   - type: table
     name: Active Queue
     filters:
       and:
+        - slice == "ten-seconds"
         - status != "done"
     order:
+      - sequence
       - file.name
       - summary
-      - status
+      - formula.status_badge
       - formula.owner_badge
+      - formula.ai_badge
+      - scene_lock
       - phase
-      - area
       - formula.priority_label
     sort:
-      - property: file.name
+      - property: sprint
         direction: ASC
-      - property: status
-        direction: DESC
-      - property: phase
-        direction: ASC
-      - property: priority
+      - property: sequence
         direction: ASC
   - type: kanban
-    name: Kanban Board
+    name: Kanban (All Active)
+    filters:
+      and:
+        - slice == "ten-seconds"
     groupBy:
-      property: status
+      property: note.status
       direction: ASC
     groupOrder:
       - ready
@@ -61,46 +76,70 @@ views:
       - done
     order:
       - file.name
-      - phase
+      - summary
       - formula.owner_badge
-      - formula.priority_label
-      - area
+      - formula.ai_badge
+      - scene_lock
     sort:
-      - property: priority
+      - property: sprint
         direction: ASC
-      - property: file.name
+      - property: sequence
         direction: ASC
   - type: table
-    name: AI Tasks
+    name: AI-Safe Queue
     filters:
       and:
-        - owner == "ai"
+        - slice == "ten-seconds"
+        - ai_mode == "ai-safe"
         - status != "done"
     order:
+      - sequence
       - file.name
       - summary
-      - status
-      - phase
-      - area
+      - formula.status_badge
+      - scene_lock
+      - depends_on
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: sequence
+        direction: ASC
+  - type: table
+    name: Legacy Slice (Phases 0–4)
+    filters:
+      and:
+        - slice == "legacy"
+    groupBy:
+      property: note.phase
+      direction: ASC
+    order:
+      - sequence
+      - file.name
+      - summary
+      - formula.status_badge
+      - formula.owner_badge
+      - scene_lock
       - formula.priority_label
     sort:
-      - property: priority
+      - property: sequence
         direction: ASC
-      - property: phase
-        direction: ASC
-  - type: kanban
-    name: By Owner
+  - type: table
+    name: All 59 Tasks
     groupBy:
-      property: owner
-      direction: ASC
-    groupOrder:
-      - ai
-      - dev-1
-      - dev-2
-      - pair
+      property: note.slice
+      direction: DESC
     order:
+      - sprint
+      - sequence
       - file.name
       - summary
-      - status
-      - phase
-      - formula.priority_label
+      - formula.slice_badge
+      - formula.status_badge
+      - formula.owner_badge
+      - formula.ai_badge
+      - scene_lock
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: sequence
+        direction: ASC

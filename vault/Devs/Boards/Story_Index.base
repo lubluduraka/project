@@ -1,0 +1,44 @@
+filters:
+  and:
+    - file.inFolder("Devs/Сюжет")
+    - file.ext == "md"
+properties:
+  file.name:
+    displayName: Файл
+  note.story_order:
+    displayName: "№"
+  note.chapter:
+    displayName: Раздел
+  note.unity_scene:
+    displayName: Сцена Unity
+  note.pov:
+    displayName: Камера / POV
+  note.q_role:
+    displayName: Роль механики Q
+  note.status:
+    displayName: Статус
+views:
+  - type: table
+    name: Сценарий по порядку
+    order:
+      - story_order
+      - file.name
+      - chapter
+      - unity_scene
+      - pov
+      - q_role
+      - status
+    sort:
+      - property: story_order
+        direction: ASC
+  - type: cards
+    name: Карточки глав
+    order:
+      - file.name
+      - chapter
+      - unity_scene
+      - pov
+      - q_role
+    sort:
+      - property: story_order
+        direction: ASC

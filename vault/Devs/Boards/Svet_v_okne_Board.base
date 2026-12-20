@@ -1,9 +1,14 @@
 filters:
   and:
     - file.inFolder("Devs/05_Tasks")
-    - file.hasTag("task")
-    - file.hasTag("ten-seconds")
+    - 'slice == "ten-seconds"'
     - file.ext == "md"
+formulas:
+  status_badge: 'if(status == "ready", "🟢 Ready", if(status == "in-progress", "🔵 In Progress", if(status == "review", "🟣 Review", if(status == "done", "✅ Done", "⚪ Todo"))))'
+  owner_badge: 'if(owner == "ai", "🤖 AI", if(owner == "dev-1", "👤 Dev 1", if(owner == "dev-2", "👤 Dev 2", "🤝 Pair")))'
+  ai_badge: 'if(ai_mode == "ai-safe", "🤖 AI-safe", if(ai_mode == "ai-with-review", "🤖+👁️ AI+Review", "👁️ Human"))'
+  q_badge: 'if(focus_q, "✨ Q", "")'
+  priority_badge: 'if(priority == 1, "🔴 P1", if(priority == 2, "🟡 P2", "🟢 P3"))'
 properties:
   file.name:
     displayName: Карточка
@@ -12,21 +17,35 @@ properties:
   note.chapter:
     displayName: Эпизод
   note.source:
-    displayName: В сценарии
+    displayName: Источник
   note.sequence:
-    displayName: Порядок
+    displayName: "№"
   note.sprint:
     displayName: Этап
   note.owner:
-    displayName: Кто
+    displayName: Владелец
   note.status:
     displayName: Статус
+  note.ai_mode:
+    displayName: Режим ИИ
+  note.scene_lock:
+    displayName: Сцена / Lock
   note.priority:
     displayName: Приоритет
   note.depends_on:
-    displayName: После приёмки
+    displayName: Зависит от
   note.area:
     displayName: Область
+  formula.status_badge:
+    displayName: Статус
+  formula.owner_badge:
+    displayName: Кто
+  formula.ai_badge:
+    displayName: ИИ / Человек
+  formula.q_badge:
+    displayName: Q
+  formula.priority_badge:
+    displayName: Приоритет
 views:
   - type: table
     name: В работе и на старте
@@ -36,154 +55,15 @@ views:
         - status == "in-progress"
         - status == "review"
     order:
+      - sequence
       - file.name
       - summary
-      - chapter
-      - owner
-      - status
-      - sprint
-      - priority
+      - formula.status_badge
+      - formula.owner_badge
+      - formula.ai_badge
+      - scene_lock
+      - formula.q_badge
       - depends_on
-      - source
-    sort:
-      - property: sprint
-        direction: ASC
-      - property: sequence
-        direction: ASC
-  - type: table
-    name: Все по этапам
-    groupBy:
-      property: sprint
-      direction: ASC
-    order:
-      - file.name
-      - summary
-      - chapter
-      - owner
-      - status
-      - sprint
-      - priority
-      - depends_on
-      - source
-    sort:
-      - property: sprint
-        direction: ASC
-      - property: sequence
-        direction: ASC
-  - type: table
-    name: По статусу
-    groupBy:
-      property: status
-      direction: ASC
-    order:
-      - file.name
-      - summary
-      - chapter
-      - owner
-      - status
-      - sprint
-      - priority
-      - depends_on
-      - source
-    sort:
-      - property: sprint
-        direction: ASC
-      - property: sequence
-        direction: ASC
-  - type: table
-    name: Механика Q
-    filters:
-      and:
-        - focus_q == true
-    order:
-      - file.name
-      - summary
-      - chapter
-      - owner
-      - status
-      - sprint
-      - priority
-      - depends_on
-      - source
-    sort:
-      - property: sprint
-        direction: ASC
-      - property: sequence
-        direction: ASC
-  - type: table
-    name: Dev 1
-    filters:
-      and:
-        - owner == "dev-1"
-    order:
-      - file.name
-      - summary
-      - chapter
-      - owner
-      - status
-      - sprint
-      - priority
-      - depends_on
-      - source
-    sort:
-      - property: sprint
-        direction: ASC
-      - property: sequence
-        direction: ASC
-  - type: table
-    name: Dev 2
-    filters:
-      and:
-        - owner == "dev-2"
-    order:
-      - file.name
-      - summary
-      - chapter
-      - owner
-      - status
-      - sprint
-      - priority
-      - depends_on
-      - source
-    sort:
-      - property: sprint
-        direction: ASC
-      - property: sequence
-        direction: ASC
-  - type: table
-    name: Вдвоём
-    filters:
-      and:
-        - owner == "pair"
-    order:
-      - file.name
-      - summary
-      - chapter
-      - owner
-      - status
-      - sprint
-      - priority
-      - depends_on
-      - source
-    sort:
-      - property: sprint
-        direction: ASC
-      - property: sequence
-        direction: ASC
-  - type: table
-    name: Задачи для ИИ
-    filters:
-      and:
-        - owner == "ai"
-    order:
-      - file.name
-      - summary
-      - chapter
-      - status
-      - sprint
-      - priority
-      - depends_on
-      - source
     sort:
       - property: sprint
         direction: ASC
@@ -203,9 +83,179 @@ views:
     order:
       - file.name
       - summary
-      - owner
-      - sprint
-      - priority
+      - formula.owner_badge
+      - formula.ai_badge
+      - scene_lock
+      - formula.q_badge
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: sequence
+        direction: ASC
+  - type: table
+    name: Очередь на ревью
+    filters:
+      and:
+        - status == "review"
+    order:
+      - sequence
+      - file.name
+      - summary
+      - formula.owner_badge
+      - formula.ai_badge
+      - scene_lock
+      - formula.q_badge
+      - chapter
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: sequence
+        direction: ASC
+  - type: table
+    name: Задачи для ИИ
+    filters:
+      and:
+        - ai_mode != "human-only"
+        - status != "done"
+    order:
+      - sequence
+      - file.name
+      - summary
+      - formula.status_badge
+      - formula.ai_badge
+      - scene_lock
+      - formula.q_badge
+      - depends_on
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: sequence
+        direction: ASC
+  - type: table
+    name: Только для человека
+    filters:
+      and:
+        - ai_mode == "human-only"
+    order:
+      - sequence
+      - file.name
+      - summary
+      - formula.status_badge
+      - formula.owner_badge
+      - scene_lock
+      - depends_on
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: sequence
+        direction: ASC
+  - type: table
+    name: По сценам (Scene Locks)
+    groupBy:
+      property: note.scene_lock
+      direction: ASC
+    order:
+      - sequence
+      - file.name
+      - summary
+      - formula.status_badge
+      - formula.owner_badge
+      - formula.ai_badge
+      - formula.q_badge
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: sequence
+        direction: ASC
+  - type: table
+    name: Механика Q
+    filters:
+      and:
+        - focus_q == true
+    order:
+      - sequence
+      - file.name
+      - summary
+      - chapter
+      - formula.status_badge
+      - formula.owner_badge
+      - scene_lock
+      - source
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: sequence
+        direction: ASC
+  - type: table
+    name: Все по этапам
+    groupBy:
+      property: note.sprint
+      direction: ASC
+    order:
+      - sequence
+      - file.name
+      - summary
+      - chapter
+      - formula.status_badge
+      - formula.owner_badge
+      - formula.ai_badge
+      - scene_lock
+      - formula.q_badge
+      - depends_on
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: sequence
+        direction: ASC
+  - type: table
+    name: Dev 1
+    filters:
+      and:
+        - owner == "dev-1"
+    order:
+      - sequence
+      - file.name
+      - summary
+      - formula.status_badge
+      - formula.ai_badge
+      - scene_lock
+      - depends_on
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: sequence
+        direction: ASC
+  - type: table
+    name: Dev 2
+    filters:
+      and:
+        - owner == "dev-2"
+    order:
+      - sequence
+      - file.name
+      - summary
+      - formula.status_badge
+      - formula.ai_badge
+      - scene_lock
+      - depends_on
+    sort:
+      - property: sprint
+        direction: ASC
+      - property: sequence
+        direction: ASC
+  - type: table
+    name: Вдвоём
+    filters:
+      and:
+        - owner == "pair"
+    order:
+      - sequence
+      - file.name
+      - summary
+      - formula.status_badge
+      - formula.ai_badge
+      - scene_lock
+      - depends_on
     sort:
       - property: sprint
         direction: ASC
