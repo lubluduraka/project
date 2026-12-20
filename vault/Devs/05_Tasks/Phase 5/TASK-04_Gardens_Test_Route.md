@@ -81,35 +81,35 @@ aliases:
 
 В [[01 Пока он бежит#Затопленные сады|рассказе о садах]] путь отмечают две половинки круга. В саду их образуют парные надрубы на внутренних сторонах стволов. Снизу остаётся почти плоская полка, сверху видны косые следы ударов и отщепы. Тёмная щель уходит вглубь. Срез входит в геометрию ствола.
 
-![[Devs/07_Art/TASK-04/Dec16/GardenDetail360.png]]
+![[Devs/07_Art/TASK-17/Dec16/GardenDetail360.png]]
 
 **Сад после паводка.** У деревьев стоят приставные лестницы. В телеге остались мешки и доски. Пустые корзины намокли, с жердей сушильни свисает бечёвка. Вода заходит в осоку и рогоз. Палитра следует [[02_Art_Bible]] и виду первой локации с берега. В тумане выделяются тёмные силуэты, светлые срезы и огонь в верхнем окне.
 
-![[Devs/07_Art/TASK-04/Dec16/GardenCartSide360.png]]
+![[Devs/07_Art/TASK-17/Dec16/GardenCartSide360.png]]
 
 **След на воде.** При входе и каждом пройденном шаге от сапогов расходятся небольшие волны. Быстрое движение оставляет более сильный след. Волны меняют высоту поверхности и искажают отражения, затем затухают за 1,65 с. Отражения деревьев и построек сняты с четырёх позиций. Вода не меняет скорость движения героя.
 
-![[Devs/07_Art/TASK-04/Dec16/GardenRipples360.png]]
+![[Devs/07_Art/TASK-17/Dec16/GardenRipples360.png]]
 
 **Место съёмки.** На сухой насыпи два сиденья на цепях. Напротив, в развилке ствола, три следа от ножек штатива. Это подсказка к будущему воспоминанию. Взаимодействия со стволом и сцены с Ansin в этом пробном маршруте нет.
 
-![[Devs/07_Art/TASK-04/Dec16/GardenSeats360.png]]
-![[Devs/07_Art/TASK-04/Dec16/GardenTripod360.png]]
+![[Devs/07_Art/TASK-17/Dec16/GardenSeats360.png]]
+![[Devs/07_Art/TASK-17/Dec16/GardenTripod360.png]]
 
 В Blender собраны десять моделей яблонь и пятнадцать моделей для окружения. В Unity они размещены в трёх рядах и на двух поворотах. Из двадцати яблонь десять отмечены. Кроны оголены. Крупные ветви в местах развилок объединены в одну поверхность, боковые побеги постепенно сужаются. Деревья у насыпи подрезаны со стороны тропы. Среди корней лежит щепа. У калитки появились кровля из дранки, вьющиеся ветви и полоса прибитой к ограде травы. Обе новые текстуры имеют размер 1024 × 1024.
 
 > [!example]- Сравнение с версией 15 декабря · насыпь и первый поворот
-> ![[Devs/07_Art/TASK-04/GardenStart360.png]]
-> ![[Devs/07_Art/TASK-04/GardenLeft360.png]]
+> ![[Devs/07_Art/TASK-17/GardenStart360.png]]
+> ![[Devs/07_Art/TASK-17/GardenLeft360.png]]
 
 > [!example]- До переделки · те же позиции игровой камеры на 360p
 > **Насыпь**
 >
-> ![[Devs/07_Art/TASK-04/GardenBeforeStart360.png]]
+> ![[Devs/07_Art/TASK-17/GardenBeforeStart360.png]]
 >
 > **Поворот от телеги к качелям**
 >
-> ![[Devs/07_Art/TASK-04/GardenBeforeLeft360.png]]
+> ![[Devs/07_Art/TASK-17/GardenBeforeLeft360.png]]
 
 ### Как открыть
 
@@ -124,33 +124,33 @@ aliases:
 
 **Насыпь.** Верхнее окно видно над головой Rye между ветвями. На ближайших стволах светлые срезы обращены друг к другу.
 
-![[Devs/07_Art/TASK-04/Dec16/GardenStart270.png]]
-![[Devs/07_Art/TASK-04/Dec16/GardenStart360.png]]
+![[Devs/07_Art/TASK-17/Dec16/GardenStart270.png]]
+![[Devs/07_Art/TASK-17/Dec16/GardenStart360.png]]
 
 **Подход к телеге.** Справа колесо и обломки веток, впереди затопленный штакетник. Прямо за оградой всё ещё виден огонь.
 
-![[Devs/07_Art/TASK-04/Dec16/GardenCart270.png]]
-![[Devs/07_Art/TASK-04/Dec16/GardenCart360.png]]
+![[Devs/07_Art/TASK-17/Dec16/GardenCart270.png]]
+![[Devs/07_Art/TASK-17/Dec16/GardenCart360.png]]
 
 **Поворот налево.** После разворота камеры ближайшая пара обрамляет проход к качелям.
 
-![[Devs/07_Art/TASK-04/Dec16/GardenLeft270.png]]
-![[Devs/07_Art/TASK-04/Dec16/GardenLeft360.png]]
+![[Devs/07_Art/TASK-17/Dec16/GardenLeft270.png]]
+![[Devs/07_Art/TASK-17/Dec16/GardenLeft360.png]]
 
 > [!example]- Качели и второй поворот
 > На общей перекладине два сиденья на цепях разной длины. Направо от них видна следующая пара и калитка.
 >
-> ![[Devs/07_Art/TASK-04/Dec16/GardenSwing270.png]]
-> ![[Devs/07_Art/TASK-04/Dec16/GardenSwing360.png]]
-> ![[Devs/07_Art/TASK-04/Dec16/GardenRight270.png]]
-> ![[Devs/07_Art/TASK-04/Dec16/GardenRight360.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenSwing270.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenSwing360.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenRight270.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenRight360.png]]
 
 > [!example]- Ошибочный ход и выход
 > Если пройти прямо, до ограды около 5 м. Достаточно повернуть камеру налево, вернуться к телеге и пройти между метками.
 >
-> ![[Devs/07_Art/TASK-04/Dec16/GardenFence360.png]]
-> ![[Devs/07_Art/TASK-04/Dec16/GardenGate360.png]]
-> ![[Devs/07_Art/TASK-04/Dec16/GardenExit360.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenFence360.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenGate360.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenExit360.png]]
 
 ### Передача Dev 1
 
@@ -163,7 +163,7 @@ aliases:
 
 **Снимок иерархии.** Выгрузка имён, координат и состояний из сохранённого префаба. Показаны ветви для привязок и сверки ракурсов.
 
-![[Devs/07_Art/TASK-04/GardenHierarchy.svg]]
+![[Devs/07_Art/TASK-17/GardenHierarchy.svg]]
 
 ### Контрольные ракурсы
 
@@ -180,25 +180,25 @@ aliases:
 > [!example]- Боковые позиции, сушильня и чердак
 > **Берег.** Камера в точке `Views/Shore`.
 >
-> ![[Devs/07_Art/TASK-04/Dec16/GardenShore270.png]]
-> ![[Devs/07_Art/TASK-04/Dec16/GardenShore360.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenShore270.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenShore360.png]]
 >
 > **Слева и справа от оси.** Кадры выставлены по контрольным точкам.
 >
-> ![[Devs/07_Art/TASK-04/Dec16/GardenWest270.png]]
-> ![[Devs/07_Art/TASK-04/Dec16/GardenWest360.png]]
-> ![[Devs/07_Art/TASK-04/Dec16/GardenEast270.png]]
-> ![[Devs/07_Art/TASK-04/Dec16/GardenEast360.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenWest270.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenWest360.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenEast270.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenEast360.png]]
 >
 > **Сушильня.** С площадки видны ограда, ветви яблонь, лестница и телега.
 >
-> ![[Devs/07_Art/TASK-04/Dec16/GardenDryingLoft270.png]]
-> ![[Devs/07_Art/TASK-04/Dec16/GardenDryingLoft360.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenDryingLoft270.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenDryingLoft360.png]]
 >
 > **Чердак.** За рамой `Sightline/HouseFrame` находится пролом `Sightline/RearBreach`. Источник света — `Sightline/Lighthouse/AmberFire`. На этом ракурсе видны фонарное помещение и башня. Чердак служит точкой съёмки.
 >
-> ![[Devs/07_Art/TASK-04/Dec16/GardenLoft270.png]]
-> ![[Devs/07_Art/TASK-04/Dec16/GardenLoft360.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenLoft270.png]]
+> ![[Devs/07_Art/TASK-17/Dec16/GardenLoft360.png]]
 
 ### Что проверено 16 декабря
 
