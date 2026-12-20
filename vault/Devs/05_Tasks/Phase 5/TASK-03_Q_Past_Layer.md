@@ -42,6 +42,21 @@ aliases:
 
 Новый компонент рядом с Scripts/Puzzles/MemoryAnchor.cs, Prefabs/Expansion/Memory, тесты и Sandbox_Test. Пробный сад подключает его автор в TASK-06.
 
+## Постановка сцены для ИИ-агента
+
+- **Сцена и пространство:** `Assets/_Game/Scenes/Sandbox_Test.unity` + префаб `Assets/_Game/Prefabs/Expansion/Memory/PF_MemoryPastBoardsExample.prefab`. Стенд демонстрирует одновременное присутствие настоящего и слоя прошлого на одной площадке (например, провал настила + проявляемые доски прошлого).
+- **Камера и свет (`Palette.cs`):** 3-е лицо; настоящее — приглушённый `TimberDark #312F2E` / `GroundMuted #535852`, слой прошлого — холодное сияние `AccentMemory #78B7B2` с плавным появлением и растворением (никакой кислотности, `Smoothness ∈ [0.05, 0.20]`).
+- **Готовые ассеты в `stilstill`:** `Assets/_Game/Scripts/Puzzles/MemoryPastLayer.cs`, `Assets/_Game/Scripts/Puzzles/MemoryAnchor.cs`, `Assets/_Game/Scripts/Editor/MemoryPastLayerSetupTool.cs`, `Assets/_Game/Prefabs/Expansion/Memory/PF_MemoryPastBoardsExample.prefab`.
+- **Партитура битов (Beat-by-Beat):**
+
+| Бит | Ввод игрока | Визуал и коллайдеры | Звук + субтитр без звука | Состояние |
+| --- | --- | --- | --- | --- |
+| 1 | До нажатия `Q` | Активны только объекты настоящего; группа `pastObjects` скрыта | Обычный эмбиент зоны | Нейтрально |
+| 2 | Нажать `Q` у якоря | `pastObjects` проявляются, опционально скрывая/подменяя указанные элементы настоящего; при декоративном слое коллайдеры отключены, при материальном (см. `TASK-09`) включается безопасная опора | `AudioClip` прошлого + обязательный `soundCaptionKey` в субтитрах | `solvedIds` не меняется |
+| 3 | Затухание / пауза `Esc` / выгрузка сцены | Плавное возвращение настоящего; `Time.timeScale = 0` замораживает таймер слоя; `OnDisable` гарантированно сбрасывает состояние | Плавное затухание `AudioSource` без щелчков | Нет залипших объектов |
+
+- **Done Gate для ИИ:** `Task19MemoryPastLayerEditModeTests` и `Task19MemoryPastLayerPlayModeTests` зелёные; 270p/360p читаемость обоих слоёв подтверждена.
+
 ## Что сделать
 
 - [x] Привязать эффект к сработавшей точке. Сохранить общий onMemoryFlashTriggered для уже подключённых эффектов. У соседней точки прошлое не должно включиться от общего события.

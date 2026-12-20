@@ -122,3 +122,18 @@ TASK-02, 17, 19 и 54 находятся в `review`. Общий сад заня
 Сохранены новые файлы в Assets/_Game с парными .meta — Scripts/Puzzles/LivingPastPreview.cs, LivingPastSurface.cs, LivingPastScenery.cs, LivingPastAudio.cs, Scripts/Editor/LivingPast.shader, Tests/EditMode/Task55LivingPastEditModeTests.cs и Tests/PlayMode/Task55LivingPastPlayModeTests.cs. Сцену Dev_GardenTrial и префаб сада на диске не меняли.
 
 На момент остановки оставались доработка света и звука, запись роликов, сравнение и приёмка. Локальные исходные кадры, тестовый сценарий и отчёты находятся в `D:/MistEcho-Q55-1797379904570/`.
+
+## Постановка сцены для ИИ-агента
+
+- **Сцена и пространство:** `Assets/_Game/Scenes/Dev_GardenTrial.unity` с префабом `PF_GardenTrial.prefab`. Отработка живой подачи прошлого F8 («Светлячки»): волна ряби от ног Rye → последовательный вылет и укладка досок на воду → бегущие следы/искры → качание качелей и приглушение настоящего эмбиента.
+- **Камера и свет (`Palette.cs`):** 3-е лицо; сочетание `AccentMemory #78B7B2` (граница волны и светлячков) с мягким тёплым ядром `AccentWarm #E89B4C` на следах и окне; стабильный FPS на `480×270` и `640×360` без скачков GC.
+- **Готовые скрипты в `stilstill`:** `Assets/_Game/Scripts/Puzzles/LivingPastPreview.cs`, `LivingPastScenery.cs`, `LivingPastSurface.cs`, `LivingPastAudio.cs`, `Assets/_Game/Scripts/Core/EditorCoordsOverlay.cs`.
+- **Партитура битов (Beat-by-Beat):**
+
+| Бит | Ввод | Визуал и тайминг | Звук + субтитр без звука | Техническая граница |
+| --- | --- | --- | --- | --- |
+| 1 | Нажать `Q` у телеги | Волна расходится от сапог; доски опускаются одна за другой за ~1.2 с | Волна + шаги впереди (`echo.past.boards.sound`) | Бюджет кадра без просадок |
+| 2 | Переход во время Q | Искры и следы бегущего ведут к качелям; качели мягко раскачиваются | Лёгкий скрип цепей качелей | Все частицы в пуле/префабе |
+| 3 | Окончание Q | Плавное растворение декоративных частиц без резкого обрыва звука | Возврат ночного/вечернего эмбиента | `OnDisable` всё откатывает |
+
+- **Done Gate для ИИ:** `Task55LivingPastEditModeTests` + `Task55LivingPastPlayModeTests` зелёные; подтверждение команды на перевод `review → done`.

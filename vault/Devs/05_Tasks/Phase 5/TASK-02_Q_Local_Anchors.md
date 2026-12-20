@@ -41,6 +41,22 @@ aliases:
 
 Scripts/Player/MemoryFlashController.cs, Scripts/Puzzles/MemoryAnchor.cs, Scripts/Narrative/QuestManager.cs, тесты. Для ручной проверки — Sandbox_Test.unity. Не менять сцены глав.
 
+## Постановка сцены для ИИ-агента
+
+- **Сцена и пространство:** `Assets/_Game/Scenes/Sandbox_Test.unity` (изолированный стенд без правок `Zone_01..03`). Две разнесённые точки проверки: зона локального якоря (`radius = 3.5–4.5 м`) и «пустая» зона вне радиуса (≥ 12 м от якоря) для проверки дальней подсказки цели.
+- **Камера и свет (`Palette.cs`):** Штатная камера 3-го лица (`ThirdPersonCameraController`); туман `FogMist #7E878E`, вспышка и контур подсказки строго `AccentMemory #78B7B2`, FOV-импульс через `MemoryFovPulse.cs` без резкой тошнотворной качки.
+- **Готовые ассеты в `stilstill`:** `Assets/_Game/Scripts/Puzzles/MemoryAnchor.cs`, `Assets/_Game/Scripts/Player/MemoryFlashController.cs`, `Assets/_Game/Scripts/Audio/MemoryFovPulse.cs`, `Assets/_Game/Prefabs/Puzzles/PF_MemoryAnchor.prefab`, `Assets/_Game/ScriptableObjects/Events/OnMemoryFlashTriggered.asset`.
+- **Партитура битов (Beat-by-Beat):**
+
+| Бит | Ввод игрока | Визуал и поведение мира | Звук + субтитр без звука | Состояние |
+| --- | --- | --- | --- | --- |
+| 1 | Нажать `Q` внутри радиуса `MemoryAnchor` (`Local`) | Проигрывается локальное воспоминание ближайшего валидного якоря (не уводит камеру к далёкой цели) | Короткий импульс памяти + строка эха в `PF_SubtitleUI` | `solvedIds` **не** меняется |
+| 2 | Нажать `Q` вдали от якорей | Дальняя подсказка направления к текущему `QuestStepSO` | Лёгкий ориентирующий импульс + текстовая подсказка | `QuestManager` без изменений |
+| 3 | Нажать `Q` при открытом `UIOverlayGate` (меню/улики/шкатулка) | Ввод перехватывается UI; вспышка не запускается | Тишина | Нет утечки ввода |
+| 4 | Повторный `Q` после кулдауна | Якорь стабильно срабатывает повторно; при смене шага неактивный якорь отсекается | Повтор без наложения дорожек | Без утечек корутин |
+
+- **Done Gate для ИИ:** `PuzzlesAndMemoryFlashPlayModeTests` зелёные; ноль конфликтов с `UIOverlayGate`; стенд `Sandbox_Test` готов к приёмке в `done`.
+
 ## Что сделать
 
 - [x] Запустить существующие Task08PuzzlesEditModeTests и PuzzlesAndMemoryFlashPlayModeTests. Записать исходный результат. Сверить [[LEGACY-08_Cipher_Box_And_Memory_Flash|LEGACY-08]] и [[LEGACY-09_Zone2_Zone3_Quest_State_And_Two_Endings|LEGACY-09]].

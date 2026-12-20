@@ -4,8 +4,8 @@ filters:
     - file.hasTag("task")
     - file.ext == "md"
 formulas:
-  priority_label: 'if(priority == 100, "⚪ P100", if(priority == 1, "🔴 P1", if(priority == 2, "🟡 P2", "🟢 P3")))'
-  owner_badge: 'if(owner == "ai", "🤖 AI", if(owner == "dev-1", "👤 Dev 1", if(owner == "dev-2", "👤 Dev 2", "🤝 Pair")))'
+  priority_label: 'if(priority == 0, "🔥 P0", if(priority == 1, "🔴 P1", if(priority == 2, "🟡 P2", if(priority == 3, "🟢 P3", "⚪ P100"))))'
+  owner_badge: 'if(owner == "me", "👤 Я", if(owner == "friend", "👤 Друг", "🤝 Вдвоём"))'
   status_badge: 'if(status == "ready", "🟢 Ready", if(status == "in-progress", "🔵 In Progress", if(status == "review", "🟣 Review", if(status == "done", "✅ Done", "⚪ Todo"))))'
   ai_badge: 'if(ai_mode == "ai-safe", "🤖 AI-safe", if(ai_mode == "ai-with-review", "🤖+👁️ AI+Review", "👁️ Human"))'
   slice_badge: 'if(slice == "ten-seconds", "🎬 Десять секунд", "📦 Исходный срез")'
@@ -14,12 +14,14 @@ properties:
     displayName: Карточка
   note.summary:
     displayName: Задача
+  note.legacy_id:
+    displayName: Бывш. ID
   note.chapter:
     displayName: Эпизод
   note.status:
     displayName: Статус
   note.owner:
-    displayName: Исполнитель
+    displayName: Владелец
   note.phase:
     displayName: Фаза
   note.area:
@@ -48,16 +50,14 @@ views:
     order:
       - sequence
       - file.name
-      - summary
-      - formula.status_badge
+      - formula.priority_label
       - formula.owner_badge
+      - formula.status_badge
       - formula.ai_badge
       - scene_lock
-      - phase
-      - formula.priority_label
+      - summary
+      - legacy_id
     sort:
-      - property: sprint
-        direction: ASC
       - property: sequence
         direction: ASC
   - type: kanban
@@ -76,12 +76,13 @@ views:
       - done
     order:
       - file.name
+      - formula.priority_label
       - summary
       - formula.owner_badge
       - formula.ai_badge
       - scene_lock
     sort:
-      - property: sprint
+      - property: priority
         direction: ASC
       - property: sequence
         direction: ASC
@@ -95,13 +96,13 @@ views:
     order:
       - sequence
       - file.name
-      - summary
+      - formula.priority_label
+      - formula.owner_badge
       - formula.status_badge
       - scene_lock
+      - summary
       - depends_on
     sort:
-      - property: sprint
-        direction: ASC
       - property: sequence
         direction: ASC
   - type: table
@@ -115,11 +116,11 @@ views:
     order:
       - sequence
       - file.name
+      - legacy_id
       - summary
       - formula.status_badge
       - formula.owner_badge
       - scene_lock
-      - formula.priority_label
     sort:
       - property: sequence
         direction: ASC
@@ -129,17 +130,15 @@ views:
       property: note.slice
       direction: DESC
     order:
-      - sprint
       - sequence
       - file.name
-      - summary
-      - formula.slice_badge
-      - formula.status_badge
+      - legacy_id
+      - formula.priority_label
       - formula.owner_badge
+      - formula.status_badge
       - formula.ai_badge
       - scene_lock
+      - summary
     sort:
-      - property: sprint
-        direction: ASC
       - property: sequence
         direction: ASC

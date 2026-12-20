@@ -68,6 +68,23 @@ aliases:
   - Реальные пользовательские сохранения в `Application.persistentDataPath/save_slot_0.json` (тесты обязаны делать backup/restore, как в `Review5PolishPlayModeTests`)
   - `Assets/_Game/Prefabs/Player/Player.prefab` и префабы сцен.
 
+## Постановка сцены для ИИ-агента
+
+> [!tip] Тип задачи: ядро состояний, сохранений и миграции слотов (`Scripts / Core`, **P0 Блокер**). Сцены `.unity` не редактировать — проверять на тестовых слотах и PlayMode-пробах!
+
+- **Готовые скрипты в `stilstill`:** `Assets/_Game/Scripts/Core/GameStateManager.cs`, `SaveSystem.cs`, `SceneLoader.cs`, `EndingManager.cs`, `Assets/_Game/Scripts/Evidence/EvidenceInventory.cs`, `Assets/_Game/Scripts/Narrative/QuestManager.cs`, `Assets/_Game/Scripts/UI/CheckpointSaveProbe.cs`.
+- **Матрица данных, которую ИИ обязан гарантировать в `GameStateManager` / `SaveSystem`:**
+
+| Блок состояния | Точные поля / ключи (`13_Story_State`) | Инвариант при `Save → Continue` |
+| --- | --- | --- |
+| Пролог (`Zone_01_Shore`) | `prologueStage`, `shore.rescued`, `shore.cabin_awake`, `shore.letter_part1`, `shore.shed_unbarred`, `shore.crate_found`, `shore.flounder_photo`, `shore.lanterns_prepared`, `shore.boat_replied`, `shore.supper_done`, `shore.night_windows`, `shore.bread_taken`, `shore.morning_key_given`, `shore.title_shown` | Никакого повтора крушения, ужина, ответа катера или титра; детали обхода не попадают в `EvidenceInventory` |
+| Сады и Качели | `garden.cross`, `garden.wicket`, `swingOutcome` (`Together`/`Late`/`Missed`), `memory.swing` | Вариант снимка хранится без нового слота инвентаря; `memory.swing` пишется отдельно после неба |
+| Дом и Перенос Q | `house.cellar_drained`, `house.attic_experiment`, **`memory.transfer.glass_negative`** (`EV_PorchGlassNegative`), `house.photo_aligned`, `house.kitchen_flashback`, `house.sign_uncovered` | Негатив переносится в 1 экземпляре и не дублируется при повторном `Q`; `417` не открывает выход без `house.kitchen_flashback` |
+| Маяк и Финал | `station.ledger`, `station.ebb`, `tower.thursday_seen`, `truth`, `ticket.inspected`, `ending.a.*` / `ending.b.*` | До `truth` билет скрыт даже в инвентаре; подтверждённый финал не переключается после перезагрузки |
+| Миграция старых слотов | `MigrateLegacyState` (слоты исходного среза до ворот / после ворот / до выбора) | Старый слот не кидает игрока обратно в каюту; при израсходованном ключе на воротах восстанавливает возврат ключа без повторного поручения |
+
+- **Done Gate для ИИ:** Все EditMode и PlayMode тесты сохранений/миграции зелёные; `CheckpointSaveProbe` подтверждает чистое восстановление на каждой контрольной точке.
+
 ## Техническая спецификация для ИИ-агента
 
 ### Архитектура, скрипты и существующие ассеты

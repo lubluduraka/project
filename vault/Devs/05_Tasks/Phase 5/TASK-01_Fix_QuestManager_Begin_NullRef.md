@@ -53,6 +53,22 @@ aliases:
   - Игровые сцены `Zone_01_Shore.unity`, `Zone_02_House.unity`, `Zone_03_Tower.unity`, `MainMenu.unity`, `Bootstrap.unity`
   - `Player.prefab`, `LocalizationStrings.asset`, пользовательский слот сохранения
 
+## Постановка сцены для ИИ-агента
+
+> [!tip] Тип задачи: системный фикс ядра (`Scripts / Core`) — **сцены `.unity` и `Player.prefab` не трогать!**
+
+- **Затрагиваемые сцены в тестовом прогоне:** `Bootstrap.unity` → `MainMenu.unity` → `Zone_01_Shore.unity` → `Zone_02_House.unity` → `Zone_03_Tower.unity` (запускаются только из PlayMode-теста `BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork`, сами файлы `.unity` не редактируются).
+- **Готовые скрипты в `stilstill`:** `Assets/_Game/Scripts/Narrative/QuestManager.cs` (строка 61 — точка падения `pocket.GetComponent<CharacterController>()`), `Assets/_Game/Scripts/Core/SceneLoader.cs` (`Bind` на строке 75), `Assets/_Game/Scripts/Core/GameStateManager.cs`.
+- **Покадровая диагностика и исправление (для ИИ):**
+
+| Шаг | Событие / вход | Ожидаемое поведение в Unity | Что проверить | Состояние / контракт |
+| --- | --- | --- | --- | --- |
+| 1 | Запуск `BaselineThreeZones` из меню | Переход `MainMenu → Zone_01_Shore`, вызов `SceneLoader.Bind` → `QuestManager.Begin` | Воспроизвести NRE при `pocket == null` или отсутствии `CharacterController` до фикса | Ноль правок в `.unity` |
+| 2 | Аудит вызова `QuestManager.Begin` | Найти источник `pocket` (сцена без спавна / поздний спавн / порядок `Awake`–`OnEnable`) | Безопасный fallback без скрытия реального отсутствия игрока в боевой сцене | Нулевой `NullReferenceException` |
+| 3 | Регрессионный PlayMode-тест | Прогон `Menu → Shore → House → Tower → Ending A / B` + повторный `Bind` | `Task57QuestManagerBindPlayModeTests` + `BaselineThreeZones` оба зелёные | Console: `0 errors` |
+
+- **Done Gate для ИИ:** `BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork` проходит без исключений; `git diff` содержит только `Scripts/Narrative/QuestManager.cs`, при необходимости `Scripts/Core/SceneLoader.cs` и новый PlayMode-тест; `Player.prefab` и все `.unity` не изменены.
+
 ## Техническая спецификация для ИИ-агента
 
 1. **Воспроизведение:**

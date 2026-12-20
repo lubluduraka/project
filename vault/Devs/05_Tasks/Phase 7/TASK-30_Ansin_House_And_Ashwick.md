@@ -56,6 +56,25 @@ aliases:
   - `Zone_01_Shore.unity`, `Zone_03_Tower.unity`, `Player.prefab`
   - Не добавлять отдельную локацию / вход в дом самого Ansin (отдельный поход в дом Ansin в этой задаче **не** требуется).
 
+## Постановка сцены для ИИ-агента
+
+- **Сцена, точка входа и пространство (`Zone_02_House.unity` — двор, улица Ashwick и калитка к порту):**
+  - Монтаж готового префаба соседки **`PF_WitnessView.prefab`** (из `TASK-25`) на улице у калитки.
+  - На фасаде/заборе двора: деревянная **вывеска «ФОТОГРАФИЯ ANSIN»** с рисунком камбалы и **двумя крюками**, накрытая отдельной **мешковиной** (`SignBurlapInteractable.cs`, держим её в поле зрения на пути к выходу!).
+  - Выходная калитка в сторону порта (`KeyLockInteractable` + `ZoneTransitionTrigger` → `Zone_03_Tower.unity`): достаточная ширина прохода для `CharacterController`, смена света с пепельного вечера на тёмную портовую ночь.
+- **Камера, перспектива и свет (`Palette.cs`):**
+  - **3-е лицо**; мягкий уличный туман `FogMist #7E878E`, контраст мешковины (`GroundMuted #535852`) и выцветшего дерева вывески (`TimberDark #312F2E` + светлые буквы `HeroSecondary #D5D8DC`, читаемые в `270p`/`360p`).
+- **Готовые ассеты в `stilstill` и 3D-эскизы:** `SignBurlapInteractable.cs`, `KeyLockInteractable.cs`, `ZoneTransitionTrigger.cs`, `PF_WitnessView.prefab`, `PF_AshwickDisplay.prefab`, `EV_Key_TowerPath.asset`, `EV_Key_ShoreGate.asset`, `Step_house_exit.asset`; эскизы `ArtSource/TASK-56/Series-02/T56-S02-Ashwick-Yard.blend`, `T56-S02-Atelier-Reveal.blend`.
+- **Партитура битов (Beat-by-Beat):**
+
+| Бит | Ввод игрока | Визуал и мир | Звук + субтитр без звука | Состояние |
+| --- | --- | --- | --- | --- |
+| 1 | `[E]` отогнуть мешковину на вывеске во дворе | Мешковина откидывается: видны надпись «ФОТОГРАФИЯ ANSIN», рисунок камбалы и два крюка (остаётся открытой после `Continue`) | Шуршание грубой ткани (`house.sign.uncover`) | `house.sign_uncovered` |
+| 2 | `(Если не говорил раньше)` разговор с соседкой с готовым фото | Соседка подтверждает адрес (`PF_WitnessView`) | Реплики `DLG_26_StreetPhoto` | `house.address_confirmed` |
+| 3 | `[E]` на калитке выхода в порт | Предикат выхода проверяет наличие `EV_Key_TowerPath` **И** `house.kitchen_flashback`: **малый ключ остаётся в замке (расходуется)**, а **зелёный ключ с поплавком (`EV_Key_ShoreGate`), фото и записка `EV_Farewell` ОСТАЮТСЯ в кармане!** | Скрежет ключа в замке, переход в `Zone_03_Tower` | `house.exit` → загрузка вокзала |
+
+- **Анти-софтлок и Done Gate для ИИ:** Все 4 комбинации (порядок этажей × момент ввода `417`) ведут к чистому выходу; после `Continue` в порту игрок не проваливается в геометрию; `Task28AshwickExitEditModeTests` / `PlayModeTests` зелёные.
+
 ## Техническая спецификация для ИИ-агента
 
 ### Архитектура, скрипты и существующие ассеты

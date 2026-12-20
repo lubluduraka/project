@@ -5,15 +5,17 @@ filters:
     - file.ext == "md"
 formulas:
   status_badge: 'if(status == "ready", "🟢 Ready", if(status == "in-progress", "🔵 In Progress", if(status == "review", "🟣 Review", if(status == "done", "✅ Done", "⚪ Todo"))))'
-  owner_badge: 'if(owner == "ai", "🤖 AI", if(owner == "dev-1", "👤 Dev 1", if(owner == "dev-2", "👤 Dev 2", "🤝 Pair")))'
+  owner_badge: 'if(owner == "me", "👤 Я", if(owner == "friend", "👤 Друг", "🤝 Вдвоём"))'
   ai_badge: 'if(ai_mode == "ai-safe", "🤖 AI-safe", if(ai_mode == "ai-with-review", "🤖+👁️ AI+Review", "👁️ Human"))'
   q_badge: 'if(focus_q, "✨ Q", "")'
-  priority_badge: 'if(priority == 1, "🔴 P1", if(priority == 2, "🟡 P2", "🟢 P3"))'
+  priority_badge: 'if(priority == 0, "🔥 P0 Блокер", if(priority == 1, "🔴 P1 Крит.", if(priority == 2, "🟡 P2 Осн.", "🟢 P3 Полир.")))'
 properties:
   file.name:
     displayName: Карточка
   note.summary:
     displayName: Задача
+  note.legacy_id:
+    displayName: Бывш. ID
   note.chapter:
     displayName: Эпизод
   note.source:
@@ -54,18 +56,44 @@ views:
         - status == "ready"
         - status == "in-progress"
         - status == "review"
+        - priority == 0
     order:
       - sequence
       - file.name
-      - summary
-      - formula.status_badge
+      - formula.priority_badge
       - formula.owner_badge
+      - formula.status_badge
       - formula.ai_badge
       - scene_lock
       - formula.q_badge
+      - summary
       - depends_on
     sort:
-      - property: sprint
+      - property: priority
+        direction: ASC
+      - property: sequence
+        direction: ASC
+  - type: table
+    name: По приоритету (P0–P3)
+    filters:
+      and:
+        - status != "done"
+    groupBy:
+      property: note.priority
+      direction: ASC
+    order:
+      - sequence
+      - file.name
+      - formula.priority_badge
+      - formula.owner_badge
+      - formula.status_badge
+      - formula.ai_badge
+      - scene_lock
+      - formula.q_badge
+      - summary
+      - legacy_id
+    sort:
+      - property: priority
         direction: ASC
       - property: sequence
         direction: ASC
@@ -82,14 +110,71 @@ views:
       - done
     order:
       - file.name
+      - formula.priority_badge
       - summary
       - formula.owner_badge
       - formula.ai_badge
       - scene_lock
       - formula.q_badge
     sort:
-      - property: sprint
+      - property: priority
         direction: ASC
+      - property: sequence
+        direction: ASC
+  - type: table
+    name: Мои задачи (Я)
+    filters:
+      and:
+        - owner == "me"
+    order:
+      - sequence
+      - file.name
+      - formula.priority_badge
+      - formula.status_badge
+      - formula.ai_badge
+      - scene_lock
+      - formula.q_badge
+      - summary
+      - depends_on
+      - legacy_id
+    sort:
+      - property: sequence
+        direction: ASC
+  - type: table
+    name: Задачи друга (Друг)
+    filters:
+      and:
+        - owner == "friend"
+    order:
+      - sequence
+      - file.name
+      - formula.priority_badge
+      - formula.status_badge
+      - formula.ai_badge
+      - scene_lock
+      - formula.q_badge
+      - summary
+      - depends_on
+      - legacy_id
+    sort:
+      - property: sequence
+        direction: ASC
+  - type: table
+    name: Вдвоём
+    filters:
+      and:
+        - owner == "pair"
+    order:
+      - sequence
+      - file.name
+      - formula.priority_badge
+      - formula.status_badge
+      - formula.ai_badge
+      - scene_lock
+      - summary
+      - depends_on
+      - legacy_id
+    sort:
       - property: sequence
         direction: ASC
   - type: table
@@ -100,15 +185,13 @@ views:
     order:
       - sequence
       - file.name
-      - summary
+      - formula.priority_badge
       - formula.owner_badge
-      - formula.ai_badge
+      - summary
       - scene_lock
       - formula.q_badge
-      - chapter
+      - legacy_id
     sort:
-      - property: sprint
-        direction: ASC
       - property: sequence
         direction: ASC
   - type: table
@@ -120,15 +203,15 @@ views:
     order:
       - sequence
       - file.name
-      - summary
+      - formula.priority_badge
+      - formula.owner_badge
       - formula.status_badge
       - formula.ai_badge
       - scene_lock
       - formula.q_badge
+      - summary
       - depends_on
     sort:
-      - property: sprint
-        direction: ASC
       - property: sequence
         direction: ASC
   - type: table
@@ -139,14 +222,13 @@ views:
     order:
       - sequence
       - file.name
-      - summary
-      - formula.status_badge
+      - formula.priority_badge
       - formula.owner_badge
+      - formula.status_badge
       - scene_lock
+      - summary
       - depends_on
     sort:
-      - property: sprint
-        direction: ASC
       - property: sequence
         direction: ASC
   - type: table
@@ -157,14 +239,13 @@ views:
     order:
       - sequence
       - file.name
-      - summary
-      - formula.status_badge
+      - formula.priority_badge
       - formula.owner_badge
+      - formula.status_badge
       - formula.ai_badge
       - formula.q_badge
+      - summary
     sort:
-      - property: sprint
-        direction: ASC
       - property: sequence
         direction: ASC
   - type: table
@@ -175,15 +256,13 @@ views:
     order:
       - sequence
       - file.name
-      - summary
-      - chapter
-      - formula.status_badge
+      - formula.priority_badge
       - formula.owner_badge
+      - formula.status_badge
       - scene_lock
+      - summary
       - source
     sort:
-      - property: sprint
-        direction: ASC
       - property: sequence
         direction: ASC
   - type: table
@@ -194,70 +273,14 @@ views:
     order:
       - sequence
       - file.name
-      - summary
-      - chapter
-      - formula.status_badge
+      - formula.priority_badge
       - formula.owner_badge
+      - formula.status_badge
       - formula.ai_badge
       - scene_lock
       - formula.q_badge
-      - depends_on
-    sort:
-      - property: sprint
-        direction: ASC
-      - property: sequence
-        direction: ASC
-  - type: table
-    name: Dev 1
-    filters:
-      and:
-        - owner == "dev-1"
-    order:
-      - sequence
-      - file.name
       - summary
-      - formula.status_badge
-      - formula.ai_badge
-      - scene_lock
-      - depends_on
+      - legacy_id
     sort:
-      - property: sprint
-        direction: ASC
-      - property: sequence
-        direction: ASC
-  - type: table
-    name: Dev 2
-    filters:
-      and:
-        - owner == "dev-2"
-    order:
-      - sequence
-      - file.name
-      - summary
-      - formula.status_badge
-      - formula.ai_badge
-      - scene_lock
-      - depends_on
-    sort:
-      - property: sprint
-        direction: ASC
-      - property: sequence
-        direction: ASC
-  - type: table
-    name: Вдвоём
-    filters:
-      and:
-        - owner == "pair"
-    order:
-      - sequence
-      - file.name
-      - summary
-      - formula.status_badge
-      - formula.ai_badge
-      - scene_lock
-      - depends_on
-    sort:
-      - property: sprint
-        direction: ASC
       - property: sequence
         direction: ASC

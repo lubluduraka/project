@@ -56,6 +56,23 @@ aliases:
   - `Zone_02_House.unity`, `Zone_03_Tower.unity`, `Dev_GardenTrial.unity`, `PF_GardenTrial.prefab`, `Player.prefab` (если не требуется по [[TASK-11_Memory_Progress|TASK-11]])
   - Механики Q из [[TASK-02_Q_Local_Anchors|TASK-02]] и [[TASK-03_Q_Past_Layer|TASK-03]] (не переписывать `MemoryAnchor` / `MemoryPastLayer`)
 
+## Постановка сцены для ИИ-агента
+
+- **Сцена, точка входа и пространство (`Zone_01_Shore.unity` — поле за сараем до ворот в сады):**
+  - Протяжённость ~60–90 м: тропа от пролога (уже в **3-м лице**) → последний фонарь у дороги (**сын рыбака** `PF_FishermanSon` чинит сгоревший фонарь) → **необязательное ответвление** к телефонной будке и распределительному щитку (`PF_FieldJunctionBox` на столбе, провода `PowerLineSpan.cs` с 3 ветвями: 2 — сарай, 1 — контора, 3 — берег) → каменная канава/телега → **ворота в сады** (`PF_WoodenGate_Locked`, открываются `EV_Key_ShoreGate`, но **ключ с зелёным поплавком ОСТАЁТСЯ в инвентаре Rye до эпилога!**).
+- **Камера, перспектива и свет (`Palette.cs`):**
+  - **3-е лицо** (`ThirdPersonCameraController`); сырое утреннее поле — `OvercastSky #5A636C`, `FogMist #7E878E`, силуэты столбов (`PF_UtilityPole`), проводов и пугала (`PF_Scarecrow` + `PF_Crow`) на горизонте, редкий тёплый акцент `AccentWarm #E89B4C` на фонаре у сына.
+- **Готовые ассеты в `stilstill` и 3D-эскизы:** `FieldLinePuzzle.cs`, `PowerLineSpan.cs`, `KeyLockInteractable.cs`, `ZoneTransitionTrigger.cs`, `DLG_44_FishermanSonIntro.asset`, `DLG_44_FishermanSonRepeat.asset`, `DLG_44_FieldPhoneCall.asset`, `PF_Scarecrow.prefab`, `PF_UtilityPole.prefab`, `PF_WoodenGate_Locked.prefab`; эскизы `ArtSource/TASK-56/Series-02/T56-S02-Switchbox.blend`, `Series-01/T56-Gate-Shut/Open.blend`, `Series-03/T56-S03-Fisherman-Son.blend`.
+- **Партитура битов (Beat-by-Beat):**
+
+| Бит | Ввод игрока | Визуал и мир | Звук + субтитр без звука | Состояние |
+| --- | --- | --- | --- | --- |
+| 1 | Разговор с сыном у фонаря (`[E]`) | Сын благодарит за вчерашние огни, упоминает линию телефона и дорогу к садам | Ветер в траве, `DLG_44_FishermanSonIntro` | `shore.son_met` |
+| 2 | `(Опционально)` щиток `2 → 1 → 3 → сарай` (`Q` показывает перехлёсты проводов) | Переключение рубильников с явным щелчком; по завершении оживает телефон в будке | Щелчки реле, гудок линии, `DLG_44_FieldPhoneCall` | `shore.field_call_done` (не блокирует ворота!) |
+| 3 | `[E]` на воротах с `EV_Key_ShoreGate` → переход в `Zone_02_House` | Ворота распахиваются; **ключ с зелёным поплавком НЕ удаляется из `EvidenceInventory`** | Скрип ворот, шаги по грязи | `shore.exit` → загрузка `Zone_02_House` |
+
+- **Анти-софтлок и Done Gate для ИИ:** Щиток можно полностью пропустить или бросить на середине (`Esc` отпускает ввод); ключ с поплавком проверяется в инвентаре **после** открытия ворот и после перехода в `Zone_02_House`; `Task44FieldCallEditModeTests` и `Task44FieldCallPlayModeTests` зелёные.
+
 ## Техническая спецификация для ИИ-агента
 
 ### Архитектура, скрипты и существующие ассеты
