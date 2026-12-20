@@ -20,8 +20,8 @@ aliases: [Пошаговый роудмап, Очерёдность задач]
 ## Ближайшая передача
 
 1. **🔥 P0-старт (параллельно прямо сейчас):**
-   - **👤 Я:** закрыть [[TASK-01_Fix_QuestManager_Begin_NullRef|TASK-01]] (фикс `QuestManager.Begin` NRE) → завершить [[TASK-11_Memory_Progress|TASK-11]] (сохранения/слоты) → запустить [[TASK-24_Q_Item_Transfer_From_Past|TASK-24]] (перенос негатива Q на стенде).
-   - **👤 Друг:** закрыть Q-дверь сарая в [[TASK-14_Evening_Round|TASK-14]] → восстановить откаченный ужин [[TASK-16_Supper|TASK-16]] → довести [[TASK-12_Shipwreck|12]]/[[TASK-13_Cabin|13]] и переход камеры [[TASK-19_Prologue_FirstPerson_Camera_Handoff|19]].
+   - **👤 Я:** закрыть [[TASK-01_Fix_QuestManager_Begin_NullRef|TASK-01]] (регрессия `QuestManager.Begin`, 21.12 не воспроизведена) → завершить [[TASK-11_Memory_Progress|TASK-11]] (сохранения/слоты) → запустить [[TASK-24_Q_Item_Transfer_From_Past|TASK-24]] (перенос негатива Q на стенде).
+   - **👤 Друг:** закрыть Q-дверь сарая в [[TASK-14_Evening_Round|TASK-14]] → проверить постановку уже встроенного ужина [[TASK-16_Supper|TASK-16]] → довести [[TASK-12_Shipwreck|12]]/[[TASK-13_Cabin|13]] и переход камеры [[TASK-19_Prologue_FirstPerson_Camera_Handoff|19]].
 2. **Приёмка `review`-хвоста (🤝 Вдвоём):** перевести из `review` в `done` фундамент Q ([[TASK-02_Q_Local_Anchors|02]]–[[TASK-09_Material_Past|09]]) и готовые эпизоды пролога ([[TASK-15_Lantern_Reply|15]], [[TASK-17_Shore_First_Light|17]], [[TASK-18_Morning_Key|18]]).
 3. **Параллельные главы (Волна 2):** **👤 Друг** собирает всю `Zone_02_House` (`23 → 26 → 27 → 29 → 30`), пока **👤 Я** параллельно строю `Zone_03_Tower` (`31 → 32`, стыковка `33`, затем `34 → 35 → 36 → 37 → 38`).
 

@@ -41,10 +41,10 @@ aliases:
 
 | Участник | Карточка (бывш. ID) | Приоритет | Сцена / Lock | Что делает ИИ-агент |
 | --- | --- | --- | --- | --- |
-| **👤 Я** | [[TASK-01_Fix_QuestManager_Begin_NullRef\|TASK-01]] *(57)* | 🔥 **P0** | `Scripts / Core` | Чинит `NullReferenceException` в `QuestManager.Begin` без правок `.unity` и `Player.prefab` |
+| **👤 Я** | [[TASK-01_Fix_QuestManager_Begin_NullRef\|TASK-01]] *(57)* | 🔥 **P0** | `Scripts / Core` | Перепроверяет старый `NullReferenceException` в `QuestManager.Begin` без правок `.unity` и `Player.prefab` |
 | **👤 Я** *(после 01)* | [[TASK-11_Memory_Progress\|TASK-11]] *(21)* | 🔥 **P0** | `Scripts / Core` | Закрывает `GameStateManager` / `SaveSystem`, перенос `EV_PorchGlassNegative` и миграцию старых слотов |
 | **👤 Друг** | [[TASK-14_Evening_Round\|TASK-14]] *(40)* | 🔥 **P0** | `Zone_01_Shore` | Докручивает **обязательную Q-дверь сарая №1** + внутренний засов и обновляет PlayMode-тест |
-| **👤 Друг** *(после 14)* | [[TASK-16_Supper\|TASK-16]] *(42)* | 🔥 **P0** | `Zone_01_Shore` | Восстанавливает ужин от 1-го лица после отката 20.12 (0..4 вопроса, 2 ложки сахара, `TableAnchor_Supper`) |
+| **👤 Друг** *(после 14)* | [[TASK-16_Supper\|TASK-16]] *(42)* | 🔥 **P0** | `Zone_01_Shore` | Сверяет уже встроенный ужин от 1-го лица (0..4 вопроса, 2 ложки сахара, `TableAnchor_Supper`) |
 
 ### Волна 1 · Закрытие Пролога (Друг) || Стенды и Q-перенос (Я)
 
@@ -74,12 +74,12 @@ aliases:
 
 ## Готовые промпты для старта Волны 0 (скопировал → запустил)
 
-### 👤 Я — `TASK-01` (P0 · Фикс `QuestManager.Begin` NRE)
+### 👤 Я — `TASK-01` (P0 · Регрессия `QuestManager.Begin`)
 
 ```text
 Выполни TASK-01 (бывш. TASK-57) в проекте Mist & Echo («Десять секунд»).
 Открой vault/Devs/05_Tasks/Phase 5/TASK-01_Fix_QuestManager_Begin_NullRef.md, следуй разделам «Постановка сцены для ИИ-агента» и «Правила выполнения» в vault/AI/06_AI_Prompts_And_Workflow.md.
-Проверь git status -sb (не трогай чужие файлы и не делай коммит). Воспроизведи NullReferenceException в QuestManager.Begin (BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork), устрани корневую причину без правок .unity-сцен и Player.prefab, добавь регрессионный PlayMode-тест и обнови «Результат проверки» в TASK-01.
+Проверь git status -sb (не трогай чужие файлы и не делай коммит). В прогоне 21.12 ошибка не повторилась. Перепроверь NullReferenceException в QuestManager.Begin (BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork), только при воспроизведении устрани корневую причину без правок .unity-сцен и Player.prefab, добавь регрессионный PlayMode-тест и обнови «Результат проверки» в TASK-01.
 ```
 
 ### 👤 Друг — `TASK-14` (P0 · Обязательная Q-дверь сарая №1)
@@ -90,12 +90,12 @@ aliases:
 Не трогай чужие файлы и не делай коммит. Докрути в Zone_01_Shore обязательный проход в сарай через Q (перекошенная дверь заблокирована в настоящем, Q открывает на 6–8 с, внутри остаётся после угасания, внутренний засов shore.shed_unbarred выпускает без софт-лока), обнови PlayMode-тесты под обязательность Q и запиши результат в TASK-14.
 ```
 
-### 👤 Друг — `TASK-16` (P0 · Восстановление ужина от 1-го лица)
+### 👤 Друг — `TASK-16` (P0 · Проверка ужина от 1-го лица)
 
 ```text
 Выполни TASK-16 (бывш. TASK-42) в проекте Mist & Echo («Десять секунд»).
 Открой vault/Devs/05_Tasks/Phase 6/TASK-16_Supper.md, прочитай раздел «Постановка сцены для ИИ-агента», vault/Devs/07_Art/Prologue17/Пролог — Глазами Rye.md (раздел 4) и vault/Devs/Сюжет/00 Пролог — Чужой огонь.md (#Ужин).
-Сначала сверь, что сейчас есть в Zone_01_Shore и Scripts/Shore/ после отката 20.12. Собери ужин от первого лица (перехват ложки, фото с камбалой, 0..4 вопроса, две ложки сахара, шестая зима, сохранение TableAnchor_Supper для TASK-40), прогони PlayMode-тесты для 0 и 4 вопросов и обнови TASK-16. Без коммита.
+Проверь уже работающий ужин от первого лица в CabinPreview.Dinner.cs и исправь только выявленные расхождения (перехват ложки, фото с камбалой, 0..4 вопроса, две ложки сахара, шестая зима, сохранение TableAnchor_Supper для TASK-40), прогони PlayMode-тесты для 0 и 4 вопросов и обнови TASK-16. Без коммита.
 ```
 
 ### 👤 Я — `TASK-24` (P0 · Перенос стеклянного негатива из 17 апреля по Q)

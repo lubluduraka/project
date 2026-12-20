@@ -1,6 +1,6 @@
 ---
 title: TASK-01 — Исправить NullReferenceException в QuestManager.Begin
-summary: Исправить падение QuestManager.Begin (NullReferenceException на pocket.GetComponent<CharacterController>)
+summary: Проверить регрессию QuestManager.Begin — в прогоне 21.12 сбой не повторился
 legacy_id: TASK-57
 slice: ten-seconds
 chapter: Основа и Q
@@ -36,7 +36,7 @@ aliases:
 В сводке [[Фазы 7–9 — передача 2026-12-17 B]] зафиксирован воспроизводимый сбой базового сквозного теста `BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork` (`0/1` в `passB-current-baseline.xml` и `live-PlayMode.xml`):
 
 - **Симптом:** `NullReferenceException` в `QuestManager.Begin` (`Assets/_Game/Scripts/Narrative/QuestManager.cs:61`, вызов `pocket.GetComponent<CharacterController>()`, инициированный из `SceneLoader.Bind:75`).
-- **Почему это блокер:** пока базовая инициализация `QuestManager.Begin` падает при привязке игрока из `SceneLoader`, любые сквозные тесты пролога и фаз 6–9 (`TASK-11`, `TASK-20`, `TASK-42`) получают фоновый шум или ложные падения.
+- **Риск при повторении:** если базовая инициализация `QuestManager.Begin` падает при привязке игрока из `SceneLoader`, любые сквозные тесты пролога и фаз 6–9 (`TASK-11`, `TASK-20`, `TASK-42`) получают фоновый шум или ложные падения.
 
 ## Порядок работы и зависимости
 
@@ -89,12 +89,14 @@ aliases:
 
 ## Definition of Done (проверка)
 
-- [ ] `BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork` проходит (`1/1 Passed`) без `NullReferenceException`.
+- [x] `BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork` проходит (`1/1 Passed`) без `NullReferenceException`.
 - [ ] Не затронуты чужие `.unity`-сцены, `Player.prefab`, `LocalizationStrings.asset` и рабочие сохранения; добавлены парные `.meta`-файлы.
 - [ ] Выполнены применимые [[09_Svet_v_okne#Как закрыть карточку|общие проверки]] и заполнен журнал ниже.
 
 ## Результат проверки
 
+**[[Два прохождения до титров — 2026-12-21|Прогон 21.12]] · `cf6afaf` + локальные изменения.** Старый сбой `QuestManager.Begin` не воспроизвёлся: `BaselineThreeZones` прошёл, обе ветки дошли до титров. Строка 68 сама по себе не доказывает падение. Осталось проверить регрессию привязки отдельно; новый фикс не заявлен.
+
 | Дата и ревизия | Вход и действия | Фактический результат | Что осталось и кому передано |
 | --- | --- | --- | --- |
-| 21.12.2026 · аудит кода и XML | `QuestManager.cs:68` + `passB-current-baseline.xml` | В `stilstill` падение `pocket.GetComponent<CharacterController>()` всё ещё на месте (строка сместилась с `61` → `68` после вставки `PrologueRun`) | Запустить фикс в Волне 0 и проверить `BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork` |
+| 21.12.2026 · аудит кода и XML | `QuestManager.cs:68` + `passB-current-baseline.xml` | Предварительный вывод о падении по старому XML и наличию вызова на строке 68; см. повторный прогон выше | Запустить фикс в Волне 0 и проверить `BaselineThreeZones_MenuToShoreHouseTowerAndEndingsWork` |
