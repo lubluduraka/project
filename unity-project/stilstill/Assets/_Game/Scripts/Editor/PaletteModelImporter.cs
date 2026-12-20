@@ -52,7 +52,7 @@ namespace MistAndEcho.Editor
             importer.importCameras = false;
             importer.importLights = false;
             importer.importVisibility = false;
-            importer.importBlendShapes = false;
+            importer.importBlendShapes = assetPath == CharactersRoot + "SK_Rye_Base.fbx";
             // These three meshes are posed on the CPU in the prologue, including in players.
             importer.isReadable = assetPath is Closeups + "Characters/SM_Rye_PrintGrip.obj"
                 or Closeups + "Characters/SM_Rye_Striker.obj" or ModelsRoot + "Props/SM_Fisherman.fbx";
