@@ -25,7 +25,10 @@ public static partial class Chapter01Builder
         h += Ramp(-6,-24,x)*Ramp(16,4,z)*(3.1f+Sin(z*.16f));
         h += (Ramp(-22,-45,x)+Ramp(58,83,z)+Ramp(-31,-49,z))*(4+2*Sin(x*.16f+z*.13f));
         h += .45f*Ramp(3,8,Abs(x-Lane(z)))*Ramp(15,5,z)*Ramp(-25,-15,z)*PerlinNoise(x*.21f,z*.17f);
-        h -= .052f*Exp(-Pow((Abs(x-Lane(z))-1.05f)/.35f,2))*Ramp(25,17,z);
+        float laneDistance=Abs(x-Lane(z));
+        float verge=Ramp(1.7f,3.8f,laneDistance)*Ramp(16,6,z)*Ramp(-29,-20,z)*Ramp(5.5f,7,r);
+        h+=verge*(.54f*(PerlinNoise(x*.24f,z*.22f)-.36f)+.13f*(PerlinNoise(x*.95f,z*.78f)-.5f));
+        h-=.071f*Exp(-Pow((laneDistance-1.05f)/.33f,2))*Ramp(25,17,z);
         return Lerp(h,-1.8f,Ramp(4.4f,2.4f,Abs(x-Bank(z)-3)));
     }
 
@@ -56,7 +59,7 @@ public static partial class Chapter01Builder
         const int nx=201,nz=251;
         var pos=new Vector3[nx*nz]; var uv=new Vector2[pos.Length]; var color=new Color32[pos.Length];
         var tri=new List<int>();
-        var soil=Hex("#746452"); var mud=Hex("#43372F"); var moss=Hex("#59593F"); var straw=Hex("#888060");
+        var soil=Hex("#716355"); var mud=Hex("#3E3630"); var moss=Hex("#454834"); var straw=Hex("#80755A");
         for(int j=0;j<nz;j++) for(int i=0;i<nx;i++)
         {
             int k=j*nx+i;
@@ -75,9 +78,12 @@ public static partial class Chapter01Builder
                 c=Color.Lerp(c,mud,Ramp(.52f,.14f,worn)*Ramp(1.67f,.83f,Abs(z-48.3f)));
             }
             if(z>41 && z<56 && x>-1 && x<13 || z>18 && z<24 && x<-10 && x>-15) c*=.76f;
+            // Мокрые участки только в углублениях дороги и у кромки воды.
+            float rain=Ramp(.33f,.66f,PerlinNoise(x*.64f+9,z*.36f+70));
+            c.a=Max(rut*road*rain,Ramp(.1f,-.5f,Height(x,z)));
             color[k]=c;
             pos[k]=new(x,Height(x,z),z);
-            uv[k]=new(x*.32f,z*.32f);
+            uv[k]=new(x*.42f,z*.42f);
             if(i==0||j==0) continue;
             tri.AddRange(new[]{k-nx-1,k-1,k,k-nx-1,k,k-nx});
         }
@@ -87,40 +93,6 @@ public static partial class Chapter01Builder
         go.AddComponent<MeshCollider>().sharedMesh=go.GetComponent<MeshFilter>().sharedMesh;
         Box("Plaza_Square",new(2,.005f,33),new(22,.065f,15),tile,env);
         Box("Stream_Water",new(29,-.73f,13),new(11,.06f,159),river,env,false);
-    }
-
-    static void WildGrass(Transform env)
-    {
-        var rng=new System.Random(43);
-        float Rand()=>(float)rng.NextDouble();
-        var verts=new List<Vector3>(); var colors=new List<Color32>(); var uv=new List<Vector2>(); var indices=new List<int>();
-        for(int i=0;i<14500;i++)
-        {
-            float x=-26+Rand()*61, z=-36+Rand()*99;
-            float d=Abs(x-Lane(z));
-            if(x>16 && x<18.4f && z>46.8f && z<49.9f || z<26 && d<2.1f && (d>.4f || Rand()<.91f) || PathDistance(x,z)<.88f ||
-               x>-9 && x<13 && z>25 && z<41 || x>-.4f && x<12.5f && z>42 && z<55 ||
-               x<-1.2f && x>-4 && z>-28 && z<-23 || x<-10 && x>-15 && z>19 && z<23 ||
-               Abs(x-Bank(z)-3)<3 || Vector2.Distance(new(x,z),new(16,6))<5) continue;
-            float w=.18f+Rand()*.52f, h=w*(.41f+.43f*Rand());
-            if(d<.4f && z<26) h*=.36f;
-            float a=Rand()*PI;
-            var p=new Vector3(x,Height(x,z)-.045f,z);
-            var top=p+Vector3.up*h+new Vector3(.13f*w,0,.1f*w);
-            float b=.87f+.13f*Rand();
-            for(int q=0;q<2;q++,a+=PI*.5f)
-            {
-                var v=new Vector3(Cos(a),0,Sin(a))*w*.5f;
-                int k=verts.Count;
-                verts.AddRange(new[]{p-v,p+v,top+v,top-v});
-                uv.AddRange(new[]{Vector2.zero,Vector2.right,Vector2.one,Vector2.up});
-                colors.Add(Color.white*.78f);colors.Add(Color.white*.78f);colors.Add(Color.white*b);colors.Add(Color.white*b);
-                indices.AddRange(new[]{k,k+2,k+1,k,k+3,k+2});
-            }
-        }
-        var mesh=new Mesh {indexFormat=IndexFormat.UInt32,vertices=verts.ToArray(),colors32=colors.ToArray(),uv=uv.ToArray(),triangles=indices.ToArray()};
-        mesh.RecalculateNormals();
-        Surface("WildGrass",env,mesh,grass).GetComponent<Renderer>().shadowCastingMode=ShadowCastingMode.Off;
     }
 
     // Неподвижные детали объединены по материалу в пределах одного объекта.
@@ -142,38 +114,6 @@ public static partial class Chapter01Builder
         }
         foreach(var t in root.GetComponentsInChildren<Transform>().Reverse())
             if(t!=root && t.childCount==0 && t.GetComponents<Component>().Length==1) Object.DestroyImmediate(t.gameObject);
-    }
-
-    static void Grove(Transform env)
-    {
-        var grove=Group("BareBranches",env,Vector3.zero);
-        var rng=new System.Random(118);
-        float Rand()=>(float)rng.NextDouble();
-        void Branch(Vector3 p,Vector3 v,float w,int depth)
-        {
-            Beam(grove,bark,p,p+v,w);
-            if(depth==0) return;
-            float a=Rand()*PI*2;
-            for(int i=0;i<2;i++,a+=PI)
-            {
-                var next=v*.42f+new Vector3(Cos(a),Rand()*.45f,Sin(a))*v.magnitude*.38f;
-                Branch(p+v*(i==0?1:.64f),next,w*.55f,depth-1);
-            }
-        }
-        for(int i=0;i<140;i++)
-        {
-            float x=-42+Rand()*85,z=-44+Rand()*122;
-            if(x>-21 && x<30 && z>-34 && z<60) continue;
-            Branch(new(x,Height(x,z)-.28f,z),new(Rand()-.5f,2.4f+Rand()*4,Rand()-.5f),.27f,3);
-        }
-        foreach(Vector2 p in new Vector2[]{new(-11,-17),new(16,-9),new(-10,6),new(-18,17),new(6,22),new(21,24),new(-6,39),new(-2,52),new(19,53),new(23,41),new(4,57),new(22,56),new(-20,35)})
-        {
-            Vector3 a=new(p.x,Height(p.x,p.y)-.24f,p.y);
-            Branch(a,new(.23f,2.7f+Rand()*1.5f,.14f),.32f,4);
-            var col=Group("Trunk",env,a).gameObject.AddComponent<CapsuleCollider>();
-            col.center=new(.1f,1.55f,0); col.height=3.5f; col.radius=.21f;
-        }
-        Batch(grove);
     }
 
     static void Fence(Transform root,Vector2 start,Vector2 end,int count)
@@ -201,7 +141,7 @@ public static partial class Chapter01Builder
             pole.localRotation=Quaternion.Euler(1,0,i%2==0?3:-5);
             Box("Pole",new(0,3.2f,0),new(.21f,6.8f,.21f),dark,pole);
             Trim(pole,bark,new(0,6.12f,0),new(2.15f,.14f,.22f));
-            if(i==1||i==4) {
+            if(i==1||i==5) {
                 Trim(pole,metal,new(.34f,5.14f,0),new(.5f,.83f,.48f));
                 for(int j=-1;j<2;j++) Trim(pole,ink,new(.34f+j*.14f,5.66f,0),new(.06f,.29f,.07f));
             }
@@ -220,9 +160,8 @@ public static partial class Chapter01Builder
 
     static void BuildLandscape(Transform env)
     {
-        var sky=Paint("Clouds","#FFFFFF",R.MakeSkyTex(512,256,913),shader:"RetroSky");
+        var sky=Paint("Clouds","#FFFFFF",WeatherMap(),shader:"VeilSky");
         sky.SetColor("_HorizonColor",ColMistFog);
-        sky.SetColor("_ZenithTint",Hex("#CDCED2"));
         UnityEditor.EditorUtility.SetDirty(sky);
         var dome=GameObject.CreatePrimitive(PrimitiveType.Sphere);
         dome.name="SkyDome";
@@ -242,7 +181,38 @@ public static partial class Chapter01Builder
         R.BuildScarecrowAndCrow(sc,new(7.7f,Height(7.7f,-10),-10),dark,
             Paint("Rags","#FFFFFF",R.MakeCoatTex(64,64,707),shader:"RetroCutout"),rope,
             Paint("Sack","#FFFFFF",R.MakeBurlapTex(64,64,false,606)),Paint("Smile","#FFFFFF",R.MakeBurlapTex(64,64,true,606)),dark,ink);
-        var cross=sc.Find("ScarecrowAndCrow/Crossbar");
+        var figure=sc.Find("ScarecrowAndCrow");
+        var cross=figure.Find("Crossbar");
+        var head=figure.Find("BurlapHead");
+        // Повторяем изгиб мешковины вместо плоской квадратной маски.
+        var smile=head.Find("FaceSmiley").GetComponent<MeshFilter>().sharedMesh;
+        var positions=new Vector3[35];
+        var tex=new Vector2[35];
+        var triangles=new List<int>();
+        for(int y=0;y<5;y++) for(int x=0;x<7;x++)
+        {
+            int k=y*7+x;
+            float a=(x-3)*.361f, r=.218f-Abs(y-2)*.021f;
+            positions[k]=new(Sin(a)*r,(y-2)*.078f,-Cos(a)*r*.94f);
+            tex[k]=new(x/6f,y/4f);
+            if(x>0 && y>0) triangles.AddRange(new[]{k-8,k-1,k,k-8,k,k-7});
+        }
+        smile.Clear(false);
+        smile.vertices=positions;
+        smile.colors=Enumerable.Repeat(Color.white,positions.Length).ToArray();
+        smile.uv=tex;
+        smile.triangles=triangles.ToArray();
+        smile.RecalculateNormals();
+        for(int j=0;j<3;j++)
+            Cyl("Twine",new(0,1.05f+.031f*j,-.02f),new(.738f,.011f,.545f),rope,figure,false,Quaternion.Euler(-2,0,j-1));
+        foreach(int side in new[]{-1,1})
+        {
+            Trim(cross,dark,new(.49f*side,-.036f,0),new(.61f,.188f,.22f),-5*side);
+            for(int j=0;j<9;j++)
+                Beam(cross,rope,new(.73f*side,.02f,-.02f),new((.91f+.08f*Sin(j))*side,-.11f+.13f*Cos(j*2.7f),Sin(j*1.76f)*.1f),.012f);
+            Beam(figure,dark,new(.196f*side,1.6f,-.196f),new(.014f*side,1.24f,-.237f),.055f);
+        }
+        for(int j=0;j<5;j++) Trim(figure,metal,new(.011f,.77f+.12f*j,-.265f),new(.032f,.037f,.031f));
         Trim(cross,blue,new(-.82f,-.21f,-.13f),new(.087f,.54f,.03f),-13);
         var post=sc.Find("ScarecrowAndCrow").gameObject.AddComponent<BoxCollider>();
         post.center=new(0,1,0); post.size=new(.45f,2,.34f);

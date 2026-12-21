@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Veil_Straw
-  m_Shader: {fileID: 4800000, guid: 0e54a97e2e7edd449a5fddbaaa3ff6ac, type: 3}
+  m_Shader: {fileID: 4800000, guid: 4d4532ed442753c44aab6195cae70dc7, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -28,9 +28,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats:
-    - _Cutoff: 0.5
-    m_Colors:
-    - _Color: {r: 0.972549, g: 0.9529412, b: 0.87058824, a: 1}
+    m_Floats: []
+    m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

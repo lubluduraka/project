@@ -115,10 +115,13 @@ public static partial class Chapter01Builder
 
         var sun = new GameObject("Overcast Sun").AddComponent<Light>();
         sun.type = LightType.Directional;
-        sun.color = new Color(0.84f, 0.85f, 0.82f);
-        sun.intensity = 1.05f;
+        sun.color = Hex("#FFE3C7");
+        sun.intensity = .93f;
         sun.shadows = LightShadows.Soft;
-        sun.transform.rotation = Quaternion.Euler(42f, -35f, 0f);
+        sun.shadowStrength = .72f;
+        sun.shadowBias = .025f;
+        sun.shadowNormalBias = .24f;
+        sun.transform.rotation = Quaternion.Euler(31f, -56f, 0f);
 
         // Camera
         var camObj = new GameObject("Main Camera");
@@ -240,6 +243,7 @@ public static partial class Chapter01Builder
         Box("Wall_Nursery", new Vector3(hc.x - 3.8f, wy, hc.z + 0.3f), new Vector3(4.6f, wh, 0.2f), matInterior, house);
         // Ceiling / Roof (slightly high so camera stays comfortable inside)
         Box("House_Ceiling", new Vector3(hc.x, 3.35f, hc.z), new Vector3(13.2f, 0.26f, 11.2f), matRoof, house);
+        Box("Vestibule",new(7.17f,1.28f,44.29f),new(1.02f,2.31f,.24f),dark,house).GetComponent<Renderer>().enabled=false;
         DetailHouse(house);
 
         // Kitchen props (L03 two mugs, L06 shopping list)
@@ -499,6 +503,7 @@ public static partial class Chapter01Builder
             hero.transform.position = new Vector3(2.83f,.16f,51.89f);
             foreach(var e in echoes) e.ApplyState(true);
             Shot(cam, "05_nursery.png", new(3.04f,1.8f,50.16f), new(3.48f,1.36f,53.7f), 64);
+            foreach(var e in echoes) e.ApplyState(false);
             hero.transform.position = start;
             Shot(cam, "06_yard.png", new(-6,1.65f,17), new(-13,1.3f,21), 58);
             Shot(cam, "07_garden.png", new(15,1.6f,43), new(17,1.25f,48), 56);

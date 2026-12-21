@@ -20,7 +20,11 @@ public static partial class Chapter01Builder
             AssetDatabase.CreateAsset(value, path);
             return value;
         }
+        // CopySerialized меняет данные на диске, но старые буферы могут остаться на видеокарте.
+        if (saved is Mesh previous) previous.Clear(false);
         EditorUtility.CopySerialized(value, saved);
+        if (saved is Mesh mesh) mesh.UploadMeshData(false);
+        if (saved is Texture2D texture) texture.Apply();
         EditorUtility.SetDirty(saved);
         Object.DestroyImmediate(value);
         return saved;
@@ -37,7 +41,7 @@ public static partial class Chapter01Builder
 
     static Texture2D Pattern(Func<int,int,float> sample, float grain = .09f, int n = 128)
     {
-        var tex = new Texture2D(n,n,TextureFormat.RGBA32,false) {filterMode = FilterMode.Point};
+        var tex = new Texture2D(n,n,TextureFormat.RGBA32,true) {filterMode=FilterMode.Trilinear, anisoLevel=4, mipMapBias=-.42f};
         var rng = new System.Random(1419);
         var pix = new Color[n*n];
         for (int y=0;y<n;y++) for (int x=0;x<n;x++)
@@ -52,14 +56,54 @@ public static partial class Chapter01Builder
 
     static float Patina(int x, int y) => .58f + .27f*Mathf.PerlinNoise(x*.047f,y*.036f) + .21f*Mathf.PerlinNoise(x*.21f,y*.16f);
 
+    static Texture2D WeatherMap()
+    {
+        // Периодическое поле без шва на горизонте.
+        float Layer(float u,float v,float span)
+        {
+            float Noise(float x,float y) => Mathf.PerlinNoise(32+x*span,51+y*span);
+            return Mathf.Lerp(Mathf.Lerp(Noise(u,v),Noise(u-1,v),u),Mathf.Lerp(Noise(u,v-1),Noise(u-1,v-1),u),v);
+        }
+        return Pattern((x,y)=>{
+            float u=x/512f,v=y/512f;
+            return .5f+1.6f*(Layer(u,v,6)*.52f+Layer(u,v,13)*.24f+Layer(u,v,27)*.14f+Layer(u,v,81)*.1f-.5f);
+        },.018f,512);
+    }
+
+    static void Finish(Material m,float relief,float sheen,float rain=0,float flow=0)
+    {
+        m.SetFloat("_Relief",relief);
+        m.SetFloat("_Sheen",sheen);
+        m.SetFloat("_Rain",rain);
+        m.SetFloat("_Flow",flow);
+        EditorUtility.SetDirty(m);
+    }
+
+    static float Timber(int x,int y)
+    {
+        int row=y/32;
+        int d=y%32;
+        float wave=Mathf.PerlinNoise(x*.03f,y*.061f)*7;
+        float fiber=Mathf.PerlinNoise(x*.054f,(y+wave)*.66f);
+        float fade=.65f+.27f*Mathf.PerlinNoise(row*2.7f,.42f)+fiber*.25f;
+        int joint=(x+row*79)%256;
+        if(d<2 || joint==0) return .24f;
+        if(d==2) return 1;
+        if((joint==5 || joint==250) && (d==6 || d==26)) return .12f;
+        return fade*Patina(x,y)*Mathf.Lerp(.66f,1,Mathf.Clamp01((32-d)*.16f));
+    }
+
     static void MakePalette()
     {
         var wear = Bake(Pattern(Patina),artDir+"/Patina.asset");
-        var grain = Bake(Pattern((x,y) => Patina(x,y)*(.86f+.22f*Mathf.PerlinNoise(x*.4f,y*.025f))*(x%16==0?.62f:1)),artDir+"/Timber.asset");
+        var grain = Bake(Pattern((x,y) => Timber(y,x),.047f,256),artDir+"/Timber.asset");
         wood = Paint("Wood","#907761",grain,.64f);
         dark = Paint("WoodDark","#514335",grain,.55f);
-        bark = Paint("Bark","#544E45",grain,.9f);
-        boards = Paint("Boards","#91877A",Pattern((x,y)=>Patina(x,y)*(y%16==0?.36f:y%16==1?1.13f:1)*(x==(y/16*37)%128?.58f:1)),.53f);
+        bark = Paint("Bark","#706454",Pattern((x,y)=>{
+            float split = Mathf.PerlinNoise(x*.25f+Mathf.Sin(y*.04f),y*.037f);
+            return (.41f+.64f*split)*Patina(x,y);
+        },.08f,256),0);
+        boards = Paint("Boards","#A39C91",Pattern(Timber,.055f,256),.53f);
         floor = Paint("FloorWood","#85634C",boards.mainTexture,.63f);
         roof = Paint("Roof","#DADDE0",R.MakeRoofTex(128,128,406),.37f);
         stone = Paint("Stone","#DBDADB",R.MakeStoneTex(128,128,145),.46f);
@@ -93,12 +137,17 @@ public static partial class Chapter01Builder
         rope = Paint("Cord","#AE9771",wear,2);
         ink = Paint("Crow","#1D1D22",wear);
         blue = Paint("SwallowRibbon","#7693AC",wear,.95f);
-        field = Paint("Ground","#FFFFFF",Pattern((x,y) => Patina(x,y) + (Mathf.PerlinNoise(x*.26f,y*.33f)>.74f?.25f:0),.16f));
-        grass = Paint("Straw","#F8F3DE",R.MakeGrassTuftTex(48,32,808),shader:"RetroCutout");
+        field = Paint("Ground","#FFFFFF",Pattern((x,y) => Patina(x,y) + (Mathf.PerlinNoise(x*.17f,y*.21f)>.74f?.24f:0),.13f,256));
+        grass = Paint("Straw","#FFFFFF",PlantAtlas(),shader:"VeilPlants");
         smoke = Paint("Smoke","#FFFFFF",R.MakeSmokeTex(32,64,909),shader:"RetroCutout");
-        river = Paint("Stream","#526468",Pattern((x,y)=>.58f+.4f*Mathf.PerlinNoise(x*.04f,y*.55f),.045f),.23f);
+        river = Paint("Stream","#57635D",Pattern((x,y)=>.4f+.58f*Mathf.PerlinNoise(x*.035f,y*.27f),.024f,256),.24f);
         sign = Paint("Enamel","#405055",wear,.92f);
         fabric = Paint("Linen","#CCC0AD",Pattern((x,y)=>Patina(x,y)*(.84f+.15f*Mathf.Cos(x*.39f))),.82f);
+        Finish(wood,.013f,.05f); Finish(dark,.016f,.05f); Finish(boards,.021f,.06f);
+        Finish(bark,.015f,0); Finish(floor,.009f,.19f); Finish(metal,.007f,.47f);
+        Finish(brass,.004f,.56f); Finish(roof,.019f,.23f); Finish(stone,.032f,.07f);
+        Finish(tile,.027f,.31f); Finish(glass,.002f,.62f); Finish(window,.002f,.27f);
+        Finish(plaster,.008f,0); Finish(field,.018f,.035f,1); Finish(river,.045f,.8f,0,.37f);
         film = Paint("Film","#FFFFFF",shader:"VeilFilm");
     }
 

@@ -10,6 +10,8 @@ public static partial class RebornChecks
     public static void VeilPlay()
     {
         Veil();
+        // В Awake глава читает сохранение. Сначала запускаем пустую сцену и назначаем тестовый слот.
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         SessionState.SetBool("Reborn.Veil", true);
         SessionState.SetBool(Flag, true);
         EditorApplication.delayCall += () => EditorApplication.delayCall += () => EditorApplication.EnterPlaymode();
@@ -17,7 +19,8 @@ public static partial class RebornChecks
 
     static System.Collections.IEnumerator ExerciseVillage()
     {
-        while (Time.timeSinceLevelLoad < .35f) yield return null;
+        var scene = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(Chapter01Builder.ScenePath);
+        while (!scene.isDone || Time.timeSinceLevelLoad < .35f) yield return null;
         var c = Object.FindAnyObjectByType<ChapterOneController>();
         var camera = Camera.main.GetComponent<SimpleFollowCamera>();
         var player = c.mover.transform;
@@ -31,7 +34,8 @@ public static partial class RebornChecks
             c.mover.ResetVelocity();
             Physics.SyncTransforms();
         }
-        Check(c.mover.IsGrounded && !c.echoController.qUnlocked, "Старт героя");
+        Check(c.mover.IsGrounded, "Герой не на земле: " + player.position);
+        Check(!c.echoController.qUnlocked, "Q уже открыта при старте: " + string.Join(", ", c.state.storyFlags));
         Place(-1.68f,-25.3f,-90);
         float until = Time.time+.35f;
         while(Time.time<until) yield return null;
@@ -113,6 +117,21 @@ public static partial class RebornChecks
             var mat = filter.GetComponent<Renderer>().sharedMaterial;
             Check(mat && mat.shader.isSupported && !ShaderUtil.ShaderHasError(mat.shader), "Ошибка материала " + filter.name);
         }
+        var meadow = GameObject.Find("VeilMeadow").GetComponent<MeshFilter>().sharedMesh;
+        var ground = meadow.colors32;
+        Check(ground.Any(v => v.a < 10) && ground.Any(v => v.a > 200), "Потеряна маска мокрых колей");
+        var plants = GameObject.Find("WildGrass").GetComponent<MeshFilter>().sharedMesh;
+        var roots = plants.vertices;
+        var wind = plants.colors32;
+        Check(wind.Any(v => v.a == 0) && wind.Any(v => v.a > 0), "Ветер должен гнуть верхушки, а не корни");
+        for (int i=0; i<roots.Length; i++)
+        {
+            var p=roots[i];
+            if (wind[i].a != 0) continue;
+            Check(!(p.x > .1f && p.x < 11.9f && p.z > 44.6f && p.z < 54.4f), "Трава в доме: " + p);
+        }
+        var film = Camera.main.GetComponent<VeilFilm>();
+        Check(film && film.film && !ShaderUtil.ShaderHasError(film.film.shader), "Ошибка шейдера камеры");
         Check(chapter.loreItems.Select(l => l.loreId).Distinct().Count() == 6, "Потеряны находки");
         var cabinet = chapter.echoCabinet;
         foreach (bool on in new[] {false, true, false})
