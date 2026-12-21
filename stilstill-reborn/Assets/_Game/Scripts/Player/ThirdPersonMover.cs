@@ -154,6 +154,8 @@ namespace MistAndEcho.Player
             _isInputPaused = paused;
             if (paused)
             {
+                _planarVelocity = Vector3.zero;
+                _planarVelocitySmoothing = Vector3.zero;
                 IsSprinting = false;
                 _signedTurnRate = 0f;
             }

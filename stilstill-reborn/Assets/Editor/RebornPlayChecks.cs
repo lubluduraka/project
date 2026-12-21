@@ -84,8 +84,22 @@ public static partial class RebornChecks
         float until = Time.time + .4f;
         while (Time.time < until) yield return null;
         Check(mover.transform.position.z > start.z + .25f && mover.IsSprinting, $"W + Shift: {start} -> {mover.transform.position}, sprint={mover.IsSprinting}, grounded={mover.IsGrounded}, W={keyboard.wKey.isPressed}, frames={Time.frameCount}, paused={mover.IsInputPaused}");
+        Keys(Key.W, Key.LeftShift, Key.Tab);
+        while (!mover.IsInputPaused) yield return null;
+        var pausedAt = mover.transform.position;
+        Keys(Key.W, Key.LeftShift);
+        until = Time.time + .75f;
+        while (Time.time < until) yield return null;
+        var drift = Vector3.ProjectOnPlane(mover.transform.position - pausedAt, Vector3.up).magnitude;
+        Check(mover.IsInputPaused && drift < .001f, $"Inventory drift: {drift:F4} m");
+        Keys(Key.W, Key.Escape);
+        while (mover.IsInputPaused) yield return null;
+        Keys(Key.W);
+        until = Time.time + .3f;
+        while (Time.time < until) yield return null;
+        Check(mover.transform.position.z > pausedAt.z + .1f, "Movement did not resume");
         Keys();
-        Debug.Log("REBORN movement OK");
+        Debug.Log($"REBORN movement OK, inventory drift: {drift:F4} m");
         for (int i = 0; i < 4; i++)
         {
             var cc = mover.GetComponent<CharacterController>();
