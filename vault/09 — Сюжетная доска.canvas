@@ -1,830 +1,100 @@
 {
-  "nodes": [
-    {
-      "id": "intro",
-      "type": "file",
-      "x": -480,
-      "y": -520,
-      "width": 430,
-      "height": 330,
-      "file": "00 — Старт.md",
-      "color": "4"
-    },
-    {
-      "id": "map",
-      "type": "file",
-      "x": 0,
-      "y": -520,
-      "width": 760,
-      "height": 330,
-      "file": "Assets/Maps/Вейл - карта с маркерами.png"
-    },
-    {
-      "id": "ch1",
-      "type": "file",
-      "x": 0,
-      "y": 0,
-      "width": 410,
-      "height": 310,
-      "file": "Главы/Г01 — Возвращение/Г01 — Возвращение.md",
-      "color": "4"
-    },
-    {
-      "id": "ch1s1",
-      "type": "file",
-      "x": 0,
-      "y": 390,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г01 — Возвращение/Этапы/Г01.01 — Остановка.md"
-    },
-    {
-      "id": "ch1s2",
-      "type": "file",
-      "x": 0,
-      "y": 695,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г01 — Возвращение/Этапы/Г01.02 — Вход в посёлок.md"
-    },
-    {
-      "id": "ch1s3",
-      "type": "file",
-      "x": 0,
-      "y": 1000,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г01 — Возвращение/Этапы/Г01.03 — Знакомый дом.md"
-    },
-    {
-      "id": "ch1s4",
-      "type": "file",
-      "x": 0,
-      "y": 1305,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г01 — Возвращение/Этапы/Г01.04 — Первый отголосок.md"
-    },
-    {
-      "id": "ch1s5",
-      "type": "file",
-      "x": 0,
-      "y": 1610,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г01 — Возвращение/Этапы/Г01.05 — Голос.md"
-    },
-    {
-      "id": "opt1",
-      "type": "text",
-      "x": 0,
-      "y": 1915,
-      "width": 410,
-      "height": 220,
-      "text": "## Необязательные ветки\n- Петля дворов\n- Тихий переулок\n\n[[Г01 — Возвращение|Все находки в главе]]",
-      "color": "6"
-    },
-    {
-      "id": "ch2",
-      "type": "file",
-      "x": 490,
-      "y": 0,
-      "width": 410,
-      "height": 310,
-      "file": "Главы/Г02 — Здесь кто-то был/Г02 — Здесь кто-то был.md",
-      "color": "4"
-    },
-    {
-      "id": "ch2s1",
-      "type": "file",
-      "x": 490,
-      "y": 390,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г02 — Здесь кто-то был/Этапы/Г02.01 — Площадь как хаб.md"
-    },
-    {
-      "id": "ch2s2",
-      "type": "file",
-      "x": 490,
-      "y": 695,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г02 — Здесь кто-то был/Этапы/Г02.02 — Почта.md"
-    },
-    {
-      "id": "ch2s3",
-      "type": "file",
-      "x": 490,
-      "y": 1000,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г02 — Здесь кто-то был/Этапы/Г02.03 — Первое противоречие.md"
-    },
-    {
-      "id": "ch2s4",
-      "type": "file",
-      "x": 490,
-      "y": 1305,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г02 — Здесь кто-то был/Этапы/Г02.04 — Ручей.md"
-    },
-    {
-      "id": "ch2s5",
-      "type": "file",
-      "x": 490,
-      "y": 1610,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г02 — Здесь кто-то был/Этапы/Г02.05 — Второй берег.md"
-    },
-    {
-      "id": "ch2s6",
-      "type": "file",
-      "x": 490,
-      "y": 1915,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г02 — Здесь кто-то был/Этапы/Г02.06 — Школа.md"
-    },
-    {
-      "id": "opt2",
-      "type": "text",
-      "x": 490,
-      "y": 2220,
-      "width": 410,
-      "height": 220,
-      "text": "## Необязательные ветки\n- Жилая петля площади\n- Набережная ручья\n\n[[Г02 — Здесь кто-то был|Все находки в главе]]",
-      "color": "6"
-    },
-    {
-      "id": "ch3",
-      "type": "file",
-      "x": 980,
-      "y": 0,
-      "width": 410,
-      "height": 310,
-      "file": "Главы/Г03 — Пустое место/Г03 — Пустое место.md",
-      "color": "4"
-    },
-    {
-      "id": "ch3s1",
-      "type": "file",
-      "x": 980,
-      "y": 390,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г03 — Пустое место/Этапы/Г03.01 — Школьный двор.md"
-    },
-    {
-      "id": "ch3s2",
-      "type": "file",
-      "x": 980,
-      "y": 695,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г03 — Пустое место/Этапы/Г03.02 — Класс.md"
-    },
-    {
-      "id": "ch3s3",
-      "type": "file",
-      "x": 980,
-      "y": 1000,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г03 — Пустое место/Этапы/Г03.03 — Три следа одного имени.md"
-    },
-    {
-      "id": "ch3s4",
-      "type": "file",
-      "x": 980,
-      "y": 1305,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г03 — Пустое место/Этапы/Г03.04 — Нора вспоминает.md"
-    },
-    {
-      "id": "ch3s5",
-      "type": "file",
-      "x": 980,
-      "y": 1610,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г03 — Пустое место/Этапы/Г03.05 — Секрет спортивного двора.md"
-    },
-    {
-      "id": "ch3s6",
-      "type": "file",
-      "x": 980,
-      "y": 1915,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г03 — Пустое место/Этапы/Г03.06 — Отдаляющийся голос.md"
-    },
-    {
-      "id": "opt3",
-      "type": "text",
-      "x": 980,
-      "y": 2220,
-      "width": 410,
-      "height": 220,
-      "text": "## Необязательные ветки\n- Школьный двор\n- Кольцо кабинетов\n\n[[Г03 — Пустое место|Все находки в главе]]",
-      "color": "6"
-    },
-    {
-      "id": "ch4",
-      "type": "file",
-      "x": 1470,
-      "y": 0,
-      "width": 410,
-      "height": 310,
-      "file": "Главы/Г04 — День исчезновения/Г04 — День исчезновения.md",
-      "color": "4"
-    },
-    {
-      "id": "ch4s1",
-      "type": "file",
-      "x": 1470,
-      "y": 390,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г04 — День исчезновения/Этапы/Г04.01 — Лесная тропа.md"
-    },
-    {
-      "id": "ch4s2",
-      "type": "file",
-      "x": 1470,
-      "y": 695,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г04 — День исчезновения/Этапы/Г04.02 — Лагерь.md"
-    },
-    {
-      "id": "ch4s3",
-      "type": "file",
-      "x": 1470,
-      "y": 1000,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г04 — День исчезновения/Этапы/Г04.03 — Три фрагмента одного дня.md"
-    },
-    {
-      "id": "ch4s4",
-      "type": "file",
-      "x": 1470,
-      "y": 1305,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г04 — День исчезновения/Этапы/Г04.04 — Не бросил.md"
-    },
-    {
-      "id": "ch4s5",
-      "type": "file",
-      "x": 1470,
-      "y": 1610,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г04 — День исчезновения/Этапы/Г04.05 — Лодочный сарай.md"
-    },
-    {
-      "id": "ch4s6",
-      "type": "file",
-      "x": 1470,
-      "y": 1915,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г04 — День исчезновения/Этапы/Г04.06 — Дорога.md"
-    },
-    {
-      "id": "opt4",
-      "type": "text",
-      "x": 1470,
-      "y": 2220,
-      "width": 410,
-      "height": 220,
-      "text": "## Необязательные ветки\n- Смотровая тропа\n- Кольцо лагеря\n\n[[Г04 — День исчезновения|Все находки в главе]]",
-      "color": "6"
-    },
-    {
-      "id": "ch5",
-      "type": "file",
-      "x": 1960,
-      "y": 0,
-      "width": 410,
-      "height": 310,
-      "file": "Главы/Г05 — Те, кого не было/Г05 — Те, кого не было.md",
-      "color": "4"
-    },
-    {
-      "id": "ch5s1",
-      "type": "file",
-      "x": 1960,
-      "y": 390,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г05 — Те, кого не было/Этапы/Г05.01 — Станция.md"
-    },
-    {
-      "id": "ch5s2",
-      "type": "file",
-      "x": 1960,
-      "y": 695,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г05 — Те, кого не было/Этапы/Г05.02 — Списки.md"
-    },
-    {
-      "id": "ch5s3",
-      "type": "file",
-      "x": 1960,
-      "y": 1000,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г05 — Те, кого не было/Этапы/Г05.03 — Архив забытых.md"
-    },
-    {
-      "id": "ch5s4",
-      "type": "file",
-      "x": 1960,
-      "y": 1305,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г05 — Те, кого не было/Этапы/Г05.04 — Что случилось с Норой.md"
-    },
-    {
-      "id": "ch5s5",
-      "type": "file",
-      "x": 1960,
-      "y": 1610,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г05 — Те, кого не было/Этапы/Г05.05 — Коридор.md"
-    },
-    {
-      "id": "ch5s6",
-      "type": "file",
-      "x": 1960,
-      "y": 1915,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г05 — Те, кого не было/Этапы/Г05.06 — Последний путь.md"
-    },
-    {
-      "id": "opt5",
-      "type": "text",
-      "x": 1960,
-      "y": 2220,
-      "width": 410,
-      "height": 220,
-      "text": "## Необязательные ветки\n- Наружный техдвор\n- Боковая галерея\n\n[[Г05 — Те, кого не было|Все находки в главе]]",
-      "color": "6"
-    },
-    {
-      "id": "ch6",
-      "type": "file",
-      "x": 2450,
-      "y": 0,
-      "width": 410,
-      "height": 310,
-      "file": "Главы/Г06 — Помни меня/Г06 — Помни меня.md",
-      "color": "4"
-    },
-    {
-      "id": "ch6s1",
-      "type": "file",
-      "x": 2450,
-      "y": 390,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г06 — Помни меня/Этапы/Г06.01 — Набережная.md"
-    },
-    {
-      "id": "ch6s2",
-      "type": "file",
-      "x": 2450,
-      "y": 695,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г06 — Помни меня/Этапы/Г06.02 — Укрытие.md"
-    },
-    {
-      "id": "ch6s3",
-      "type": "file",
-      "x": 2450,
-      "y": 1000,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г06 — Помни меня/Этапы/Г06.03 — Встреча.md"
-    },
-    {
-      "id": "ch6s4",
-      "type": "file",
-      "x": 2450,
-      "y": 1305,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г06 — Помни меня/Этапы/Г06.04 — Выбор действия, не концовки.md"
-    },
-    {
-      "id": "ch6s5",
-      "type": "file",
-      "x": 2450,
-      "y": 1610,
-      "width": 410,
-      "height": 240,
-      "file": "Главы/Г06 — Помни меня/Этапы/Г06.05 — Эпилог.md"
-    },
-    {
-      "id": "opt6",
-      "type": "text",
-      "x": 2450,
-      "y": 1915,
-      "width": 410,
-      "height": 220,
-      "text": "## Необязательные ветки\n- Береговой карман\n- Смотровая петля мыса\n\n[[Г06 — Помни меня|Все находки в главе]]",
-      "color": "6"
-    }
-  ],
-  "edges": [
-    {
-      "id": "edge-001",
-      "fromNode": "intro",
-      "fromSide": "bottom",
-      "toNode": "ch1",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-002",
-      "fromNode": "ch1",
-      "fromSide": "bottom",
-      "toNode": "ch1s1",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-003",
-      "fromNode": "ch1s1",
-      "fromSide": "bottom",
-      "toNode": "ch1s2",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-004",
-      "fromNode": "ch1s2",
-      "fromSide": "bottom",
-      "toNode": "ch1s3",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-005",
-      "fromNode": "ch1s3",
-      "fromSide": "bottom",
-      "toNode": "ch1s4",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-006",
-      "fromNode": "ch1s4",
-      "fromSide": "bottom",
-      "toNode": "ch1s5",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-007",
-      "fromNode": "ch1",
-      "fromSide": "right",
-      "toNode": "opt1",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "факультативно"
-    },
-    {
-      "id": "edge-008",
-      "fromNode": "ch1",
-      "fromSide": "right",
-      "toNode": "ch2",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "переход"
-    },
-    {
-      "id": "edge-009",
-      "fromNode": "ch2",
-      "fromSide": "bottom",
-      "toNode": "ch2s1",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-010",
-      "fromNode": "ch2s1",
-      "fromSide": "bottom",
-      "toNode": "ch2s2",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-011",
-      "fromNode": "ch2s2",
-      "fromSide": "bottom",
-      "toNode": "ch2s3",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-012",
-      "fromNode": "ch2s3",
-      "fromSide": "bottom",
-      "toNode": "ch2s4",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-013",
-      "fromNode": "ch2s4",
-      "fromSide": "bottom",
-      "toNode": "ch2s5",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-014",
-      "fromNode": "ch2s5",
-      "fromSide": "bottom",
-      "toNode": "ch2s6",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-015",
-      "fromNode": "ch2",
-      "fromSide": "right",
-      "toNode": "opt2",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "факультативно"
-    },
-    {
-      "id": "edge-016",
-      "fromNode": "ch2",
-      "fromSide": "right",
-      "toNode": "ch3",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "переход"
-    },
-    {
-      "id": "edge-017",
-      "fromNode": "ch3",
-      "fromSide": "bottom",
-      "toNode": "ch3s1",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-018",
-      "fromNode": "ch3s1",
-      "fromSide": "bottom",
-      "toNode": "ch3s2",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-019",
-      "fromNode": "ch3s2",
-      "fromSide": "bottom",
-      "toNode": "ch3s3",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-020",
-      "fromNode": "ch3s3",
-      "fromSide": "bottom",
-      "toNode": "ch3s4",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-021",
-      "fromNode": "ch3s4",
-      "fromSide": "bottom",
-      "toNode": "ch3s5",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-022",
-      "fromNode": "ch3s5",
-      "fromSide": "bottom",
-      "toNode": "ch3s6",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-023",
-      "fromNode": "ch3",
-      "fromSide": "right",
-      "toNode": "opt3",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "факультативно"
-    },
-    {
-      "id": "edge-024",
-      "fromNode": "ch3",
-      "fromSide": "right",
-      "toNode": "ch4",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "переход"
-    },
-    {
-      "id": "edge-025",
-      "fromNode": "ch4",
-      "fromSide": "bottom",
-      "toNode": "ch4s1",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-026",
-      "fromNode": "ch4s1",
-      "fromSide": "bottom",
-      "toNode": "ch4s2",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-027",
-      "fromNode": "ch4s2",
-      "fromSide": "bottom",
-      "toNode": "ch4s3",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-028",
-      "fromNode": "ch4s3",
-      "fromSide": "bottom",
-      "toNode": "ch4s4",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-029",
-      "fromNode": "ch4s4",
-      "fromSide": "bottom",
-      "toNode": "ch4s5",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-030",
-      "fromNode": "ch4s5",
-      "fromSide": "bottom",
-      "toNode": "ch4s6",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-031",
-      "fromNode": "ch4",
-      "fromSide": "right",
-      "toNode": "opt4",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "факультативно"
-    },
-    {
-      "id": "edge-032",
-      "fromNode": "ch4",
-      "fromSide": "right",
-      "toNode": "ch5",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "переход"
-    },
-    {
-      "id": "edge-033",
-      "fromNode": "ch5",
-      "fromSide": "bottom",
-      "toNode": "ch5s1",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-034",
-      "fromNode": "ch5s1",
-      "fromSide": "bottom",
-      "toNode": "ch5s2",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-035",
-      "fromNode": "ch5s2",
-      "fromSide": "bottom",
-      "toNode": "ch5s3",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-036",
-      "fromNode": "ch5s3",
-      "fromSide": "bottom",
-      "toNode": "ch5s4",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-037",
-      "fromNode": "ch5s4",
-      "fromSide": "bottom",
-      "toNode": "ch5s5",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-038",
-      "fromNode": "ch5s5",
-      "fromSide": "bottom",
-      "toNode": "ch5s6",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-039",
-      "fromNode": "ch5",
-      "fromSide": "right",
-      "toNode": "opt5",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "факультативно"
-    },
-    {
-      "id": "edge-040",
-      "fromNode": "ch5",
-      "fromSide": "right",
-      "toNode": "ch6",
-      "toSide": "left",
-      "toEnd": "arrow",
-      "label": "переход"
-    },
-    {
-      "id": "edge-041",
-      "fromNode": "ch6",
-      "fromSide": "bottom",
-      "toNode": "ch6s1",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-042",
-      "fromNode": "ch6s1",
-      "fromSide": "bottom",
-      "toNode": "ch6s2",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-043",
-      "fromNode": "ch6s2",
-      "fromSide": "bottom",
-      "toNode": "ch6s3",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-044",
-      "fromNode": "ch6s3",
-      "fromSide": "bottom",
-      "toNode": "ch6s4",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-045",
-      "fromNode": "ch6s4",
-      "fromSide": "bottom",
-      "toNode": "ch6s5",
-      "toSide": "top",
-      "toEnd": "arrow"
-    },
-    {
-      "id": "edge-046",
-      "fromNode": "ch6",
-      "fromSide": "right",
-      "toNode": "opt6",
-      "toSide": "right",
-      "toEnd": "arrow",
-      "label": "факультативно"
-    }
-  ]
+	"nodes":[
+		{"id":"intro","type":"file","file":"00 — Старт.md","x":-480,"y":-520,"width":430,"height":330,"color":"4"},
+		{"id":"map","type":"file","file":"Assets/Maps/Вейл - карта с маркерами.png","x":0,"y":-520,"width":467,"height":330},
+		{"id":"ch1","type":"file","file":"Главы/Г01 — Возвращение/Г01 — Возвращение.md","x":0,"y":0,"width":410,"height":310,"color":"4"},
+		{"id":"ch1s1","type":"file","file":"Главы/Г01 — Возвращение/Этапы/Г01.01 — Остановка.md","x":0,"y":390,"width":410,"height":240},
+		{"id":"ch1s2","type":"file","file":"Главы/Г01 — Возвращение/Этапы/Г01.02 — Вход в посёлок.md","x":0,"y":695,"width":410,"height":240},
+		{"id":"ch1s3","type":"file","file":"Главы/Г01 — Возвращение/Этапы/Г01.03 — Знакомый дом.md","x":0,"y":1000,"width":410,"height":240},
+		{"id":"ch1s4","type":"file","file":"Главы/Г01 — Возвращение/Этапы/Г01.04 — Первый отголосок.md","x":0,"y":1305,"width":410,"height":240},
+		{"id":"ch1s5","type":"file","file":"Главы/Г01 — Возвращение/Этапы/Г01.05 — Голос.md","x":0,"y":1610,"width":410,"height":240},
+		{"id":"opt1","type":"text","text":"## Необязательные ветки\n- Петля дворов\n- Тихий переулок\n\n[[Г01 — Возвращение|Все находки в главе]]","x":0,"y":1915,"width":410,"height":220,"color":"6"},
+		{"id":"ch2","type":"file","file":"Главы/Г02 — Здесь кто-то был/Г02 — Здесь кто-то был.md","x":490,"y":0,"width":410,"height":310,"color":"4"},
+		{"id":"ch2s1","type":"file","file":"Главы/Г02 — Здесь кто-то был/Этапы/Г02.01 — Площадь как хаб.md","x":490,"y":390,"width":410,"height":240},
+		{"id":"ch2s2","type":"file","file":"Главы/Г02 — Здесь кто-то был/Этапы/Г02.02 — Почта.md","x":490,"y":695,"width":410,"height":240},
+		{"id":"ch2s3","type":"file","file":"Главы/Г02 — Здесь кто-то был/Этапы/Г02.03 — Первое противоречие.md","x":490,"y":1000,"width":410,"height":240},
+		{"id":"ch2s4","type":"file","file":"Главы/Г02 — Здесь кто-то был/Этапы/Г02.04 — Ручей.md","x":490,"y":1305,"width":410,"height":240},
+		{"id":"ch2s5","type":"file","file":"Главы/Г02 — Здесь кто-то был/Этапы/Г02.05 — Второй берег.md","x":490,"y":1610,"width":410,"height":240},
+		{"id":"ch2s6","type":"file","file":"Главы/Г02 — Здесь кто-то был/Этапы/Г02.06 — Школа.md","x":490,"y":1915,"width":410,"height":240},
+		{"id":"opt2","type":"text","text":"## Необязательные ветки\n- Жилая петля площади\n- Набережная ручья\n\n[[Г02 — Здесь кто-то был|Все находки в главе]]","x":490,"y":2220,"width":410,"height":220,"color":"6"},
+		{"id":"ch3","type":"file","file":"Главы/Г03 — Пустое место/Г03 — Пустое место.md","x":980,"y":0,"width":410,"height":310,"color":"4"},
+		{"id":"ch3s1","type":"file","file":"Главы/Г03 — Пустое место/Этапы/Г03.01 — Школьный двор.md","x":980,"y":390,"width":410,"height":240},
+		{"id":"ch3s2","type":"file","file":"Главы/Г03 — Пустое место/Этапы/Г03.02 — Класс.md","x":980,"y":695,"width":410,"height":240},
+		{"id":"ch3s3","type":"file","file":"Главы/Г03 — Пустое место/Этапы/Г03.03 — Три следа одного имени.md","x":980,"y":1000,"width":410,"height":240},
+		{"id":"ch3s4","type":"file","file":"Главы/Г03 — Пустое место/Этапы/Г03.04 — Нора вспоминает.md","x":980,"y":1305,"width":410,"height":240},
+		{"id":"ch3s5","type":"file","file":"Главы/Г03 — Пустое место/Этапы/Г03.05 — Секрет спортивного двора.md","x":980,"y":1610,"width":410,"height":240},
+		{"id":"ch3s6","type":"file","file":"Главы/Г03 — Пустое место/Этапы/Г03.06 — Отдаляющийся голос.md","x":980,"y":1915,"width":410,"height":240},
+		{"id":"opt3","type":"text","text":"## Необязательные ветки\n- Школьный двор\n- Кольцо кабинетов\n\n[[Г03 — Пустое место|Все находки в главе]]","x":980,"y":2220,"width":410,"height":220,"color":"6"},
+		{"id":"ch4","type":"file","file":"Главы/Г04 — День исчезновения/Г04 — День исчезновения.md","x":1470,"y":0,"width":410,"height":310,"color":"4"},
+		{"id":"ch4s1","type":"file","file":"Главы/Г04 — День исчезновения/Этапы/Г04.01 — Лесная тропа.md","x":1470,"y":390,"width":410,"height":240},
+		{"id":"ch4s2","type":"file","file":"Главы/Г04 — День исчезновения/Этапы/Г04.02 — Лагерь.md","x":1470,"y":695,"width":410,"height":240},
+		{"id":"ch4s3","type":"file","file":"Главы/Г04 — День исчезновения/Этапы/Г04.03 — Три фрагмента одного дня.md","x":1470,"y":1000,"width":410,"height":240},
+		{"id":"ch4s4","type":"file","file":"Главы/Г04 — День исчезновения/Этапы/Г04.04 — Не бросил.md","x":1470,"y":1305,"width":410,"height":240},
+		{"id":"ch4s5","type":"file","file":"Главы/Г04 — День исчезновения/Этапы/Г04.05 — Лодочный сарай.md","x":1470,"y":1610,"width":410,"height":240},
+		{"id":"ch4s6","type":"file","file":"Главы/Г04 — День исчезновения/Этапы/Г04.06 — Дорога.md","x":1470,"y":1915,"width":410,"height":240},
+		{"id":"opt4","type":"text","text":"## Необязательные ветки\n- Смотровая тропа\n- Кольцо лагеря\n\n[[Г04 — День исчезновения|Все находки в главе]]","x":1470,"y":2220,"width":410,"height":220,"color":"6"},
+		{"id":"ch5","type":"file","file":"Главы/Г05 — Те, кого не было/Г05 — Те, кого не было.md","x":1960,"y":0,"width":410,"height":310,"color":"4"},
+		{"id":"ch5s1","type":"file","file":"Главы/Г05 — Те, кого не было/Этапы/Г05.01 — Станция.md","x":1960,"y":390,"width":410,"height":240},
+		{"id":"ch5s2","type":"file","file":"Главы/Г05 — Те, кого не было/Этапы/Г05.02 — Списки.md","x":1960,"y":695,"width":410,"height":240},
+		{"id":"ch5s3","type":"file","file":"Главы/Г05 — Те, кого не было/Этапы/Г05.03 — Архив забытых.md","x":1960,"y":1000,"width":410,"height":240},
+		{"id":"ch5s4","type":"file","file":"Главы/Г05 — Те, кого не было/Этапы/Г05.04 — Что случилось с Норой.md","x":1960,"y":1305,"width":410,"height":240},
+		{"id":"ch5s5","type":"file","file":"Главы/Г05 — Те, кого не было/Этапы/Г05.05 — Коридор.md","x":1960,"y":1610,"width":410,"height":240},
+		{"id":"ch5s6","type":"file","file":"Главы/Г05 — Те, кого не было/Этапы/Г05.06 — Последний путь.md","x":1960,"y":1915,"width":410,"height":240},
+		{"id":"opt5","type":"text","text":"## Необязательные ветки\n- Наружный техдвор\n- Боковая галерея\n\n[[Г05 — Те, кого не было|Все находки в главе]]","x":1960,"y":2220,"width":410,"height":220,"color":"6"},
+		{"id":"ch6","type":"file","file":"Главы/Г06 — Помни меня/Г06 — Помни меня.md","x":2450,"y":0,"width":410,"height":310,"color":"4"},
+		{"id":"ch6s1","type":"file","file":"Главы/Г06 — Помни меня/Этапы/Г06.01 — Набережная.md","x":2450,"y":390,"width":410,"height":240},
+		{"id":"ch6s2","type":"file","file":"Главы/Г06 — Помни меня/Этапы/Г06.02 — Укрытие.md","x":2450,"y":695,"width":410,"height":240},
+		{"id":"ch6s3","type":"file","file":"Главы/Г06 — Помни меня/Этапы/Г06.03 — Встреча.md","x":2450,"y":1000,"width":410,"height":240},
+		{"id":"ch6s4","type":"file","file":"Главы/Г06 — Помни меня/Этапы/Г06.04 — Выбор действия, не концовки.md","x":2450,"y":1305,"width":410,"height":240},
+		{"id":"ch6s5","type":"file","file":"Главы/Г06 — Помни меня/Этапы/Г06.05 — Эпилог.md","x":2450,"y":1610,"width":410,"height":240},
+		{"id":"opt6","type":"text","text":"## Необязательные ветки\n- Береговой карман\n- Смотровая петля мыса\n\n[[Г06 — Помни меня|Все находки в главе]]","x":2450,"y":1915,"width":410,"height":220,"color":"6"}
+	],
+	"edges":[
+		{"id":"edge-001","fromNode":"intro","fromSide":"bottom","toNode":"ch1","toSide":"top"},
+		{"id":"edge-002","fromNode":"ch1","fromSide":"bottom","toNode":"ch1s1","toSide":"top"},
+		{"id":"edge-003","fromNode":"ch1s1","fromSide":"bottom","toNode":"ch1s2","toSide":"top"},
+		{"id":"edge-004","fromNode":"ch1s2","fromSide":"bottom","toNode":"ch1s3","toSide":"top"},
+		{"id":"edge-005","fromNode":"ch1s3","fromSide":"bottom","toNode":"ch1s4","toSide":"top"},
+		{"id":"edge-006","fromNode":"ch1s4","fromSide":"bottom","toNode":"ch1s5","toSide":"top"},
+		{"id":"edge-007","fromNode":"ch1","fromSide":"right","toNode":"opt1","toSide":"right","label":"факультативно"},
+		{"id":"edge-008","fromNode":"ch1","fromSide":"right","toNode":"ch2","toSide":"left","label":"переход"},
+		{"id":"edge-009","fromNode":"ch2","fromSide":"bottom","toNode":"ch2s1","toSide":"top"},
+		{"id":"edge-010","fromNode":"ch2s1","fromSide":"bottom","toNode":"ch2s2","toSide":"top"},
+		{"id":"edge-011","fromNode":"ch2s2","fromSide":"bottom","toNode":"ch2s3","toSide":"top"},
+		{"id":"edge-012","fromNode":"ch2s3","fromSide":"bottom","toNode":"ch2s4","toSide":"top"},
+		{"id":"edge-013","fromNode":"ch2s4","fromSide":"bottom","toNode":"ch2s5","toSide":"top"},
+		{"id":"edge-014","fromNode":"ch2s5","fromSide":"bottom","toNode":"ch2s6","toSide":"top"},
+		{"id":"edge-015","fromNode":"ch2","fromSide":"right","toNode":"opt2","toSide":"right","label":"факультативно"},
+		{"id":"edge-016","fromNode":"ch2","fromSide":"right","toNode":"ch3","toSide":"left","label":"переход"},
+		{"id":"edge-017","fromNode":"ch3","fromSide":"bottom","toNode":"ch3s1","toSide":"top"},
+		{"id":"edge-018","fromNode":"ch3s1","fromSide":"bottom","toNode":"ch3s2","toSide":"top"},
+		{"id":"edge-019","fromNode":"ch3s2","fromSide":"bottom","toNode":"ch3s3","toSide":"top"},
+		{"id":"edge-020","fromNode":"ch3s3","fromSide":"bottom","toNode":"ch3s4","toSide":"top"},
+		{"id":"edge-021","fromNode":"ch3s4","fromSide":"bottom","toNode":"ch3s5","toSide":"top"},
+		{"id":"edge-022","fromNode":"ch3s5","fromSide":"bottom","toNode":"ch3s6","toSide":"top"},
+		{"id":"edge-023","fromNode":"ch3","fromSide":"right","toNode":"opt3","toSide":"right","label":"факультативно"},
+		{"id":"edge-024","fromNode":"ch3","fromSide":"right","toNode":"ch4","toSide":"left","label":"переход"},
+		{"id":"edge-025","fromNode":"ch4","fromSide":"bottom","toNode":"ch4s1","toSide":"top"},
+		{"id":"edge-026","fromNode":"ch4s1","fromSide":"bottom","toNode":"ch4s2","toSide":"top"},
+		{"id":"edge-027","fromNode":"ch4s2","fromSide":"bottom","toNode":"ch4s3","toSide":"top"},
+		{"id":"edge-028","fromNode":"ch4s3","fromSide":"bottom","toNode":"ch4s4","toSide":"top"},
+		{"id":"edge-029","fromNode":"ch4s4","fromSide":"bottom","toNode":"ch4s5","toSide":"top"},
+		{"id":"edge-030","fromNode":"ch4s5","fromSide":"bottom","toNode":"ch4s6","toSide":"top"},
+		{"id":"edge-031","fromNode":"ch4","fromSide":"right","toNode":"opt4","toSide":"right","label":"факультативно"},
+		{"id":"edge-032","fromNode":"ch4","fromSide":"right","toNode":"ch5","toSide":"left","label":"переход"},
+		{"id":"edge-033","fromNode":"ch5","fromSide":"bottom","toNode":"ch5s1","toSide":"top"},
+		{"id":"edge-034","fromNode":"ch5s1","fromSide":"bottom","toNode":"ch5s2","toSide":"top"},
+		{"id":"edge-035","fromNode":"ch5s2","fromSide":"bottom","toNode":"ch5s3","toSide":"top"},
+		{"id":"edge-036","fromNode":"ch5s3","fromSide":"bottom","toNode":"ch5s4","toSide":"top"},
+		{"id":"edge-037","fromNode":"ch5s4","fromSide":"bottom","toNode":"ch5s5","toSide":"top"},
+		{"id":"edge-038","fromNode":"ch5s5","fromSide":"bottom","toNode":"ch5s6","toSide":"top"},
+		{"id":"edge-039","fromNode":"ch5","fromSide":"right","toNode":"opt5","toSide":"right","label":"факультативно"},
+		{"id":"edge-040","fromNode":"ch5","fromSide":"right","toNode":"ch6","toSide":"left","label":"переход"},
+		{"id":"edge-041","fromNode":"ch6","fromSide":"bottom","toNode":"ch6s1","toSide":"top"},
+		{"id":"edge-042","fromNode":"ch6s1","fromSide":"bottom","toNode":"ch6s2","toSide":"top"},
+		{"id":"edge-043","fromNode":"ch6s2","fromSide":"bottom","toNode":"ch6s3","toSide":"top"},
+		{"id":"edge-044","fromNode":"ch6s3","fromSide":"bottom","toNode":"ch6s4","toSide":"top"},
+		{"id":"edge-045","fromNode":"ch6s4","fromSide":"bottom","toNode":"ch6s5","toSide":"top"},
+		{"id":"edge-046","fromNode":"ch6","fromSide":"right","toNode":"opt6","toSide":"right","label":"факультативно"}
+	]
 }
