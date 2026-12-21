@@ -28,6 +28,9 @@ namespace MistAndEcho.Puzzles
         [Tooltip("Optional present-day decorative objects hidden for anchor.pulseDuration and restored afterward.")]
         public GameObject[] presentObjectsToHide = Array.Empty<GameObject>();
 
+        [Tooltip("When true, anchored past objects keep their colliders and IInteractable components active.")]
+        public bool allowInteractivePastObjects;
+
 
         [Header("Local World Sound & Visible Source")]
         public bool playLocalSound = true;
@@ -267,7 +270,8 @@ namespace MistAndEcho.Puzzles
                         ghost.transform.SetParent(transform, false);
                         spawnedGhosts.Add(ghost);
                         GameObject clone = Instantiate(go, ghost.transform);
-                        NeutralizePastHierarchy(clone);
+                        if (!allowInteractivePastObjects)
+                            NeutralizePastHierarchy(clone);
                         clone.SetActive(true);
                         ghost.SetActive(true);
                     }
@@ -278,7 +282,8 @@ namespace MistAndEcho.Puzzles
                             Target = go,
                             OriginalActive = go.activeSelf
                         });
-                        NeutralizePastHierarchy(go);
+                        if (!allowInteractivePastObjects)
+                            NeutralizePastHierarchy(go);
                         go.SetActive(true);
                     }
                 }

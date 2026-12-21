@@ -476,7 +476,7 @@ public static class RuralRoadBlockoutPreview
     // -------------------------------------------------------------------------
     // Hero Landmark — Ruined Farmhouse
     // -------------------------------------------------------------------------
-    static void BuildFarmhouse(
+    internal static void BuildFarmhouse(
         Transform parent, Vector3 pos, float rotY,
         Material matPlanks, Material matRoof, Material matAshWood,
         Material matStone, Material matBlack, Material matSmoke)
@@ -610,7 +610,7 @@ public static class RuralRoadBlockoutPreview
         if (walls == null && slopeLen < 0f && slopeAngle < 0f) Debug.Log("");
     }
 
-    static void AddGableWallX(string name, Transform parent, float xPos, float depthZ, float baseH, float peakH, float normalSign, Material mat)
+    internal static void AddGableWallX(string name, Transform parent, float xPos, float depthZ, float baseH, float peakH, float normalSign, Material mat)
     {
         float hz = depthZ * 0.5f;
         Vector3 v0 = new Vector3(xPos, baseH, -hz);
@@ -680,7 +680,7 @@ public static class RuralRoadBlockoutPreview
     // -------------------------------------------------------------------------
     // Hero Prop — Scarecrow & Perched Crow
     // -------------------------------------------------------------------------
-    static void BuildScarecrowAndCrow(
+    internal static void BuildScarecrowAndCrow(
         Transform parent, Vector3 pos,
         Material matPost, Material matCoat, Material matRope,
         Material matBurlapPlain, Material matBurlapFace,
@@ -1002,7 +1002,7 @@ public static class RuralRoadBlockoutPreview
         }
     }
 
-    static void AddSaggingCable(string name, Transform parent, Vector3 a, Vector3 b, float sag, float thickness, int segments, Material mat)
+    internal static void AddSaggingCable(string name, Transform parent, Vector3 a, Vector3 b, float sag, float thickness, int segments, Material mat)
     {
         var verts = new List<Vector3>();
         var uvs = new List<Vector2>();
@@ -1457,7 +1457,7 @@ public static class RuralRoadBlockoutPreview
         return t;
     }
 
-    static Texture2D MakeRoofTex(int w, int h, int seed)
+    internal static Texture2D MakeRoofTex(int w, int h, int seed)
     {
         var rng = new System.Random(seed);
         var t = NewTex(w, h);
@@ -1480,7 +1480,7 @@ public static class RuralRoadBlockoutPreview
         return t;
     }
 
-    static Texture2D MakeStoneTex(int w, int h, int seed)
+    internal static Texture2D MakeStoneTex(int w, int h, int seed)
     {
         var rng = new System.Random(seed);
         var t = NewTex(w, h);
@@ -1505,7 +1505,7 @@ public static class RuralRoadBlockoutPreview
         return t;
     }
 
-    static Texture2D MakeBurlapTex(int w, int h, bool drawSmiley, int seed)
+    internal static Texture2D MakeBurlapTex(int w, int h, bool drawSmiley, int seed)
     {
         var rng = new System.Random(seed);
         var t = NewTex(w, h);
@@ -1558,7 +1558,7 @@ public static class RuralRoadBlockoutPreview
         return t;
     }
 
-    static Texture2D MakeCoatTex(int w, int h, int seed)
+    internal static Texture2D MakeCoatTex(int w, int h, int seed)
     {
         var rng = new System.Random(seed);
         var t = NewTex(w, h);
@@ -1583,7 +1583,7 @@ public static class RuralRoadBlockoutPreview
         return t;
     }
 
-    static Texture2D MakeGrassTuftTex(int w, int h, int seed)
+    internal static Texture2D MakeGrassTuftTex(int w, int h, int seed)
     {
         var rng = new System.Random(seed);
         var t = NewTex(w, h);
@@ -1622,7 +1622,7 @@ public static class RuralRoadBlockoutPreview
         return t;
     }
 
-    static Texture2D MakeSmokeTex(int w, int h, int seed)
+    internal static Texture2D MakeSmokeTex(int w, int h, int seed)
     {
         var rng = new System.Random(seed);
         var t = NewTex(w, h);
@@ -1649,7 +1649,7 @@ public static class RuralRoadBlockoutPreview
         return t;
     }
 
-    static Texture2D MakeSkyTex(int w, int h, int seed)
+    internal static Texture2D MakeSkyTex(int w, int h, int seed)
     {
         var rng = new System.Random(seed);
         var t = NewTex(w, h, FilterMode.Bilinear);

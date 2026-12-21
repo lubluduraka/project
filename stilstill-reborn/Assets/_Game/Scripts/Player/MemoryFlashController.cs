@@ -1,3 +1,4 @@
+using System;
 using MistAndEcho.Audio;
 using MistAndEcho.Core;
 using MistAndEcho.Narrative;
@@ -7,15 +8,38 @@ using UnityEngine.InputSystem;
 
 namespace MistAndEcho.Player
 {
+    public enum EchoInputMode
+    {
+        Hold = 0,
+        Toggle = 1
+    }
+
     public sealed class MemoryFlashController : MonoBehaviour
     {
         public InputActionAsset controls;
         public BoolEventChannelSO overlay;
         public VoidEventChannelSO onMemoryFlashTriggered;
+
+        [Header("Legacy Pulse Settings (MechanicsLab)")]
         public float cooldown = 5;
+
+        [Header("Canonical Echo Q Settings (Chapter 1+)")]
+        [Tooltip("When true, Q acts as continuous Echo (Hold or Toggle, no cooldown, 0.25s transition) driving all EchoObject instances.")]
+        public bool echoModeEnabled;
+        public EchoInputMode inputMode = EchoInputMode.Hold;
+        public bool qUnlocked = true;
+        [Min(0.01f)] public float transitionDuration = 0.25f;
+
+        public bool IsEchoActive { get; private set; }
+        public float EchoBlend { get; private set; }
+        public event Action<bool> EchoActiveChanged;
+        public event Action<float> EchoBlendChanged;
+
         private InputAction flash;
         private float nextFlash;
         private float nextCooldownCue;
+        private bool toggledOn;
+        private bool forceActiveOverride;
 
         private void Awake()
         {
@@ -28,18 +52,102 @@ namespace MistAndEcho.Player
         private void OnDisable()
         {
             flash?.Disable();
+            toggledOn = false;
+            forceActiveOverride = false;
+            SetEchoActiveInternal(false);
+            EchoBlend = 0f;
+            EchoBlendChanged?.Invoke(0f);
         }
 
         private void OnDestroy() => flash?.Dispose();
 
         private void Update()
         {
-            if (Time.timeScale <= 0f || flash == null || !flash.WasPressedThisFrame())
+            if (Time.timeScale <= 0f || flash == null)
+                return;
+
+            if (echoModeEnabled)
+            {
+                UpdateCanonicalEcho();
+                return;
+            }
+
+            if (!flash.WasPressedThisFrame())
                 return;
 
             var view = TryGetComponent<ThirdPersonMover>(out var mover) ? mover.CameraTransform : null;
             TriggerFlash(FindBest(transform.position, FindObjectsByType<MemoryAnchor>(),
                 view ? view.forward : transform.forward));
+        }
+
+        public void SetEchoUnlocked(bool unlocked)
+        {
+            qUnlocked = unlocked;
+            if (!unlocked)
+            {
+                toggledOn = false;
+                forceActiveOverride = false;
+                SetEchoActiveInternal(false);
+            }
+        }
+
+        public void SetEchoInputMode(EchoInputMode mode)
+        {
+            if (inputMode == mode) return;
+            inputMode = mode;
+            toggledOn = IsEchoActive;
+        }
+
+        public void SetEchoActiveOverride(bool active)
+        {
+            forceActiveOverride = active && qUnlocked;
+            toggledOn = forceActiveOverride;
+            SetEchoActiveInternal(forceActiveOverride);
+            EchoBlend = forceActiveOverride ? 1f : 0f;
+            EchoBlendChanged?.Invoke(EchoBlend);
+        }
+
+        private void UpdateCanonicalEcho()
+        {
+            bool locked = !isActiveAndEnabled || !qUnlocked || UIOverlayGate.IsLocked(overlay);
+            if (locked)
+            {
+                toggledOn = false;
+                forceActiveOverride = false;
+                SetEchoActiveInternal(false);
+            }
+            else if (forceActiveOverride)
+            {
+                SetEchoActiveInternal(true);
+            }
+            else if (inputMode == EchoInputMode.Hold)
+            {
+                SetEchoActiveInternal(flash.IsPressed());
+            }
+            else
+            {
+                if (flash.WasPressedThisFrame())
+                    toggledOn = !toggledOn;
+                SetEchoActiveInternal(toggledOn);
+            }
+
+            float target = IsEchoActive ? 1f : 0f;
+            float speed = transitionDuration > 0.001f ? (1f / transitionDuration) : 100f;
+            float next = Mathf.MoveTowards(EchoBlend, target, Time.deltaTime * speed);
+            if (!Mathf.Approximately(next, EchoBlend))
+            {
+                EchoBlend = next;
+                EchoBlendChanged?.Invoke(EchoBlend);
+            }
+        }
+
+        private void SetEchoActiveInternal(bool active)
+        {
+            if (IsEchoActive == active) return;
+            IsEchoActive = active;
+            EchoActiveChanged?.Invoke(active);
+            if (active)
+                onMemoryFlashTriggered?.Raise();
         }
 
         public static MemoryAnchor FindBest(Vector3 origin, MemoryAnchor[] anchors) =>

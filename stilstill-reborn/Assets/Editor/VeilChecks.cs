@@ -1,0 +1,148 @@
+using System.Linq;
+using MistAndEcho.Narrative;
+using MistAndEcho.Player;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+public static partial class RebornChecks
+{
+    public static void VeilPlay()
+    {
+        Veil();
+        SessionState.SetBool("Reborn.Veil", true);
+        SessionState.SetBool(Flag, true);
+        EditorApplication.delayCall += () => EditorApplication.delayCall += () => EditorApplication.EnterPlaymode();
+    }
+
+    static System.Collections.IEnumerator ExerciseVillage()
+    {
+        while (Time.timeSinceLevelLoad < .35f) yield return null;
+        var c = Object.FindAnyObjectByType<ChapterOneController>();
+        var camera = Camera.main.GetComponent<SimpleFollowCamera>();
+        var player = c.mover.transform;
+        var cc = player.GetComponent<CharacterController>();
+        void Place(float x, float z, float yaw=0)
+        {
+            cc.enabled = false;
+            player.SetPositionAndRotation(new(x,z>44?.2f:.11f,z),Quaternion.Euler(0,yaw,0));
+            cc.enabled = true;
+            camera.yaw = yaw;
+            c.mover.ResetVelocity();
+            Physics.SyncTransforms();
+        }
+        Check(c.mover.IsGrounded && !c.echoController.qUnlocked, "Старт героя");
+        Place(-1.68f,-25.3f,-90);
+        float until = Time.time+.35f;
+        while(Time.time<until) yield return null;
+        Check(c.sensor.TryInteract(), "Конверт недоступен");
+        while(c.sensor.IsApproaching) yield return null;
+        Check(c.IsNoteOpen && c.state.HasStoryFlag("LetterRead"), "Письмо не открылось: " + player.position);
+        Keys(UnityEngine.InputSystem.Key.Escape);
+        while(c.IsNoteOpen) yield return null;
+        Keys();
+        Place(2,10);
+        until=Time.time+.22f;
+        while(Time.time<until) yield return null;
+        Check(c.state.HasStoryFlag("EnteredVillage"), "Вход в посёлок");
+        Place(6,45.4f);
+        until=Time.time+.23f;
+        while(Time.time<until) yield return null;
+        Check(c.state.HasStoryFlag("EnteredHouse"), "Вход в дом");
+        Place(4.5f,51.83f);
+        until=Time.time+.23f;
+        while(Time.time<until) yield return null;
+        Check(c.echoController.qUnlocked && !c.echoCabinet.CanInteract(), "Тумба до Q");
+        Keys(UnityEngine.InputSystem.Key.Q);
+        until=Time.time+.35f;
+        while(Time.time<until) yield return null;
+        Check(ReferenceEquals(c.sensor.CurrentTarget, c.echoCabinet) && c.sensor.TryInteract(), "Нет ручки при Q");
+        while(c.sensor.IsApproaching) yield return null;
+        Check(c.echoCabinet.isOpened, "Не открыть тумбу");
+        Keys();
+        Place(4.75f,51.78f);
+        until=Time.time+.35f;
+        while(Time.time<until) yield return null;
+        Check(!c.echoController.IsEchoActive && c.echoCabinet.batteryPickup.activeSelf && c.sensor.TryInteract(), "Батарейка после Q");
+        while(c.sensor.IsApproaching) yield return null;
+        Check(c.inventory.HasItem(c.batteryItem), "Подбор батарейки");
+        Place(9.6f,49.12f);
+        until=Time.time+.28f;
+        while(Time.time<until) yield return null;
+        Check(ReferenceEquals(c.sensor.CurrentTarget, c.radio) && c.sensor.TryInteract(), "Нет доступа к рации");
+        while(c.sensor.IsApproaching) yield return null;
+        Check(c.radio.isPowered, "Не включается рация: " + player.position);
+        Place(6,41.3f,180);
+        until=Time.time+.25f;
+        while(Time.time<until) yield return null;
+        Check(c.state.HasStoryFlag("Chapter1Complete"), "Нет выхода на площадь");
+        // Сначала проходим без лора, затем возвращаемся за каждой записью.
+        var visits = new (string id, float x, float z, float yaw)[] {
+            ("L01", -8.78f,18.2f,-90), ("L02", -13,20.1f,-90),
+            ("L03", 4.33f,47.1f,-90), ("L04", 3.35f,46.08f,180),
+            ("L05", 16.68f,47.28f,0), ("L06", 1.65f,48.72f,-140)
+        };
+        foreach(var v in visits)
+        {
+            Place(v.x,v.z,v.yaw);
+            if(v.id=="L02") Keys(UnityEngine.InputSystem.Key.Q);
+            else Keys();
+            until=Time.time+.31f;
+            while(Time.time<until) yield return null;
+            Check(c.sensor.CurrentTarget is LoreInspectable item && item.loreId==v.id && c.sensor.TryInteract(), "Недоступна находка " + v.id);
+            while(c.sensor.IsApproaching) yield return null;
+            Check(c.state.HasLoreFlag("Lore_"+v.id), "Нет записи " + v.id + " с позиции " + player.position);
+            Debug.Log("VEIL LORE PASS " + v.id);
+        }
+        Debug.Log("VEIL PLAY PASS");
+    }
+
+    public static void Veil()
+    {
+        EditorSceneManager.OpenScene(Chapter01Builder.ScenePath);
+        var chapter = Object.FindAnyObjectByType<ChapterOneController>();
+        var hero = chapter.mover.GetComponentInChildren<AshfallAnimation>();
+        Check(hero && hero.GetComponent<Animator>().runtimeAnimatorController, "Нет игрового Ashfall с анимациями");
+        var body = hero.GetComponentInChildren<SkinnedMeshRenderer>();
+        var world = GameObject.Find("Veil_Environment");
+        var floor = GameObject.Find("House_Floor").GetComponent<Renderer>().sharedMaterial;
+        Check(body.sharedMaterial.mainTexture && floor.mainTexture && body.sharedMaterial.shader == floor.shader, "Разные материалы освещения героя и дома");
+        foreach (var filter in world.GetComponentsInChildren<MeshFilter>(true))
+        {
+            Check(filter.sharedMesh && AssetDatabase.Contains(filter.sharedMesh), "Не сохранена сетка " + filter.name);
+            var mat = filter.GetComponent<Renderer>().sharedMaterial;
+            Check(mat && mat.shader.isSupported && !ShaderUtil.ShaderHasError(mat.shader), "Ошибка материала " + filter.name);
+        }
+        Check(chapter.loreItems.Select(l => l.loreId).Distinct().Count() == 6, "Потеряны находки");
+        var cabinet = chapter.echoCabinet;
+        foreach (bool on in new[] {false, true, false})
+        {
+            cabinet.echoObject.ApplyState(on);
+            Check(cabinet.gameObject.activeInHierarchy == on && cabinet.GetComponent<Collider>().enabled == on, "Ручка Q1");
+            Check(chapter.loreItems.All(x => x.isActiveAndEnabled), "Слой Q отключил осмотр находок");
+        }
+        Physics.SyncTransforms();
+        void Walk(params Vector2[] points)
+        {
+            for (int i = 1; i < points.Length; i++)
+            {
+                var a = points[i-1]; var b = points[i];
+                int count = Mathf.CeilToInt(Vector2.Distance(a,b) * 5);
+                for (int j = 0; j <= count; j++)
+                {
+                    var p = Vector2.Lerp(a,b,j/(float)count);
+                    var foot = new Vector3(p.x,0,p.y);
+                    Check(Physics.Raycast(foot + Vector3.up * .32f, Vector3.down, .65f, ~0, QueryTriggerInteraction.Ignore), "Разрыв пути " + p);
+                    foreach (var obstacle in Physics.OverlapCapsule(foot+Vector3.up*.62f, foot+Vector3.up*1.44f, .35f, ~0, QueryTriggerInteraction.Ignore))
+                        Check(obstacle.transform == chapter.mover.transform, "Перекрыт путь " + p + ": " + obstacle.name);
+                }
+            }
+        }
+        Walk(new(0,-27), new(1,-17), new(4,-4), new(1,18), new(1,33), new(6,42), new(6,44), new(6,46), new(5.5f,48), new(5.5f,51), new(4.5f,52.4f));
+        Walk(new(5.5f,48.5f), new(8,48.5f), new(9.6f,49.8f));
+        Walk(new(1,16), new(-9,16), new(-9,21), new(-12.4f,21));
+        Walk(new(-9,21), new(-9,26), new(-17,28), new(-17,42), new(-5,43), new(6,42));
+        Walk(new(6,42), new(15,39), new(19,43), new(19,47), new(15,53), new(14,46), new(11,42), new(6,42));
+        Debug.Log("VEIL SCENE PASS");
+    }
+}

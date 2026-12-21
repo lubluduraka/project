@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/Chapter01_Veil.unity
+    guid: 440e3fd2138a85747876ed3880011394
+  - enabled: 1
     path: Assets/Scenes/MechanicsLab.unity
     guid: ef089ecdd2e2e154f959a91be0470b60
   m_configObjects: {}

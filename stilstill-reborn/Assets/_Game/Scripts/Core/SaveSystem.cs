@@ -40,6 +40,11 @@ namespace MistAndEcho.Core
                 if (!NormalizeIds(state.itemIds) || !NormalizeIds(state.collectedIds) || !NormalizeIds(state.solvedIds))
                     return Invalid("invalid checkpoint data");
 
+                state.storyFlags ??= new List<string>();
+                state.loreFlags ??= new List<string>();
+                if (!NormalizeIds(state.storyFlags) || !NormalizeIds(state.loreFlags))
+                    return Invalid("invalid story/lore flags");
+
                 return state;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or XmlException)
@@ -67,6 +72,7 @@ namespace MistAndEcho.Core
                 switch (name)
                 {
                     case "itemIds": case "collectedIds": case "solvedIds":
+                    case "storyFlags": case "loreFlags":
                         if (type != "array") return false;
                         readingIds = true;
                         break;
