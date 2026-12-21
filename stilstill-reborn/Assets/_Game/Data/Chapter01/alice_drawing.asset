@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8cea3ec187c2d14287ad4a603d6fba1, type: 3}
+  m_Name: alice_drawing
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Evidence.EvidenceItemSO
+  itemId: alice_drawing
+  category: 0
+  title: "\u041E\u0431\u0440\u044B\u0432\u043E\u043A \u0440\u0438\u0441\u0443\u043D\u043A\u0430 \xAB\u042D\u041B\u0418\u0421\xBB"
+  titleKey: 
+  description: "\u041F\u043E\u043B\u043E\u0432\u0438\u043D\u0430 \u0434\u0435\u0442\u0441\u043A\u043E\u0433\u043E \u0440\u0438\u0441\u0443\u043D\u043A\u0430 \u0434\u0432\u0443\u0445 \u0434\u0435\u0442\u0435\u0439. \u041D\u0430 \u043E\u0431\u043E\u0440\u043E\u0442\u0435 \u0438\u043C\u044F: \u042D\u041B\u0418\u0421."
+  descriptionKey: 
+  iconSprite: {fileID: 0}
+  inspectSprite: {fileID: 0}
+  inspectTextureKey: 
+  combinePartner: {fileID: 0}
+  combinedResult: {fileID: 0}
+  isKeyItem: 0
+  inspectPrefab: {fileID: 0}
+  backInspectSprite: {fileID: 0}
+  backInspectTextureKey: 
+  inspectInitialEuler: {x: 0, y: 0, z: 0}
+  inspectDefaultDistance: 0.65
+  inspectScale: 1
+  canFlip: 1

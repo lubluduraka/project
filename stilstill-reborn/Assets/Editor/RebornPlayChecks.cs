@@ -45,7 +45,8 @@ public static partial class RebornChecks
             Time.captureFramerate = 60;
             keyboard = InputSystem.AddDevice<Keyboard>();
             Application.logMessageReceived += Record;
-            run = Exercise();
+            run = SessionState.GetBool("Reborn.Veil", false) ? ExerciseVillage() : Exercise();
+            SessionState.EraseBool("Reborn.Veil");
             deadline = EditorApplication.timeSinceStartup + 40;
             EditorApplication.update += Tick;
         };

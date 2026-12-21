@@ -13,6 +13,8 @@ namespace MistAndEcho.Core
         public List<string> itemIds = new();
         public List<string> collectedIds = new();
         public List<string> solvedIds = new();
+        public List<string> storyFlags = new();
+        public List<string> loreFlags = new();
         [field: NonSerialized] public event Action ProgressChanged;
 
         public bool Solved(string id) => solvedIds.Contains(id);
@@ -20,6 +22,32 @@ namespace MistAndEcho.Core
         {
             if (string.IsNullOrWhiteSpace(id) || Solved(id)) return false;
             solvedIds.Add(id);
+            ProgressChanged?.Invoke();
+            return true;
+        }
+
+        public bool HasStoryFlag(string flag) =>
+            !string.IsNullOrWhiteSpace(flag) && storyFlags != null && storyFlags.Contains(flag);
+
+        public bool SetStoryFlag(string flag)
+        {
+            if (string.IsNullOrWhiteSpace(flag)) return false;
+            storyFlags ??= new List<string>();
+            if (storyFlags.Contains(flag)) return false;
+            storyFlags.Add(flag);
+            ProgressChanged?.Invoke();
+            return true;
+        }
+
+        public bool HasLoreFlag(string flag) =>
+            !string.IsNullOrWhiteSpace(flag) && loreFlags != null && loreFlags.Contains(flag);
+
+        public bool SetLoreFlag(string flag)
+        {
+            if (string.IsNullOrWhiteSpace(flag)) return false;
+            loreFlags ??= new List<string>();
+            if (loreFlags.Contains(flag)) return false;
+            loreFlags.Add(flag);
             ProgressChanged?.Invoke();
             return true;
         }
