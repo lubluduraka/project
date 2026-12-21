@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8cea3ec187c2d14287ad4a603d6fba1, type: 3}
+  m_Name: key
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Evidence.EvidenceItemSO
+  itemId: key
+  category: 0
+  title: "\u041A\u043B\u044E\u0447"
+  titleKey: 
+  description: 
+  descriptionKey: 
+  iconSprite: {fileID: 0}
+  inspectSprite: {fileID: 0}
+  inspectTextureKey: 
+  combinePartner: {fileID: 0}
+  combinedResult: {fileID: 0}
+  isKeyItem: 0
+  inspectPrefab: {fileID: 0}
+  backInspectSprite: {fileID: 0}
+  backInspectTextureKey: 
+  inspectInitialEuler: {x: 0, y: 0, z: 0}
+  inspectDefaultDistance: 0.65
+  inspectScale: 1
+  canFlip: 1

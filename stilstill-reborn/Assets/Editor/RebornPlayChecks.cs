@@ -1,0 +1,160 @@
+using System;
+using System.Collections;
+using System.IO;
+using MistAndEcho.Interaction;
+using MistAndEcho.Narrative;
+using MistAndEcho.Player;
+using MistAndEcho.UI;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using Object = UnityEngine.Object;
+
+public static partial class RebornChecks
+{
+    const string Flag = "Reborn.PlayChecks";
+    static IEnumerator run;
+    static Keyboard keyboard;
+    static double deadline;
+    static bool error;
+    public static void Play()
+    {
+        const string path = "Assets/Scenes/MechanicsLab.unity";
+        Check(AssetDatabase.LoadAssetAtPath<SceneAsset>(path), "Missing MechanicsLab");
+        EditorSceneManager.OpenScene(path);
+        SessionState.SetBool(Flag, true);
+        // Let startup indexing finish before play mode reloads the domain.
+        EditorApplication.delayCall += () => EditorApplication.delayCall += () => EditorApplication.EnterPlaymode();
+    }
+
+    [InitializeOnLoadMethod]
+    static void Register()
+    {
+        EditorApplication.playModeStateChanged += mode =>
+        {
+            if (mode != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(Flag, false)) return;
+            SessionState.EraseBool(Flag);
+            CheckpointSaveProbe.TestSavePath = Path.Combine(Application.temporaryCachePath, Guid.NewGuid() + ".json");
+            // Batch mode has no focused Game view. Route the virtual keyboard to the player loop.
+            var settings = Object.Instantiate(InputSystem.settings);
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            InputSystem.settings = settings;
+            Time.captureFramerate = 60;
+            keyboard = InputSystem.AddDevice<Keyboard>();
+            Application.logMessageReceived += Record;
+            run = Exercise();
+            deadline = EditorApplication.timeSinceStartup + 40;
+            EditorApplication.update += Tick;
+        };
+    }
+    static void Record(string message, string trace, LogType type)
+    {
+        if (type == LogType.Exception || type == LogType.Error || type == LogType.Assert) error = true;
+    }
+    static void Tick()
+    {
+        try
+        {
+            Check(!error && EditorApplication.timeSinceStartup < deadline, "Play check timed out or logged errors");
+            if (run.MoveNext()) return;
+            Debug.Log("REBORN PLAY PASS");
+        }
+        catch (Exception ex) { Debug.LogException(ex); error = true; }
+        EditorApplication.update -= Tick;
+        Application.logMessageReceived -= Record;
+        InputSystem.RemoveDevice(keyboard);
+        if (File.Exists(CheckpointSaveProbe.TestSavePath)) File.Delete(CheckpointSaveProbe.TestSavePath);
+        EditorApplication.Exit(error ? 1 : 0);
+    }
+    static void Keys(params Key[] keys) => InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
+    static IEnumerator Exercise()
+    {
+        while (Time.timeSinceLevelLoad < .25f) yield return null;
+        var mover = Object.FindAnyObjectByType<ThirdPersonMover>();
+        var sensor = Object.FindAnyObjectByType<InteractionSensor>();
+        var lab = Object.FindAnyObjectByType<BenchController>();
+        Check(Camera.main && mover && sensor && lab, "Missing scene wiring");
+        var layer = lab.memory.GetComponent<MistAndEcho.Puzzles.MemoryPastLayer>();
+        Check(layer && !layer.IsShowingPast && !layer.pastObjects[0].activeSelf, "Initial layer");
+        var start = mover.transform.position;
+        Keys(Key.W, Key.LeftShift);
+        float until = Time.time + .4f;
+        while (Time.time < until) yield return null;
+        Check(mover.transform.position.z > start.z + .25f && mover.IsSprinting, $"W + Shift: {start} -> {mover.transform.position}, sprint={mover.IsSprinting}, grounded={mover.IsGrounded}, W={keyboard.wKey.isPressed}, frames={Time.frameCount}, paused={mover.IsInputPaused}");
+        Keys();
+        Debug.Log("REBORN movement OK");
+        for (int i = 0; i < 4; i++)
+        {
+            var cc = mover.GetComponent<CharacterController>();
+            cc.enabled = false;
+            mover.transform.SetPositionAndRotation(new Vector3(i * 3, .04f, 1.2f), Quaternion.identity);
+            cc.enabled = true;
+            mover.ResetVelocity();
+            Physics.SyncTransforms();
+            until = Time.time + .25f;
+            while (Time.time < until) yield return null;
+            if (i != 0) Check(sensor.CurrentTarget != null, "No target at station " + i);
+            Keys(i == 0 ? Key.Q : Key.E);
+            until = Time.time + .1f;
+            while (Time.time < until) yield return null;
+            Keys();
+            until = Time.time + 3;
+            while (sensor.IsApproaching && Time.time < until) yield return null;
+            if (i == 0)
+            {
+                Check(layer.IsShowingPast && layer.pastObjects[0].activeSelf && !layer.presentObjectsToHide[0].activeSelf, "Q reveal");
+                Check(!layer.pastObjects[0].GetComponent<Collider>().enabled, "Past object must be non-interactive");
+                until = Time.time + lab.memory.pulseDuration + .2f;
+                while (Time.time < until) yield return null;
+                Check(!layer.IsShowingPast && !layer.pastObjects[0].activeSelf && layer.presentObjectsToHide[0].activeSelf, "Q restore");
+                Check(!mover.GetComponent<MemoryFlashController>().TriggerFlash(lab.memory), "Cooldown");
+                until = Time.time + 2.1f;
+                while (Time.time < until) yield return null;
+                Keys(Key.Q);
+                until = Time.time + .12f;
+                while (Time.time < until) yield return null;
+                Check(layer.IsShowingPast, "Q reuse");
+                Keys();
+            }
+            if (i == 1) Check(lab.pocket.HasItem("part-a"), "Pickup");
+            if (i == 2)
+            {
+                Check(mover.IsInputPaused, "Cipher lock");
+                foreach (var key in new[]{Key.Digit4, Key.Digit1, Key.Digit7, Key.Enter})
+                {
+                    Keys(key);
+                    until = Time.time + .08f;
+                    while (Time.time < until) yield return null;
+                    Keys();
+                    until = Time.time + .08f;
+                    while (Time.time < until) yield return null;
+                }
+                Check(!mover.IsInputPaused && lab.box.IsSolved && lab.pocket.HasItem("key"), "Cipher reward");
+            }
+            if (i == 3) Check(lab.door.IsUnlocked, "Key lock");
+            Debug.Log("REBORN station OK " + i);
+        }
+        Keys(Key.Tab);
+        until = Time.time + .2f;
+        while (Time.time < until) yield return null;
+        Check(mover.IsInputPaused && lab.pocket.Items.Count == 1 && lab.pocket.Items[0].Title.Length > 0, "Inventory");
+        Keys(Key.Escape);
+        until = Time.time + .2f;
+        while (Time.time < until) yield return null;
+        Check(!mover.IsInputPaused, "Inventory release");
+        Debug.Log("REBORN inventory OK");
+        Keys(Key.F5);
+        until = Time.time + .2f;
+        while (Time.time < until) yield return null;
+        Check(File.Exists(CheckpointSaveProbe.TestSavePath), "Save");
+        Keys(Key.F9);
+        while (lab) yield return null;
+        Keys();
+        while (Time.timeSinceLevelLoad < .3f) yield return null;
+        lab = Object.FindAnyObjectByType<BenchController>();
+        Check(lab.pocket.HasItem("key") && !lab.pickup.gameObject.activeSelf && !lab.box.CanInteract() && lab.door.IsUnlocked, "Restore");
+    }
+}

@@ -1,0 +1,16 @@
+/[Ll]ibrary/
+/[Tt]emp/
+/[Ll]ogs/
+/[Oo]bj/
+/[Bb]uild*/
+/[Uu]ser[Ss]ettings/
+/MemoryCaptures/
+/Recordings/
+/.vs/
+/.idea/
+*.csproj
+*.sln*
+*.user
+*.tmp
+*.log
+/ProjectSettings/PackageManager.policy

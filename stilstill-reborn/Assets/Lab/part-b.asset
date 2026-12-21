@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8cea3ec187c2d14287ad4a603d6fba1, type: 3}
+  m_Name: part-b
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Evidence.EvidenceItemSO
+  itemId: part-b
+  category: 0
+  title: "\u0414\u0435\u0442\u0430\u043B\u044C B"
+  titleKey: 
+  description: 
+  descriptionKey: 
+  iconSprite: {fileID: 0}
+  inspectSprite: {fileID: 0}
+  inspectTextureKey: 
+  combinePartner: {fileID: 11400000, guid: 833e6cd67e16c7040b216dae5f3a2900, type: 2}
+  combinedResult: {fileID: 11400000, guid: 385763e7faf906a45b4c003982ebeb1c, type: 2}
+  isKeyItem: 0
+  inspectPrefab: {fileID: 0}
+  backInspectSprite: {fileID: 0}
+  backInspectTextureKey: 
+  inspectInitialEuler: {x: 0, y: 0, z: 0}
+  inspectDefaultDistance: 0.65
+  inspectScale: 1
+  canFlip: 1
