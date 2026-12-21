@@ -1,0 +1,11 @@
+# Obsidian local UI state (keep notes, .base, .canvas, and shared settings/plugins tracked)
+/vault/.obsidian/workspace.json
+/vault/.obsidian/workspace-mobile.json
+/vault/.obsidian/cache
+/vault/.obsidian/.obsidian/
+/vault/.trash/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
