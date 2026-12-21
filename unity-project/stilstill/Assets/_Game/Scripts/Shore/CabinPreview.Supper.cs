@@ -383,11 +383,11 @@ namespace MistAndEcho.Shore
             float flicker = Mathf.Sin(Time.time*11) + Mathf.Sin(Time.time*7.7f);
             candleFlame.localEulerAngles=new(0,0,flicker*6);
             candleFlame.localScale=new(1,1+.08f*flicker,1);
-            supperCandle.intensity=.81f+.046f*flicker;
+            supperCandle.intensity=.69f+.046f*flicker;
             // Keep the side of the face towards the sea cool against the amber practicals.
             window.transform.position=new(1.71f,1.88f,1.87f);
-            window.intensity=3.15f;
-            window.color=new(.44f,.72f,1);
+            window.intensity=2.56f;
+            window.color=new(.52f,.68f,.78f);
             hearth.intensity=.54f;
             float stove=shot==2 ? BeatAt(t,1.1f,2.4f) : shot is >=3 and <=5 ? 1 : 0;
             key.transform.position=Vector3.Lerp(new(-1.6f,1.82f,.16f),new(1.48f,1.89f,.52f),stove);

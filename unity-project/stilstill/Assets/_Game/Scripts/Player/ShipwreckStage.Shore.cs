@@ -47,15 +47,15 @@ namespace MistAndEcho.Shore
             var overcast = sand.Find("Overcast").GetComponent<Light>();
             overcast.transform.localRotation = Quaternion.Euler(28,-125,0);
             overcast.color = Skylight;
-            overcast.intensity = 1.43f;
+            overcast.intensity = 1.1f;
             overcast.shadowStrength = .71f;
             var rim = sand.Find("Bounce off mist").GetComponent<Light>();
             rim.transform.localPosition = new(-1.65f,1.66f,1.65f);
             rim.color = Skylight;
-            rim.intensity = 4.3f;
+            rim.intensity = 2.9f;
             var wood = sand.Find("Sky off wet wood").GetComponent<Light>();
             wood.color = SeaMist;
-            wood.intensity = 2.5f;
+            wood.intensity = 1.9f;
             var surf = new MaterialPropertyBlock();
             surf.SetFloat("_Gain",.56f);
             sand.Find("Foreshore").GetComponent<MeshRenderer>().SetPropertyBlock(surf);
@@ -158,7 +158,7 @@ namespace MistAndEcho.Shore
                 mesh.SetTriangles(faces,0);
                 mesh.RecalculateNormals();
                 var wet = Own(new Material(look.Lit(Color.Lerp(color, ShadowCool,.17f))));
-                wet.SetFloat("_Smoothness",.56f);
+                wet.SetFloat("_Smoothness",.29f);
                 Part(parent,"Wet flint",mesh,wet,default,Vector3.one);
             }
         }

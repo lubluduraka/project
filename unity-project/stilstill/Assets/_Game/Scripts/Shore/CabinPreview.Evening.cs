@@ -113,8 +113,7 @@ namespace MistAndEcho.Shore
             {
                 blur.weight=0;
                 SkyAndFire(CabinPhase.Rain,t);
-                horizon.SetFloat("_Dusk", Mathf.Lerp(.65f,1,Mathf.Clamp01(eveningShot/11f)));
-                inlet.SetFloat("_Dusk",horizon.GetFloat("_Dusk"));
+                SetCoastLight(Mathf.Lerp(.65f,1,Mathf.Clamp01(eveningShot/11f)));
                 DirectSupper(eveningShot,t);
                 if (inStory) SupperEyes(eveningShot);
                 line = LocalizationService.GetText(supperLines[eveningShot]);
@@ -153,7 +152,7 @@ namespace MistAndEcho.Shore
             clothes.SetActive(false);
             ripple.gameObject.SetActive(false);
             window.intensity=.78f;
-            rain.SetActive(false);
+            SetRain(false);
             supperCandle.intensity=.42f;
             glints=Child("Crescent in the glass",new(1.725f,1.416f,2.994f)).transform;
             for (int i=0;i<13;i++)

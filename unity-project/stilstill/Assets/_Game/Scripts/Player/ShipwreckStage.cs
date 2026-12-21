@@ -42,8 +42,8 @@ namespace MistAndEcho.Shore
         private readonly List<Object> owned = new();
         private Material sky, pane, breaker;
         private Mesh oval, block, disc, quad;
-        private static readonly Color SeaMist = Color.Lerp(Palette.FogMist, Palette.AccentMemory, .19f);
-        private static readonly Color Skylight = Color.Lerp(Palette.HeroSecondary, Palette.AccentMemory, .41f);
+        private static readonly Color SeaMist = new Color32(111,124,134,255);
+        private static readonly Color Skylight = new Color32(176,193,204,255);
 
         private T Own<T>(T resource) where T : Object
         {
@@ -236,7 +236,7 @@ namespace MistAndEcho.Shore
             RenderSettings.fog = true;
             RenderSettings.fogColor = eye.backgroundColor = SeaMist;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = .088f;
+            RenderSettings.fogDensity = .073f;
         }
 
         internal void Shingle(Beat beat, float t, float time, float head, float crawl, float glance,

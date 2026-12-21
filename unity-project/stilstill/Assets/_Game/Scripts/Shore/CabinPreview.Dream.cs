@@ -135,8 +135,7 @@ namespace MistAndEcho.Shore
 
         void FinishDream()
         {
-            horizon.SetColor("_Sky",OvercastSky);
-            horizon.SetColor("_Mist",FogMist);
+            SetCoastLight(.12f);
             if (dream) dream.gameObject.SetActive(false);
             state.Solve(StoryFactIds.NightWindows);
             Dawn();

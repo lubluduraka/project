@@ -101,7 +101,7 @@ namespace MistAndEcho.Shore
             storm = room.Find("Skylight").GetComponent<Light>();
             storm.color = Skylight;
             storm.range = 3.8f;
-            room.Find("Blue hour").GetComponent<Light>().intensity = .22f;
+            room.Find("Blue hour").GetComponent<Light>().intensity = .15f;
             beam.color = Skylight;
             beam.spotAngle = 39;
             beam.innerSpotAngle = 21;
@@ -316,8 +316,8 @@ namespace MistAndEcho.Shore
             berthLight.transform.position = oilLamp.TransformPoint(new(-.14f,-.638f,-.18f));
             float wick = .83f + .06f*Sin(t*12) - .56f*sweep - .47f*Ease(t,27,30);
             berthLight.intensity = wick;
-            bounce.intensity = wick*.58f;
-            storm.intensity = 1.54f + 2.8f*sweep + 17*flash + 2.5f*surge;
+            bounce.intensity = wick*.43f;
+            storm.intensity = 1.12f + 2.28f*sweep + 17*flash + 1.95f*surge;
             for (int i=0;i<shafts.Length;i++)
             {
                 var ray = shafts[i];

@@ -6,7 +6,11 @@ namespace MistAndEcho.Shore
 {
     public sealed partial class CabinPreview
     {
-        Material horizon, inlet;
+        Material horizon, inlet, wetDeck;
+        static readonly Color DayMist = new Color32(162,165,176,255);
+        static readonly Color NightMist = new Color32(71,83,85,255);
+        static readonly Color DaySky = new Color32(55,59,73,255);
+        static readonly Color NightSky = new Color32(16,25,32,255);
         Light key, hearth, sun, lanternLight, fill, paperLight;
         Transform lamp, caustic, glowCore, wickGlow;
         GameObject shafts;
@@ -32,6 +36,13 @@ namespace MistAndEcho.Shore
 
         void BuildShell()
         {
+            var wet = Load<Shader>("Art/Shaders/CoastalRain.shader");
+            inlet = new Material(wet);
+            wetDeck = new Material(wet);
+            owned.Add(inlet);
+            owned.Add(wetDeck);
+            wetDeck.SetFloat("_Planks",1);
+            wetDeck.SetTexture("_BaseMap",Load<Material>("Art/Materials/M_RyeOak.mat").GetTexture("_BaseMap"));
             Shape("Floor", new(0,-.1f,-.55f), new(6,.2f,7.1f), TimberDark, true);
             Board("Ceiling", new(0,3,-.55f), new(6,.1f,7.1f), FogMist);
             Board("Headboard wall", new(0,1.5f,-4.1f), new(6,3,.1f), TimberDark, true);
@@ -105,14 +116,25 @@ namespace MistAndEcho.Shore
                 Board("Brace",new(x,2.46f,3.7f),new(.085f,.73f,.11f),TimberDark).localEulerAngles = new(-42,0,0);
             }
             Coast();
-            var sea = Plane("Inlet",new(0,-1.23f,19),new(102,86,1),new(90,0,0),Paint(FogMist));
-            var water = new Material(Load<Shader>("Art/Shaders/PrologueHorizon.shader"));
-            owned.Add(water);
-            water.SetFloat("_Water",1);
-            water.SetColor("_Mist",FogMist);
-            water.SetColor("_Sky",OvercastSky);
-            sea.GetComponent<Renderer>().sharedMaterial = water;
-            inlet = water;
+            Plane("Inlet",new(0,-1.23f,19),new(102,86,1),new(90,0,0),inlet);
+        }
+
+        void SetCoastLight(float dusk)
+        {
+            var haze = Color.Lerp(DayMist,NightMist,dusk);
+            RenderSettings.fogColor = haze;
+            RenderSettings.fogDensity = Mathf.Lerp(.0405f,.033f,dusk);
+            horizon.SetColor("_Sky",Color.Lerp(DaySky,NightSky,dusk));
+            horizon.SetColor("_Mist",haze);
+            inlet.SetColor("_BaseColor",Color.Lerp(new Color32(65,80,89,255),new Color32(16,32,40,255),dusk));
+            wetDeck.SetColor("_BaseColor",Color.Lerp(new Color32(65,64,62,255),new Color32(25,36,43,255),dusk));
+        }
+
+        void SetRain(bool falling)
+        {
+            rain.SetActive(falling);
+            inlet.SetFloat("_Rain",falling ? 1 : 0);
+            wetDeck.SetFloat("_Rain",falling ? 1 : 0);
         }
 
         void Daylight()
@@ -123,8 +145,7 @@ namespace MistAndEcho.Shore
             horizon = new Material(Load<Shader>("Art/Shaders/PrologueHorizon.shader"));
             owned.Add(horizon);
             mesh.sharedMaterial = horizon;
-            horizon.SetColor("_Sky",OvercastSky);
-            horizon.SetColor("_Mist",FogMist);
+            SetCoastLight(0);
             sun = Lamp(new(3,5,7),HeroSecondary,15);
             sun.type = LightType.Directional;
             sun.transform.rotation = Quaternion.LookRotation(new(-.57f,-.55f,-1));
@@ -168,14 +189,13 @@ namespace MistAndEcho.Shore
             bool morning = phase == CabinPhase.Morning, noon = phase == CabinPhase.Noon;
             bool dusk = !morning && !noon;
             float time = Time.time;
-            horizon.SetFloat("_Dusk",dusk ? .88f : morning ? .32f : 0);
-            inlet.SetFloat("_Dusk",horizon.GetFloat("_Dusk"));
-            sun.intensity = morning ? 1.6f : noon ? 3.8f : .48f;
+            SetCoastLight(dusk ? (watch == Watch.None ? .88f : 1) : morning ? .12f : 0);
+            sun.intensity = morning ? 1.22f : noon ? 2.85f : .23f;
             sun.color = noon ? Color.Lerp(HeroSecondary,AccentWarm,.34f) : Color.Lerp(HeroSecondary,AccentMemory,.19f);
-            window.intensity = morning ? 3.4f : noon ? 5.2f : 1.35f;
-            window.color = dusk ? Color.Lerp(FogMist,AccentMemory,.44f) : HeroSecondary;
-            key.intensity = morning ? 4.2f : noon ? 4.2f : 2.66f;
-            fill.intensity = dusk ? 1.63f : 1.18f;
+            window.intensity = morning ? 3.05f : noon ? 4.35f : 1.12f;
+            window.color = dusk ? new Color(.54f,.67f,.75f) : HeroSecondary;
+            key.intensity = dusk ? 2.12f : 3.66f;
+            fill.intensity = dusk ? 1.12f : .97f;
             paperLight.intensity = dusk ? .72f : .45f;
             key.color = dusk ? Color.Lerp(FogMist,AccentMemory,.3f) : HeroSecondary;
             fire.intensity = dusk ? 2.5f + .2f*Mathf.Sin(time*7)+.09f*Mathf.Cos(time*11) : 0;
@@ -188,7 +208,7 @@ namespace MistAndEcho.Shore
             caustic.position = glint.position + Vector3.up*.252f;
             shafts.SetActive(!dusk);
             dust.gameObject.SetActive(!dusk);
-            rain.SetActive(dusk && watch<Watch.Night);
+            SetRain(dusk && watch<Watch.Night);
             // Keep the window clear in the portraits; the drip insert still needs the laundry.
             clothes.SetActive(dusk && watch==Watch.None && (eveningShot<0 || eveningShot==8));
             drop.gameObject.SetActive(clothes.activeSelf);

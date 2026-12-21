@@ -246,23 +246,15 @@ namespace MistAndEcho.Shore
             {
                 // Candlelight stays local. Keep cold fill at the window, not on the entire room.
                 float flicker=Sin(Time.time*11)+Sin(Time.time*7.7f);
-                supperCandle.intensity=.78f+.044f*flicker;
+                supperCandle.intensity=.63f+.044f*flicker;
                 candleFlame.localScale=new(1,1+.075f*flicker,1);
-                window.color=new(.44f,.72f,1);
+                window.color=new(.52f,.68f,.78f);
                 window.intensity=watch>=Watch.Night ? .72f : 1.65f;
                 key.intensity=.54f;
                 fill.intensity=.34f;
-                hearth.intensity=.93f;
+                hearth.intensity=.75f;
                 sun.intensity=.18f;
             }
-            if (!day)
-            {
-                horizon.SetFloat("_Dusk",1);
-                inlet.SetFloat("_Dusk",1);
-            }
-
-            RenderSettings.fogColor=day?FogMist:Color.Lerp(OvercastSky,FogMist,.12f);
-            RenderSettings.fogDensity=day?.039f:.048f;
             // Fade the interior bed out across the porch; the shore already supplies surf.
             weather.volume=MoveTowards(weather.volume,.35f*(1-BeatAt(eye.transform.position.z,2.65f,5.1f)),Time.deltaTime*.52f);
             if (watch==Watch.Walk && float.IsPositiveInfinity(windowAt) && Feet.z>3.1f) windowAt=Time.time;

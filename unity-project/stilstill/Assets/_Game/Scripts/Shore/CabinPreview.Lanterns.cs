@@ -54,7 +54,7 @@ namespace MistAndEcho.Shore
                 shutters[i]=Shape("Seaward shutter",new(0,1.405f,.168f),new(.334f,.437f,.032f),ShadowCool,parent:station);
                 lamps[i]=Child("Wick light",station.position+Vector3.up*1.333f).transform;
                 Shape("Oil flame",default,new(.069f,.173f,.065f),AccentWarm,type:PrimitiveType.Sphere,parent:lamps[i]).GetComponent<Renderer>().sharedMaterial=look.Lit(AccentWarm,9);
-                look.Halo(lamps[i],new(0,0,-.074f),.97f,AccentWarm,1.28f);
+                look.Halo(lamps[i],new(0,0,-.074f),.89f,AccentWarm,.84f);
                 pools[i]=Lamp(lamps[i].position+Vector3.back*.21f,AccentWarm,2.67f);
                 plates[i]=Shape("Keeper",new(0,.884f,-.163f),new(.188f,.268f,.038f),metal,parent:station);
                 for(int j=-1;j<=1;j+=2)
@@ -157,6 +157,8 @@ namespace MistAndEcho.Shore
         void UpdateLamps(float t)
         {
             fracture.gameObject.SetActive(!state.Solved("shore.new_glass") && !round.Lit);
+            Vector3 centre=Vector3.zero;
+            int burning=0;
             float opened=round.Answered ? 1 : watch==Watch.Signal ? BeatAt(t,0,.91f) : 0;
             lever.localRotation=Quaternion.Euler(-91*opened,0,0);
             for(int i=0;i<3;i++)
@@ -168,8 +170,14 @@ namespace MistAndEcho.Shore
                 bool on=watch<Watch.Shoes && (round.Lit || watch==Watch.Lighting && i<litCount);
                 lamps[i].gameObject.SetActive(on);
                 pools[i].enabled=on;
-                pools[i].intensity=1.44f+.089f*Sin(Time.time*11+i*2);
+                if(on) { centre+=lamps[i].position; burning++; }
+                pools[i].intensity=1.11f+.089f*Sin(Time.time*11+i*2);
             }
+            if(burning>0) centre/=burning;
+            var signals=new Vector4(centre.x,centre.y,centre.z,.038f*burning);
+            inlet.SetVector("_Signals",signals);
+            wetDeck.SetVector("_Signals",signals);
+            SetHarbourLamp(watch<Watch.Shoes);
             if (watch==Watch.Walk && round.Lit && !round.Answered) plateMemory.SetAnchorActive(false);
         }
 

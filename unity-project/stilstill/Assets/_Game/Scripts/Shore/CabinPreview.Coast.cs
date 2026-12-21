@@ -59,8 +59,9 @@ namespace MistAndEcho.Shore
             for(int i=0;i<18;i++)
             {
                 float t=(i+.5f)/18;
-                Board("Gangway tread",new(-1.95f,-.044f-fall*t,4.75f+run*t),new(1.46f,.082f,.197f),
-                    i%3==0?OvercastSky:GroundMuted).localEulerAngles=new(Atan(fall/run)*Rad2Deg,0,0);
+                var tread=Shape("Gangway tread",new(-1.95f,-.044f-fall*t,4.75f+run*t),new(1.46f,.082f,.197f),TimberDark);
+                tread.GetComponent<Renderer>().sharedMaterial=wetDeck;
+                tread.localEulerAngles=new(Atan(fall/run)*Rad2Deg,0,0);
             }
             foreach(int side in new[]{-1,1})
             {
@@ -83,12 +84,11 @@ namespace MistAndEcho.Shore
                 if (obj.position.z<15) continue;
                 foreach(var renderer in obj.GetComponentsInChildren<MeshRenderer>())
                 {
-                    float haze=SmoothStep(.16f,.67f,InverseLerp(15,41,renderer.bounds.center.z));
                     var materials=renderer.sharedMaterials;
                     for(int i=0;i<materials.Length;i++)
                     {
                         var tint=materials[i].color;
-                        materials[i]=look.Lit(Color.Lerp(tint,FogMist,haze),haze);
+                        materials[i]=look.Lit(Color.Lerp(tint,ShadowCool,.67f));
                     }
                     renderer.sharedMaterials=materials;
                 }
@@ -97,13 +97,14 @@ namespace MistAndEcho.Shore
             for(int i=0;i<4;i++)
                 Shape("Skerry",new(9.8f+1.31f*Sin(i*2),-1.42f,32+Cos(i*2)),
                     new(5-i*.36f,2.27f-i*.16f,4.5f),GroundMuted,type:PrimitiveType.Sphere)
-                    .GetComponent<Renderer>().sharedMaterial=look.Lit(Color.Lerp(GroundMuted,FogMist,.54f),.5f);
+                    .GetComponent<Renderer>().sharedMaterial=look.Lit(ShadowCool);
+            Headlands();
         }
 
         void CoastalRain()
         {
             rain=Child("Rain",Vector3.zero);
-            var drops=look.SoftLight(HeroSecondary,.94f,8);
+            var drops=look.SoftLight(new Color(.54f,.6f,.65f),.55f,8);
             void Shower(float x,float z,float width,float depth,int rate)
             {
                 var emitter=Child("Squall",new(x,7,z));
@@ -113,7 +114,7 @@ namespace MistAndEcho.Shore
                 system.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
                 var main=system.main;
                 main.simulationSpace=ParticleSystemSimulationSpace.World;
-                main.startSize=new ParticleSystem.MinMaxCurve(.009f,.018f);
+                main.startSize=new ParticleSystem.MinMaxCurve(.011f,.021f);
                 main.startLifetime=1.4f;
                 main.startSpeed=new ParticleSystem.MinMaxCurve(6.2f,8);
                 main.maxParticles=rate*2;
@@ -124,7 +125,7 @@ namespace MistAndEcho.Shore
                 var wind=system.velocityOverLifetime;
                 wind.enabled=true;
                 wind.space=ParticleSystemSimulationSpace.World;
-                wind.x=-.69f;
+                wind.x=-1.38f;
                 var emission=system.emission;
                 emission.rateOverTime=rate;
                 var r=system.GetComponent<ParticleSystemRenderer>();
@@ -134,7 +135,7 @@ namespace MistAndEcho.Shore
                 r.sharedMaterial=drops;
                 system.Play();
             }
-            Shower(0,10.22f,23,12,2170);
+            Shower(1,10.22f,23,12,2780);
             Shower(-7,0,7,8,530);
             Shower(8,0,7,8,530);
         }

@@ -19,7 +19,7 @@ Shader "MistAndEcho/Shipwreck"
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "../ShoreNoise.hlsl"
+            #include "../CoastalClouds.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Mist, _Storm, _Frost;
                 float _Seconds, _Sweep, _View;
@@ -47,23 +47,6 @@ Shader "MistAndEcho/Shipwreck"
                 return o;
             }
 
-            // Raised cloud ceiling, long horizontal banks and a cold break in the overcast.
-            half3 Sky(float3 ray)
-            {
-                float h = saturate(ray.y);
-                float2 p = ray.xz * (1.95 / (.32 + h));
-                p *= float2(.56,1.6);
-                p.x += _Seconds*.018;
-                float weather = fbm(p);
-                float bank = fbm(2.4*p + weather*2.7);
-                float cover = smoothstep(.34,.81, weather*.64 + bank*.36);
-                float gap = pow(saturate(dot(ray, normalize(float3(-.43,.31,.82)))),9);
-                half3 col = lerp(_Storm.rgb, _Mist.rgb * 1.14, .2+.62*cover);
-                col += _Frost.rgb * (.26*gap) * (.38 + cover);
-                col *= 1.12 - .55*h;
-                return lerp(_Mist.rgb, col, smoothstep(.005,.235,h));
-            }
-
             half3 Glass(float2 q)
             {
                 float r = length(q);
@@ -82,8 +65,8 @@ Shader "MistAndEcho/Shipwreck"
                 float wave = fbm(uv*float2(2.5,9) - float2(t*.72,t*.66));
                 float crest = uv.y + .46*(wave-.45) + .087*sin(uv.x*4+t*2);
                 float foam = smoothstep(.64,.83, wave + .12*sin(38*uv.y - 5*t));
-                half3 sea = lerp(_Storm.rgb, _Mist.rgb, wave) + _Frost.rgb*foam;
-                half3 sky = lerp(_Storm.rgb, _Mist.rgb*1.65, saturate(.62 - uv.y*.45 + (cloud-.5)*1.6));
+                half3 sea = lerp(_Storm.rgb, _Mist.rgb, wave) + _Frost.rgb*foam*.74;
+                half3 sky = lerp(_Storm.rgb, _Mist.rgb*1.15, saturate(.62 - uv.y*.45 + (cloud-.5)*1.6));
                 float waterline = abs(crest);
                 sea += _Frost.rgb*.69*(1-smoothstep(.002,.047,waterline))*smoothstep(.19,.62,wave);
                 half3 col = lerp(sea,sky,smoothstep(-.018,.012,crest));
@@ -107,14 +90,15 @@ Shader "MistAndEcho/Shipwreck"
                 float bubbles=noise2(curl*float2(21,13)-t*.41);
                 white=saturate(white*.79+.24*crest+.19*smoothstep(.68,.95,bubbles));
                 half3 trough=lerp(_Storm.rgb*.76,_Mist.rgb*float3(.43,.58,.67),swirl);
-                return lerp(trough,_Frost.rgb,white);
+                return lerp(trough,_Frost.rgb*.83,white);
             }
 
             half4 Frag(Varyings i) : SV_Target
             {
                 if (_View > 1.5) return half4(Breaker(i.uv), 1);
                 if (_View > .5) return half4(Glass(i.uv*2-1), 1);
-                return half4(Sky(normalize(i.pos-_WorldSpaceCameraPos)),1);
+                float3 ray = normalize(i.pos-_WorldSpaceCameraPos);
+                return half4(CoastalClouds(ray, _Mist.rgb, _Storm.rgb, _Seconds*.018, 1.45), 1);
             }
             ENDHLSL
         }

@@ -22,10 +22,9 @@ namespace MistAndEcho.Shore
             {
                 float offset=(i+.5f)/count-.5f;
                 var p=centre+new Vector3(alongX?width*offset:0,-.045f,alongX?0:depth*offset);
-                var board=Board("Tarred larch",p,new((alongX?depth:width)+.023f*Sin(74*i),.086f,(alongX?width:depth)/count-.007f),
-                    Color.Lerp(TimberDark,OvercastSky,.45f+.32f*Cos(13.71f*i)));
+                var board=Shape("Tarred larch",p,new((alongX?depth:width)+.023f*Sin(74*i),.086f,(alongX?width:depth)/count-.007f),TimberDark);
+                board.GetComponent<Renderer>().sharedMaterial=wetDeck;
                 if (alongX) board.localRotation=Quaternion.Euler(0,90,0);
-                if (i%4==0) Plane("Pool",p+new Vector3(.28f*Cos(i),.046f,.012f),new(.42f,.085f,1),new(90,0,0),look.SoftLight(FogMist,.22f,2));
             }
         }
 
@@ -108,6 +107,7 @@ namespace MistAndEcho.Shore
                 if(Sin(a)<-.65f && Abs(Cos(a))<.56f) rock.gameObject.SetActive(false);
             }
             BuildShed();
+            HarbourLamp();
             BuildRise();
         }
 

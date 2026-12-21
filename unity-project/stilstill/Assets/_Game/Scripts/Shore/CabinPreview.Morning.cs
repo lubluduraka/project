@@ -78,6 +78,8 @@ namespace MistAndEcho.Shore
             net.gameObject.SetActive(true);
             net.SetPositionAndRotation(Nets+new Vector3(-.089f,.938f,-.343f),Quaternion.identity);
             fisherman.SetPositionAndRotation(Nets,Quaternion.identity);
+            // Bounce from the pale sky brings out the eyes and key under the cap.
+            Lamp(Nets+new Vector3(.69f,1.72f,-.89f),HeroSecondary,2.4f).intensity=.91f;
             keyring=Prop("Prefabs/Props/PF_RustyKey.prefab",Nets,.063f,default);
             foreach(var part in keyring.GetComponentsInChildren<Renderer>()) part.sharedMaterial=Paint(Color.Lerp(Brass,AccentWarm,.54f));
             Tube(keyring,"Cord",new[]{new Vector3(0,.156f,.008f),new Vector3(-.026f,.133f,.012f)},.004f,Paint(TimberDark));

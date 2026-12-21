@@ -15,18 +15,18 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.49411765, g: 0.5294118, b: 0.5568628, a: 1}
+  m_FogColor: {r: 0.6313726, g: 0.6431373, b: 0.6862745, a: 1}
   m_FogMode: 3
-  m_FogDensity: 0.032
+  m_FogDensity: 0.0405
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.69, g: 0.74, b: 0.79, a: 1}
+  m_AmbientSkyColor: {r: 0.5137255, g: 0.52156866, b: 0.5647059, a: 1}
   m_AmbientEquatorColor: {r: 0.51, g: 0.54, b: 0.56, a: 1}
   m_AmbientGroundColor: {r: 0.36, g: 0.34, b: 0.33, a: 1}
   m_AmbientIntensity: 1
-  m_AmbientMode: 1
+  m_AmbientMode: 3
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
-  m_SkyboxMaterial: {fileID: 2100000, guid: 91f4e57842f98bf448c91790f6dddd76, type: 2}
+  m_SkyboxMaterial: {fileID: 2100000, guid: a517f2d46fdb4274fb731fd14cc90e0a, type: 2}
   m_HaloStrength: 0.5
   m_FlareStrength: 1
   m_FlareFadeSpeed: 3
@@ -18221,7 +18221,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 5464cf0fa58f35f4bbff32a9b8e9fa71, type: 2}
+  - {fileID: 2100000, guid: 030bd7231038e6f4a9bf1ccb6a3c17cc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -33962,7 +33962,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 5464cf0fa58f35f4bbff32a9b8e9fa71, type: 2}
+  - {fileID: 2100000, guid: 030bd7231038e6f4a9bf1ccb6a3c17cc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -35681,8 +35681,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 1.05
+  m_Color: {r: 0.8745098, g: 0.9098039, b: 1, a: 1}
+  m_Intensity: 0.92
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
@@ -35744,7 +35744,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 314443167}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.30874398, y: -0.30001742, z: 0.10330428, w: 0.89665765}
+  m_LocalRotation: {x: 0.07944672, y: -0.91811734, z: 0.30719775, w: 0.23744123}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -35839,7 +35839,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 6a459e5e6ad222c4cb2da55acdee01de, type: 2}
+  - {fileID: 2100000, guid: ec3ae0d8ecb91544fa2d710407fc5635, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -60875,7 +60875,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 5464cf0fa58f35f4bbff32a9b8e9fa71, type: 2}
+  - {fileID: 2100000, guid: 030bd7231038e6f4a9bf1ccb6a3c17cc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -189981,7 +189981,7 @@ MonoBehaviour:
   m_IsGlobal: 1
   priority: 0
   blendDistance: 0
-  weight: 1
+  weight: 0
   sharedProfile: {fileID: 11400000, guid: f48407962d8019f4094c9ea08aeaf955, type: 2}
   m_SceneObjectReference:
     m_OverrideState: 0
@@ -227118,6 +227118,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2116900800}
+  - component: {fileID: 2116900801}
   m_Layer: 0
   m_Name: "Shore \u2022 coastline"
   m_TagString: Untagged
@@ -229083,6 +229084,25 @@ Transform:
   - {fileID: 1471982834}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2116900801
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2116900799}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 167b3df3b110ccc4aa1250faeff695eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Shore.ShoreSedge
+  sedge:
+  - {fileID: -3776703717973387406, guid: f6e8e8a86a0e5db43a84a55dd181d7c2, type: 3}
+  - {fileID: -531105923996296882, guid: d592b77ec4ba29746a9a34b9e96e0f3c, type: 3}
+  - {fileID: -5447185290351034092, guid: 09557590031623448a92a7d251020475, type: 3}
+  straw: {fileID: 2100000, guid: 4c228b2fa48113241a5ca836a5807152, type: 2}
+  winterStraw: {fileID: 2100000, guid: 585fb70399cbc03499f259e652ba6250, type: 2}
+  winterGrass: {fileID: 2100000, guid: 8b4d19353a87476488862b5fb55b0f0a, type: 2}
 --- !u!1001 &2117303175
 PrefabInstance:
   m_ObjectHideFlags: 0
