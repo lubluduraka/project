@@ -6,9 +6,7 @@ using static MistAndEcho.Narrative.NotebookSpread;
 
 namespace MistAndEcho.Narrative
 {
-    // Coordinates follow the 1200 x 780 paper artwork. Scale rectangles, not the glyph atlas:
-    // even the enlarged view draws letters at the actual display resolution.
-    internal sealed class NotebookView
+    internal sealed class NotebookView : System.IDisposable
     {
         readonly NotebookReader reader;
         readonly NotebookContent book;
@@ -16,44 +14,39 @@ namespace MistAndEcho.Narrative
         readonly Font hand = Resources.Load<Font>("Notebook/caveat");
         readonly Font child = Resources.Load<Font>("Notebook/neucha");
         readonly Font script = Resources.Load<Font>("Notebook/badscript");
-        readonly GUIContent content = new();
-        readonly Color ink = new(.19f, .19f, .16f);
-        readonly Color rust = new(.49f, .20f, .13f);
-        readonly string[] letterLines = T("letter", NotebookContent.Envelope).Split('\n');
-        GUIStyle style;
-        float scale, left, top;
+        readonly Color ink = new(.18f,.155f,.132f);
+        readonly Color rust = new(.47f,.18f,.105f);
+        readonly NotebookModel model;
+        readonly GUIStyle hint = new() { alignment = TextAnchor.MiddleCenter };
         Rect area;
-        float Header => Mathf.Clamp(Screen.height * .058f, 35, 75);
-        float Footer => Mathf.Clamp(Screen.height * .065f, 40, 84);
-        float TabWidth => Mathf.Min(Screen.width * .42f, Header * (reader.ZoomSide == 0 ? 5.2f : 4.8f));
-        // Use the side margins for the tabs when a single page has space on both sides.
-        Rect Tab(bool diary)
-        {
-            float offset = reader.ZoomSide != 0 && area.y == 0 ? area.width * .5f + 6 : 5;
-            return new Rect(Screen.width * .5f + (diary ? -TabWidth - offset : offset), 1, TabWidth, Header + 7);
-        }
-        Rect RectAt(float x, float y, float w, float h) => new(left + x*scale, top + y*scale, w*scale, h*scale);
+        float scale;
         static string T(string key, string fallback) => LocalizationService.GetText("notebook." + key, fallback);
 
         public NotebookView(NotebookReader reader)
         {
             this.reader = reader;
             book = reader.Book;
+            model = new NotebookModel(Paint);
         }
 
+        Texture frame;
+        public void Open() => model.Invalidate();
+        public void PrepareFrame() => frame = model.Render(reader);
+        public void Dispose() => model.Dispose();
+        float Footer => Mathf.Clamp(Screen.height * .054f, 35, 68);
         void Layout()
         {
-            bool single = reader.ZoomSide != 0;
-            float width = single ? 600 : 1200;
-            float height = Screen.height - Footer;
-            bool sideTabs = single && width * height / 780 + 2 * (TabWidth + 12) <= Screen.width;
-            float header = sideTabs ? 0 : Header;
-            height -= header;
-            scale = Mathf.Min(Screen.width / width, height / 780);
-            float visibleWidth = width * scale;
-            area = new Rect((Screen.width - visibleWidth) / 2, header, visibleWidth, height);
-            left = reader.ZoomSide == 2 ? -visibleWidth : 0;
-            top = (height - scale * 780) / 2;
+            int side = reader.ZoomSide;
+            float w = Screen.width, h = Screen.height - Footer;
+            scale = Mathf.Min(w/(side == 0 ? 1320 : 625), h/(side == 0 ? 846 : 755));
+            float center = side == 0 ? 640 : side == 1 ? 354 : 926;
+            area = new Rect(w/2-center*scale, h/2-428*scale, 1280*scale, 864*scale);
+        }
+
+        Rect Marker(int index)
+        {
+            float size = Mathf.Clamp(scale * 64, 34, 96);
+            return new Rect(area.x+1226*scale,area.y+(105+index*102)*scale,size,size*.77f);
         }
 
         public void HandleClick()
@@ -63,118 +56,133 @@ namespace MistAndEcho.Narrative
             Layout();
             var pos = mouse.position.ReadValue();
             pos.y = Screen.height - pos.y;
-            if (Tab(true).Contains(pos)) reader.Section(true);
-            else if (Tab(false).Contains(pos)) reader.Section(false);
-            else if (area.Contains(pos))
+            if (reader.ZoomSide == 0)
             {
-                var point = (pos - area.position - new Vector2(left, top)) / scale;
-                if (reader.ZoomSide != 0) reader.Zoom(0);
-                else if (point.y >= 20 && point.y <= 735 && point.x > 35 && point.x < 1165)
-                    reader.Zoom(point.x < 600 ? 1 : 2);
+                for (int i = 0; i < reader.Pages.Count; ++i)
+                {
+                    var page = reader.Pages[i];
+                    if (!reader.Updated(page) || !Marker(i).Contains(pos)) continue;
+                    reader.Select(page);
+                    return;
+                }
             }
+            var point = (pos - area.position) / scale;
+            if (reader.ZoomSide != 0) { reader.Zoom(0); return; }
+            if (point.y < 39 || point.y > 814 || point.x < 46 || point.x > 1234) return;
+            if (point.x < 92) reader.Move(-1);
+            else if (point.x > 1188) reader.Move(1);
+            else reader.Zoom(point.x < 640 ? 1 : 2);
         }
 
-        void Texture(string name, Rect rect, Color tint)
+        Texture2D Image(string name)
         {
-            if (!art.TryGetValue(name, out var image))
-                art[name] = image = Resources.Load<Texture2D>("Notebook/" + name);
-            if (!image) return;
-            var before = GUI.color;
-            GUI.color = tint;
-            GUI.DrawTexture(rect, image);
-            GUI.color = before;
+            if (!art.TryGetValue(name, out var value)) art[name] = value = Resources.Load<Texture2D>("Notebook/" + name);
+            return value;
         }
 
-        void Art(string name, float x, float y, float w, float h, float alpha = 1) =>
-            Texture(name, RectAt(x,y,w,h), new Color(1,1,1,alpha));
-
-        void Label(Rect rect, string text, Font font, float size, Color color, TextAnchor align = TextAnchor.UpperLeft)
+        void Art(string name, float x, float y, float w, float h, float alpha = 1)
         {
-            style.font = font;
-            style.fontSize = Mathf.Max(1, Mathf.RoundToInt(size));
-            style.normal.textColor = color;
-            style.alignment = align;
-            content.text = text;
-            while (style.fontSize > 9 && style.CalcHeight(content, rect.width) > rect.height) style.fontSize--;
-            GUI.Label(rect, content, style);
+            var texture = Image(name);
+            if (name is "Slip" or "Drawing" or "Photo")
+                Graphics.DrawTexture(new Rect(x+3,y+6,w,h),texture,new Rect(0,0,1,1),0,0,0,0,new Color(0,0,0,.14f));
+            Graphics.DrawTexture(new Rect(x,y,w,h),texture,new Rect(0,0,1,1),0,0,0,0,new Color(.5f,.5f,.5f,.5f*alpha));
         }
 
-        void Write(float x, float y, float w, float h, string key, string text, float size = 37, Font font = null, Color? color = null)
-        {
-            Label(RectAt(x,y,w,h), T(key,text), font ? font : hand, scale * size, color ?? ink);
-        }
+        void Write(float x, float y, float w, float h, string key, string text, float size = 37, Font font = null, Color? color = null) =>
+            model.Write(new Rect(x,y,w,h),T(key,text),font ? font : hand,size,color ?? ink);
 
         void Title(int x, string key, string text)
         {
-            Write(x, 58, 448, 70, key, text, 49);
-            Art("Underline", x+2, 119, 195, 10, .72f);
+            Write(x, 49, 467, 70, key, text, 52);
+            Art("Underline", x+2, 112, 195, 10, .82f);
+        }
+
+        void Paint(NotebookSpread spread)
+        {
+            var paper = Image("Ivory");
+            Graphics.DrawTexture(new Rect(0,0,600,780),paper,new Rect(1,0,-1,1),0,0,0,0);
+            Graphics.DrawTexture(new Rect(600,0,600,780),paper);
+            switch (spread)
+            {
+                case Arrival: DrawArrival(); break;
+                case Home: DrawHome(); break;
+                case Radio: DrawRadio(); break;
+                case Marks: DrawMarks(); break;
+                case Kitchen: DrawKitchen(); break;
+                case Garden: DrawGarden(); break;
+            }
         }
 
         public void Draw()
         {
             if (Event.current.type != EventType.Repaint) return;
-            style ??= new GUIStyle { wordWrap = true, clipping = TextClipping.Clip };
             Layout();
-            var old = GUI.color;
-            GUI.color = new Color(.035f,.043f,.038f,.61f);
-            GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height), Texture2D.whiteTexture);
-            GUI.color = old;
-            GUI.BeginGroup(area);
-            try
+            var original = GUI.color;
+            GUI.color = new Color(.028f,.036f,.026f,.41f);
+            GUI.DrawTexture(new Rect(0,0,Screen.width,Screen.height),Texture2D.whiteTexture);
+            GUI.color = original;
+            if (!frame) return;
+            var shown = area;
+            var uv = new Rect(0,0,1,1);
+            if (reader.ZoomSide != 0)
             {
-                Art("Ruled", 0,0,1200,780);
-                if (reader.Current == Garden)
-                    Texture("Ruled", RectAt(0,0,1200,780), new Color(.77f,.87f,.95f,.48f + reader.EchoBlend*.5f));
-                switch (reader.Current)
+                // Isolate the chosen page even on ultrawide displays.
+                shown.width *= .5f;
+                if (reader.ZoomSide == 2) shown.x += shown.width;
+                uv = new Rect(reader.ZoomSide == 2 ? .5f : 0,0,.5f,1);
+            }
+            var shadow = shown;
+            shadow.position += new Vector2(4,9)*scale;
+            GUI.color = new Color(0,0,0,.35f);
+            GUI.DrawTextureWithTexCoords(shadow,frame,uv);
+            GUI.color = original;
+            GUI.DrawTextureWithTexCoords(shown,frame,uv);
+            hint.font = GUI.skin.label.font;
+            hint.fontSize = Mathf.Clamp(Screen.height/47, 13, 24);
+            if (reader.ZoomSide == 0 && reader.Opening == 0)
+            {
+                for (int i = 0; i < reader.Pages.Count; i++)
                 {
-                    case Arrival: DrawArrival(); break;
-                    case Home: DrawHome(); break;
-                    case Radio: DrawRadio(); break;
-                    case Marks: DrawMarks(); break;
-                    case Kitchen: DrawKitchen(); break;
-                    case Garden: DrawGarden(); break;
-                    case Letter: DrawLetter(); break;
-                    case Pocket: DrawPocket(); break;
-                }
-                if (reader.Turn != 0 && reader.ZoomSide == 0)
-                {
-                    float w = Mathf.Abs(reader.Turn) * 541;
-                    Art("Ruled", reader.Turn > 0 ? 600-w : 600, 0, w, 770, Mathf.Abs(reader.Turn));
+                    if (!reader.Updated(reader.Pages[i])) continue;
+                    var rect = Marker(i);
+                    GUI.color = new Color(.94f,.78f,.52f);
+                    GUI.DrawTexture(rect,Image("Tab"));
+                    GUI.color = original;
+                    hint.normal.textColor = ink;
+                    GUI.Label(rect, (i+1).ToString(), hint);
                 }
             }
-            finally { GUI.EndGroup(); }
-            DrawTab(true, T("diary","1   Чтобы не забыть"));
-            DrawTab(false, T("finds","2   Находки"));
             string zoom = reader.ZoomSide == 0 ? T("zoom","ЛКМ  Приблизить") : T("unzoom","ЛКМ  Разворот");
             string echo = reader.CanEcho ? T("echo","      Q  Отголосок") : "";
-            Label(new Rect(5,Screen.height-Footer,Screen.width-10,Footer),
-                T("leaf","A / D  Листать") + "      " + zoom + echo + T("close","      Tab  Закрыть"),
-                GUI.skin.label.font, Mathf.Clamp(Screen.height*.021f,14,24), new Color(.9f,.89f,.8f), TextAnchor.MiddleCenter);
-        }
-
-        void DrawTab(bool diary, string label)
-        {
-            var tab = Tab(diary);
-            bool active = diary == reader.IsDiary;
-            Texture("Tab", tab, active ? new Color(.94f,.87f,.67f) : new Color(.39f,.42f,.34f));
-            Label(tab, label, hand, Header * .57f,
-                active ? ink : new Color(.99f,.98f,.90f), TextAnchor.MiddleCenter);
+            var bar = new Rect(0,Screen.height-Footer,Screen.width,Footer);
+            string keys = (reader.Pages.Count > 1 ? T("leaf","A / D  Листать") + "      " : "") + zoom + echo + T("close","      Tab  Закрыть");
+            while (hint.fontSize > 10 && hint.CalcSize(new GUIContent(keys)).x > bar.width) hint.fontSize--;
+            hint.normal.textColor = Color.black;
+            GUI.Label(bar,keys,hint);
+            bar.y -= 2;
+            hint.normal.textColor = new Color(1,.96f,.86f);
+            GUI.Label(bar,keys,hint);
         }
 
         void DrawArrival()
         {
-            Title(119,"arrival","Остановка");
-            Write(118,161,430,185,"intro","Три дня ношу с собой этот конверт. Почерк знакомый. Не могу вспомнить чей.");
+            Title(75,"arrival","Остановка");
+            Write(73,154,474,191,"intro","Три дня ношу с собой этот конверт. Почерк знакомый. Не могу вспомнить чей.",39);
             if (book.Story("LetterRead"))
             {
-                Art("Note",121,351,398,303);
-                Write(156,426,327,165,"quote","«Если меня забудут, найди дом…»",36,child);
+                Art("Slip",69,340,454,353);
+                Write(116,420,368,211,"firstLetter","«Если меня забудут, найди дом. Я оставила тебе кое-что.»",36,child);
+                if (book.Linked(Arrival))
+                {
+                    Art("Underline",105,278,275,10);
+                    Write(84,685,476,70,"letters","Теперь узнал. Это почерк Элис.",33,hand,rust);
+                }
             }
             if (book.Story("EnteredVillage"))
             {
                 Title(666,"village","Вейл");
                 Write(663,164,425,183,"road","Дом за площадью. Дорогу я помню.");
-                Art("Underline",666,264,228,12,.7f);
+                Art("Underline",666,257,235,12,.7f);
             }
         }
 
@@ -190,16 +198,16 @@ namespace MistAndEcho.Narrative
             {
                 Title(117,"home","Вейл. Наш дом");
                 if (book.Story("WallDrawingSeen"))
-                    Write(117,154,442,138,"wall","На стене двое детей. Я всегда думал, что был один.");
+                    Write(117,154,442,138,"wall","На стене двое детей. Один в моей куртке.");
                 else Write(117,154,442,138,"floor","Я помню, как скрипит половица у окна. Даже сейчас обошёл её.");
-                if (book.Story("CoatSeen") && !book.Found("L03"))
+                if (book.Story("CoatSeen"))
                     Write(119,315,432,126,"coat","Куртка всё ещё в шкафу. На локте мамина заплатка.");
-            }
-            if (book.Found("L03"))
-            {
-                Write(119,298,432,97,"mugs","На столе две кружки.\nМоя — большая.");
-                Art("Cups",131,396,406,198);
-                Write(118,597,428,77,"swallow","А маленькая с ласточкой — чья?",34);
+                Write(117,495,425,92,"alone","Я рос один.",40);
+                if (book.Drawing || book.Story("WallDrawingSeen"))
+                {
+                    Art("Underline",110,518,181,13);
+                    Write(125,565,426,108,"doubt","Почему я так в этом уверен?",35,hand,rust);
+                }
             }
             if (!book.Story("QUnlocked") && !book.Story("EchoCabinetOpened") && !book.Drawing) return;
             Title(663,"nursery","В детской");
@@ -213,6 +221,7 @@ namespace MistAndEcho.Narrative
                 ChildDrawing(681,302);
                 Write(671,592,345,70,"name","Элис.   Кто ты?",42);
                 Art("Underline",672,652,86,8);
+                if (book.Linked(Home)) Write(668,668,446,83,"handMatch","Та же «Э», что на конверте.",32,hand,rust);
             }
         }
 
@@ -229,29 +238,6 @@ namespace MistAndEcho.Narrative
             Write(665,156,429,122,"post","Надо дойти до старой почты.");
             Art("Underline",942,206,125,11);
             if (book.Story("Chapter1Complete")) Write(668,345,420,187,"square","Вышел на площадь. Дальше — почта.");
-        }
-
-        void DrawLetter()
-        {
-            if (book.Story("LetterRead"))
-            {
-                Title(118,"envelope","Письмо из Вейла");
-                Art("Note",96,169,457,374);
-                // One sentence per rule. The first two lines on Note.png are at y=183 and 271.
-                for (int i = 0; i < letterLines.Length; i++)
-                {
-                    float baseline = 169 + (183 + i * 88) * (374f / 550f);
-                    var faded = new Color(.30f, .26f, .21f, .78f - i * .08f);
-                    Label(RectAt(129, baseline - 23.5f, 390, 43), letterLines[i], child, 30 * scale, faded);
-                }
-                Write(131,563,401,72,"signature","Подпись почти выцвела.",32);
-            }
-            if (book.Drawing)
-            {
-                Title(670,"drawing","Из ящика");
-                ChildDrawing(686,162);
-                if (book.Linked(Letter)) Link("letters","Сравнил буквы. Похоже, писала одна и та же рука.");
-            }
         }
 
         void Link(string key, string note)
@@ -289,15 +275,15 @@ namespace MistAndEcho.Narrative
             if (book.Found("L06"))
             {
                 Title(112,"fridge","С холодильника");
-                Art("Note",103,158,426,365);
-                Write(150,229,345,246,"list",NotebookContent.ShoppingList.Replace(". ","\n"),32,script,new Color(.21f,.27f,.34f));
-                Write(121,548,410,91,"mother","Мамин почерк. Букву «Э» я сначала принял за тройку.",32);
+                Art("Slip",103,158,426,365);
+                Write(150,236,345,246,"list",NotebookContent.ShoppingList.Replace(". ","\n"),32,script,new Color(.21f,.27f,.34f));
+                Write(112,548,436,149,"mother","Мамин почерк. Два сока?.. Но я ведь был единственным ребёнком.",34);
             }
             if (book.Found("L03"))
             {
                 Title(666,"kitchen","На столе");
                 Art("Cups",690,179,379,189);
-                Write(678,383,407,90,"chip","На маленькой сколот край. Эта не моя.",32);
+                Write(678,383,437,97,"chip","Моя — большая. А маленькая, с ласточкой, — чья?",32);
                 if (book.Linked(Kitchen)) Link("juice","Две кружки. Два детских сока.");
             }
         }
@@ -325,12 +311,5 @@ namespace MistAndEcho.Narrative
                 new Color(.16f,.22f,.22f,reader.EchoBlend));
         }
 
-        void DrawPocket()
-        {
-            Title(660,"pocket","При себе");
-            Art("Pocket",648,336,451,280);
-            for (int i = 0; i < book.Items.Count; i++)
-                Label(RectAt(666,155+i*65,423,65), book.Items[i].Title, hand, scale*34, ink);
-        }
     }
 }

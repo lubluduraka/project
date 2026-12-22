@@ -11,10 +11,17 @@ public static partial class RebornChecks
     {
         var state = new GameStateManager { currentScene = "Chapter01_Veil" };
         var book = new NotebookContent(state, null);
-        Check(book.Finds().SequenceEqual(new[] { Pocket }), "Unseen finds advertised");
-        Check(book.Diary().SequenceEqual(new[] { Arrival }), "Unseen diary pages");
+        var held = new NotebookReader(book);
+        held.Open();
+        Check(held.Pages.SequenceEqual(new[] { Arrival }), "Unseen pages");
+        state.SetLoreFlag("Lore_L01");
+        held.Mark(Marks);
+        held.Open();
+        Check(held.Current == Arrival && held.Updated(Marks), "New evidence stole the bookmark");
+        held.Move(1);
+        Check(held.Current == Marks && !held.Updated(Marks) && held.Previous == Arrival && held.Turn > 0, "Evidence outside the journal");
         state.SetStoryFlag("EchoCabinetOpened");
-        Check(!book.Drawing && !book.Finds().Contains(Letter), "Opening drawer is not taking the drawing");
+        Check(!book.Drawing && !book.Linked(Home), "Opening drawer is not taking the drawing");
         state.SetLoreFlag("Lore_L05");
         Check(!book.Echo, "Swing echo before learning Q");
         state.SetStoryFlag("QUnlocked");
@@ -23,20 +30,31 @@ public static partial class RebornChecks
         Check(book.RadioComplete, "Legacy save should have the radio note");
         state.SetStoryFlag("NoraStarted");
         Check(!book.RadioComplete, "Spoiler before last line");
+        held.Open();
+        held.Select(Garden);
+        state.SetLoreFlag("Lore_L06");
+        held.Mark(Kitchen);
+        held.Mark(Kitchen);
         var path = Path.Combine(Application.temporaryCachePath, System.Guid.NewGuid() + ".json");
         try
         {
             SaveSystem.Write(state, path);
             var restored = SaveSystem.Read("Chapter01_Veil", path);
             var after = new NotebookContent(restored, null);
+            var loaded = new NotebookReader(after);
+            loaded.Open();
+            Check(loaded.Current == Garden && loaded.Updated(Kitchen), "Lost place after earlier insert and reload");
+            loaded.Move(-1);
+            Check(loaded.Current == Kitchen && !loaded.Updated(Kitchen) && loaded.Turn < 0, "Stale marker");
             Check(after.Echo && !after.RadioComplete, "Interrupted call or swing lost after restore");
             restored.SetStoryFlag("NoraFinished");
-            Check(after.RadioComplete && after.Diary().Last() == Radio, "Finished call missing");
+            Check(after.RadioComplete && after.Pages().Last() == Radio, "Finished call missing");
+            restored.notebookPlace = "RemovedPage";
+            Check(new NotebookReader(after).Current == Arrival, "Unknown bookmark");
         }
         finally { if (File.Exists(path)) File.Delete(path); }
-
         foreach (var (spread, left, right) in new[] {
-            (Marks,"L01","L02"), (Kitchen,"L03","L06"), (Garden,"L04","L05"), (Letter,"LetterRead","alice_drawing") })
+            (Marks,"L01","L02"), (Kitchen,"L03","L06"), (Garden,"L04","L05"), (Home,"LetterRead","alice_drawing") })
         foreach (bool reversed in new[] { true, false })
         {
             var s = new GameStateManager();
@@ -48,26 +66,22 @@ public static partial class RebornChecks
                 else s.SetLoreFlag("Lore_" + id);
             }
             Add(reversed ? right : left);
-            Check(b.Finds().Contains(spread) && !b.Linked(spread), "Premature pair: " + spread);
+            Check(!b.Linked(spread), "Premature pair: " + spread);
             Add(reversed ? left : right);
             Add(left);
-            Check(b.Finds().SequenceEqual(new[] { spread, Pocket }) && b.Linked(spread), "Duplicate or lost pair: " + spread);
+            Check(b.Pages().SequenceEqual(new[] { Arrival, spread }) && b.Linked(spread), "Duplicate or lost pair: " + spread);
         }
         var reader = new NotebookReader(book);
         reader.Open();
-        Check(reader.Current == Home, "Restore must start at last story page");
-        reader.Select(Garden);
         reader.SetEcho(true, true, false);
         Check(reader.EchoActive, "Q missing from swing page");
-        reader.Move(1);
-        Check(reader.Current == Pocket && !reader.EchoActive, "Echo leaked into inventory");
+        reader.Move(-1);
+        Check(reader.Current == Kitchen && !reader.EchoActive, "Echo leaked into kitchen");
         reader.Zoom(1);
         Check(reader.Back() && reader.ZoomSide == 0 && !reader.Back(), "Escape must unzoom first");
         reader.Open();
-        Check(reader.Current == Pocket, "Lost place");
-        reader.Mark(Garden);
-        reader.Open();
-        Check(reader.Current == Garden, "Ignored latest change");
+        Check(reader.Current == Kitchen, "Lost place");
+        reader.Select(Garden);
         reader.SetEcho(true, true, true);
         reader.SetEcho(false, false, true);
         Check(reader.EchoActive, "Toggle mode requires a held key");
@@ -77,12 +91,18 @@ public static partial class RebornChecks
         reader.SetEcho(true, true, true);
         reader.Move(-1);
         Check(!reader.CanEcho && !reader.EchoActive, "Q leaked onto the photo");
-        foreach (var name in new[] { "Ruled", "Cups", "Drawing", "Note", "Garden", "Seat", "Marks", "Photo", "Pocket", "Arrow", "Underline", "Tab" })
+        var model = Resources.Load<GameObject>("Notebook/FieldBook");
+        Check(model && model.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r => r.sharedMesh.blendShapeCount == 12), "Missing Blender leaf poses");
+        foreach (var name in new[] { "Linen", "Ivory", "Cups", "Drawing", "Slip", "Envelope", "Garden", "Seat", "Marks", "Photo", "Arrow", "Underline", "Tab" })
             Check(Resources.Load<Texture2D>("Notebook/" + name), "Missing notebook art: " + name);
         foreach (var name in new[] { "caveat", "badscript", "neucha" })
             Check(Resources.Load<Font>("Notebook/" + name), "Missing notebook hand: " + name);
         foreach (var name in new[] { "Pencil", "Paper" })
             Check(Resources.Load<AudioClip>("Notebook/" + name), "Missing sound: " + name);
+        foreach (var clip in new[] { "Start", "Letter", "L01", "L02", "L03", "L04", "L05", "L06", "Outline" })
+            Check(Resources.Load<AudioClip>("Chapter01/Journal" + clip), "Missing journal voice: " + clip);
+        var shader = Resources.Load<Shader>("Notebook/Binding");
+        Check(shader && shader.isSupported && !UnityEditor.ShaderUtil.ShaderHasError(shader), "Notebook shader failed");
         Debug.Log("NOTEBOOK PASS");
     }
 }

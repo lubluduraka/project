@@ -5,14 +5,12 @@ using static MistAndEcho.Narrative.NotebookSpread;
 
 namespace MistAndEcho.Narrative
 {
-    public enum NotebookSpread { Arrival, Home, Radio, Letter, Marks, Kitchen, Garden, Pocket }
+    public enum NotebookSpread { Arrival, Marks, Home, Kitchen, Garden, Radio }
 
-    // Read through the live inventory as well as the checkpoint: the drawer and its contents
-    // are separate interactions, and opening a book must never capture or mutate a save.
     public sealed class NotebookContent
     {
         public const string ShoppingList = "Хлеб. Молоко. Два детских сока. Карандаш для Э…";
-        public const string Envelope = "Если меня забудут, найди дом. Я оставила тебе кое-что.";
+        public const string Envelope = "Если меня забудут, найди дом.\nЯ оставила тебе кое-что.";
         readonly GameStateManager state;
         readonly EvidenceInventory inventory;
 
@@ -31,30 +29,23 @@ namespace MistAndEcho.Narrative
         public bool Echo => Found("L05") && Story("QUnlocked");
         public bool Calling => Story("NoraStarted") && !Story("NoraFinished");
         public bool RadioComplete => Story("RadioPowered") && !Calling;
-        public IReadOnlyList<EvidenceItemSO> Items => inventory ? inventory.Items : System.Array.Empty<EvidenceItemSO>();
+        internal string Place { get => state.notebookPlace; set => state.notebookPlace = value; }
+        internal List<string> Updates => state.notebookUpdates ??= new List<string>();
 
-        public List<NotebookSpread> Diary()
+        public List<NotebookSpread> Pages()
         {
             var pages = new List<NotebookSpread> { Arrival };
-            if (Story("EnteredHouse") || Story("QUnlocked") || Story("EchoCabinetOpened") || Drawing) pages.Add(Home);
-            if (Battery || RadioComplete) pages.Add(Radio);
-            return pages;
-        }
-
-        public List<NotebookSpread> Finds()
-        {
-            var pages = new List<NotebookSpread>();
-            if (Story("LetterRead") || Drawing) pages.Add(Letter);
             if (Found("L01") || Found("L02")) pages.Add(Marks);
+            if (Story("EnteredHouse") || Story("QUnlocked") || Story("EchoCabinetOpened") || Drawing) pages.Add(Home);
             if (Found("L03") || Found("L06")) pages.Add(Kitchen);
             if (Found("L04") || Found("L05")) pages.Add(Garden);
-            pages.Add(Pocket);
+            if (Battery || RadioComplete) pages.Add(Radio);
             return pages;
         }
 
         public bool Linked(NotebookSpread spread) => spread switch
         {
-            Letter => Story("LetterRead") && Drawing,
+            Arrival or Home => Story("LetterRead") && Drawing,
             Marks => Found("L01") && Found("L02"),
             Kitchen => Found("L03") && Found("L06"),
             Garden => Found("L04") && Found("L05"),
