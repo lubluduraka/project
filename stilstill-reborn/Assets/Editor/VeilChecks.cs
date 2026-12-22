@@ -102,6 +102,13 @@ public static partial class RebornChecks
         until=Time.time+.35f;
         while(Time.time<until) yield return null;
         Check(ReferenceEquals(c.sensor.CurrentTarget, c.echoCabinet) && c.sensor.TryInteract(), "Нет ручки при Q");
+        Keys();
+        while(c.sensor.IsApproaching) yield return null;
+        Check(!c.echoCabinet.isOpened && !c.echoCabinet.batteryPickup.activeSelf, "Early release opened drawer");
+        Keys(Key.Q);
+        until = Time.time + .32f;
+        while(Time.time<until) yield return null;
+        Check(c.sensor.TryInteract(), "Cannot retry Q");
         while(c.sensor.IsApproaching) yield return null;
         Check(c.echoCabinet.isOpened, "Не открыть тумбу");
         Keys();
@@ -116,8 +123,30 @@ public static partial class RebornChecks
         while(Time.time<until) yield return null;
         Check(ReferenceEquals(c.sensor.CurrentTarget, c.radio) && c.sensor.TryInteract(), "Нет доступа к рации");
         while(c.sensor.IsApproaching) yield return null;
-        Check(c.radio.isPowered, "Не включается рация: " + player.position);
-        Place(6,41.3f,180);
+        Check(!c.radio.isPowered, "Radio skipped the drawing");
+        Check(!c.state.HasStoryFlag("AliceNameKnown"), "Name before picking up paper");
+        Keys(Key.F9);
+        while(c) yield return null;
+        Keys();
+        while(Time.timeSinceLevelLoad < .4f) yield return null;
+        c = Object.FindAnyObjectByType<ChapterOneController>();
+        camera = Camera.main.GetComponent<SimpleFollowCamera>();
+        player = c.mover.transform;
+        cc = player.GetComponent<CharacterController>();
+        Check(player.position.z > 50 && c.inventory.HasItem("battery") && !c.echoCabinet.batteryPickup.activeSelf && c.echoCabinet.drawingPickup.activeSelf, "Battery checkpoint");
+        Place(4.15f,51.78f);
+        until=Time.time+.35f;
+        while(Time.time<until) yield return null;
+        Check(c.sensor.CurrentTarget is EvidencePickupInteractable && c.sensor.TryInteract(), "Drawing not reachable");
+        while(c.sensor.IsApproaching) yield return null;
+        Check(c.inventory.HasItem("alice_drawing") && c.state.HasStoryFlag("AliceNameKnown"), "Name not learned");
+        Place(9.6f,49.12f);
+        until=Time.time+.28f;
+        while(Time.time<until) yield return null;
+        Check(ReferenceEquals(c.sensor.CurrentTarget,c.radio) && c.sensor.TryInteract(), "Radio after drawing");
+        while(c.sensor.IsApproaching) yield return null;
+        Check(c.radio.isPowered && !c.inventory.HasItem("battery") && c.state.collectedIds.Contains("battery"), "Battery not installed");
+        Place(6,38.5f,180);
         until=Time.time+.25f;
         while(Time.time<until) yield return null;
         Check(!c.state.HasStoryFlag("Chapter1Complete"), "Глава завершилась до конца разговора");
@@ -137,10 +166,23 @@ public static partial class RebornChecks
         player = c.mover.transform;
         cc = player.GetComponent<CharacterController>();
         Check(c.radio.isPowered && c.state.HasStoryFlag("NoraStarted") && !c.state.HasStoryFlag("NoraFinished"), "Не восстановлен звонок");
-        Check(c.echoCabinet.drawingPickup.activeSelf, "Рисунок пропал до подбора");
+        Check(!c.echoCabinet.drawingPickup.activeSelf && c.inventory.HasItem("alice_drawing"), "Lost paper after call restart");
+        while(Time.timeSinceLevelLoad < 2.85f) yield return null;
+        Check(c.dialogueManager.Text.Contains("помех"), "Static shorter than 3 s");
+        while(Time.timeSinceLevelLoad < 3.35f) yield return null;
+        Check(c.dialogueManager.Text.Contains("приехал"), "No Nora after static");
         while(!c.state.HasStoryFlag("NoraFinished")) yield return null;
         Check(c.state.HasStoryFlag("Chapter1Complete"), "Потерян ранний выход на площадь");
         while(c.IsTitleCardActive) yield return null;
+        Check(c.state.HasStoryFlag("Chapter2Active") && c.state.loreFlags.Count == 0, "Chapter II without lore");
+        Place(6,45.4f);
+        until=Time.time+.25f;
+        while(Time.time<until) yield return null;
+        Place(6,38.5f,180);
+        until=Time.time+.25f;
+        while(Time.time<until) yield return null;
+        Check(!c.IsTitleCardActive, "Repeated title");
+        Debug.Log("G01 STORY PASS");
         // Сначала проходим без лора, затем возвращаемся за каждой записью.
         var visits = new (string id, float x, float z, float yaw)[] {
             ("L01", -8.78f,18.2f,-90), ("L02", -13,20.1f,-90),
@@ -160,9 +202,13 @@ public static partial class RebornChecks
             Debug.Log("VEIL LORE PASS " + v.id);
         }
         Check(!c.loreItems.Single(x=>x.loreId=="L06").gameObject.activeSelf, "Список остался в мире");
-        var pickup = c.echoCabinet.drawingPickup.GetComponent<EvidencePickupInteractable>();
-        pickup.Interact(new PlayerContext(c.inventory.gameObject, camera.transform, c.sensor, c.mover));
-        Check(c.inventory.HasItem("alice_drawing"), "Рисунок не попал в инвентарь");
+        Place(3.35f,46.08f,180);
+        Keys(Key.Q);
+        until = Time.time + .36f;
+        while(Time.time<until) yield return null;
+        Check(c.sensor.TryInteract(), "Photo unreachable in echo");
+        while(c.sensor.IsApproaching) yield return null;
+        Check(c.dialogueManager.Text.Contains("контур") && c.state.loreFlags.Count == 6, "No second figure");
         Keys(Key.F5);
         until=Time.time+.2f;
         while(Time.time<until) yield return null;

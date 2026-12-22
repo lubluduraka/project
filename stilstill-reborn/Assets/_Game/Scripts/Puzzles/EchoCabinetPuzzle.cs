@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using MistAndEcho.Interaction;
 using MistAndEcho.Player;
 using UnityEngine;
@@ -22,6 +23,8 @@ namespace MistAndEcho.Puzzles
         public bool isOpened;
 
         public event Action CabinetOpened;
+
+        private bool restored;
 
         private void Awake()
         {
@@ -56,16 +59,54 @@ namespace MistAndEcho.Puzzles
             if (isOpened)
                 return;
             isOpened = true;
-            if (drawerPivot)
-                drawerPivot.localPosition += new Vector3(0f, 0f, -0.26f);
-            if (batteryPickup)
-                batteryPickup.SetActive(true);
-            if (drawingPickup)
-                drawingPickup.SetActive(true);
+            if (batteryPickup) batteryPickup.SetActive(true);
+            if (drawingPickup) drawingPickup.SetActive(true);
+
+            if (!Application.isPlaying || Application.isBatchMode)
+            {
+                if (drawerPivot)
+                    drawerPivot.localPosition += new Vector3(0f, 0f, -0.26f);
+            }
+            else
+            {
+                StartCoroutine(AnimateOpen());
+            }
+
             CabinetOpened?.Invoke();
         }
 
-        private bool restored;
+        private IEnumerator AnimateOpen()
+        {
+            Vector3 drawerStart = drawerPivot ? drawerPivot.localPosition : Vector3.zero;
+            Vector3 drawerEnd = drawerStart + new Vector3(0f, 0f, -0.26f);
+
+            Transform battT = batteryPickup ? batteryPickup.transform : null;
+            Transform drawT = drawingPickup ? drawingPickup.transform : null;
+            Vector3 battEnd = battT ? battT.position : Vector3.zero;
+            Vector3 drawEnd = drawT ? drawT.position : Vector3.zero;
+            Vector3 origin = transform.position + Vector3.up * 0.62f;
+
+            float duration = 0.36f;
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float u = Mathf.Clamp01(elapsed / duration);
+                float ease = 1f - Mathf.Pow(1f - u, 3f);
+                if (drawerPivot) drawerPivot.localPosition = Vector3.Lerp(drawerStart, drawerEnd, ease);
+
+                float arc = Mathf.Sin(u * Mathf.PI) * 0.24f;
+                if (battT && battT.gameObject.activeSelf)
+                    battT.position = Vector3.Lerp(origin, battEnd, u) + Vector3.up * arc;
+                if (drawT && drawT.gameObject.activeSelf)
+                    drawT.position = Vector3.Lerp(origin + Vector3.left * 0.14f, drawEnd, u) + Vector3.up * (arc * 1.15f);
+
+                yield return null;
+            }
+            if (drawerPivot) drawerPivot.localPosition = drawerEnd;
+            if (battT && battT.gameObject.activeSelf) battT.position = battEnd;
+            if (drawT && drawT.gameObject.activeSelf) drawT.position = drawEnd;
+        }
 
         public void RestoreOpenedState(bool batteryAlreadyTaken, bool drawingAlreadyTaken = false)
         {

@@ -12,6 +12,7 @@ namespace MistAndEcho.Narrative
     public sealed class RadioInteractable : MonoBehaviour, IInteractable
     {
         public EvidenceItemSO batteryItem;
+        public EvidenceItemSO drawingItem;
         public bool isPowered;
         public event Action RadioPowered;
         public event Action MissingBatteryAttempted;
@@ -31,13 +32,14 @@ namespace MistAndEcho.Narrative
                 return;
 
             var inventory = context?.PlayerObject ? context.PlayerObject.GetComponent<EvidenceInventory>() : null;
-            if (batteryItem != null && (inventory == null || !inventory.HasItem(batteryItem)))
+            if (!inventory || !inventory.HasItem(batteryItem) || (drawingItem && !inventory.HasItem(drawingItem)))
             {
                 MissingBatteryAttempted?.Invoke();
                 return;
             }
 
             isPowered = true;
+            inventory.RemoveItem(batteryItem);
             RadioPowered?.Invoke();
         }
     }

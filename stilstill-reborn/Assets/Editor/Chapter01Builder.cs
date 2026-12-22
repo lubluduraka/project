@@ -464,6 +464,8 @@ public static partial class Chapter01Builder
         spawn.position = player.transform.position;
         systems.AddComponent<OutOfBoundsRespawn>().Configure(spawn, cc);
 
+        InstallStory(ch, env);
+
         // Save Scene & update Build Settings
         if (!EditorSceneManager.SaveScene(scene, ScenePath))
             throw new InvalidOperationException("Failed to save " + ScenePath);

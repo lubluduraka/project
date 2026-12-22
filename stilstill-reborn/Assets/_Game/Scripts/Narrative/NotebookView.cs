@@ -19,6 +19,7 @@ namespace MistAndEcho.Narrative
         readonly GUIContent content = new();
         readonly Color ink = new(.19f, .19f, .16f);
         readonly Color rust = new(.49f, .20f, .13f);
+        readonly string[] letterLines = T("letter", NotebookContent.Envelope).Split('\n');
         GUIStyle style;
         float scale, left, top;
         Rect area;
@@ -188,7 +189,11 @@ namespace MistAndEcho.Narrative
             if (book.Story("EnteredHouse"))
             {
                 Title(117,"home","Вейл. Наш дом");
-                Write(117,154,442,138,"floor","Я помню, как скрипит половица у окна. Даже сейчас обошёл её.");
+                if (book.Story("WallDrawingSeen"))
+                    Write(117,154,442,138,"wall","На стене двое детей. Я всегда думал, что был один.");
+                else Write(117,154,442,138,"floor","Я помню, как скрипит половица у окна. Даже сейчас обошёл её.");
+                if (book.Story("CoatSeen") && !book.Found("L03"))
+                    Write(119,315,432,126,"coat","Куртка всё ещё в шкафу. На локте мамина заплатка.");
             }
             if (book.Found("L03"))
             {
@@ -202,10 +207,13 @@ namespace MistAndEcho.Narrative
             if (book.Story("EchoCabinetOpened"))
             {
                 Write(666,235,431,89,"drawer","Нащупал ручку в пустоте. В ящике — половина рисунка.",34);
+            }
+            if (book.Drawing)
+            {
+                ChildDrawing(681,302);
                 Write(671,592,345,70,"name","Элис.   Кто ты?",42);
                 Art("Underline",672,652,86,8);
             }
-            if (book.Drawing) ChildDrawing(681,302);
         }
 
         void DrawRadio()
@@ -229,7 +237,13 @@ namespace MistAndEcho.Narrative
             {
                 Title(118,"envelope","Письмо из Вейла");
                 Art("Note",96,169,457,374);
-                Write(141,250,375,222,"letter",NotebookContent.Envelope,34,child);
+                // One sentence per rule. The first two lines on Note.png are at y=183 and 271.
+                for (int i = 0; i < letterLines.Length; i++)
+                {
+                    float baseline = 169 + (183 + i * 88) * (374f / 550f);
+                    var faded = new Color(.30f, .26f, .21f, .78f - i * .08f);
+                    Label(RectAt(129, baseline - 23.5f, 390, 43), letterLines[i], child, 30 * scale, faded);
+                }
                 Write(131,563,401,72,"signature","Подпись почти выцвела.",32);
             }
             if (book.Drawing)
@@ -294,7 +308,8 @@ namespace MistAndEcho.Narrative
             {
                 Title(119,"porch","У крыльца");
                 Art("Photo",113,154,404,296);
-                Write(120,455,413,94,"photo","Снимок выцвел у самого плеча.",34);
+                if (book.Story("PhotoOutline")) Write(120,455,413,94,"outline","В отголоске у плеча — силуэт. Лица нет.",32);
+                else Write(120,455,413,94,"photo","Снимок выцвел у самого плеча.",34);
                 if (book.Linked(Garden))
                 {
                     Art("Arrow",489,365,210,48,.85f);

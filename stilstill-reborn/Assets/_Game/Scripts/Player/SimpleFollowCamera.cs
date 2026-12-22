@@ -22,14 +22,26 @@ namespace MistAndEcho.Player
         public float maxPitch = 58f;
         public LayerMask collisionLayers = ~((1 << 2) | (1 << 5));
         public bool lockCursorInPlay = true;
+        public float fovOffset = 0f;
 
         private readonly RaycastHit[] hits = new RaycastHit[16];
         private float currentLength = -1f;
+        private Camera cam;
+        private float baseFov;
+        private ThirdPersonMover mover;
+        private float bobPhase;
+        private Vector3 bobOffset;
+        private Vector3 bobVel;
 
         private void Start()
         {
+            cam = GetComponent<Camera>();
+            if (cam) baseFov = cam.fieldOfView;
             if (target)
+            {
                 yaw = target.eulerAngles.y;
+                mover = target.GetComponent<ThirdPersonMover>();
+            }
             if (lockCursorInPlay && !Application.isBatchMode)
             {
                 Cursor.lockState = CursorLockMode.Locked;
@@ -60,7 +72,32 @@ namespace MistAndEcho.Player
             }
 
             Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
-            Vector3 pivot = target.position + Vector3.up * targetOffset.y;
+            Vector3 desiredBob = Vector3.zero;
+            if (Application.isPlaying && !Application.isBatchMode && !overlayLocked &&
+                MistAndEcho.UI.SettingsManager.Current.cameraBobEnabled && Time.timeScale > 0f && mover)
+            {
+                float speed = mover.CurrentHorizontalSpeed;
+                if (speed > 0.2f && mover.IsGrounded)
+                {
+                    float freq = mover.IsSprinting ? 10.2f : 6.4f;
+                    bobPhase += Time.deltaTime * freq;
+                    float ampY = mover.IsSprinting ? 0.020f : 0.011f;
+                    float ampX = mover.IsSprinting ? 0.012f : 0.006f;
+                    desiredBob = new Vector3(Mathf.Cos(bobPhase * 0.5f) * ampX, Mathf.Sin(bobPhase) * ampY, 0f);
+                }
+                else
+                {
+                    bobPhase += Time.deltaTime * 1.3f;
+                    desiredBob = new Vector3(0f, Mathf.Sin(bobPhase) * 0.004f, 0f);
+                }
+            }
+            bobOffset = Vector3.SmoothDamp(bobOffset, desiredBob, ref bobVel, 0.14f, Mathf.Infinity, Mathf.Max(0.0001f, Time.deltaTime));
+            Vector3 pivot = target.position + Vector3.up * targetOffset.y + rot * bobOffset;
+            if (cam && !Application.isBatchMode && baseFov > 1f)
+            {
+                float targetFov = Mathf.Clamp(baseFov + fovOffset, 30f, 100f);
+                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, targetFov, 1f - Mathf.Exp(-8f * Time.deltaTime));
+            }
             // Keep the shoulder on the same side of the screen when the player turns.
             Vector3 arm = rot * new Vector3(targetOffset.x, 0f, -distance);
             float length = arm.magnitude;

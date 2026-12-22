@@ -29,6 +29,10 @@ namespace MistAndEcho.Narrative
         public InteractionPromptEventChannelSO onPromptChanged;
 
         [Header("Chapter 1 Scene Links")]
+        public ReadableNoteInteractable envelope;
+        public EchoObject photoEcho, measureEcho;
+        public Transform departingBus;
+        public Vector3[] busPath;
         public TriggerZone forestPathTrigger;
         public TriggerZone houseEntryTrigger;
         public TriggerZone nurseryTrigger;
@@ -51,7 +55,33 @@ namespace MistAndEcho.Narrative
         private bool noteOpen;
         private NoteData currentNote;
         private bool notebookOpen;
-        private bool qHintVisible;
+        private ChapterOneSound sound;
+        private ChapterOneAtmosphere atmosphere;
+        private SimpleFollowCamera followCam;
+        private GameObject radioIndicator;
+        private Light radioLight;
+        private Material radioLedMat;
+        private float dusk;
+        private float busDist;
+        private float busSpeed;
+        private float wheelAngle;
+        private float hornCooldown;
+        private AudioSource busHorn;
+        private Transform[] busWheels;
+        private Material sky, busRimMat, busHubMat;
+        private Light sun;
+        private float daylight;
+        private float controlsHintTimer = 14f;
+        private float promptAlpha;
+        private float subAlpha;
+        private float bannerAlpha;
+        private Font noteFont, diaryFont;
+        private Texture2D notePaperTex, plateTex, hairlineTex, shadowTex;
+        private GUIStyle noteTitleStyle, noteBodyStyle, noteFooterStyle, subSpeakerStyle;
+        private bool Inside => mover.transform.position.z is > 44.35f and < 54.6f && mover.transform.position.x is > 0 and < 12;
+        private bool UnderShelter => mover.transform.position.x is > -4.4f and < -0.4f && mover.transform.position.z is > -159.2f and < -154.0f;
+        public bool IsCalling => state.HasStoryFlag("NoraStarted") && !state.HasStoryFlag("NoraFinished");
+        private bool NeedsDrawer => state.HasStoryFlag("QUnlocked") && !state.HasStoryFlag("EchoCabinetOpened");
         private bool titleCardActive;
         private float titleCardTimer;
         private string transientBanner;
@@ -91,12 +121,27 @@ namespace MistAndEcho.Narrative
                 echoController.cooldown = 0f;
                 echoController.SetEchoUnlocked(state.HasStoryFlag("QUnlocked"));
             }
+            sound = gameObject.AddComponent<ChapterOneSound>();
+            sound.Setup(echoCabinet.echoObject.transform, System.Array.Find(loreItems, l => l.loreId == "L05").transform);
             RestoreIfAvailable();
             reader = new NotebookReader(new NotebookContent(state, inventory));
             reader.Turned += Rustle;
             hadDrawing = reader.Book.Drawing;
             hadBattery = reader.Book.Battery;
-            if (Camera.main) film = Camera.main.GetComponent<VeilFilm>();
+            SetReturnEchoes(state.HasStoryFlag("EchoCabinetOpened"));
+            if (hadDrawing) state.SetStoryFlag("AliceNameKnown");
+            if (state.HasStoryFlag("Chapter1Complete")) state.SetStoryFlag("Chapter2Active");
+            UpdateObjective();
+            if (Camera.main)
+            {
+                film = Camera.main.GetComponent<VeilFilm>();
+                followCam = Camera.main.GetComponent<SimpleFollowCamera>();
+            }
+            if (mover && !mover.GetComponent<FootstepFoley>())
+            {
+                var foley = mover.gameObject.AddComponent<FootstepFoley>();
+                foley.overlay = overlay;
+            }
             notebookAudio = gameObject.AddComponent<AudioSource>();
             notebookAudio.playOnAwake = false;
             paper = Resources.Load<AudioClip>("Notebook/Paper");
@@ -108,7 +153,11 @@ namespace MistAndEcho.Narrative
             if (inventory) inventory.InventoryChanged += OnInventoryChanged;
             if (onNoteRequested) onNoteRequested.Raised += HandleNoteRequested;
             if (onPromptChanged) onPromptChanged.Raised += HandlePromptChanged;
-            if (echoController) echoController.EchoBlendChanged += HandleEchoBlendChanged;
+            if (echoController)
+            {
+                echoController.EchoBlendChanged += HandleEchoBlendChanged;
+                echoController.EchoActiveChanged += HandleEchoActiveChanged;
+            }
             if (forestPathTrigger) forestPathTrigger.Entered += HandleZoneEntered;
             if (houseEntryTrigger) houseEntryTrigger.Entered += HandleZoneEntered;
             if (nurseryTrigger) nurseryTrigger.Entered += HandleZoneEntered;
@@ -135,7 +184,11 @@ namespace MistAndEcho.Narrative
             if (inventory) inventory.InventoryChanged -= OnInventoryChanged;
             if (onNoteRequested) onNoteRequested.Raised -= HandleNoteRequested;
             if (onPromptChanged) onPromptChanged.Raised -= HandlePromptChanged;
-            if (echoController) echoController.EchoBlendChanged -= HandleEchoBlendChanged;
+            if (echoController)
+            {
+                echoController.EchoBlendChanged -= HandleEchoBlendChanged;
+                echoController.EchoActiveChanged -= HandleEchoActiveChanged;
+            }
             if (forestPathTrigger) forestPathTrigger.Entered -= HandleZoneEntered;
             if (houseEntryTrigger) houseEntryTrigger.Entered -= HandleZoneEntered;
             if (nurseryTrigger) nurseryTrigger.Entered -= HandleZoneEntered;
@@ -157,23 +210,285 @@ namespace MistAndEcho.Narrative
 
         private void Start()
         {
+            sun = GameObject.Find("Overcast Sun").GetComponent<Light>();
+            daylight = sun.intensity;
+            sky = GameObject.Find("SkyDome").GetComponent<Renderer>().material;
+            dusk = reader.Book.RadioComplete ? 1 : 0;
+            SetupRadioIndicator();
+            var swingLore = System.Array.Find(loreItems, l => l && l.loreId == "L05");
+            atmosphere = gameObject.AddComponent<ChapterOneAtmosphere>();
+            atmosphere.Setup(mover ? mover.transform : null, departingBus, echoCabinet ? echoCabinet.transform : null, swingLore ? swingLore.transform : null);
             ApplyAtmosphere(0f);
-            if (reader.Book.Calling)
+            bool arriving = state.SetStoryFlag("IntroSeen");
+            departingBus.gameObject.SetActive(arriving);
+            if (reader.Book.Calling) StartCoroutine(PlayNoraRadioCall());
+            else if (arriving)
             {
-                StartCoroutine(PlayNoraRadioCall());
+                SetupBus();
+                PositionBus(0f);
+                Mark(Arrival);
+                sound.Cue("Bus");
+                Say("Arrival", "Три дня назад пришло письмо. От кого? Я ведь знаю этот почерк.");
+            }
+        }
+
+        private void SetupRadioIndicator()
+        {
+            if (!radio) return;
+            radioIndicator = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            radioIndicator.name = "RadioPowerLED";
+            var col = radioIndicator.GetComponent<Collider>();
+            if (col) Destroy(col);
+            radioIndicator.transform.SetParent(radio.transform, false);
+            radioIndicator.transform.localPosition = new Vector3(0.06f, 0.09f, -0.145f);
+            radioIndicator.transform.localRotation = Quaternion.identity;
+            radioIndicator.transform.localScale = new Vector3(0.045f, 0.022f, 1f);
+            var sh = Shader.Find("Unlit/Color");
+            if (!sh) sh = Shader.Find("Sprites/Default");
+            radioLedMat = new Material(sh) { color = new Color(0.95f, 0.72f, 0.34f) };
+            radioIndicator.GetComponent<Renderer>().sharedMaterial = radioLedMat;
+            var lg = new GameObject("RadioIndicatorLight");
+            lg.transform.SetParent(radio.transform, false);
+            lg.transform.localPosition = new Vector3(0.06f, 0.14f, -0.22f);
+            radioLight = lg.AddComponent<Light>();
+            radioLight.type = LightType.Point;
+            radioLight.range = 1.35f;
+            radioLight.intensity = 0.42f;
+            radioLight.color = new Color(0.92f, 0.72f, 0.42f);
+            bool on = radio.isPowered;
+            radioIndicator.SetActive(on);
+            radioLight.enabled = on;
+        }
+
+        private void OnDestroy()
+        {
+            if (sky) Destroy(sky);
+            if (busRimMat) Destroy(busRimMat);
+            if (busHubMat) Destroy(busHubMat);
+            if (radioLedMat) Destroy(radioLedMat);
+            if (plateTex) Destroy(plateTex);
+            if (hairlineTex) Destroy(hairlineTex);
+            if (shadowTex) Destroy(shadowTex);
+        }
+
+        private static Vector3 ReverseBusPoint(float z)
+        {
+            float t1 = Mathf.Clamp01((z + 151f) / 41f);
+            float bend = t1 * t1 * (3f - 2f * t1);
+            // Smooth hill climb from z=-168 up to crest z=-183 (y=5.0), then dip behind crest to hide cleanly
+            float tUp = Mathf.Clamp01((-168f - z) / 15f);
+            float hillUp = tUp * tUp * (3f - 2f * tUp);
+            float tDown = Mathf.Clamp01((-183f - z) / 13f);
+            float hillDown = tDown * tDown * (3f - 2f * tDown);
+            float y = 3.25f * bend + 5f * hillUp - 2.8f * hillDown - 0.02f;
+            return new Vector3(13f * bend + 1.45f, y, z);
+        }
+
+        private void SetupBus()
+        {
+            if (!departingBus.GetComponent<BoxCollider>())
+            {
+                var box = departingBus.gameObject.AddComponent<BoxCollider>();
+                box.center = new Vector3(0f, 1.55f, 0f);
+                box.size = new Vector3(2.32f, 2.8f, 7.35f);
+            }
+            if (!departingBus.GetComponent<Rigidbody>())
+            {
+                var rb = departingBus.gameObject.AddComponent<Rigidbody>();
+                rb.isKinematic = true;
+                rb.useGravity = false;
+            }
+            busHorn = departingBus.gameObject.AddComponent<AudioSource>();
+            busHorn.playOnAwake = false;
+            busHorn.spatialBlend = 1f;
+            busHorn.rolloffMode = AudioRolloffMode.Linear;
+            busHorn.minDistance = 5f;
+            busHorn.maxDistance = 48f;
+            busHorn.clip = Resources.Load<AudioClip>("Chapter01/Horn");
+
+            var wheelPrefab = Resources.Load<GameObject>("Chapter01/BusWheel");
+            if (wheelPrefab)
+            {
+                var bodyRenderer = departingBus.GetComponentInChildren<MeshRenderer>();
+                var bodyMats = bodyRenderer ? bodyRenderer.sharedMaterials : System.Array.Empty<Material>();
+                Material FindMat(string key) => System.Array.Find(bodyMats, m => m && m.name.Contains(key));
+                var matTyre = FindMat("Crow");
+                var matMetal = FindMat("Metal");
+                if (matMetal)
+                {
+                    busRimMat = new Material(matMetal) { color = new Color(0.62f, 0.64f, 0.66f) };
+                    busRimMat.SetFloat("_Sheen", 0.58f);
+                    busRimMat.SetFloat("_Relief", 0.004f);
+                    busHubMat = new Material(matMetal) { color = new Color(0.24f, 0.25f, 0.27f) };
+                    busHubMat.SetFloat("_Sheen", 0.42f);
+                    busHubMat.SetFloat("_Relief", 0.004f);
+                }
+
+                var positions = new Vector3[]
+                {
+                    new(-1.09f, 0.475f,  2.27f),
+                    new( 1.09f, 0.475f,  2.27f),
+                    new(-1.09f, 0.475f, -2.27f),
+                    new( 1.09f, 0.475f, -2.27f),
+                };
+                busWheels = new Transform[positions.Length];
+                for (int i = 0; i < positions.Length; i++)
+                {
+                    var pivot = new GameObject($"BusWheel_{i}").transform;
+                    pivot.SetParent(departingBus, false);
+                    pivot.localPosition = positions[i];
+                    var visual = Instantiate(wheelPrefab, pivot);
+                    visual.transform.localPosition = Vector3.zero;
+                    visual.transform.localRotation = positions[i].x < 0f ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity;
+                    var r = visual.GetComponentInChildren<MeshRenderer>();
+                    if (r)
+                    {
+                        var mats = r.sharedMaterials;
+                        for (int m = 0; m < mats.Length; m++)
+                        {
+                            string mn = mats[m] ? mats[m].name : "";
+                            if (mn.Contains("Tyre") && matTyre) mats[m] = matTyre;
+                            else if (mn.Contains("Trim") && busRimMat) mats[m] = busRimMat;
+                            else if (mn.Contains("Dark") && busHubMat) mats[m] = busHubMat;
+                        }
+                        r.sharedMaterials = mats;
+                    }
+                    busWheels[i] = pivot;
+                }
+            }
+        }
+
+        private void PositionBus(float dist)
+        {
+            const float startZ = -143f;
+            float z = startZ - dist;
+            Vector3 pos = ReverseBusPoint(z);
+            Vector3 ahead = ReverseBusPoint(z - 0.6f);
+            departingBus.position = pos;
+            departingBus.rotation = Quaternion.LookRotation(ahead - pos);
+        }
+
+        private void DriveBus()
+        {
+            const float accel = 1.55f;
+            const float brake = 9.5f;
+            const float maxSpeed = 6.2f;
+            const float totalDist = 53f; // z: -143 -> -168 (stop) -> -183 (hill crest) -> -196 (hidden behind hill)
+            float dt = Time.deltaTime;
+            hornCooldown = Mathf.Max(0f, hornCooldown - dt);
+
+            bool blocked = false;
+            if (mover)
+            {
+                Vector3 local = departingBus.InverseTransformPoint(mover.transform.position);
+                if (local.z is > 3.2f and < 9.5f && Mathf.Abs(local.x) < 1.75f && Mathf.Abs(local.y) < 2.6f)
+                {
+                    blocked = true;
+                    busSpeed = local.z < 5.0f ? 0f : Mathf.MoveTowards(busSpeed, 0f, brake * dt);
+                    if (hornCooldown <= 0f && busHorn && busHorn.clip)
+                    {
+                        busHorn.PlayOneShot(busHorn.clip, SettingsManager.Current.sfxVolume * 0.52f);
+                        hornCooldown = 2.15f;
+                    }
+                }
+            }
+            if (!blocked)
+                busSpeed = Mathf.MoveTowards(busSpeed, maxSpeed, accel * dt);
+
+            float stepDist = busSpeed * dt;
+            busDist += stepDist;
+            if (busDist >= totalDist) { departingBus.gameObject.SetActive(false); return; }
+            PositionBus(busDist);
+            if (busWheels != null)
+            {
+                wheelAngle += (stepDist / 0.47f) * Mathf.Rad2Deg;
+                var wheelRot = Quaternion.Euler(wheelAngle, 0f, 0f);
+                for (int i = 0; i < busWheels.Length; i++)
+                    if (busWheels[i]) busWheels[i].localRotation = wheelRot;
+            }
+        }
+
+        private void Say(string clip, string text)
+        {
+            if (IsCalling) return;
+            dialogueManager.ShowTransientSubtitle(text, "Даниэль", Mathf.Max(2.4f, sound.Speak(clip)));
+        }
+
+        private void UpdateObjective()
+        {
+            bool Has(string key) => state.HasStoryFlag(key);
+            if (Has("Chapter1Complete")) currentObjective = "Глава II: дойти до старой почты";
+            else if (IsCalling) currentObjective = "Слушать Нору по рации";
+            else if (Has("RadioPowered")) currentObjective = "Выйти на площадь к старой почте";
+            else if (Has("EchoCabinetOpened"))
+                currentObjective = hadBattery && hadDrawing ? "Вставить батарейку в рацию в гостиной" :
+                    hadBattery ? "Подобрать обрывок рисунка в детской" :
+                    hadDrawing ? "Подобрать батарейку в детской" : "Подобрать батарейку и обрывок рисунка";
+            else if (Has("QUnlocked")) currentObjective = "Исследовать пустую стену в детской";
+            else if (Has("EnteredHouse")) currentObjective = "Осмотреть дом и зайти в детскую за кухней";
+            else if (Has("EnteredVillage")) currentObjective = "Найти родительский дом за площадью";
+            else if (Has("LetterRead")) currentObjective = "Идти по лесной дороге в Вейл";
+            else currentObjective = "Прочитать письмо на скамейке слева";
+        }
+
+        private void UpdateRoute()
+        {
+            var p = mover.transform.position;
+            if (!state.HasStoryFlag("LetterRead") && !state.HasStoryFlag("EnteredVillage") &&
+                p.z >= envelope.transform.position.z + 6 && !sensor.IsApproaching)
+            {
+                // The envelope travelled with Daniel. Let a player who walked past read it here.
+                envelope.Interact(null);
                 return;
             }
-            if (state.SetStoryFlag("IntroSeen"))
+            if (p.z >= 9 && state.HasStoryFlag("LetterRead") && !state.HasStoryFlag("EnteredVillage"))
+                HandleZoneEntered(forestPathTrigger);
+            if (state.HasStoryFlag("LetterRead") && !state.HasStoryFlag("EnteredVillage") &&
+                p.z is > -88f and < -72f && state.SetStoryFlag("LakeSeen"))
             {
-                Mark(Arrival);
-                dialogueManager?.ShowTransientSubtitle(
-                    "Даниэль: «Три дня с того письма. Автобус ушёл... Знакомая дорога, но я не помню, кто его писал.»",
-                    duration: 5.5f);
+                sound.PlayCrowAt(new Vector3(24f, 4f, -79f));
+                if (!IsCalling && dialogueManager)
+                    dialogueManager.ShowTransientSubtitle("Озеро… отсюда уже видна вода.", "Даниэль", 3.5f);
             }
+            if (state.HasStoryFlag("EnteredVillage") && !state.HasStoryFlag("EnteredHouse") &&
+                p.z is > 27 and < 39 && p.x is > -6 and < 13 && state.SetStoryFlag("RecognizedSquare"))
+                Say("Square", "За часовней. Дом с открытой дверью.");
+            if (Inside && !state.HasStoryFlag("QUnlocked") && p.z > 47 && p.x < 6.5f && state.SetStoryFlag("HeardDrawer"))
+                sound.Cue("Wood");
         }
 
         private void Update()
         {
+            if (departingBus.gameObject.activeSelf) DriveBus();
+            if (state.HasStoryFlag("RadioPowered") && dusk < 1)
+            {
+                dusk = Mathf.MoveTowards(dusk, 1, Time.deltaTime / 16);
+                ApplyAtmosphere(echoController.EchoBlend);
+            }
+            sound.Mix(Inside, echoController.EchoBlend, notebookOpen || noteOpen, IsCalling);
+            if (atmosphere)
+                atmosphere.Tick(Inside, UnderShelter, echoController ? echoController.EchoBlend : 0f, busSpeed > 0.1f, SettingsManager.Current.sfxVolume);
+            if (followCam && mover)
+                followCam.fovOffset = -2.8f * (echoController ? echoController.EchoBlend : 0f) + (mover.IsSprinting ? 1.8f : 0f);
+            if (radioIndicator && radioLight && radio)
+            {
+                bool on = radio.isPowered;
+                if (radioIndicator.activeSelf != on) radioIndicator.SetActive(on);
+                if (radioLight.enabled != on) radioLight.enabled = on;
+                if (on)
+                {
+                    float pulse = IsCalling ? 0.8f + Mathf.Sin(Time.time * 9f) * 0.25f : 0.72f + Mathf.Sin(Time.time * 2.1f) * 0.08f;
+                    radioLight.intensity = 0.42f * pulse;
+                }
+            }
+            if (controlsHintTimer > 0f && !noteOpen && !notebookOpen)
+                controlsHintTimer = Mathf.Max(0f, controlsHintTimer - Time.unscaledDeltaTime);
+            float uiDt = Time.unscaledDeltaTime * 7.5f;
+            promptAlpha = Mathf.MoveTowards(promptAlpha, (!noteOpen && !notebookOpen && promptState.IsVisible) ? 1f : 0f, uiDt);
+            bool hasSub = !noteOpen && dialogueManager != null && dialogueManager.IsDialogueActive && !string.IsNullOrEmpty(dialogueManager.Text);
+            subAlpha = Mathf.MoveTowards(subAlpha, hasSub ? 1f : 0f, uiDt);
+            bannerAlpha = Mathf.MoveTowards(bannerAlpha, bannerTimer > 0f && !string.IsNullOrEmpty(transientBanner) ? 1f : 0f, uiDt);
+            if (!UIOverlayGate.IsLocked(overlay)) UpdateRoute();
             if (bannerTimer > 0f)
                 bannerTimer = Mathf.Max(0f, bannerTimer - Time.unscaledDeltaTime);
 
@@ -228,8 +543,15 @@ namespace MistAndEcho.Narrative
             {
                 var nextMode = echoController.inputMode == EchoInputMode.Hold ? EchoInputMode.Toggle : EchoInputMode.Hold;
                 echoController.SetEchoInputMode(nextMode);
+                controlsHintTimer = 5f;
                 ShowBanner(nextMode == EchoInputMode.Hold ? "Режим Q: удержание" : "Режим Q: переключатель");
             }
+        }
+
+        private void HandleEchoActiveChanged(bool active)
+        {
+            if (sound && echoController && echoController.qUnlocked)
+                sound.PlayEchoToggle(active);
         }
 
         private void HandleEchoBlendChanged(float blend) => ApplyAtmosphere(blend);
@@ -238,14 +560,19 @@ namespace MistAndEcho.Narrative
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = Color.Lerp(baseFogColor, echoFogColor, echoBlend);
+            Color horizon = Color.Lerp(baseFogColor, new Color(.37f,.40f,.48f), dusk);
+            RenderSettings.fogColor = Color.Lerp(horizon, echoFogColor, echoBlend);
+            if (sky) sky.SetColor("_HorizonColor", RenderSettings.fogColor);
+            if (sun) sun.intensity = daylight * (1 - .32f * dusk);
             RenderSettings.fogDensity = Mathf.Lerp(baseFogDensity, echoFogDensity, echoBlend);
+            if (film) film.SetEffects(echoBlend, dusk);
         }
 
         private void HandlePromptChanged(InteractionPromptState next) => promptState = next;
 
         private void HandleNoteRequested(NoteData note)
         {
+            if (IsCalling || titleCardActive) return;
             if (notebookOpen) CloseNotebook();
             currentNote = note;
             noteOpen = true;
@@ -255,8 +582,7 @@ namespace MistAndEcho.Narrative
             if (!string.IsNullOrEmpty(note.NoteId) && note.NoteId.ToLowerInvariant().Contains("envelope"))
             {
                 if (state.SetStoryFlag("LetterRead")) Mark(Letter);
-                if (!state.HasStoryFlag("EnteredVillage"))
-                    currentObjective = "Идти по дороге в посёлок Вейл";
+                UpdateObjective();
             }
         }
 
@@ -309,22 +635,51 @@ namespace MistAndEcho.Narrative
 
         private void OnInventoryChanged()
         {
-            if (!hadDrawing && reader.Book.Drawing)
+            bool drawing = !hadDrawing && reader.Book.Drawing;
+            bool battery = !hadBattery && reader.Book.Battery;
+            if (!drawing && !battery) return;
+            if (drawing)
             {
                 hadDrawing = true;
+                state.SetStoryFlag("AliceNameKnown");
+                sound.PlayPickup();
+                Say("Alice", "Элис?");
                 Mark(Letter);
             }
-            if (!hadBattery && reader.Book.Battery)
+            if (battery)
             {
                 hadBattery = true;
+                sound.PlayPickup();
                 Mark(Radio);
             }
+            UpdateObjective();
+            SaveCheckpoint();
+        }
+
+        public void ObserveHome(bool drawing)
+        {
+            if (drawing) Say("Wall", "Я не помню, кто это рисовал.");
+            else Say("Coat", "Моя куртка. Мама сама зашила рукав.");
+            if (state.SetStoryFlag(drawing ? "WallDrawingSeen" : "CoatSeen")) Mark(Home);
+        }
+
+        public void ObserveDetail(string flag, string subtitle)
+        {
+            if (IsCalling || string.IsNullOrEmpty(subtitle)) return;
+            dialogueManager.ShowTransientSubtitle(subtitle, "Даниэль", 3.6f);
+            if (!string.IsNullOrEmpty(flag)) state.SetStoryFlag(flag);
         }
 
         private void HandleLoreInspected(LoreInspectable lore)
         {
             if (!lore || string.IsNullOrWhiteSpace(lore.loreId)) return;
-            if (!reader.Book.Calling) dialogueManager?.ShowTransientSubtitle(lore.body, speaker: lore.title, duration: 4.5f);
+            bool figure = lore.loreId == "L04" && echoController.IsEchoActive && state.HasStoryFlag("EchoCabinetOpened");
+            if (figure && state.SetStoryFlag("PhotoOutline") && reader.Book.Found("L04")) Mark(Garden);
+            if (!IsCalling)
+            {
+                string text = figure ? "У моего плеча проступает контур. Лица совсем не видно." : lore.body;
+                dialogueManager.ShowTransientSubtitle(text, speaker: lore.title, duration: 4.5f);
+            }
             if (!state.SetLoreFlag("Lore_" + lore.loreId)) return;
             Mark(lore.loreId switch
             {
@@ -341,40 +696,31 @@ namespace MistAndEcho.Narrative
             switch (zone.zoneId)
             {
                 case "forest_path":
+                    if (!state.HasStoryFlag("LetterRead")) { zone.ResetZone(); break; }
                     if (!state.SetStoryFlag("EnteredVillage")) break;
                     Mark(Arrival);
-                    if (reader.Book.Calling) break;
-                    if (!state.HasStoryFlag("EnteredHouse"))
-                        currentObjective = "Найти родительский дом через площадь";
-                    dialogueManager?.ShowTransientSubtitle(
-                        "Даниэль: «Вейл не разрушен... просто пустой. Дом должен быть за площадью.»",
-                        duration: 4.5f);
+                    Say("Village", "Вейл. А я всё ещё помню дорогу домой.");
+                    UpdateObjective();
                     break;
-
                 case "house_entry":
+                    if (!state.HasStoryFlag("EnteredVillage")) { zone.ResetZone(); break; }
                     if (!state.SetStoryFlag("EnteredHouse")) break;
                     Mark(Home);
-                    if (reader.Book.Calling) break;
-                    if (!state.HasStoryFlag("QUnlocked"))
-                        currentObjective = "Осмотреть дом и зайти в детскую";
-                    dialogueManager?.ShowTransientSubtitle(
-                        "Даниэль: «Всё на своих местах. Почему тогда на стене два детских рисунка?..»",
-                        duration: 4.8f);
+                    Say("Home", "Как будто только что вышли.");
+                    UpdateObjective();
                     break;
-
                 case "nursery":
-                    if (state.SetStoryFlag("QUnlocked"))
-                    {
-                        Mark(Home);
-                        if (echoController) echoController.SetEchoUnlocked(true);
-                        qHintVisible = true;
-                        currentObjective = "Удерживать Q в детской, чтобы проявить отголосок";
-                        dialogueManager?.ShowTransientSubtitle(
-                            "Слышен тихий стук деревянного ящика. Удерживайте [Q] возле пустой стены.",
-                            duration: 5.2f);
-                    }
+                    if (!state.HasStoryFlag("EnteredHouse")) { zone.ResetZone(); break; }
+                    if (!state.SetStoryFlag("QUnlocked")) break;
+                    Mark(Home);
+                    sound.Cue("Wood");
+                    if (atmosphere && echoCabinet)
+                        atmosphere.BurstNurseryDust(echoCabinet.transform.position + Vector3.up * 0.6f);
+                    controlsHintTimer = 7f;
+                    echoController.SetEchoUnlocked(true);
+                    UpdateObjective();
+                    if (!IsCalling) dialogueManager.ShowTransientSubtitle("[У стены стукнул деревянный ящик]", duration: 3f);
                     break;
-
                 case "exit_to_square":
                     if (reader.Book.Calling) state.SetStoryFlag("SquareDuringCall");
                     else if (reader.Book.RadioComplete) CompleteChapter();
@@ -385,30 +731,44 @@ namespace MistAndEcho.Narrative
         private void CompleteChapter()
         {
             if (!state.SetStoryFlag("Chapter1Complete")) return;
+            state.SetStoryFlag("Chapter2Active");
             Mark(Radio);
+            if (sound) sound.PlayTitleChord();
             titleCardActive = true;
             titleCardTimer = 5.5f;
-            currentObjective = "Глава II: дойти до старой почты";
+            UpdateObjective();
             SaveCheckpoint();
+        }
+
+        private void SetReturnEchoes(bool available)
+        {
+            photoEcho.enabled = measureEcho.enabled = available;
+            foreach (var item in loreItems)
+                if (item.loreId == "L02") item.enabled = available;
         }
 
         private void HandleCabinetOpened()
         {
+            SetReturnEchoes(true);
             if (state.SetStoryFlag("EchoCabinetOpened")) Mark(Home);
             state.Solve("Q1_EchoCabinet");
-            qHintVisible = false;
-            currentObjective = "Взять батарейку и включить рацию в гостиной";
-            dialogueManager?.ShowTransientSubtitle(
-                "Даниэль: «На обрывке рисунка имя... Элис? У меня была сестра?»",
-                duration: 5.5f);
+            sound.Cue("Drawer");
+            Invoke(nameof(PlayDelayedFloorThud), 0.28f);
+            UpdateObjective();
+            dialogueManager.ShowTransientSubtitle("Что-то выпало на пол. Сейчас…", "Даниэль", 2.4f);
             SaveCheckpoint();
+        }
+
+        private void PlayDelayedFloorThud()
+        {
+            if (sound) sound.PlayFloorThud();
         }
 
         private void HandleRadioMissingBattery()
         {
-            dialogueManager?.ShowTransientSubtitle(
-                "Даниэль: «Старая рация отца. Без батарейки не включится — нужно поискать в детской.»",
-                duration: 4.2f);
+            dialogueManager.ShowTransientSubtitle(hadBattery
+                ? "В детской остался кусочек рисунка. Надо взглянуть."
+                : "Папина рация. Нужна батарейка. Проверю детскую.", "Даниэль", 4.2f);
         }
 
         private void HandleRadioPowered()
@@ -416,26 +776,33 @@ namespace MistAndEcho.Narrative
             state.SetStoryFlag("RadioPowered");
             state.Solve("Ch1_RadioPowered");
             state.SetStoryFlag("NoraStarted");
-            currentObjective = "Послушать Нору";
+            UpdateObjective();
+            SaveCheckpoint();
             StartCoroutine(PlayNoraRadioCall());
         }
 
         private IEnumerator PlayNoraRadioCall()
         {
-            dialogueManager?.ShowTransientSubtitle("Рация: [шипение помех...]", duration: 2.2f);
-            yield return new WaitForSeconds(2.3f);
-            dialogueManager?.ShowTransientSubtitle("Нора (по рации): «Ты всё-таки приехал, Даниэль.»", duration: 3.6f);
-            yield return new WaitForSeconds(3.7f);
-            dialogueManager?.ShowTransientSubtitle("Нора: «Я работаю на выезде. Письмо прошло через старую почту — там схема эвакуации.»", duration: 4.6f);
-            yield return new WaitForSeconds(4.7f);
-            dialogueManager?.ShowTransientSubtitle("Даниэль: «Кто такая Элис?»  Нора: «...Я не уверена. Найди почту.»", duration: 4.8f);
-            yield return new WaitForSeconds(4.8f);
+            WaitForSeconds Line(string clip, string speaker, string words, float pause = .12f)
+            {
+                float seconds = sound.Speak(clip);
+                dialogueManager.ShowTransientSubtitle(words, speaker, seconds);
+                return new WaitForSeconds(seconds + pause);
+            }
+            yield return Line("RadioClick", "Рация", "[Щелчок переключателя]", 0.08f);
+            yield return Line("Static", "Рация", "[Шипение помех]", 0);
+            yield return Line("Nora1", "Нора", "Ты всё-таки приехал, Даниэль.");
+            yield return Line("Nora2", "Нора", "Это Нора. Я знала твою семью. Я сейчас на выезде, в соседнем районе.");
+            yield return Line("Nora3", "Нора", "Найди старую почту. Письмо прошло через неё. Там осталась схема эвакуации.");
+            yield return Line("Ask", "Даниэль", "Нора, кто такая Элис?", 1.65f);
+            yield return Line("Nora4", "Нора", "Я… не уверена. Найди почту.");
+            if (sound) sound.PlayRadioClick();
             state.SetStoryFlag("NoraFinished");
             if (state.HasStoryFlag("SquareDuringCall")) CompleteChapter();
             else
             {
                 Mark(Radio);
-                currentObjective = "Выйти на площадь (цель: Почта)";
+                UpdateObjective();
                 SaveCheckpoint();
             }
         }
@@ -464,23 +831,15 @@ namespace MistAndEcho.Narrative
                 foreach (var lore in loreItems)
                     if (lore && lore.loreId == "L06") lore.gameObject.SetActive(false);
 
-            if (state.HasStoryFlag("Chapter1Complete"))
-                currentObjective = "Глава II: дойти до старой почты";
-            else if (savedBook.Calling)
-                currentObjective = "Послушать Нору";
-            else if (state.HasStoryFlag("RadioPowered"))
-                currentObjective = "Выйти на площадь (цель: Почта)";
-            else if (state.HasStoryFlag("EchoCabinetOpened"))
-                currentObjective = "Взять батарейку и включить рацию в гостиной";
-            else if (state.HasStoryFlag("QUnlocked"))
-            {
-                qHintVisible = true;
-                currentObjective = "Удерживать Q в детской, чтобы проявить отголосок";
-            }
-            else if (state.HasStoryFlag("EnteredHouse"))
-                currentObjective = "Осмотреть дом и зайти в детскую";
-            else if (state.HasStoryFlag("EnteredVillage"))
-                currentObjective = "Найти родительский дом через площадь";
+            // Restore to a clear patch of floor, not the original bus stop or inside a pickup.
+            if (!state.HasStoryFlag("EnteredVillage")) return;
+            var spawn = GetComponent<OutOfBoundsRespawn>();
+            bool square = state.HasStoryFlag("Chapter1Complete") || state.HasStoryFlag("SquareDuringCall");
+            Vector3 point = square ? new(4, .14f, 38) : savedBook.Calling || savedBook.RadioComplete ? new(9.6f, .24f, 49.12f) :
+                state.HasStoryFlag("QUnlocked") ? new(4.5f, .24f, 51.65f) :
+                state.HasStoryFlag("EnteredHouse") ? new(5.58f, .24f, 46.5f) : new(2, .14f, 11);
+            spawn.SpawnPoint.SetPositionAndRotation(point, Quaternion.Euler(0, square ? 135 : 0, 0));
+            spawn.RespawnPlayer();
         }
 
         private void ShowBanner(string text)
@@ -489,13 +848,42 @@ namespace MistAndEcho.Narrative
             bannerTimer = 2.6f;
         }
 
+        private static Texture2D MakeBorderedPlate(int size, Color fill, Color border)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                bool edge = x == 0 || y == 0 || x == size - 1 || y == size - 1;
+                tex.SetPixel(x, y, edge ? border : fill);
+            }
+            tex.Apply();
+            return tex;
+        }
+
         private void EnsureStyles()
         {
             if (darkTex == null)
             {
                 darkTex = new Texture2D(1, 1);
-                darkTex.SetPixel(0, 0, new Color(0.08f, 0.09f, 0.08f, 0.86f));
+                darkTex.SetPixel(0, 0, new Color(0.06f, 0.07f, 0.06f, 0.68f));
                 darkTex.Apply();
+            }
+            if (plateTex == null)
+            {
+                plateTex = MakeBorderedPlate(8, new Color(0.08f, 0.09f, 0.08f, 0.76f), new Color(0.56f, 0.54f, 0.47f, 0.34f));
+            }
+            if (hairlineTex == null)
+            {
+                hairlineTex = new Texture2D(1, 1);
+                hairlineTex.SetPixel(0, 0, new Color(0.82f, 0.79f, 0.69f, 0.45f));
+                hairlineTex.Apply();
+            }
+            if (shadowTex == null)
+            {
+                shadowTex = new Texture2D(1, 1);
+                shadowTex.SetPixel(0, 0, new Color(0.02f, 0.02f, 0.02f, 0.42f));
+                shadowTex.Apply();
             }
             if (tintTex == null)
             {
@@ -506,20 +894,25 @@ namespace MistAndEcho.Narrative
             if (echoVignetteTex == null)
             {
                 echoVignetteTex = new Texture2D(1, 1);
-                echoVignetteTex.SetPixel(0, 0, new Color(0.28f, 0.31f, 0.27f, 0.22f));
+                echoVignetteTex.SetPixel(0, 0, new Color(0.24f, 0.27f, 0.23f, 0.14f));
                 echoVignetteTex.Apply();
             }
+            if (!noteFont) noteFont = Resources.Load<Font>("Notebook/neucha");
+            if (!diaryFont) diaryFont = Resources.Load<Font>("Notebook/caveat");
+            if (!notePaperTex) notePaperTex = Resources.Load<Texture2D>("Notebook/Note");
 
             objectiveStyle ??= new GUIStyle(GUI.skin.label)
             {
-                fontSize = 14,
-                normal = { textColor = new Color(0.84f, 0.83f, 0.78f, 0.92f) }
+                fontSize = 15,
+                normal = { textColor = new Color(0.92f, 0.90f, 0.84f, 0.95f) }
             };
             promptStyle ??= new GUIStyle(GUI.skin.box)
             {
-                fontSize = 16,
+                fontSize = 15,
                 alignment = TextAnchor.MiddleCenter,
-                normal = { textColor = new Color(0.92f, 0.91f, 0.85f), background = darkTex }
+                border = new RectOffset(2, 2, 2, 2),
+                padding = new RectOffset(14, 14, 6, 6),
+                normal = { textColor = new Color(0.93f, 0.91f, 0.85f), background = plateTex }
             };
             panelStyle ??= new GUIStyle(GUI.skin.box)
             {
@@ -529,13 +922,13 @@ namespace MistAndEcho.Narrative
             titleStyle ??= new GUIStyle(GUI.skin.label)
             {
                 fontSize = 22,
-                fontStyle = FontStyle.Bold,
+                fontStyle = FontStyle.Normal,
                 alignment = TextAnchor.MiddleCenter,
-                normal = { textColor = new Color(0.92f, 0.90f, 0.84f) }
+                normal = { textColor = new Color(0.93f, 0.91f, 0.85f) }
             };
             bodyStyle ??= new GUIStyle(GUI.skin.label)
             {
-                fontSize = 15,
+                fontSize = 16,
                 wordWrap = true,
                 normal = { textColor = new Color(0.86f, 0.85f, 0.80f) }
             };
@@ -544,9 +937,49 @@ namespace MistAndEcho.Narrative
                 fontSize = 15,
                 wordWrap = true,
                 alignment = TextAnchor.MiddleCenter,
-                padding = new RectOffset(14, 14, 8, 8),
-                normal = { background = darkTex, textColor = new Color(0.94f, 0.92f, 0.86f) }
+                border = new RectOffset(2, 2, 2, 2),
+                padding = new RectOffset(18, 18, 10, 10),
+                normal = { background = plateTex, textColor = new Color(0.95f, 0.93f, 0.88f) }
             };
+            subSpeakerStyle ??= new GUIStyle(GUI.skin.label)
+            {
+                fontSize = 12,
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter,
+                normal = { textColor = new Color(0.85f, 0.76f, 0.58f) }
+            };
+            noteTitleStyle ??= new GUIStyle(GUI.skin.label)
+            {
+                font = diaryFont,
+                fontSize = 36,
+                alignment = TextAnchor.MiddleLeft,
+                normal = { textColor = new Color(0.18f, 0.16f, 0.14f) }
+            };
+            noteBodyStyle ??= new GUIStyle(GUI.skin.label)
+            {
+                font = noteFont,
+                fontSize = 26,
+                wordWrap = true,
+                richText = false,
+                normal = { textColor = new Color(0.16f, 0.15f, 0.13f) }
+            };
+            noteFooterStyle ??= new GUIStyle(GUI.skin.label)
+            {
+                font = noteFont,
+                fontSize = 20,
+                wordWrap = true,
+                normal = { textColor = new Color(0.32f, 0.28f, 0.24f) }
+            };
+        }
+
+        private void DrawShadowLabel(Rect r, string text, GUIStyle style, float alpha)
+        {
+            var prev = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, alpha * 0.65f);
+            GUI.Label(new Rect(r.x + 1, r.y + 1, r.width, r.height), text, style);
+            GUI.color = new Color(1f, 1f, 1f, alpha);
+            GUI.Label(r, text, style);
+            GUI.color = prev;
         }
 
         private void OnGUI()
@@ -568,65 +1001,117 @@ namespace MistAndEcho.Narrative
                 GUI.color = prev;
             }
 
-            // Minimal top-left objective & Q indicator
-            GUI.Label(new Rect(18, 14, 520, 26), currentObjective, objectiveStyle);
+            if (titleCardActive)
+            {
+                var previous = GUI.color;
+                float opacity = Mathf.Clamp01(Mathf.Min(5.5f - titleCardTimer, titleCardTimer) * 1.45f);
+                GUI.color = new Color(1, 1, 1, opacity * .62f);
+                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), darkTex);
+                GUI.color = new Color(1, 1, 1, opacity);
+                var title = new GUIStyle(titleStyle) { fontSize = Mathf.Clamp(Screen.width / 32, 22, 62) };
+                float ty = Screen.height * 0.41f;
+                GUI.Label(new Rect(0, ty, Screen.width, title.fontSize * 1.5f), "Т А М,  Г Д Е  Н А С  З А Б Ы Л И", title);
+                float lineW = Mathf.Min(420f, Screen.width * 0.42f);
+                GUI.DrawTexture(new Rect((Screen.width - lineW) * 0.5f, ty + title.fontSize * 1.42f, lineW, 1f), hairlineTex);
+                float subOp = Mathf.Clamp01(Mathf.Min(4.6f - titleCardTimer, titleCardTimer - 0.7f) * 1.2f);
+                if (subOp > 0.01f)
+                {
+                    GUI.color = new Color(1, 1, 1, subOp * 0.85f);
+                    var chStyle = new GUIStyle(objectiveStyle) { font = diaryFont, fontSize = Mathf.Clamp(Screen.width / 46, 18, 30), alignment = TextAnchor.MiddleCenter };
+                    GUI.Label(new Rect(0, ty + title.fontSize * 1.55f, Screen.width, 40f), "Глава I · Возвращение", chStyle);
+                }
+                GUI.color = previous;
+                return;
+            }
+
+            // Minimal top-left objective & fading control hint
+            DrawShadowLabel(new Rect(22, 16, 560, 26), currentObjective, objectiveStyle, 0.94f);
+            float hintAlpha = controlsHintTimer > 0f ? 0.82f : 0.32f;
+            var hintStyle = new GUIStyle(objectiveStyle) { fontSize = 13 };
             string qStatus = (echoController != null && echoController.qUnlocked)
-                ? (echoController.IsEchoActive ? "[Q] Отголосок АКТИВЕН" : "[Q] Отголосок  |  [Tab] Блокнот  |  [F5/F9] Сохр./Загр.")
-                : "[WASD] Движение  |  [E] Осмотр  |  [Tab] Блокнот";
-            GUI.Label(new Rect(18, 38, 600, 22), qStatus, objectiveStyle);
+                ? (echoController.IsEchoActive ? "[Q] Отголосок АКТИВЕН" : "[Q] Отголосок  ·  [Tab] Блокнот  ·  [F5/F9] Сохр./Загр.")
+                : "[WASD] Движение  ·  [E] Осмотр  ·  [Tab] Блокнот";
+            DrawShadowLabel(new Rect(22, 40, 620, 22), qStatus, hintStyle, hintAlpha);
 
-            if (qHintVisible && (echoController == null || !echoController.IsEchoActive))
+            if (NeedsDrawer && !echoController.IsEchoActive &&
+                Vector3.Distance(mover.transform.position, echoCabinet.transform.position) < 3.8f)
             {
-                GUI.Box(new Rect(Screen.width * 0.5f - 175, Screen.height * 0.72f, 350, 36),
-                    "Удерживайте [Q], чтобы увидеть отголосок", promptStyle);
+                GUI.Box(new Rect(Screen.width * 0.5f - 180, Screen.height * 0.72f, 360, 38),
+                    echoController.inputMode == EchoInputMode.Hold ? "Удерживайте [Q] у пустой стены" : "Нажмите [Q] у пустой стены", promptStyle);
             }
 
-            // Interaction prompt
-            if (!noteOpen && !notebookOpen && promptState.IsVisible)
+            // Interaction prompt with smooth fade
+            if (promptAlpha > 0.01f && !string.IsNullOrEmpty(promptState.PromptText))
             {
-                string label = $"[{promptState.KeyLabel}] {promptState.PromptText}";
-                GUI.Box(new Rect(Screen.width * 0.5f - 180, Screen.height * 0.78f, 360, 36), label, promptStyle);
+                var prev = GUI.color;
+                GUI.color = new Color(1, 1, 1, promptAlpha);
+                string label = $"[{promptState.KeyLabel}]  {promptState.PromptText}";
+                GUI.Box(new Rect(Screen.width * 0.5f - 190, Mathf.Min(Screen.height * .78f, Screen.height - 144), 380, 38), label, promptStyle);
+                GUI.color = prev;
             }
 
-            // Subtitles
-            if (dialogueManager != null && dialogueManager.IsDialogueActive && !string.IsNullOrEmpty(dialogueManager.Text))
+            // Subtitles with speaker accent and smooth fade
+            if (subAlpha > 0.01f && dialogueManager != null && !string.IsNullOrEmpty(dialogueManager.Text))
             {
-                string full = string.IsNullOrEmpty(dialogueManager.Speaker)
-                    ? dialogueManager.Text
-                    : $"{dialogueManager.Speaker}: {dialogueManager.Text}";
-                GUI.Box(new Rect(Screen.width * 0.5f - 320, Screen.height - 96, 640, 56), full, subStyle);
+                var prev = GUI.color;
+                GUI.color = new Color(1, 1, 1, subAlpha);
+                float sw = Mathf.Min(680f, Screen.width - 60f);
+                Rect sr = new Rect((Screen.width - sw) * 0.5f, Screen.height - 102, sw, 64);
+                GUI.Box(sr, GUIContent.none, subStyle);
+                if (!string.IsNullOrEmpty(dialogueManager.Speaker))
+                {
+                    GUI.Label(new Rect(sr.x + 14, sr.y + 6, sr.width - 28, 18), dialogueManager.Speaker.ToUpperInvariant(), subSpeakerStyle);
+                    GUI.Label(new Rect(sr.x + 18, sr.y + 22, sr.width - 36, 36), dialogueManager.Text,
+                        new GUIStyle(bodyStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 15, normal = { textColor = new Color(0.95f, 0.93f, 0.88f) } });
+                }
+                else
+                {
+                    GUI.Label(new Rect(sr.x + 18, sr.y + 10, sr.width - 36, 44), dialogueManager.Text,
+                        new GUIStyle(bodyStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 15, normal = { textColor = new Color(0.90f, 0.88f, 0.80f) } });
+                }
+                GUI.color = prev;
             }
 
             // Transient banner
-            if (bannerTimer > 0f && !string.IsNullOrEmpty(transientBanner))
+            if (bannerAlpha > 0.01f && !string.IsNullOrEmpty(transientBanner))
             {
-                GUI.Box(new Rect(Screen.width - 310, 18, 290, 34), transientBanner, promptStyle);
+                var prev = GUI.color;
+                GUI.color = new Color(1, 1, 1, bannerAlpha);
+                GUI.Box(new Rect(Screen.width - 300, 18, 278, 36), transientBanner, promptStyle);
+                GUI.color = prev;
             }
 
-            // One-time Title Card
-            if (titleCardActive)
-            {
-                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), darkTex);
-                GUI.Label(new Rect(0, Screen.height * 0.42f, Screen.width, 48), "ТАМ, ГДЕ НАС ЗАБЫЛИ", titleStyle);
-                GUI.Label(new Rect(0, Screen.height * 0.49f, Screen.width, 28), "Глава I завершена — путь к старой почте открыт", new GUIStyle(bodyStyle) { alignment = TextAnchor.MiddleCenter });
-            }
-
-            // Note reader overlay
+            // Aged paper envelope / note reader overlay
             if (noteOpen)
             {
-                float w = Mathf.Min(640, Screen.width - 80);
-                float h = Mathf.Min(360, Screen.height - 100);
-                Rect r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
-                GUI.Box(r, GUIContent.none, panelStyle);
-                GUILayout.BeginArea(new Rect(r.x + 24, r.y + 20, r.width - 48, r.height - 40));
-                GUILayout.Label(currentNote.Title, titleStyle);
-                GUILayout.Space(12);
-                GUILayout.Label(currentNote.Body, bodyStyle);
+                var prev = GUI.color;
+                GUI.color = new Color(1, 1, 1, 0.82f);
+                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), darkTex);
+                GUI.color = prev;
+
+                float w = Mathf.Min(680f, Screen.width - 80f);
+                float h = Mathf.Min(420f, Screen.height - 120f);
+                Rect r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.48f, w, h);
+                GUI.DrawTexture(new Rect(r.x + 8, r.y + 10, r.width, r.height), shadowTex);
+                if (notePaperTex) GUI.DrawTexture(r, notePaperTex, ScaleMode.StretchToFill);
+                else GUI.Box(r, GUIContent.none, panelStyle);
+
+                GUILayout.BeginArea(new Rect(r.x + 42, r.y + 34, r.width - 84, r.height - 64));
+                GUILayout.Label(currentNote.Title, noteTitleStyle);
+                GUILayout.Space(4);
+                Rect sep = GUILayoutUtility.GetRect(1, 1, GUILayout.ExpandWidth(true));
+                GUI.color = new Color(0.35f, 0.29f, 0.22f, 0.45f);
+                GUI.DrawTexture(sep, Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                GUILayout.Space(16);
+                GUILayout.Label(currentNote.Body, noteBodyStyle);
                 GUILayout.FlexibleSpace();
                 if (!string.IsNullOrEmpty(currentNote.Footer))
-                    GUILayout.Label(currentNote.Footer, objectiveStyle);
-                GUILayout.Label("[E / Esc] Закрыть", objectiveStyle);
+                    GUILayout.Label(currentNote.Footer, noteFooterStyle);
                 GUILayout.EndArea();
+
+                var closeStyle = new GUIStyle(objectiveStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 14 };
+                DrawShadowLabel(new Rect(r.x, r.yMax + 14, r.width, 26), "[E / Esc]  Убрать письмо", closeStyle, 0.9f);
             }
         }
     }
