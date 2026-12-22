@@ -73249,7 +73249,7 @@ MonoBehaviour:
   jumpAction: {fileID: 0}
   interactAction: {fileID: 1472370774228829866, guid: 9a80b7bcaf76fff4eb00cfcbfe2df5e9, type: 3}
   walkSpeed: 1.65
-  sprintSpeed: 3.6
+  sprintSpeed: 2.25
   moveSmoothTime: 0.16
   stopSmoothTime: 0.14
   airControlFactor: 0.45
@@ -94706,8 +94706,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1879024005}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.061048545, y: 0, z: 0, w: 0.99813485}
-  m_LocalPosition: {x: 0.45, y: 1.9662923, z: -30.553314}
+  m_LocalRotation: {x: 0.013089596, y: 0, z: 0, w: 0.99991435}
+  m_LocalPosition: {x: 0.36, y: 1.6107832, z: -28.939335}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -94727,9 +94727,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: MistAndEcho.Runtime::MistAndEcho.Player.SimpleFollowCamera
   target: {fileID: 1432391527}
   overlay: {fileID: 11400000, guid: 5712ebcefc5735e44ad0e28cd22772e4, type: 2}
-  targetOffset: {x: 0.45, y: 1.48, z: 0}
-  distance: 3.58
-  pitch: 7
+  targetOffset: {x: 0.36, y: 1.51, z: 0}
+  distance: 1.94
+  pitch: 1.5
   yaw: 0
   mouseSensitivity: 0.14
   minPitch: -22

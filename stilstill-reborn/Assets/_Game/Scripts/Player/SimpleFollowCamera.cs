@@ -23,6 +23,9 @@ namespace MistAndEcho.Player
         public LayerMask collisionLayers = ~((1 << 2) | (1 << 5));
         public bool lockCursorInPlay = true;
 
+        private readonly RaycastHit[] hits = new RaycastHit[16];
+        private float currentLength = -1f;
+
         private void Start()
         {
             if (target)
@@ -57,19 +60,26 @@ namespace MistAndEcho.Player
             }
 
             Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
-            Vector3 pivot = target.position + target.right * targetOffset.x + Vector3.up * targetOffset.y;
-            Vector3 desired = pivot - rot * Vector3.forward * distance;
-
-            float actualDist = distance;
-            Vector3 dir = (desired - pivot).normalized;
-            if (Physics.SphereCast(pivot, 0.18f, dir, out var hit, distance, collisionLayers, QueryTriggerInteraction.Ignore))
+            Vector3 pivot = target.position + Vector3.up * targetOffset.y;
+            // Keep the shoulder on the same side of the screen when the player turns.
+            Vector3 arm = rot * new Vector3(targetOffset.x, 0f, -distance);
+            float length = arm.magnitude;
+            float limit = length;
+            int count = Physics.SphereCastNonAlloc(pivot, 0.18f, arm.normalized, hits,
+                length, collisionLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
             {
-                if (!hit.transform.IsChildOf(target))
-                    actualDist = Mathf.Clamp(hit.distance - 0.12f, 0.65f, distance);
+                if (!hits[i].transform.IsChildOf(target))
+                    limit = Mathf.Min(limit, Mathf.Max(0f, hits[i].distance - 0.04f));
             }
 
-            transform.position = pivot - rot * Vector3.forward * actualDist;
-            transform.LookAt(pivot + rot * Vector3.forward * 1.5f);
+            // Retract immediately at walls, ease back out when the view clears.
+            if (!Application.isPlaying || currentLength < 0f || currentLength >= limit)
+                currentLength = limit;
+            else
+                currentLength = Mathf.Lerp(currentLength, limit, 1f - Mathf.Exp(-10f * Time.deltaTime));
+
+            transform.SetPositionAndRotation(pivot + arm.normalized * currentLength, rot);
         }
     }
 }

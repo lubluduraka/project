@@ -398,8 +398,9 @@ public static partial class Chapter01Builder
         var followCam = camObj.AddComponent<SimpleFollowCamera>();
         followCam.target = player.transform;
         followCam.overlay = overlay;
-        followCam.distance = 3.58f;
-        followCam.pitch = 7f;
+        followCam.targetOffset = new Vector3(0.36f, 1.51f, 0f);
+        followCam.distance = 1.94f;
+        followCam.pitch = 1.5f;
         cam.transform.rotation = Quaternion.Euler(followCam.pitch, 0, 0);
         cam.transform.position = player.transform.position + followCam.targetOffset - cam.transform.forward * followCam.distance;
 
