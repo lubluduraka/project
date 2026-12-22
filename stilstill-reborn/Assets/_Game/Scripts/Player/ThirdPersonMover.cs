@@ -500,15 +500,33 @@ namespace MistAndEcho.Player
             return -Mathf.Max(Mathf.Abs(groundedStickVelocity), planarSpeed * maxSlopeTan + 2f);
         }
 
+        private bool _ignoreHeldA, _ignoreHeldD;
+
+        public void SuppressHeldPageKeys()
+        {
+            var kb = Keyboard.current;
+            _ignoreHeldA = kb != null && kb.aKey.isPressed;
+            _ignoreHeldD = kb != null && kb.dKey.isPressed;
+        }
+
         private Vector2 ReadMoveInput()
         {
+            var kb = Keyboard.current;
+            if (_ignoreHeldA) _ignoreHeldA = kb != null && kb.aKey.isPressed;
+            if (_ignoreHeldD) _ignoreHeldD = kb != null && kb.dKey.isPressed;
+
             if (_hasExternalMoveInput)
                 return Vector2.ClampMagnitude(_externalMoveInput, 1f);
+            if (moveAction == null || moveAction.action == null) return Vector2.zero;
 
-            if (moveAction != null && moveAction.action != null)
-                return Vector2.ClampMagnitude(moveAction.action.ReadValue<Vector2>(), 1f);
-
-            return Vector2.zero;
+            var move = moveAction.action.ReadValue<Vector2>();
+            // Ignore only the lingering page turn, not a new walk command or the gamepad.
+            if ((_ignoreHeldA || _ignoreHeldD) && moveAction.action.activeControl?.device == kb)
+            {
+                if ((_ignoreHeldA && move.x < 0) || (_ignoreHeldD && move.x > 0))
+                    move = new Vector2(0, move.y).normalized;
+            }
+            return Vector2.ClampMagnitude(move, 1f);
         }
 
         private bool ReadSprintHeld()

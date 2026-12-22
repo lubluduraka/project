@@ -266,7 +266,7 @@ public static partial class Chapter01Builder
         var l06 = l06Obj.AddComponent<LoreInspectable>();
         l06.loreId = "L06";
         l06.title = "Семейный список покупок";
-        l06.body = "На холодильнике: молоко, хлеб, спички, «цветные карандаши — Э.»";
+        l06.body = NotebookContent.ShoppingList;
         l06.promptText = "Прочитать список";
 
         // L04: Family photo on hallway dresser
@@ -461,6 +461,8 @@ public static partial class Chapter01Builder
         var spawn = new GameObject("Spawn_BusStop").transform;
         spawn.position = player.transform.position;
         systems.AddComponent<OutOfBoundsRespawn>().Configure(spawn, cc);
+
+        InstallStory(ch, env);
 
         // Save Scene & update Build Settings
         if (!EditorSceneManager.SaveScene(scene, ScenePath))

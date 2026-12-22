@@ -82,7 +82,8 @@ public static partial class Chapter01Builder
                 Border(prev,next);prev=next;
             }
         }
-        Fence(edges,new(-19,RoadStart-12),new(19,RoadStart-12),13);
+        Fence(edges,new(-19,RoadStart-12),new(-4.4f,RoadStart-12),5);
+        Fence(edges,new(4.4f,RoadStart-12),new(19,RoadStart-12),5);
         Border(new(-19,RoadStart-12),new(19,RoadStart-12));
         void Rail(float z,int segments,float offset){
             Vector3 last=default;

@@ -36,6 +36,8 @@ namespace MistAndEcho.Narrative
         private bool _isTransientSubtitle;
         private bool _holdsOverlayLock;
         private float _autoAdvanceTimer;
+        private float _lineAge;
+        public float Opacity => Mathf.SmoothStep(0f, 1f, Mathf.Min(_lineAge / .16f, _autoAdvanceTimer / .22f));
         private int _openedFrame = -1;
         private int _lastHandledInputFrame = -1;
 
@@ -84,9 +86,10 @@ namespace MistAndEcho.Narrative
 
         private void Update()
         {
-            if (!_isDialogueActive)
+            if (!_isDialogueActive || (_isTransientSubtitle && UIOverlayGate.IsLocked(onUIOverlayToggled)))
                 return;
 
+            _lineAge += Time.unscaledDeltaTime;
             HandleFallbackInput();
 
             if (!_isDialogueActive)
@@ -149,6 +152,7 @@ namespace MistAndEcho.Narrative
             _isDialogueActive = true;
             _isTransientSubtitle = true;
             _openedFrame = Time.frameCount;
+            _lineAge = 0;
             _autoAdvanceTimer = duration > 0f ? duration : defaultAutoAdvanceDuration;
 
             Speaker = speaker;
@@ -232,6 +236,7 @@ namespace MistAndEcho.Narrative
             }
 
             DialogueLine line = _currentSequence.Lines[_currentLineIndex];
+            _lineAge = 0;
             _autoAdvanceTimer = line.displayDuration > 0f ? line.displayDuration : defaultAutoAdvanceDuration;
 
             Speaker = LocalizationService.GetText(line.speakerKey, line.speakerName);

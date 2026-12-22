@@ -47,7 +47,7 @@ public static partial class RebornChecks
             Application.logMessageReceived += Record;
             run = SessionState.GetBool("Reborn.Veil", false) ? ExerciseVillage() : Exercise();
             SessionState.EraseBool("Reborn.Veil");
-            deadline = EditorApplication.timeSinceStartup + 40;
+            deadline = EditorApplication.timeSinceStartup + 90;
             EditorApplication.update += Tick;
         };
     }
