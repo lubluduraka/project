@@ -29,7 +29,11 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Flow: 0
     - _Glow: 0
+    - _Rain: 0
+    - _Relief: 0.027
+    - _Sheen: 0.31
     - _Tiles: 0.57
     m_Colors:
     - _Color: {r: 0.5019608, g: 0.48235294, b: 0.44705883, a: 1}

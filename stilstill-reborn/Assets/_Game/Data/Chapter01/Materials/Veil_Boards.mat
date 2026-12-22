@@ -29,9 +29,13 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Flow: 0
     - _Glow: 0
+    - _Rain: 0
+    - _Relief: 0.021
+    - _Sheen: 0.06
     - _Tiles: 0.53
     m_Colors:
-    - _Color: {r: 0.5686275, g: 0.5294118, b: 0.47843137, a: 1}
+    - _Color: {r: 0.6392157, g: 0.6117647, b: 0.5686275, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

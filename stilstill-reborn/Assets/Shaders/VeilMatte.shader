@@ -5,6 +5,16 @@ Shader "Stilstill/VeilMatte"
         _MainTex ("Фактура", 2D) = "white" {}
         _Color ("Цвет", Color) = (1,1,1,1)
         _Tiles ("Повторов на метр (0 = UV модели)", Float) = 0
+        _Relief ("Рельеф", Range(0,0.12)) = 0
+        _Sheen ("Блеск", Range(0,1)) = 0
+        _Rain ("Маска воды", Range(0,1)) = 0
+        _Track ("Гравий", 2D) = "white" {}
+        _SquareLamps ("Фонари площади XZ", Vector) = (0,0,0,0)
+        _FarLamps ("Дальние фонари XZ", Vector) = (0,0,0,0)
+        _CentreLamp ("Фонарь клумбы XZ", Vector) = (0,0,0,0)
+        _Verge ("Обочина", 2D) = "white" {}
+        _Weathering ("Потёртости остановки", Range(0,1)) = 0
+        _Flow ("Скорость течения", Range(0,1)) = 0
         _Glow ("Самосвечение", Range(0,1.5)) = 0
     }
     SubShader
@@ -14,9 +24,22 @@ Shader "Stilstill/VeilMatte"
         #include "UnityCG.cginc"
         #include "Lighting.cginc"
         #include "AutoLight.cginc"
-        sampler2D _MainTex;
+        #include "VeilAir.cginc"
+        sampler2D _MainTex, _Track, _Verge;
+        half _Weathering;
+        float4 _SquareLamps, _FarLamps, _CentreLamp;
+        // Виртуальный источник под плоскостью мостовой. Швы дробят отражение.
+        half pavingLight(float2 p,float2 lamp,half3 view,half grain) {
+            float3 dir=float3(lamp.x-p.x,3.37,lamp.y-p.y);
+            float d2=dot(dir,dir);
+            float3 ray=dir*rsqrt(d2);
+            float lateral=ray.x*view.z-ray.z*view.x;
+            float vertical=ray.y-view.y;
+            float blur=175*lateral*lateral+7*vertical*vertical;
+            return exp2(-blur)*saturate(-dot(ray.xz,view.xz)*3)*grain+1.35/d2;
+        }
         half4 _Color;
-        float _Tiles, _Glow;
+        float _Tiles, _Glow, _Relief, _Sheen, _Rain, _Flow;
         struct Varyings {
             float4 pos : SV_POSITION;
             float2 uv : TEXCOORD0;
@@ -49,14 +72,90 @@ Shader "Stilstill/VeilMatte"
             half3 n = normalize(i.normal);
             half3 l = normalize(UnityWorldSpaceLightDir(i.world));
             UNITY_LIGHT_ATTENUATION(atten, i, i.world);
-            half3 tex = tex2D(_MainTex,i.uv).rgb * i.tint.rgb;
+            float2 uv=i.uv+_Time.y*_Flow*float2(.021,.11);
+            half3 sampleRGB=tex2D(_MainTex,uv).rgb;
+            #if defined(VEIL_APPROACH)
+                // Начальный изгиб Lane из VeilLandscape. Плавно возвращаем исходный грунт за холмом.
+                float2 p=i.world.xz;
+                float laneDistance=abs(p.y < -31. ? i.uv.x/.42 : p.x-4*smoothstep(-27.,-4.,p.y));
+                half edge=smoothstep(1.48,2.4,laneDistance+(sampleRGB.g-.6)*.85);
+                half zone=(1-smoothstep(-11.,-4.,p.y))*(1-smoothstep(3.,5.,laneDistance));
+                half3 gravel=tex2D(_Track,p*float2(.45,.34)).rgb;
+                half3 verge=tex2D(_Verge,p*.55).rgb;
+                half3 ground=lerp(gravel,verge,edge)*(.8+.42*sampleRGB.g);
+                sampleRGB=lerp(sampleRGB,ground,zone*.92);
+            #endif
+            half3 tex=sampleRGB*i.tint.rgb;
+            if (_Weathering>0) {
+                half damp=1-smoothstep(.04,.64,i.world.y+.28*(sampleRGB.g-.44));
+                half eaves=smoothstep(1.85,2.36,i.world.y);
+                tex*=1-_Weathering*(.42*damp+.32*eaves);
+            }
+            half h=dot(sampleRGB,half3(.24,.67,.09));
+            // Восстановление рельефа по перепадам яркости, в том числе на объединённых сетках без тангентов.
+            float3 dx=ddx(i.world), dy=ddy(i.world);
+            float3 a=cross(dy,n), b=cross(n,dx);
+            float det=dot(dx,a);
+            float3 slope=(ddx(h)*a+ddy(h)*b)*sign(det)/max(1e-7,abs(det));
+            // Маска колеи задаётся ландшафтом. Два масштаба грунта дробят кромку воды.
+            half wet=saturate(_Rain*i.tint.a);
+            half pool=0;
+            if (_Rain>0) {
+                half patches=tex2D(_MainTex,i.world.xz*.19+float2(.37,.52)).g;
+                #if defined(VEIL_SQUARE)
+                    float2 stonePos=i.world.xz;
+                    half hollows=.5+.24*sin(stonePos.x*1.41+sin(stonePos.y*1.8))+.27*cos(stonePos.y*1.87-stonePos.x*.76);
+                    wet*=.35+1.65*smoothstep(.23,.82,hollows+.39*(patches-h));
+                #endif
+                pool=smoothstep(.22,.62,wet+(patches-h)*.56)*smoothstep(.72,.97,n.y);
+                #if defined(VEIL_APPROACH)
+                    // Более гладкая поверхность в продавленных колеях, без бликов на сухой кромке.
+                    half hollow=1-smoothstep(.12,.39,abs(laneDistance-1.0));
+                    pool=lerp(pool,smoothstep(.14,.46,wet+.16*hollow+(patches-h)*.29),zone*hollow);
+                #endif
+                wet=saturate(wet*.65+pool*.55);
+            }
+            float3 eye=UnityWorldSpaceViewDir(i.world);
+            float dist=length(eye);
+            half3 view=normalize(eye);
+            n=normalize(n-slope*_Relief*(1-.83*wet)*saturate(1-dist/28));
+            half shine=saturate(_Sheen+wet*.8);
+            half spec=pow(saturate(dot(n,normalize(l+view))),lerp(17,89,shine))*shine;
+            tex*=1-wet*.23;
             #if defined(UNITY_PASS_FORWARDADD)
                 half3 light = _LightColor0.rgb * atten * (.18 + .82*saturate(dot(l,n)));
             #else
-                half3 light = half3(.61,.63,.67) * (.93 + .22*n.y) + _Glow;
-                light += _LightColor0.rgb * atten * (.08 + .32*saturate(dot(l,n)));
+                // Матовая земля даёт тёплый рефлекс снизу, открытое небо — холодный сверху.
+                half facing=saturate(.5+.5*n.y);
+                half3 light=lerp(half3(.24,.205,.18),half3(.58,.65,.73),facing);
+                light*=lerp(.83,1.,atten);
+                light+=_Glow+_LightColor0.rgb*atten*(.055+.53*saturate(dot(l,n)));
             #endif
-            half4 result = half4(tex * light,1);
+            half3 lit=tex*light+_LightColor0.rgb*atten*spec*.34;
+            #if !defined(UNITY_PASS_FORWARDADD)
+                half horizon=pow(1-saturate(dot(view,n)),3);
+                half3 reflected=reflect(-view,n);
+                half sky=saturate(reflected.y*2.8);
+                half3 reflection=lerp(half3(.28,.29,.30),half3(.57,.61,.68),sky);
+                reflection+=half3(.19,.16,.12)*pow(saturate(dot(reflected,l)),6);
+                reflection*=.52+.48*atten;
+                half fresnel=shine*(.026+.33*horizon)+pool*(.16+.15*horizon);
+                lit=lerp(lit,reflection,fresnel);
+                #if defined(VEIL_SQUARE)
+                    float2 pos=i.world.xz;
+                    half grain=saturate((h-.23)*2.7)*(.29+.71*pool);
+                    half halo=pavingLight(pos,_SquareLamps.xy,view,grain)+pavingLight(pos,_SquareLamps.zw,view,grain)
+                             +pavingLight(pos,_FarLamps.xy,view,grain)+pavingLight(pos,_FarLamps.zw,view,grain);
+                    halo+=pavingLight(pos,_CentreLamp.xy,view,grain);
+                    lit+=half3(.94,.63,.31)*halo*saturate(n.y);
+                #endif
+            #endif
+            #if defined(UNITY_PASS_FORWARDADD)
+                lit*=1-VeilMist(i.world);
+            #else
+                lit=lerp(lit,unity_FogColor.rgb,VeilMist(i.world));
+            #endif
+            half4 result = half4(lit,1);
             UNITY_APPLY_FOG(i.fogCoord,result);
             return result;
         }
@@ -68,6 +167,8 @@ Shader "Stilstill/VeilMatte"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fwdbase nolightmap nodirlightmap nodynlightmap novertexlight
+            #pragma shader_feature_local _ VEIL_SQUARE
+            #pragma shader_feature_local _ VEIL_APPROACH
             #pragma multi_compile_fog
             ENDCG
         }
@@ -80,6 +181,8 @@ Shader "Stilstill/VeilMatte"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fwdadd
+            #pragma shader_feature_local _ VEIL_SQUARE
+            #pragma shader_feature_local _ VEIL_APPROACH
             #pragma multi_compile_fog
             ENDCG
         }

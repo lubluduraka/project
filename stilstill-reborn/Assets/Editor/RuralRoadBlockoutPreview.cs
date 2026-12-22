@@ -6,6 +6,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
+// Предпросмотр сам очищает список ресурсов перед каждой генерацией.
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public static class RuralRoadBlockoutPreview
 {
     const string OutputDir = @"C:\Users\Volkraft\.gemini\antigravity\brain\8e3db40a-e40f-4b42-a526-57aa7bd6f41a";

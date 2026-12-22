@@ -26,9 +26,11 @@ public static partial class Chapter01Builder
         Trim(shell,dark,new(0,2.6f,-6.8f),new(5.35f,.2f,.2f));
         Trim(shell,ink,new(-1.3f,2.49f,-5.41f),new(.46f,.1f,.42f));
         Trim(shell,dark,new(0,2.42f,-5.16f),new(3.63f,.19f,.44f));
-        var door=Group("OpenDoor",shell,new(1.61f,1.29f,-5.36f),-72);
-        Trim(door,wood,new(-.72f,0,0),new(1.44f,2.29f,.13f));
+        var door=Group("OpenDoor",shell,new(.61f,1.29f,-5.36f),-95);
+        Box("Door",new(-.72f,0,0),new(1.44f,2.29f,.13f),wood,door);
+        for(int i=0;i<2;i++) Trim(door,dark,new(-.72f,0,i==0?-.078f:.078f),new(1.27f,2.07f,.033f));
         Trim(door,brass,new(-1.29f,-.15f,-.14f),new(.12f,.1f,.19f));
+        PorchDetails(shell);
         Batch(shell);
         for(int i=-1;i<=1;i+=2)
         {
@@ -57,12 +59,17 @@ public static partial class Chapter01Builder
     static void Pendant(Transform root,string lamp,Vector3 p)
     {
         root.Find(lamp).localPosition=p;
+        root.Find(lamp).GetComponent<Renderer>().enabled=false;
+        var shade=Group(lamp+"Shade",root,p);
         var light=root.Find(lamp).GetComponent<Light>();
         light.renderMode=LightRenderMode.ForcePixel;
         light.range=5.8f;
         light.intensity=1.64f;
         Trim(root,ink,new(p.x,2.92f,p.z),new(.034f,.61f,.034f));
-        for(int i=0;i<4;i++) Cyl("Shade",p+Vector3.up*(.08f+i*.054f),new(.67f-i*.145f,.032f,.67f-i*.145f),i==0?brass:dark,root);
+        Turn(shade,brass,Vector3.zero,new(.334f,.082f),new(.34f,.106f),new(.21f,.164f),new(.083f,.26f),new(.074f,.32f),new(0,.32f));
+        Turn(shade,bulb,Vector3.zero,new(0,-.071f),new(.067f,-.05f),new(.105f,.006f),new(.094f,.069f),new(.053f,.118f));
+        Turn(shade,paper,Vector3.zero,new(.051f,.195f),new(.326f,.081f));
+        Batch(shade);
     }
 
     static void Legs(Transform t,float x,float z,float w,float d,float height=.56f)
@@ -82,6 +89,7 @@ public static partial class Chapter01Builder
 
     static void Furnish(Transform t,Transform cab,Transform drawer,GameObject mugs,GameObject radio,GameObject drawing,GameObject battery)
     {
+        RoomDetails(t);
         Pendant(t,"Nursery_Lamp",new(3,2.58f,52.3f));
         Pendant(t,"Living_Lamp",new(9.4f,2.56f,49));
         var kitchen=Trim(t,bulb,new(2.6f,2.55f,47.1f),new(.23f,.13f,.23f),name:"KitchenLamp").AddComponent<Light>();

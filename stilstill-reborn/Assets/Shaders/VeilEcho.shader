@@ -29,7 +29,9 @@ Shader "Stilstill/VeilEcho"
                 float gridLine = 1-saturate(min(min(d.x,d.y),d.z));
                 float2 edge = min(i.uv,1-i.uv)/max(fwidth(i.uv),.0001);
                 float rim = 1-saturate(min(edge.x,edge.y)*.45);
-                return half4(_Color.rgb, saturate(_Color.a + rim*.65 + gridLine*.34 + .04*sin(i.grid.y*13+_Time.y*4)));
+                // Несколько граней накладываются друг на друга: оставляем видимой стену за сеткой.
+                half opacity=_Color.a*.32 + rim*.46 + gridLine*.24 + .018*sin(i.grid.y*13+_Time.y*4);
+                return half4(_Color.rgb*.84, saturate(opacity));
             }
             ENDCG
         }

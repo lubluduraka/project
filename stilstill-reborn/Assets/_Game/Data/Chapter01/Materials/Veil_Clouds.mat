@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Veil_Clouds
-  m_Shader: {fileID: 4800000, guid: 9ac21d8abc3ab4b459b1e1b835d730cf, type: 3}
+  m_Shader: {fileID: 4800000, guid: 39423100e20827e44890936e0d8ddb80, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -31,6 +31,5 @@ Material:
     m_Floats: []
     m_Colors:
     - _HorizonColor: {r: 0.5764706, g: 0.5803922, b: 0.6039216, a: 1}
-    - _ZenithTint: {r: 0.8039216, g: 0.80784315, b: 0.8235294, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

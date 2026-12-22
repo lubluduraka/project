@@ -13,6 +13,8 @@ public static partial class Chapter01Builder
             Trim(t,dark,new(i*w/2,0,-.055f),new(i==0?.045f:.09f,h+.1f,.075f));
             Trim(t,wood,new(0,i*h/2,-.057f),new(w+.09f,i==0?.045f:.09f,.07f));
         }
+        Trim(t,boards,new(0,h/2+.065f,-.108f),new(w+.29f,.138f,.216f));
+        for(int j=-1;j<=1;j+=2) Trim(t,bark,new(0,j*h*.25f,-.058f),new(w,.024f,.051f));
         Trim(t,boards,new(0,-h/2,-.13f),new(w+.24f,.1f,.26f));
     }
 
@@ -54,6 +56,7 @@ public static partial class Chapter01Builder
 
     static void DetailStop(Transform t)
     {
+        ShelterDetails(t);
         foreach(float z in new[]{.02f,2.95f})
         {
             Box("Support",new(-1.48f,1.23f,z),new(.11f,2.42f,.11f),metal,t);
@@ -68,7 +71,7 @@ public static partial class Chapter01Builder
         Caption(t,"В Е Й Л",new(-1.29f,2.49f,-.671f),.31f);
         Trim(t,paper,new(-2.72f,1.41f,3.06f),new(.74f,.85f,.045f));
         for(int i=0;i<9;i++) Trim(t,i==0?rust:metal,new(-2.72f,1.76f-i*.078f,3.03f),new(.58f,i==0?.078f:.016f,.01f));
-        var p=new Vector3(-1.14f,3.03f,3.8f);
+        var p=new Vector3(BusSignX,3.03f,3.8f);
         Cyl("BusStop",p,new(.83f,.05f,.83f),rust,t,false,Quaternion.Euler(90,0,0));
         Trim(t,paper,p+new Vector3(0,0,-.064f),new(.54f,.31f,.04f));
         for(int i=-1;i<=1;i++) Trim(t,glass,p+new Vector3(i*.17f,.042f,-.089f),new(.13f,.13f,.02f));
@@ -127,6 +130,17 @@ public static partial class Chapter01Builder
         spire.gameObject.AddComponent<MeshRenderer>().sharedMaterial=roof;
         Trim(t,ink,new(0,16.9f,-4.56f),new(.11f,2,.11f));
         Trim(t,ink,new(0,17.4f,-4.56f),new(1,.11f,.11f));
+        foreach(int i in new[]{-1,1})
+        {
+            Trim(t,stone,new(1.2f*i,1.82f,-6.17f),new(.3f,3.64f,.39f));
+            Trim(t,wood,new(i*.51f,1.91f,-6.24f),new(.73f,2.1f,.07f));
+            Trim(t,brass,new(i*.17f,1.41f,-6.31f),new(.044f,.37f,.096f));
+            Trim(t,stone,new(3.76f,2.39f,1.47f*i),new(.43f,4.78f,.36f));
+            Trim(t,stone,new(3.76f,4.81f,1.47f*i),new(.56f,.18f,.52f));
+            for(int j=0;j<3;j++) Trim(t,metal,new(i*.63f,.58f+1.11f*j,-6.31f),new(.72f,.06f,.025f));
+        }
+        Trim(t,stone,new(0,3.55f,-6.2f),new(3.08f,.22f,.46f));
+        for(int i=0;i<3;i++) Trim(t,stone,new(0,6.65f+i*2.59f,-4.56f),new(3.42f,.17f,3.42f));
         Batch(t);
     }
 
@@ -135,6 +149,13 @@ public static partial class Chapter01Builder
         var t=Group("Cottage",root,pos,yaw);
         Box("Facade",new(0,h/2-.2f,0),new(7,h+.4f,6),siding,t);
         PitchRoof(t,7,6,h,2.54f,siding);
+        Trim(t,stone,new(0,.24f,0),new(7.14f,.48f,6.13f));
+        foreach(int side in new[]{-1,1}) {
+            Trim(t,bark,new(side*3.47f,h/2,-3.02f),new(.16f,h,.17f));
+            Beam(t,dark,new(side*.93f,1.83f,-3.07f),new(side*.93f,2.34f,-4.19f),.1f);
+        }
+        Trim(t,metal,new(0,h-.19f,-3.29f),new(7.71f,.096f,.12f));
+        Trim(t,metal,new(-3.41f,h*.48f,-3.29f),new(.082f,h-.12f,.1f));
         Trim(t,stone,new(2.3f,h+1.6f,.85f),new(.76f,3.7f,.8f));
         Trim(t,dark,new(0,1.2f,-3.04f),new(1.34f,2.4f,.12f));
         Trim(t,roof,new(0,2.52f,-3.6f),new(2.4f,.16f,1.5f),0,-12);
@@ -152,6 +173,7 @@ public static partial class Chapter01Builder
         Waypost(env,new(-1,0,12.5f),-12,"В Е Й Л","ПЛОЩАДЬ  ↑");
         Waypost(env,new(12,0,31),38,"ПОЧТА  →","ШКОЛА  →");
         Church(env);
+        SquareDetails(env);
         var row=Group("Village",env,Vector3.zero);
         Cottage(row,new(-15,0,7),-24,4.2f,boards);
         Cottage(row,new(-21,0,50),-38,5.8f,plaster);

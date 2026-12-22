@@ -7,6 +7,8 @@ namespace MistAndEcho.Player
     {
         public Material film;
 
+        void OnEnable() => GetComponent<Camera>().depthTextureMode |= DepthTextureMode.Depth;
+
         // Интерфейс рисуется после камеры и сохраняет исходное разрешение.
         void OnRenderImage(RenderTexture source, RenderTexture destination)
         {

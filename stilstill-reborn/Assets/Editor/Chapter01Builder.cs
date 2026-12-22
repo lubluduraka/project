@@ -13,6 +13,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Object = UnityEngine.Object;
 
+// Палитра заполняется при сборке сцены, а не при входе в Play Mode.
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public static partial class Chapter01Builder
 {
     public const string ScenePath = "Assets/Scenes/Chapter01_Veil.unity";
@@ -115,10 +117,13 @@ public static partial class Chapter01Builder
 
         var sun = new GameObject("Overcast Sun").AddComponent<Light>();
         sun.type = LightType.Directional;
-        sun.color = new Color(0.84f, 0.85f, 0.82f);
-        sun.intensity = 1.05f;
+        sun.color = Hex("#FFE3C7");
+        sun.intensity = .93f;
         sun.shadows = LightShadows.Soft;
-        sun.transform.rotation = Quaternion.Euler(42f, -35f, 0f);
+        sun.shadowStrength = .72f;
+        sun.shadowBias = .025f;
+        sun.shadowNormalBias = .24f;
+        sun.transform.rotation = Quaternion.Euler(31f, -56f, 0f);
 
         // Camera
         var camObj = new GameObject("Main Camera");
@@ -138,18 +143,21 @@ public static partial class Chapter01Builder
         var env = new GameObject("Veil_Environment").transform;
         BuildLandscape(env);
         BuildVillage(env);
+        BuildCentre(env);
+        ForestApproach(env);
 
         // === Stage 1.01: Bus Stop ===
         var stop = new GameObject("01_BusStop").transform;
         stop.SetParent(env, false);
-        stop.localPosition = new Vector3(0,0,-27);
+        stop.localPosition = new Vector3(0,0,RoadStart);
         Box("Shelter_Slab", new Vector3(-2.6f, 0.05f, 1.5f), new Vector3(2.6f, 0.1f, 3.8f), matStone, stop);
         Box("Shelter_Back", new Vector3(-3.8f, 1.25f, 1.5f), new Vector3(0.14f, 2.3f, 3.4f), matWoodDark, stop);
         Box("Shelter_SideN", new Vector3(-2.6f, 1.25f, 3.15f), new Vector3(2.4f, 2.3f, 0.14f), matWoodDark, stop);
         Box("Shelter_Roof", new Vector3(-2.55f, 2.45f, 1.5f), new Vector3(2.9f, 0.16f, 4.0f), matRoof, stop, true, Quaternion.Euler(0f, 0f, -5f));
         Box("Shelter_Bench", new Vector3(-3.2f, 0.48f, 1.5f), new Vector3(0.55f, 0.08f, 2.4f), matWood, stop);
-        Cyl("BusSign_Post", new Vector3(-1.14f, 1.53f, 3.8f), new Vector3(0.08f, 1.53f, 0.08f), matMetal, stop, true);
+        Cyl("BusSign_Post", new Vector3(BusSignX, 1.53f, 3.8f), new Vector3(0.08f, 1.53f, 0.08f), matMetal, stop, true);
         DetailStop(stop);
+        DressStop(stop, field);
         var stopLampBulb = Box("Stop_Lamp", new Vector3(-2.3f, 2.28f, 1.5f), new Vector3(0.2f, 0.12f, 0.2f), matLamp, stop, false);
         var stopLight = stopLampBulb.AddComponent<Light>();
         stopLight.type = LightType.Point;
@@ -169,6 +177,7 @@ public static partial class Chapter01Builder
         // Alice's Envelope on the bus stop bench
         var letterObj = Box("Alice_Envelope", new Vector3(-3.12f, 0.58f, 1.7f), new Vector3(0.32f, 0.04f, 0.22f), matPaper, stop);
         letterObj.transform.localPosition += Vector3.right*.075f;
+        ShapeStop(stop);
         var letterInteract = letterObj.AddComponent<ReadableNoteInteractable>();
         letterInteract.ConfigureInline(
             "Прочитать письмо",
@@ -240,6 +249,7 @@ public static partial class Chapter01Builder
         Box("Wall_Nursery", new Vector3(hc.x - 3.8f, wy, hc.z + 0.3f), new Vector3(4.6f, wh, 0.2f), matInterior, house);
         // Ceiling / Roof (slightly high so camera stays comfortable inside)
         Box("House_Ceiling", new Vector3(hc.x, 3.35f, hc.z), new Vector3(13.2f, 0.26f, 11.2f), matRoof, house);
+        Box("Vestibule",new(7.17f,1.28f,44.29f),new(1.02f,2.31f,.24f),dark,house).GetComponent<Renderer>().enabled=false;
         DetailHouse(house);
 
         // Kitchen props (L03 two mugs, L06 shopping list)
@@ -350,7 +360,7 @@ public static partial class Chapter01Builder
         // Даниэль: один контроллер, дочерняя модель с родными анимациями.
         var player = new GameObject("Player");
         player.tag = "Player";
-        player.transform.position = new Vector3(0f, 0.05f, -27f);
+        player.transform.position = new Vector3(0f, 0.05f, RoadStart);
         var cc = player.AddComponent<CharacterController>();
         cc.minMoveDistance = 0f;
         cc.radius = 0.36f;
@@ -500,6 +510,7 @@ public static partial class Chapter01Builder
             hero.transform.position = new Vector3(2.83f,.16f,51.89f);
             foreach(var e in echoes) e.ApplyState(true);
             Shot(cam, "05_nursery.png", new(3.04f,1.8f,50.16f), new(3.48f,1.36f,53.7f), 64);
+            foreach(var e in echoes) e.ApplyState(false);
             hero.transform.position = start;
             Shot(cam, "06_yard.png", new(-6,1.65f,17), new(-13,1.3f,21), 58);
             Shot(cam, "07_garden.png", new(15,1.6f,43), new(17,1.25f,48), 56);
