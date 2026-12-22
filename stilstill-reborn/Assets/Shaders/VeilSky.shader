@@ -24,12 +24,13 @@ Shader "Stilstill/VeilSky"
             half4 frag(v2f i):SV_Target {
                 float3 d=normalize(i.ray);
                 float2 p=d.xz/(max(0,d.y)+.22);
-                float2 wind=float2(.002,.00028)*_Time.y;
-                float clouds=tex2D(_MainTex,p*.13+wind).r*.77+tex2D(_MainTex,p*.41+wind*1.6).r*.23;
-                half openSky=smoothstep(.22,.76,clouds);
-                half glow=pow(saturate(dot(d,normalize(float3(-.45,.31,1)))),7);
-                half3 sky=lerp(half3(.20,.24,.31),half3(.69,.7,.73),openSky);
-                sky+=half3(.33,.26,.18)*glow*(.36+.65*openSky);
+                float2 wind=float2(.0022,.00094)*_Time.y;
+                half deck=tex2D(_MainTex,p*.105-wind).r;
+                half wisps=tex2D(_MainTex,p*.33-wind*4.3+deck*.064).r;
+                half openSky=smoothstep(.18,.83,deck*.72+wisps*.28);
+                half glow=pow(saturate(dot(d,normalize(float3(-.45,.31,1)))),5);
+                half3 sky=lerp(half3(.338,.33,.352),half3(.57,.565,.59),openSky);
+                sky+=half3(.105,.094,.084)*glow*(.34+.66*openSky);
                 return half4(lerp(_HorizonColor.rgb,sky,smoothstep(.008,.29,d.y)),1);
             }
             ENDCG

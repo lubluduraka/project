@@ -13,6 +13,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Object = UnityEngine.Object;
 
+// Палитра заполняется при сборке сцены, а не при входе в Play Mode.
+[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public static partial class Chapter01Builder
 {
     public const string ScenePath = "Assets/Scenes/Chapter01_Veil.unity";
@@ -153,6 +155,7 @@ public static partial class Chapter01Builder
         Box("Shelter_Bench", new Vector3(-3.2f, 0.48f, 1.5f), new Vector3(0.55f, 0.08f, 2.4f), matWood, stop);
         Cyl("BusSign_Post", new Vector3(-1.14f, 1.53f, 3.8f), new Vector3(0.08f, 1.53f, 0.08f), matMetal, stop, true);
         DetailStop(stop);
+        DressStop(stop, field);
         var stopLampBulb = Box("Stop_Lamp", new Vector3(-2.3f, 2.28f, 1.5f), new Vector3(0.2f, 0.12f, 0.2f), matLamp, stop, false);
         var stopLight = stopLampBulb.AddComponent<Light>();
         stopLight.type = LightType.Point;
@@ -172,6 +175,7 @@ public static partial class Chapter01Builder
         // Alice's Envelope on the bus stop bench
         var letterObj = Box("Alice_Envelope", new Vector3(-3.12f, 0.58f, 1.7f), new Vector3(0.32f, 0.04f, 0.22f), matPaper, stop);
         letterObj.transform.localPosition += Vector3.right*.075f;
+        ShapeStop(stop);
         var letterInteract = letterObj.AddComponent<ReadableNoteInteractable>();
         letterInteract.ConfigureInline(
             "Прочитать письмо",

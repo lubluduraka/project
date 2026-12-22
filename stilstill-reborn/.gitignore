@@ -14,3 +14,7 @@
 *.tmp
 *.log
 /ProjectSettings/PackageManager.policy
+# Локальная библиотека исходных экспортов и её производные
+/UnityExports/
+/UnityExports.local/
+/Tools/UnityExports/Original/
