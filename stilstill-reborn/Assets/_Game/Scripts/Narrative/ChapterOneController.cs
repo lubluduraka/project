@@ -1,6 +1,5 @@
 using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
+using static MistAndEcho.Narrative.NotebookSpread;
 using MistAndEcho.Core;
 using MistAndEcho.Evidence;
 using MistAndEcho.Interaction;
@@ -58,8 +57,14 @@ namespace MistAndEcho.Narrative
         private string transientBanner;
         private float bannerTimer;
         private InteractionPromptState promptState = InteractionPromptState.Hidden;
-        private readonly List<string> notebookEntries = new List<string>();
-        private readonly HashSet<string> notebookIds = new HashSet<string>();
+        private NotebookReader reader;
+        private NotebookView notebookView;
+        private VeilFilm film;
+        private CursorLockMode previousCursor;
+        private bool cursorWasVisible;
+        private AudioSource notebookAudio;
+        private AudioClip paper, pencil;
+        private bool hadDrawing, hadBattery;
         private int lastOverlayToggleFrame = -1;
 
         private GUIStyle promptStyle;
@@ -87,10 +92,20 @@ namespace MistAndEcho.Narrative
                 echoController.SetEchoUnlocked(state.HasStoryFlag("QUnlocked"));
             }
             RestoreIfAvailable();
+            reader = new NotebookReader(new NotebookContent(state, inventory));
+            reader.Turned += Rustle;
+            hadDrawing = reader.Book.Drawing;
+            hadBattery = reader.Book.Battery;
+            if (Camera.main) film = Camera.main.GetComponent<VeilFilm>();
+            notebookAudio = gameObject.AddComponent<AudioSource>();
+            notebookAudio.playOnAwake = false;
+            paper = Resources.Load<AudioClip>("Notebook/Paper");
+            pencil = Resources.Load<AudioClip>("Notebook/Pencil");
         }
 
         private void OnEnable()
         {
+            if (inventory) inventory.InventoryChanged += OnInventoryChanged;
             if (onNoteRequested) onNoteRequested.Raised += HandleNoteRequested;
             if (onPromptChanged) onPromptChanged.Raised += HandlePromptChanged;
             if (echoController) echoController.EchoBlendChanged += HandleEchoBlendChanged;
@@ -115,6 +130,9 @@ namespace MistAndEcho.Narrative
 
         private void OnDisable()
         {
+            if (notebookOpen) CloseNotebook();
+            if (noteOpen) CloseNote();
+            if (inventory) inventory.InventoryChanged -= OnInventoryChanged;
             if (onNoteRequested) onNoteRequested.Raised -= HandleNoteRequested;
             if (onPromptChanged) onPromptChanged.Raised -= HandlePromptChanged;
             if (echoController) echoController.EchoBlendChanged -= HandleEchoBlendChanged;
@@ -140,9 +158,14 @@ namespace MistAndEcho.Narrative
         private void Start()
         {
             ApplyAtmosphere(0f);
-            if (!state.HasStoryFlag("IntroSeen"))
+            if (reader.Book.Calling)
             {
-                state.SetStoryFlag("IntroSeen");
+                StartCoroutine(PlayNoraRadioCall());
+                return;
+            }
+            if (state.SetStoryFlag("IntroSeen"))
+            {
+                Mark(Arrival);
                 dialogueManager?.ShowTransientSubtitle(
                     "Даниэль: «Три дня с того письма. Автобус ушёл... Знакомая дорога, но я не помню, кто его писал.»",
                     duration: 5.5f);
@@ -176,17 +199,16 @@ namespace MistAndEcho.Narrative
 
             if (notebookOpen)
             {
-                if (Time.frameCount != lastOverlayToggleFrame &&
-                    (kb.escapeKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame || kb.iKey.wasPressedThisFrame))
-                {
-                    CloseNotebook();
-                }
+                if (Time.frameCount == lastOverlayToggleFrame || !UIOverlayGate.IsTopOwner(overlay, this)) return;
+                if (!reader.HandleKeys(kb, echoController ? echoController.inputMode : EchoInputMode.Hold)) CloseNotebook();
+                else notebookView.HandleClick();
                 return;
             }
 
             if (kb.tabKey.wasPressedThisFrame || kb.iKey.wasPressedThisFrame)
             {
-                if (!UIOverlayGate.IsLocked(overlay))
+                if (!titleCardActive && !reader.Book.Calling && !UIOverlayGate.IsLocked(overlay) &&
+                    UIOverlayGate.GetLastReleaseFrame(overlay) != Time.frameCount && (!sensor || !sensor.IsApproaching))
                     OpenNotebook();
                 return;
             }
@@ -232,7 +254,7 @@ namespace MistAndEcho.Narrative
 
             if (!string.IsNullOrEmpty(note.NoteId) && note.NoteId.ToLowerInvariant().Contains("envelope"))
             {
-                state.SetStoryFlag("LetterRead");
+                if (state.SetStoryFlag("LetterRead")) Mark(Letter);
                 if (!state.HasStoryFlag("EnteredVillage"))
                     currentObjective = "Идти по дороге в посёлок Вейл";
             }
@@ -248,35 +270,69 @@ namespace MistAndEcho.Narrative
         private void OpenNotebook()
         {
             notebookOpen = true;
+            bannerTimer = 0;
             lastOverlayToggleFrame = Time.frameCount;
             UIOverlayGate.Acquire(overlay, this);
+            previousCursor = Cursor.lockState;
+            cursorWasVisible = Cursor.visible;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            if (film) film.Reading = true;
+            notebookView ??= new NotebookView(reader);
+            reader.Open();
+            Rustle();
         }
 
         private void CloseNotebook()
         {
             notebookOpen = false;
+            if (mover) mover.SuppressHeldPageKeys();
+            reader.ResetEcho();
+            if (film) film.Reading = false;
+            Cursor.lockState = previousCursor;
+            Cursor.visible = cursorWasVisible;
             lastOverlayToggleFrame = Time.frameCount;
             UIOverlayGate.Release(overlay, this);
+        }
+
+        private void Rustle()
+        {
+            if (paper) notebookAudio.PlayOneShot(paper, .55f * SettingsManager.Current.sfxVolume);
+        }
+
+        private void Mark(NotebookSpread spread)
+        {
+            reader.Mark(spread);
+            if (pencil) notebookAudio.PlayOneShot(pencil, .5f * SettingsManager.Current.sfxVolume);
+            ShowBanner(spread <= Radio ? "Запись в дневнике" : "Вложено в блокнот");
+        }
+
+        private void OnInventoryChanged()
+        {
+            if (!hadDrawing && reader.Book.Drawing)
+            {
+                hadDrawing = true;
+                Mark(Letter);
+            }
+            if (!hadBattery && reader.Book.Battery)
+            {
+                hadBattery = true;
+                Mark(Radio);
+            }
         }
 
         private void HandleLoreInspected(LoreInspectable lore)
         {
             if (!lore || string.IsNullOrWhiteSpace(lore.loreId)) return;
-            string flag = "Lore_" + lore.loreId;
-            bool isNew = state.SetLoreFlag(flag);
-            if (isNew)
+            if (!reader.Book.Calling) dialogueManager?.ShowTransientSubtitle(lore.body, speaker: lore.title, duration: 4.5f);
+            if (!state.SetLoreFlag("Lore_" + lore.loreId)) return;
+            Mark(lore.loreId switch
             {
-                AddNotebookEntry(lore.loreId, $"{lore.loreId} — {lore.title}\n{lore.body}");
-                ShowBanner($"Запись в блокноте: {lore.title}");
-            }
-            dialogueManager?.ShowTransientSubtitle(lore.body, speaker: lore.title, duration: 4.5f);
-        }
-
-        private void AddNotebookEntry(string id, string entry)
-        {
-            if (string.IsNullOrWhiteSpace(id) || !notebookIds.Add(id))
-                return;
-            notebookEntries.Add(entry);
+                "L01" or "L02" => Marks,
+                "L03" or "L06" => Kitchen,
+                _ => Garden
+            });
+            if (lore.loreId == "L06") lore.gameObject.SetActive(false);
         }
 
         private void HandleZoneEntered(TriggerZone zone)
@@ -285,7 +341,9 @@ namespace MistAndEcho.Narrative
             switch (zone.zoneId)
             {
                 case "forest_path":
-                    state.SetStoryFlag("EnteredVillage");
+                    if (!state.SetStoryFlag("EnteredVillage")) break;
+                    Mark(Arrival);
+                    if (reader.Book.Calling) break;
                     if (!state.HasStoryFlag("EnteredHouse"))
                         currentObjective = "Найти родительский дом через площадь";
                     dialogueManager?.ShowTransientSubtitle(
@@ -294,7 +352,9 @@ namespace MistAndEcho.Narrative
                     break;
 
                 case "house_entry":
-                    state.SetStoryFlag("EnteredHouse");
+                    if (!state.SetStoryFlag("EnteredHouse")) break;
+                    Mark(Home);
+                    if (reader.Book.Calling) break;
                     if (!state.HasStoryFlag("QUnlocked"))
                         currentObjective = "Осмотреть дом и зайти в детскую";
                     dialogueManager?.ShowTransientSubtitle(
@@ -305,6 +365,7 @@ namespace MistAndEcho.Narrative
                 case "nursery":
                     if (state.SetStoryFlag("QUnlocked"))
                     {
+                        Mark(Home);
                         if (echoController) echoController.SetEchoUnlocked(true);
                         qHintVisible = true;
                         currentObjective = "Удерживать Q в детской, чтобы проявить отголосок";
@@ -315,20 +376,25 @@ namespace MistAndEcho.Narrative
                     break;
 
                 case "exit_to_square":
-                    if (state.HasStoryFlag("RadioPowered") && state.SetStoryFlag("Chapter1Complete"))
-                    {
-                        titleCardActive = true;
-                        titleCardTimer = 5.5f;
-                        currentObjective = "Глава II: дойти до старой почты";
-                        SaveCheckpoint();
-                    }
+                    if (reader.Book.Calling) state.SetStoryFlag("SquareDuringCall");
+                    else if (reader.Book.RadioComplete) CompleteChapter();
                     break;
             }
         }
 
+        private void CompleteChapter()
+        {
+            if (!state.SetStoryFlag("Chapter1Complete")) return;
+            Mark(Radio);
+            titleCardActive = true;
+            titleCardTimer = 5.5f;
+            currentObjective = "Глава II: дойти до старой почты";
+            SaveCheckpoint();
+        }
+
         private void HandleCabinetOpened()
         {
-            state.SetStoryFlag("EchoCabinetOpened");
+            if (state.SetStoryFlag("EchoCabinetOpened")) Mark(Home);
             state.Solve("Q1_EchoCabinet");
             qHintVisible = false;
             currentObjective = "Взять батарейку и включить рацию в гостиной";
@@ -349,7 +415,8 @@ namespace MistAndEcho.Narrative
         {
             state.SetStoryFlag("RadioPowered");
             state.Solve("Ch1_RadioPowered");
-            currentObjective = "Выйти на площадь (цель: Почта)";
+            state.SetStoryFlag("NoraStarted");
+            currentObjective = "Послушать Нору";
             StartCoroutine(PlayNoraRadioCall());
         }
 
@@ -362,7 +429,15 @@ namespace MistAndEcho.Narrative
             dialogueManager?.ShowTransientSubtitle("Нора: «Я работаю на выезде. Письмо прошло через старую почту — там схема эвакуации.»", duration: 4.6f);
             yield return new WaitForSeconds(4.7f);
             dialogueManager?.ShowTransientSubtitle("Даниэль: «Кто такая Элис?»  Нора: «...Я не уверена. Найди почту.»", duration: 4.8f);
-            SaveCheckpoint();
+            yield return new WaitForSeconds(4.8f);
+            state.SetStoryFlag("NoraFinished");
+            if (state.HasStoryFlag("SquareDuringCall")) CompleteChapter();
+            else
+            {
+                Mark(Radio);
+                currentObjective = "Выйти на площадь (цель: Почта)";
+                SaveCheckpoint();
+            }
         }
 
         public void SaveCheckpoint()
@@ -379,19 +454,20 @@ namespace MistAndEcho.Narrative
             state = saved;
             if (inventory) inventory.ImportIds(saved.itemIds);
             if (echoController) echoController.SetEchoUnlocked(state.HasStoryFlag("QUnlocked"));
+            var savedBook = new NotebookContent(state, inventory);
             if (state.HasStoryFlag("EchoCabinetOpened") && echoCabinet)
-                echoCabinet.RestoreOpenedState(batteryItem && inventory && inventory.HasItem(batteryItem));
-            if (state.HasStoryFlag("RadioPowered") && radio)
-                radio.isPowered = true;
-
-            foreach (var lore in loreItems)
             {
-                if (lore && state.HasLoreFlag("Lore_" + lore.loreId))
-                    AddNotebookEntry(lore.loreId, $"{lore.loreId} — {lore.title}\n{lore.body}");
+                echoCabinet.RestoreOpenedState(savedBook.Battery, savedBook.Drawing);
             }
+            if (state.HasStoryFlag("RadioPowered") && radio) radio.isPowered = true;
+            if (savedBook.Found("L06"))
+                foreach (var lore in loreItems)
+                    if (lore && lore.loreId == "L06") lore.gameObject.SetActive(false);
 
             if (state.HasStoryFlag("Chapter1Complete"))
                 currentObjective = "Глава II: дойти до старой почты";
+            else if (savedBook.Calling)
+                currentObjective = "Послушать Нору";
             else if (state.HasStoryFlag("RadioPowered"))
                 currentObjective = "Выйти на площадь (цель: Почта)";
             else if (state.HasStoryFlag("EchoCabinetOpened"))
@@ -476,6 +552,11 @@ namespace MistAndEcho.Narrative
         private void OnGUI()
         {
             if (Application.isBatchMode) return;
+            if (notebookOpen)
+            {
+                notebookView.Draw();
+                return;
+            }
             EnsureStyles();
 
             // Subtle olive-grey VHS wash while Q is active
@@ -545,31 +626,6 @@ namespace MistAndEcho.Narrative
                 if (!string.IsNullOrEmpty(currentNote.Footer))
                     GUILayout.Label(currentNote.Footer, objectiveStyle);
                 GUILayout.Label("[E / Esc] Закрыть", objectiveStyle);
-                GUILayout.EndArea();
-            }
-
-            // Notebook overlay (Lore L01-L06 + Inventory)
-            if (notebookOpen)
-            {
-                float w = Mathf.Min(680, Screen.width - 80);
-                float h = Mathf.Min(440, Screen.height - 100);
-                Rect r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.5f, w, h);
-                GUI.Box(r, GUIContent.none, panelStyle);
-                GUILayout.BeginArea(new Rect(r.x + 24, r.y + 20, r.width - 48, r.height - 40));
-                GUILayout.Label("БЛОКНОТ И ПРЕДМЕТЫ", titleStyle);
-                GUILayout.Space(8);
-                GUILayout.Label($"Предметы: {(inventory && inventory.Items.Count > 0 ? string.Join(", ", inventory.Items.Select(i => i.Title)) : "пусто")}", bodyStyle);
-                GUILayout.Space(10);
-                GUILayout.Label($"Находки ({notebookEntries.Count} / 6):", objectiveStyle);
-                foreach (var entry in notebookEntries)
-                {
-                    GUILayout.Label("• " + entry, bodyStyle);
-                    GUILayout.Space(4);
-                }
-                if (notebookEntries.Count == 0)
-                    GUILayout.Label("Пока записей нет.", bodyStyle);
-                GUILayout.FlexibleSpace();
-                GUILayout.Label("[Tab / Esc] Закрыть", objectiveStyle);
                 GUILayout.EndArea();
             }
         }

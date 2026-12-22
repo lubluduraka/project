@@ -29,10 +29,10 @@ namespace MistAndEcho.Puzzles
                 echoController = FindAnyObjectByType<MemoryFlashController>();
             if (!echoObject)
                 echoObject = GetComponentInParent<EchoObject>();
-            if (batteryPickup)
-                batteryPickup.SetActive(isOpened);
-            if (drawingPickup)
-                drawingPickup.SetActive(isOpened);
+            // An inactive echo handle may awaken after the checkpoint restored both pickups.
+            if (restored) return;
+            if (batteryPickup) batteryPickup.SetActive(isOpened);
+            if (drawingPickup) drawingPickup.SetActive(isOpened);
         }
 
         public string GetPromptText() => promptText;
@@ -65,15 +65,16 @@ namespace MistAndEcho.Puzzles
             CabinetOpened?.Invoke();
         }
 
-        public void RestoreOpenedState(bool batteryAlreadyTaken)
+        private bool restored;
+
+        public void RestoreOpenedState(bool batteryAlreadyTaken, bool drawingAlreadyTaken = false)
         {
-            isOpened = true;
-            if (drawerPivot)
+            restored = true;
+            if (!isOpened && drawerPivot)
                 drawerPivot.localPosition += new Vector3(0f, 0f, -0.26f);
-            if (batteryPickup)
-                batteryPickup.SetActive(!batteryAlreadyTaken);
-            if (drawingPickup)
-                drawingPickup.SetActive(true);
+            isOpened = true;
+            if (batteryPickup) batteryPickup.SetActive(!batteryAlreadyTaken);
+            if (drawingPickup) drawingPickup.SetActive(!drawingAlreadyTaken);
         }
     }
 }

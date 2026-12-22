@@ -107,9 +107,13 @@ namespace MistAndEcho.Player
             EchoBlendChanged?.Invoke(EchoBlend);
         }
 
+        private bool waitForEchoRelease;
+
         private void UpdateCanonicalEcho()
         {
-            bool locked = !isActiveAndEnabled || !qUnlocked || UIOverlayGate.IsLocked(overlay);
+            bool overlayInput = UIOverlayGate.IsLocked(overlay) || UIOverlayGate.GetLastReleaseFrame(overlay) == Time.frameCount;
+            if (overlayInput || waitForEchoRelease) waitForEchoRelease = flash.IsPressed();
+            bool locked = !isActiveAndEnabled || !qUnlocked || overlayInput || waitForEchoRelease;
             if (locked)
             {
                 toggledOn = false;

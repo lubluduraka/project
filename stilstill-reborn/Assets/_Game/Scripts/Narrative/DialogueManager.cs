@@ -84,7 +84,7 @@ namespace MistAndEcho.Narrative
 
         private void Update()
         {
-            if (!_isDialogueActive)
+            if (!_isDialogueActive || (_isTransientSubtitle && UIOverlayGate.IsLocked(onUIOverlayToggled)))
                 return;
 
             HandleFallbackInput();
