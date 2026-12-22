@@ -1,0 +1,88 @@
+using System.IO;
+using System.Linq;
+using MistAndEcho.Core;
+using MistAndEcho.Narrative;
+using UnityEngine;
+using static MistAndEcho.Narrative.NotebookSpread;
+
+public static partial class RebornChecks
+{
+    public static void Notebook()
+    {
+        var state = new GameStateManager { currentScene = "Chapter01_Veil" };
+        var book = new NotebookContent(state, null);
+        Check(book.Finds().SequenceEqual(new[] { Pocket }), "Unseen finds advertised");
+        Check(book.Diary().SequenceEqual(new[] { Arrival }), "Unseen diary pages");
+        state.SetStoryFlag("EchoCabinetOpened");
+        Check(!book.Drawing && !book.Finds().Contains(Letter), "Opening drawer is not taking the drawing");
+        state.SetLoreFlag("Lore_L05");
+        Check(!book.Echo, "Swing echo before learning Q");
+        state.SetStoryFlag("QUnlocked");
+        Check(book.Echo, "Earlier swing visit not available after learning Q");
+        state.SetStoryFlag("RadioPowered");
+        Check(book.RadioComplete, "Legacy save should have the radio note");
+        state.SetStoryFlag("NoraStarted");
+        Check(!book.RadioComplete, "Spoiler before last line");
+        var path = Path.Combine(Application.temporaryCachePath, System.Guid.NewGuid() + ".json");
+        try
+        {
+            SaveSystem.Write(state, path);
+            var restored = SaveSystem.Read("Chapter01_Veil", path);
+            var after = new NotebookContent(restored, null);
+            Check(after.Echo && !after.RadioComplete, "Interrupted call or swing lost after restore");
+            restored.SetStoryFlag("NoraFinished");
+            Check(after.RadioComplete && after.Diary().Last() == Radio, "Finished call missing");
+        }
+        finally { if (File.Exists(path)) File.Delete(path); }
+
+        foreach (var (spread, left, right) in new[] {
+            (Marks,"L01","L02"), (Kitchen,"L03","L06"), (Garden,"L04","L05"), (Letter,"LetterRead","alice_drawing") })
+        foreach (bool reversed in new[] { true, false })
+        {
+            var s = new GameStateManager();
+            var b = new NotebookContent(s, null);
+            void Add(string id)
+            {
+                if (id == "LetterRead") s.SetStoryFlag(id);
+                else if (id == "alice_drawing") s.collectedIds.Add(id);
+                else s.SetLoreFlag("Lore_" + id);
+            }
+            Add(reversed ? right : left);
+            Check(b.Finds().Contains(spread) && !b.Linked(spread), "Premature pair: " + spread);
+            Add(reversed ? left : right);
+            Add(left);
+            Check(b.Finds().SequenceEqual(new[] { spread, Pocket }) && b.Linked(spread), "Duplicate or lost pair: " + spread);
+        }
+        var reader = new NotebookReader(book);
+        reader.Open();
+        Check(reader.Current == Home, "Restore must start at last story page");
+        reader.Select(Garden);
+        reader.SetEcho(true, true, false);
+        Check(reader.EchoActive, "Q missing from swing page");
+        reader.Move(1);
+        Check(reader.Current == Pocket && !reader.EchoActive, "Echo leaked into inventory");
+        reader.Zoom(1);
+        Check(reader.Back() && reader.ZoomSide == 0 && !reader.Back(), "Escape must unzoom first");
+        reader.Open();
+        Check(reader.Current == Pocket, "Lost place");
+        reader.Mark(Garden);
+        reader.Open();
+        Check(reader.Current == Garden, "Ignored latest change");
+        reader.SetEcho(true, true, true);
+        reader.SetEcho(false, false, true);
+        Check(reader.EchoActive, "Toggle mode requires a held key");
+        reader.SetEcho(true, true, true);
+        Check(!reader.EchoActive, "Toggle mode did not release");
+        reader.Zoom(2);
+        reader.SetEcho(true, true, true);
+        reader.Move(-1);
+        Check(!reader.CanEcho && !reader.EchoActive, "Q leaked onto the photo");
+        foreach (var name in new[] { "Ruled", "Cups", "Drawing", "Note", "Garden", "Seat", "Marks", "Photo", "Pocket", "Arrow", "Underline", "Tab" })
+            Check(Resources.Load<Texture2D>("Notebook/" + name), "Missing notebook art: " + name);
+        foreach (var name in new[] { "caveat", "badscript", "neucha" })
+            Check(Resources.Load<Font>("Notebook/" + name), "Missing notebook hand: " + name);
+        foreach (var name in new[] { "Pencil", "Paper" })
+            Check(Resources.Load<AudioClip>("Notebook/" + name), "Missing sound: " + name);
+        Debug.Log("NOTEBOOK PASS");
+    }
+}

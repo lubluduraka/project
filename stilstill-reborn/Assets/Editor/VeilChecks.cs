@@ -1,4 +1,8 @@
 using System.Linq;
+using MistAndEcho.Evidence;
+using MistAndEcho.Interaction;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using MistAndEcho.Narrative;
 using MistAndEcho.Player;
 using UnityEditor;
@@ -79,7 +83,27 @@ public static partial class RebornChecks
         Place(6,41.3f,180);
         until=Time.time+.25f;
         while(Time.time<until) yield return null;
-        Check(c.state.HasStoryFlag("Chapter1Complete"), "Нет выхода на площадь");
+        Check(!c.state.HasStoryFlag("Chapter1Complete"), "Глава завершилась до конца разговора");
+        Keys(Key.Tab);
+        until=Time.time+.2f;
+        while(Time.time<until) yield return null;
+        Check(!c.IsNotebookOpen, "Блокнот перекрыл разговор");
+        Keys(Key.F5);
+        until=Time.time+.2f;
+        while(Time.time<until) yield return null;
+        Keys(Key.F9);
+        while(c) yield return null;
+        Keys();
+        while (Time.timeSinceLevelLoad < .4f) yield return null;
+        c = Object.FindAnyObjectByType<ChapterOneController>();
+        camera = Camera.main.GetComponent<SimpleFollowCamera>();
+        player = c.mover.transform;
+        cc = player.GetComponent<CharacterController>();
+        Check(c.radio.isPowered && c.state.HasStoryFlag("NoraStarted") && !c.state.HasStoryFlag("NoraFinished"), "Не восстановлен звонок");
+        Check(c.echoCabinet.drawingPickup.activeSelf, "Рисунок пропал до подбора");
+        while(!c.state.HasStoryFlag("NoraFinished")) yield return null;
+        Check(c.state.HasStoryFlag("Chapter1Complete"), "Потерян ранний выход на площадь");
+        while(c.IsTitleCardActive) yield return null;
         // Сначала проходим без лора, затем возвращаемся за каждой записью.
         var visits = new (string id, float x, float z, float yaw)[] {
             ("L01", -8.78f,18.2f,-90), ("L02", -13,20.1f,-90),
@@ -98,6 +122,107 @@ public static partial class RebornChecks
             Check(c.state.HasLoreFlag("Lore_"+v.id), "Нет записи " + v.id + " с позиции " + player.position);
             Debug.Log("VEIL LORE PASS " + v.id);
         }
+        Check(!c.loreItems.Single(x=>x.loreId=="L06").gameObject.activeSelf, "Список остался в мире");
+        var pickup = c.echoCabinet.drawingPickup.GetComponent<EvidencePickupInteractable>();
+        pickup.Interact(new PlayerContext(c.inventory.gameObject, camera.transform, c.sensor, c.mover));
+        Check(c.inventory.HasItem("alice_drawing"), "Рисунок не попал в инвентарь");
+        Keys(Key.F5);
+        until=Time.time+.2f;
+        while(Time.time<until) yield return null;
+        Keys(Key.F9);
+        while(c) yield return null;
+        Keys();
+        while(Time.timeSinceLevelLoad < .4f) yield return null;
+        c = Object.FindAnyObjectByType<ChapterOneController>();
+        Check(!c.echoCabinet.drawingPickup.activeSelf && !c.loreItems.Single(x=>x.loreId=="L06").gameObject.activeSelf, "Загрузка вернула вклейки в мир");
+        Check(c.inventory.HasItem("alice_drawing") && c.state.loreFlags.Count == 6, "Не восстановлены находки");
+        var failures = new System.Collections.Generic.List<string>();
+        Keys(Key.Q);
+        until=Time.time+.35f;
+        while(Time.time<until) yield return null;
+        Check(c.echoController.IsEchoActive, "Мировой Q не включился");
+        if (c.echoCabinet.drawingPickup.activeSelf || c.echoCabinet.batteryPickup.activeSelf) failures.Add("respawn after Q");
+        Keys();
+        var mugs = c.loreItems.Single(x=>x.loreId=="L03");
+        mugs.Interact(null);
+        if(c.dialogueManager.Text != mugs.body || c.state.loreFlags.Count != 6) failures.Add("lost reinspection");
+        c.dialogueManager.ShowTransientSubtitle("Reading test", duration:.65f);
+        Keys(Key.Tab);
+        while(!c.IsNotebookOpen) yield return null;
+        Check(c.mover.IsInputPaused && c.sensor.IsPausedByOverlay, "Мир не заблокирован");
+        var book = (NotebookReader)typeof(ChapterOneController).GetField("reader",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(c);
+        foreach (var (key, expected) in new[] {
+            (Key.Digit2, NotebookSpread.Letter), (Key.D, NotebookSpread.Marks),
+            (Key.LeftArrow, NotebookSpread.Marks), (Key.A, NotebookSpread.Letter),
+            (Key.RightArrow, NotebookSpread.Letter),
+            (Key.Enter, NotebookSpread.Letter), (Key.D, NotebookSpread.Marks),
+            (Key.D, NotebookSpread.Kitchen), (Key.D, NotebookSpread.Garden) })
+        {
+            Keys(key);
+            until = Time.time + .1f;
+            while (Time.time < until) yield return null;
+            Check(book.Current == expected && book.ZoomSide == 0, "Unexpected page after " + key);
+            Keys();
+            yield return null;
+        }
+        var mouse = InputSystem.AddDevice<Mouse>();
+        try
+        {
+            foreach (var (x, side) in new[] { (.45f, 1), (.5f, 0), (.55f, 2) })
+            {
+                var click = new MouseState { position = new Vector2(Screen.width * x, Screen.height * .5f) };
+                InputSystem.QueueStateEvent(mouse, click.WithButton(MouseButton.Left));
+                until = Time.time + .1f;
+                while (Time.time < until) yield return null;
+                Check(book.Current == NotebookSpread.Garden && book.ZoomSide == side, "Неверная страница после ЛКМ: " + side);
+                InputSystem.QueueStateEvent(mouse, click.WithButton(MouseButton.Left, false));
+                until = Time.time + .05f;
+                while (Time.time < until) yield return null;
+            }
+            Keys(Key.A);
+            until = Time.time + .1f;
+            while (Time.time < until) yield return null;
+            Check(book.ZoomSide == 1 && book.Current == NotebookSpread.Garden, "A не вернула левую страницу");
+            Keys(Key.D);
+            until = Time.time + .1f;
+            while (Time.time < until) yield return null;
+            Check(book.ZoomSide == 2 && book.CanEcho, "D не вернула страницу качелей");
+            Keys(Key.Escape);
+            until = Time.time + .1f;
+            while (Time.time < until) yield return null;
+            Keys();
+        }
+        finally { InputSystem.RemoveDevice(mouse); }
+        Check(c.IsNotebookOpen && book.ZoomSide == 0, "Esc не снял приближение");
+        until = Time.unscaledTime + .8f;
+        while(Time.unscaledTime < until) yield return null;
+        Keys(Key.Q);
+        until=Time.time+.45f;
+        while(Time.time<until) yield return null;
+        Check(!c.echoController.IsEchoActive, "Q с бумаги попал в мир");
+        var before = c.mover.transform.position;
+        Keys(Key.Q,Key.D,Key.I);
+        while(c.IsNotebookOpen) yield return null;
+        Keys(Key.Q,Key.D);
+        until=Time.time+.2f;
+        while(Time.time<until) yield return null;
+        Check(!c.echoController.IsEchoActive && !c.mover.IsInputPaused && !c.sensor.IsPausedByOverlay, "Залип Q или блокировка");
+        if (!c.dialogueManager.IsDialogueActive || c.dialogueManager.Text != "Reading test") failures.Add("lost subtitle");
+        if (Vector3.ProjectOnPlane(c.mover.transform.position-before,Vector3.up).magnitude > .01f) failures.Add("held D moved the player after closing the book");
+        Keys(Key.W, Key.D);
+        until = Time.time + .2f;
+        while (Time.time < until) yield return null;
+        Check(c.mover.CurrentHorizontalSpeed > .1f, "Удержание D после блокнота заблокировало W");
+        Keys();
+        until = Time.time + .4f;
+        while (Time.time < until) yield return null;
+        Keys(Key.D);
+        until = Time.time + .2f;
+        while (Time.time < until) yield return null;
+        Check(c.mover.CurrentHorizontalSpeed > .1f, "Повторное нажатие D не двигает героя");
+        Keys();
+        Check(failures.Count == 0, string.Join(", ",failures));
         Debug.Log("VEIL PLAY PASS");
     }
 
