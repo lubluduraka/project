@@ -16,20 +16,32 @@ public static partial class Chapter01Builder
         new Vector2[]{new(12,33),new(19,30),new(23,29)}
     };
     static float Ramp(float a,float b,float t) => SmoothStep(0,1,InverseLerp(a,b,t));
-    static float Lane(float z) => 4*Ramp(-27,-4,z)-3*Ramp(-4,18,z);
+    public const int RoadStart=-158;
+    internal static float Lane(float z) => z>=-31 ? 4*Ramp(-27,-4,z)-3*Ramp(-4,18,z) :
+        13*Ramp(RoadStart+7,-110,z)-24*Ramp(-110,-63,z)+11*Ramp(-63,-34,z);
     static float Bank(float z) => 26 + Sin(z*.22f)*.85f;
     static float Height(float x,float z)
     {
         float r = Vector2.Distance(new(x,z),new(16,6));
         float h = 3.65f*Ramp(13,5.5f,r);
         h += Ramp(-6,-24,x)*Ramp(16,4,z)*(3.1f+Sin(z*.16f));
-        h += (Ramp(-22,-45,x)+Ramp(58,83,z)+Ramp(-31,-49,z))*(4+2*Sin(x*.16f+z*.13f));
+        h += (Ramp(-22,-45,x)+Ramp(58,83,z))*(4+2*Sin(x*.16f+z*.13f));
         h += .45f*Ramp(3,8,Abs(x-Lane(z)))*Ramp(15,5,z)*Ramp(-25,-15,z)*PerlinNoise(x*.21f,z*.17f);
         float laneDistance=Abs(x-Lane(z));
         float verge=Ramp(1.7f,3.8f,laneDistance)*Ramp(16,6,z)*Ramp(-29,-20,z)*Ramp(5.5f,7,r);
         h+=verge*(.54f*(PerlinNoise(x*.24f,z*.22f)-.36f)+.13f*(PerlinNoise(x*.95f,z*.78f)-.5f));
         h-=.071f*Exp(-Pow((laneDistance-1.05f)/.33f,2))*Ramp(25,17,z);
-        return Lerp(h,-1.8f,Ramp(4.4f,2.4f,Abs(x-Bank(z)-3)));
+        h=Lerp(h,-1.8f,Ramp(4.4f,2.4f,Abs(x-Bank(z)-3)));
+        if(z>=-31)return h;
+        float rise=3.25f*Ramp(RoadStart+7,-110,z)-2.94f*Ramp(-110,-79,z)+1.4f*Ramp(-79,-60,z)-1.71f*Ramp(-60,-32,z);
+        float apron=(1-Ramp(3,6,Abs(z-RoadStart-1)))*(1-Ramp(-4,-6,x));
+        float shoulder=Ramp(2.1f,6.7f,laneDistance)*(1-apron);
+        float hollow=Exp(-Pow((laneDistance-3.23f)/.67f,2));
+        float slope=PerlinNoise(31+x*.072f,45+z*.051f);
+        float forest=rise+shoulder*(slope*3.1f-.62f+Ramp(6,23,laneDistance)*4.3f)
+            -.4f*hollow*(1-apron)-.058f*Exp(-Pow((laneDistance-1.05f)/.39f,2))
+            +Ramp(RoadStart-10,RoadStart-25,z)*5;
+        return Lerp(h,forest,Ramp(-31,-41,z));
     }
 
     static float PathDistance(float x,float z)
@@ -56,14 +68,15 @@ public static partial class Chapter01Builder
     {
         // Плотная сетка нужна только на тропах; холмы за оградой крупнее.
         float Axis(float i,int low,int high) => i<low?low+(i-low)*2:i>high?high+(i-high)*2:i;
-        const int nx=201,nz=251;
+        // Один непрерывный коллайдер от остановки до площади без швов между участками.
+        const int south=RoadStart-26, nx=201,nz=1+2*(80-south);
         var pos=new Vector3[nx*nz]; var uv=new Vector2[pos.Length]; var color=new Color32[pos.Length];
         var tri=new List<int>();
         var soil=Hex("#716355"); var mud=Hex("#3E3630"); var moss=Hex("#454834"); var straw=Hex("#80755A");
         for(int j=0;j<nz;j++) for(int i=0;i<nx;i++)
         {
             int k=j*nx+i;
-            float x=Axis(i*.4f-38,-21,31),z=Axis(j*.5f-45,-32,59);
+            float x=Axis(i*.4f-38,-21,31),z=Axis(j*.5f+south,south,59);
             float n=PerlinNoise(35+x*.35f,231+z*.35f);
             float dx=Abs(x-Lane(z));
             float road=(1-Ramp(1.7f,2.7f,dx+n*.45f))*Ramp(28,24,z);
@@ -83,11 +96,12 @@ public static partial class Chapter01Builder
             c.a=Max(rut*road*rain,Ramp(.1f,-.5f,Height(x,z)));
             color[k]=c;
             pos[k]=new(x,Height(x,z),z);
-            uv[k]=new(x*.42f,z*.42f);
+            // На лесном участке U хранит поперечное смещение от центра дороги.
+            uv[k]=new((z<-31 ? x-Lane(z) : x)*.42f,z*.42f);
             if(i==0||j==0) continue;
             tri.AddRange(new[]{k-nx-1,k-1,k,k-nx-1,k,k-nx});
         }
-        var mesh=new Mesh {vertices=pos,uv=uv,colors32=color,triangles=tri.ToArray()};
+        var mesh=new Mesh {indexFormat=IndexFormat.UInt32,vertices=pos,uv=uv,colors32=color,triangles=tri.ToArray()};
         mesh.RecalculateNormals();
         var go=Surface("VeilMeadow",env,mesh,field);
         go.AddComponent<MeshCollider>().sharedMesh=go.GetComponent<MeshFilter>().sharedMesh;
@@ -133,10 +147,11 @@ public static partial class Chapter01Builder
     {
         var cables=Group("PowerLines",env,Vector3.zero);
         Vector3[] prev=null;
-        int i=0;
-        foreach(float z in new[]{-37,-19,-5,9,23,39,55,72})
+        int i=-9;
+        foreach(float z in new[]{-170,-149,-134,-120,-106,-93,-80,-65,-51,-37,-19,-5,9,23,39,55,72})
         {
-            float x=Lane(z)-4.5f;
+            // Линия уходит за часовню, не пересекает циферблат и крыши площади.
+            float x=z==23 || z==39 ? -17.65f : z==55 ? -14.2f : Lane(z)-4.5f;
             var pole=Group("Telegraph",env,new(x,Height(x,z),z));
             pole.localRotation=Quaternion.Euler(1,0,i%2==0?3:-5);
             Box("Pole",new(0,3.2f,0),new(.21f,6.8f,.21f),dark,pole);
@@ -235,6 +250,6 @@ public static partial class Chapter01Builder
         // Страховка за берегом и частоколом, а не поперёк игрового маршрута.
         Fence(fences,new(-24,-34),new(-24,61),32);
         Fence(fences,new(-24,61),new(24,60),16);
-        Fence(fences,new(-24,-34),new(24,-33),16);
+        // С юга к полю теперь примыкает дорога, а не поперечная ограда.
     }
 }

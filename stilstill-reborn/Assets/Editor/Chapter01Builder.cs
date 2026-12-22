@@ -143,17 +143,19 @@ public static partial class Chapter01Builder
         var env = new GameObject("Veil_Environment").transform;
         BuildLandscape(env);
         BuildVillage(env);
+        BuildCentre(env);
+        ForestApproach(env);
 
         // === Stage 1.01: Bus Stop ===
         var stop = new GameObject("01_BusStop").transform;
         stop.SetParent(env, false);
-        stop.localPosition = new Vector3(0,0,-27);
+        stop.localPosition = new Vector3(0,0,RoadStart);
         Box("Shelter_Slab", new Vector3(-2.6f, 0.05f, 1.5f), new Vector3(2.6f, 0.1f, 3.8f), matStone, stop);
         Box("Shelter_Back", new Vector3(-3.8f, 1.25f, 1.5f), new Vector3(0.14f, 2.3f, 3.4f), matWoodDark, stop);
         Box("Shelter_SideN", new Vector3(-2.6f, 1.25f, 3.15f), new Vector3(2.4f, 2.3f, 0.14f), matWoodDark, stop);
         Box("Shelter_Roof", new Vector3(-2.55f, 2.45f, 1.5f), new Vector3(2.9f, 0.16f, 4.0f), matRoof, stop, true, Quaternion.Euler(0f, 0f, -5f));
         Box("Shelter_Bench", new Vector3(-3.2f, 0.48f, 1.5f), new Vector3(0.55f, 0.08f, 2.4f), matWood, stop);
-        Cyl("BusSign_Post", new Vector3(-1.14f, 1.53f, 3.8f), new Vector3(0.08f, 1.53f, 0.08f), matMetal, stop, true);
+        Cyl("BusSign_Post", new Vector3(BusSignX, 1.53f, 3.8f), new Vector3(0.08f, 1.53f, 0.08f), matMetal, stop, true);
         DetailStop(stop);
         DressStop(stop, field);
         var stopLampBulb = Box("Stop_Lamp", new Vector3(-2.3f, 2.28f, 1.5f), new Vector3(0.2f, 0.12f, 0.2f), matLamp, stop, false);
@@ -358,7 +360,7 @@ public static partial class Chapter01Builder
         // Даниэль: один контроллер, дочерняя модель с родными анимациями.
         var player = new GameObject("Player");
         player.tag = "Player";
-        player.transform.position = new Vector3(0f, 0.05f, -27f);
+        player.transform.position = new Vector3(0f, 0.05f, RoadStart);
         var cc = player.AddComponent<CharacterController>();
         cc.minMoveDistance = 0f;
         cc.radius = 0.36f;

@@ -9,6 +9,9 @@ Shader "Stilstill/VeilMatte"
         _Sheen ("Блеск", Range(0,1)) = 0
         _Rain ("Маска воды", Range(0,1)) = 0
         _Track ("Гравий", 2D) = "white" {}
+        _SquareLamps ("Фонари площади XZ", Vector) = (0,0,0,0)
+        _FarLamps ("Дальние фонари XZ", Vector) = (0,0,0,0)
+        _CentreLamp ("Фонарь клумбы XZ", Vector) = (0,0,0,0)
         _Verge ("Обочина", 2D) = "white" {}
         _Weathering ("Потёртости остановки", Range(0,1)) = 0
         _Flow ("Скорость течения", Range(0,1)) = 0
@@ -24,6 +27,17 @@ Shader "Stilstill/VeilMatte"
         #include "VeilAir.cginc"
         sampler2D _MainTex, _Track, _Verge;
         half _Weathering;
+        float4 _SquareLamps, _FarLamps, _CentreLamp;
+        // Виртуальный источник под плоскостью мостовой. Швы дробят отражение.
+        half pavingLight(float2 p,float2 lamp,half3 view,half grain) {
+            float3 dir=float3(lamp.x-p.x,3.37,lamp.y-p.y);
+            float d2=dot(dir,dir);
+            float3 ray=dir*rsqrt(d2);
+            float lateral=ray.x*view.z-ray.z*view.x;
+            float vertical=ray.y-view.y;
+            float blur=175*lateral*lateral+7*vertical*vertical;
+            return exp2(-blur)*saturate(-dot(ray.xz,view.xz)*3)*grain+1.35/d2;
+        }
         half4 _Color;
         float _Tiles, _Glow, _Relief, _Sheen, _Rain, _Flow;
         struct Varyings {
@@ -63,7 +77,7 @@ Shader "Stilstill/VeilMatte"
             #if defined(VEIL_APPROACH)
                 // Начальный изгиб Lane из VeilLandscape. Плавно возвращаем исходный грунт за холмом.
                 float2 p=i.world.xz;
-                float laneDistance=abs(p.x-4*smoothstep(-27.,-4.,p.y));
+                float laneDistance=abs(p.y < -31. ? i.uv.x/.42 : p.x-4*smoothstep(-27.,-4.,p.y));
                 half edge=smoothstep(1.48,2.4,laneDistance+(sampleRGB.g-.6)*.85);
                 half zone=(1-smoothstep(-11.,-4.,p.y))*(1-smoothstep(3.,5.,laneDistance));
                 half3 gravel=tex2D(_Track,p*float2(.45,.34)).rgb;
@@ -88,6 +102,11 @@ Shader "Stilstill/VeilMatte"
             half pool=0;
             if (_Rain>0) {
                 half patches=tex2D(_MainTex,i.world.xz*.19+float2(.37,.52)).g;
+                #if defined(VEIL_SQUARE)
+                    float2 stonePos=i.world.xz;
+                    half hollows=.5+.24*sin(stonePos.x*1.41+sin(stonePos.y*1.8))+.27*cos(stonePos.y*1.87-stonePos.x*.76);
+                    wet*=.35+1.65*smoothstep(.23,.82,hollows+.39*(patches-h));
+                #endif
                 pool=smoothstep(.22,.62,wet+(patches-h)*.56)*smoothstep(.72,.97,n.y);
                 #if defined(VEIL_APPROACH)
                     // Более гладкая поверхность в продавленных колеях, без бликов на сухой кромке.
@@ -122,6 +141,14 @@ Shader "Stilstill/VeilMatte"
                 reflection*=.52+.48*atten;
                 half fresnel=shine*(.026+.33*horizon)+pool*(.16+.15*horizon);
                 lit=lerp(lit,reflection,fresnel);
+                #if defined(VEIL_SQUARE)
+                    float2 pos=i.world.xz;
+                    half grain=saturate((h-.23)*2.7)*(.29+.71*pool);
+                    half halo=pavingLight(pos,_SquareLamps.xy,view,grain)+pavingLight(pos,_SquareLamps.zw,view,grain)
+                             +pavingLight(pos,_FarLamps.xy,view,grain)+pavingLight(pos,_FarLamps.zw,view,grain);
+                    halo+=pavingLight(pos,_CentreLamp.xy,view,grain);
+                    lit+=half3(.94,.63,.31)*halo*saturate(n.y);
+                #endif
             #endif
             #if defined(UNITY_PASS_FORWARDADD)
                 lit*=1-VeilMist(i.world);
@@ -140,6 +167,7 @@ Shader "Stilstill/VeilMatte"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fwdbase nolightmap nodirlightmap nodynlightmap novertexlight
+            #pragma shader_feature_local _ VEIL_SQUARE
             #pragma shader_feature_local _ VEIL_APPROACH
             #pragma multi_compile_fog
             ENDCG
@@ -153,6 +181,7 @@ Shader "Stilstill/VeilMatte"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fwdadd
+            #pragma shader_feature_local _ VEIL_SQUARE
             #pragma shader_feature_local _ VEIL_APPROACH
             #pragma multi_compile_fog
             ENDCG

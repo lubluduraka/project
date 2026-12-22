@@ -71,7 +71,7 @@ public static partial class Chapter01Builder
         Caption(t,"В Е Й Л",new(-1.29f,2.49f,-.671f),.31f);
         Trim(t,paper,new(-2.72f,1.41f,3.06f),new(.74f,.85f,.045f));
         for(int i=0;i<9;i++) Trim(t,i==0?rust:metal,new(-2.72f,1.76f-i*.078f,3.03f),new(.58f,i==0?.078f:.016f,.01f));
-        var p=new Vector3(-1.14f,3.03f,3.8f);
+        var p=new Vector3(BusSignX,3.03f,3.8f);
         Cyl("BusStop",p,new(.83f,.05f,.83f),rust,t,false,Quaternion.Euler(90,0,0));
         Trim(t,paper,p+new Vector3(0,0,-.064f),new(.54f,.31f,.04f));
         for(int i=-1;i<=1;i++) Trim(t,glass,p+new Vector3(i*.17f,.042f,-.089f),new(.13f,.13f,.02f));

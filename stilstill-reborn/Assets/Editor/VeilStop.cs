@@ -93,7 +93,7 @@ public static partial class Chapter01Builder
             float z=Pick(-27,-10), x=Lane(z)+(i%2==0?1:-1)*Pick(1.48f,2.68f);
             if(z<-23.5f && x<-1.25f) continue;
             float size=Pick(.025f,.091f);
-            stones.Pebble(new(x,Height(x,z)+.005f,z-stop.position.z),new(size*.67f,size*.37f,size*.5f),Pick(0,6.28f),Color.white*Pick(.7f,1.3f));
+            stones.Pebble(new(x,Height(x,z)+.005f,z),new(size*.67f,size*.37f,size*.5f),Pick(0,6.28f),Color.white*Pick(.7f,1.3f));
         }
         var tufts = new NatureMesh();
         for(int i=0;i<165;i++)
@@ -101,15 +101,16 @@ public static partial class Chapter01Builder
             float z=Pick(-28,-10);
             float x=Lane(z)+(i%2==0?1:-1)*Pick(1.76f,2.52f);
             if(z<-23.45f && x<-1.22f) continue;
-            var p=new Vector3(x,Height(x,z)-.028f,z-stop.position.z);
+            var p=new Vector3(x,Height(x,z)-.028f,z);
             float h=Pick(.11f,.29f), a=Pick(0,6.28f);
             for(int j=0;j<2;j++,a+=1.57f)
                 tufts.Leaf(p,p+Vector3.up*h+Radial(a+1.57f)*.04f,Radial(a)*.19f,i%2,pale,h);
         }
         var straw=AssetDatabase.LoadAssetAtPath<Material>(matDir+"/Veil_Straw.mat");
-        Surface("StopVerge",stop,tufts.Finish(),straw);
+        // Обочины у поля остаются в мировых координатах независимо от остановки.
+        Surface("StopVerge",stop.parent,tufts.Finish(),straw);
         Surface("StopLeaves",stop,litter.Finish(),slab);
-        Surface("StopGravel",stop,stones.Finish(),slab);
+        Surface("StopGravel",stop.parent,stones.Finish(),slab);
         Batch(trim);
     }
 }

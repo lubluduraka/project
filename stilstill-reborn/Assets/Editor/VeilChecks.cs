@@ -36,7 +36,7 @@ public static partial class RebornChecks
         }
         Check(c.mover.IsGrounded, "Герой не на земле: " + player.position);
         Check(!c.echoController.qUnlocked, "Q уже открыта при старте: " + string.Join(", ", c.state.storyFlags));
-        Place(-1.68f,-25.3f,-90);
+        Place(-1.68f,GameObject.Find("01_BusStop").transform.position.z+1.7f,-90);
         float until = Time.time+.35f;
         while(Time.time<until) yield return null;
         Check(c.sensor.TryInteract(), "Конверт недоступен");
@@ -141,6 +141,9 @@ public static partial class RebornChecks
             Check(chapter.loreItems.All(x => x.isActiveAndEnabled), "Слой Q отключил осмотр находок");
         }
         Physics.SyncTransforms();
+        var start=GameObject.Find("Spawn_BusStop").transform.position;
+        Check(start.z < -145 && Vector3.Distance(start,chapter.mover.transform.position)<.2f &&
+              Vector3.Distance(start,GameObject.Find("01_BusStop").transform.position)<.2f,"Старт и остановка должны находиться за лесом");
         void Walk(params Vector2[] points)
         {
             for (int i = 1; i < points.Length; i++)
@@ -157,6 +160,21 @@ public static partial class RebornChecks
                 }
             }
         }
+        var surface=GameObject.Find("VeilMeadow").GetComponent<MeshCollider>();
+        float distance=0;
+        for(int track=-1;track<=1;track++){
+            Vector3 last=start;
+            for(float z=start.z;z<=-27;z+=.5f){
+                float x=Chapter01Builder.Lane(z)+track*.87f;
+                Check(surface.Raycast(new Ray(new Vector3(x,9,z),Vector3.down),out var hit,12), "Разрыв дороги: "+z);
+                Check(hit.normal.y>.84f,"Слишком крутой склон: "+z);
+                foreach(var obstacle in Physics.OverlapCapsule(hit.point+Vector3.up*.54f,hit.point+Vector3.up*1.42f,.36f,~0,QueryTriggerInteraction.Ignore))
+                    Check(obstacle.transform==chapter.mover.transform,"Дорога перекрыта: "+z+" "+obstacle.name);
+                if(track==0)distance+=Vector3.Distance(last,hit.point);
+                last=hit.point;
+            }
+        }
+        Debug.Log("FOREST LENGTH "+distance);
         Walk(new(0,-27), new(1,-17), new(4,-4), new(1,18), new(1,33), new(6,42), new(6,44), new(6,46), new(5.5f,48), new(5.5f,51), new(4.5f,52.4f));
         Walk(new(5.5f,48.5f), new(8,48.5f), new(9.6f,49.8f));
         Walk(new(1,16), new(-9,16), new(-9,21), new(-12.4f,21));
