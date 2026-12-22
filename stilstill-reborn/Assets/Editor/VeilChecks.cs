@@ -236,11 +236,11 @@ public static partial class RebornChecks
         var book = (NotebookReader)typeof(ChapterOneController).GetField("reader",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(c);
         foreach (var (key, expected) in new[] {
-            (Key.Digit2, NotebookSpread.Letter), (Key.D, NotebookSpread.Marks),
-            (Key.LeftArrow, NotebookSpread.Marks), (Key.A, NotebookSpread.Letter),
-            (Key.RightArrow, NotebookSpread.Letter),
-            (Key.Enter, NotebookSpread.Letter), (Key.D, NotebookSpread.Marks),
-            (Key.D, NotebookSpread.Kitchen), (Key.D, NotebookSpread.Garden) })
+            (Key.Digit2, NotebookSpread.Arrival), (Key.D, NotebookSpread.Marks),
+            (Key.LeftArrow, NotebookSpread.Marks), (Key.A, NotebookSpread.Arrival),
+            (Key.RightArrow, NotebookSpread.Arrival),
+            (Key.Enter, NotebookSpread.Arrival), (Key.D, NotebookSpread.Marks),
+            (Key.D, NotebookSpread.Home), (Key.D, NotebookSpread.Kitchen), (Key.D, NotebookSpread.Garden) })
         {
             Keys(key);
             until = Time.time + .1f;

@@ -75,9 +75,9 @@ namespace MistAndEcho.Narrative
         private float promptAlpha;
         private float subAlpha;
         private float bannerAlpha;
-        private Font noteFont, diaryFont;
-        private Texture2D notePaperTex, plateTex, hairlineTex, shadowTex;
-        private GUIStyle noteTitleStyle, noteBodyStyle, noteFooterStyle, subSpeakerStyle;
+        private Font noteFont, diaryFont, childScriptFont;
+        private Texture2D notePaperTex, plateTex, hairlineTex;
+        private GUIStyle noteTitleStyle, noteBodyStyle, noteFooterStyle, childBodyStyle, subSpeakerStyle;
         private bool Inside => mover.transform.position.z is > 44.35f and < 54.6f && mover.transform.position.x is > 0 and < 12;
         private bool UnderShelter => mover.transform.position.x is > -4.4f and < -0.4f && mover.transform.position.z is > -159.2f and < -154.0f;
         public bool IsCalling => state.HasStoryFlag("NoraStarted") && !state.HasStoryFlag("NoraFinished");
@@ -262,13 +262,13 @@ namespace MistAndEcho.Narrative
 
         private void OnDestroy()
         {
+            notebookView?.Dispose();
             if (sky) Destroy(sky);
             if (busRimMat) Destroy(busRimMat);
             if (busHubMat) Destroy(busHubMat);
             if (radioLedMat) Destroy(radioLedMat);
             if (plateTex) Destroy(plateTex);
             if (hairlineTex) Destroy(hairlineTex);
-            if (shadowTex) Destroy(shadowTex);
         }
 
         private static Vector3 ReverseBusPoint(float z)
@@ -516,7 +516,7 @@ namespace MistAndEcho.Narrative
             {
                 if (Time.frameCount == lastOverlayToggleFrame || !UIOverlayGate.IsTopOwner(overlay, this)) return;
                 if (!reader.HandleKeys(kb, echoController ? echoController.inputMode : EchoInputMode.Hold)) CloseNotebook();
-                else notebookView.HandleClick();
+                else if (!kb.aKey.wasPressedThisFrame && !kb.dKey.wasPressedThisFrame) notebookView.HandleClick();
                 return;
             }
 
@@ -581,7 +581,7 @@ namespace MistAndEcho.Narrative
 
             if (!string.IsNullOrEmpty(note.NoteId) && note.NoteId.ToLowerInvariant().Contains("envelope"))
             {
-                if (state.SetStoryFlag("LetterRead")) Mark(Letter);
+                if (state.SetStoryFlag("LetterRead")) Mark(Arrival);
                 UpdateObjective();
             }
         }
@@ -606,6 +606,7 @@ namespace MistAndEcho.Narrative
             if (film) film.Reading = true;
             notebookView ??= new NotebookView(reader);
             reader.Open();
+            notebookView.Open();
             Rustle();
         }
 
@@ -613,6 +614,14 @@ namespace MistAndEcho.Narrative
         {
             notebookOpen = false;
             if (mover) mover.SuppressHeldPageKeys();
+            var saved = SaveSystem.Read(state.currentScene);
+            if (saved != null && (saved.notebookPlace != state.notebookPlace ||
+                saved.notebookUpdates == null || !System.Linq.Enumerable.SequenceEqual(saved.notebookUpdates, state.notebookUpdates)))
+            {
+                saved.notebookPlace = state.notebookPlace;
+                saved.notebookUpdates = state.notebookUpdates;
+                SaveSystem.Write(saved);
+            }
             reader.ResetEcho();
             if (film) film.Reading = false;
             Cursor.lockState = previousCursor;
@@ -630,7 +639,7 @@ namespace MistAndEcho.Narrative
         {
             reader.Mark(spread);
             if (pencil) notebookAudio.PlayOneShot(pencil, .5f * SettingsManager.Current.sfxVolume);
-            ShowBanner(spread <= Radio ? "Запись в дневнике" : "Вложено в блокнот");
+            ShowBanner("Запись в блокноте  ·  Tab");
         }
 
         private void OnInventoryChanged()
@@ -644,7 +653,8 @@ namespace MistAndEcho.Narrative
                 state.SetStoryFlag("AliceNameKnown");
                 sound.PlayPickup();
                 Say("Alice", "Элис?");
-                Mark(Letter);
+                Mark(Home);
+                if (reader.Book.Linked(Arrival)) reader.Mark(Arrival);
             }
             if (battery)
             {
@@ -713,6 +723,7 @@ namespace MistAndEcho.Narrative
                     if (!state.HasStoryFlag("EnteredHouse")) { zone.ResetZone(); break; }
                     if (!state.SetStoryFlag("QUnlocked")) break;
                     Mark(Home);
+                    if (reader.Book.Echo) reader.Mark(Garden);
                     sound.Cue("Wood");
                     if (atmosphere && echoCabinet)
                         atmosphere.BurstNurseryDust(echoCabinet.transform.position + Vector3.up * 0.6f);
@@ -879,12 +890,6 @@ namespace MistAndEcho.Narrative
                 hairlineTex.SetPixel(0, 0, new Color(0.82f, 0.79f, 0.69f, 0.45f));
                 hairlineTex.Apply();
             }
-            if (shadowTex == null)
-            {
-                shadowTex = new Texture2D(1, 1);
-                shadowTex.SetPixel(0, 0, new Color(0.02f, 0.02f, 0.02f, 0.42f));
-                shadowTex.Apply();
-            }
             if (tintTex == null)
             {
                 tintTex = new Texture2D(1, 1);
@@ -899,6 +904,7 @@ namespace MistAndEcho.Narrative
             }
             if (!noteFont) noteFont = Resources.Load<Font>("Notebook/neucha");
             if (!diaryFont) diaryFont = Resources.Load<Font>("Notebook/caveat");
+            if (!childScriptFont) childScriptFont = Resources.Load<Font>("Notebook/badscript");
             if (!notePaperTex) notePaperTex = Resources.Load<Texture2D>("Notebook/Note");
 
             objectiveStyle ??= new GUIStyle(GUI.skin.label)
@@ -970,6 +976,15 @@ namespace MistAndEcho.Narrative
                 wordWrap = true,
                 normal = { textColor = new Color(0.32f, 0.28f, 0.24f) }
             };
+            childBodyStyle ??= new GUIStyle(GUI.skin.label)
+            {
+                font = childScriptFont ? childScriptFont : noteFont,
+                fontSize = 28,
+                wordWrap = false,
+                richText = false,
+                alignment = TextAnchor.LowerLeft,
+                normal = { textColor = new Color(0.21f, 0.25f, 0.36f) }
+            };
         }
 
         private void DrawShadowLabel(Rect r, string text, GUIStyle style, float alpha)
@@ -980,6 +995,182 @@ namespace MistAndEcho.Narrative
             GUI.color = new Color(1f, 1f, 1f, alpha);
             GUI.Label(r, text, style);
             GUI.color = prev;
+        }
+
+        private static System.Collections.Generic.List<string> WrapToLines(string text, GUIStyle style, float maxWidth)
+        {
+            var result = new System.Collections.Generic.List<string>();
+            if (string.IsNullOrEmpty(text)) return result;
+            foreach (string rawPara in text.Replace("\r", "").Split('\n'))
+            {
+                string para = rawPara.Trim();
+                if (para.Length == 0) { result.Add(""); continue; }
+                string[] words = para.Split(' ');
+                string line = "";
+                for (int i = 0; i < words.Length; i++)
+                {
+                    if (words[i].Length == 0) continue;
+                    string candidate = line.Length == 0 ? words[i] : line + " " + words[i];
+                    if (line.Length == 0 || style.CalcSize(new GUIContent(candidate)).x <= maxWidth)
+                        line = candidate;
+                    else
+                    {
+                        result.Add(line);
+                        line = words[i];
+                    }
+                }
+                if (line.Length > 0) result.Add(line);
+            }
+            return result;
+        }
+
+        private static string CleanEnvelopeBody(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return "";
+            var cleanedLines = new System.Collections.Generic.List<string>();
+            foreach (string rawLine in raw.Replace("\r", "").Split('\n'))
+            {
+                string trimmed = rawLine.Trim();
+                if (trimmed.StartsWith("На обороте", System.StringComparison.OrdinalIgnoreCase)) continue;
+                trimmed = trimmed.Replace("«", "").Replace("»", "").Trim();
+                if (trimmed.Length > 0) cleanedLines.Add(trimmed);
+            }
+            string joined = string.Join("\n", cleanedLines);
+            const string targetSplit = "найди дом. Я оставила";
+            if (cleanedLines.Count == 1 && joined.Contains(targetSplit))
+                joined = joined.Replace(targetSplit, "найди дом.\nЯ оставила");
+            return joined;
+        }
+
+        private static float ChildHash01(int seed)
+        {
+            unchecked
+            {
+                uint h = (uint)seed * 747796405u + 2891336453u;
+                h = ((h >> ((int)(h >> 28) + 4)) ^ h) * 277803737u;
+                h = (h >> 22) ^ h;
+                return (h & 0x00FFFFFFu) / 16777215f;
+            }
+        }
+
+        private static void DrawChildHandLine(float x, float ruleY, float rowH, string line, GUIStyle style, int seed)
+        {
+            if (string.IsNullOrEmpty(line)) return;
+            float spaceW = Mathf.Max(8f, style.CalcSize(new GUIContent(" ")).x * 1.25f);
+            float cursorX = x;
+            int len = line.Length;
+            Color prevColor = GUI.color;
+            Matrix4x4 prevMatrix = GUI.matrix;
+
+            for (int i = 0; i < len; i++)
+            {
+                char ch = line[i];
+                int h = seed * 997 + i * 31;
+                if (ch == ' ')
+                {
+                    cursorX += spaceW * (0.85f + 0.40f * ChildHash01(h + 7));
+                    continue;
+                }
+
+                string s = ch.ToString();
+                float cw = Mathf.Max(2f, style.CalcSize(new GUIContent(s)).x);
+                bool isPunct = ch == '.' || ch == ',' || ch == '-' || ch == '—';
+                float jitterScale = isPunct ? 0.4f : 1f;
+
+                float progress = len > 1 ? (float)i / (len - 1) : 0f;
+                float drift = (progress - 0.35f) * rowH * (seed == 1 ? -0.045f : 0.035f);
+                float dy = (ChildHash01(h + 1) * 2f - 1f) * (rowH * 0.075f) * jitterScale + drift;
+                float angle = (ChildHash01(h + 2) * 2f - 1f) * 8.5f * jitterScale;
+                float sx = 1f + (0.86f + ChildHash01(h + 3) * 0.30f - 1f) * jitterScale;
+                float sy = 1f + (0.84f + ChildHash01(h + 4) * 0.34f - 1f) * jitterScale;
+                float alpha = 0.68f + ChildHash01(h + 5) * 0.30f;
+
+                Rect cr = new Rect(cursorX, ruleY - rowH + dy, cw + 10f, rowH);
+                Vector2 pivot = new Vector2(cr.x + cw * 0.5f, cr.y + rowH * 0.72f);
+
+                GUI.matrix = prevMatrix;
+                GUIUtility.RotateAroundPivot(angle, pivot);
+                GUIUtility.ScaleAroundPivot(new Vector2(sx, sy), pivot);
+
+                GUI.color = new Color(1f, 1f, 1f, alpha * 0.26f);
+                GUI.Label(new Rect(cr.x + 0.9f, cr.y + 0.6f, cr.width, cr.height), s, style);
+                GUI.color = new Color(1f, 1f, 1f, alpha);
+                GUI.Label(cr, s, style);
+
+                cursorX += cw * (0.93f + ChildHash01(h + 6) * 0.16f);
+            }
+
+            GUI.matrix = prevMatrix;
+            GUI.color = prevColor;
+        }
+
+        private static void DrawFadedAliceSignature(float rightX, float ruleY, float rowH, GUIStyle baseStyle)
+        {
+            const string signature = "— Элис";
+            float[] alphas = { 0.30f, 0f, 0.42f, 0.23f, 0.13f, 0.06f };
+
+            var sigStyle = new GUIStyle(baseStyle)
+            {
+                fontSize = Mathf.Max(14, Mathf.RoundToInt(rowH * 0.54f)),
+                alignment = TextAnchor.LowerLeft,
+                wordWrap = false,
+                padding = new RectOffset(0, 0, 0, Mathf.RoundToInt(rowH * 0.09f)),
+                normal = { textColor = new Color(0.24f, 0.28f, 0.39f) }
+            };
+
+            float[] widths = new float[signature.Length];
+            float totalW = 0f;
+            for (int i = 0; i < signature.Length; i++)
+            {
+                string ch = signature[i].ToString();
+                float cw = sigStyle.CalcSize(new GUIContent(ch)).x;
+                if (signature[i] == ' ') cw = Mathf.Max(5f, cw * 0.95f);
+                widths[i] = cw;
+                totalW += cw;
+            }
+
+            float startX = rightX - totalW;
+            Color prevColor = GUI.color;
+            Matrix4x4 prevMatrix = GUI.matrix;
+
+            Vector2 linePivot = new Vector2(startX + totalW * 0.5f, ruleY - rowH * 0.25f);
+            float cursorX = startX;
+            for (int i = 0; i < signature.Length; i++)
+            {
+                float a = i < alphas.Length ? alphas[i] : 0.05f;
+                if (a > 0f && signature[i] != ' ')
+                {
+                    int h = 4201 + i * 37;
+                    bool isCapE = signature[i] == 'Э';
+                    float dy = (ChildHash01(h + 1) * 2f - 1f) * (rowH * 0.055f);
+                    float angle = (ChildHash01(h + 2) * 2f - 1f) * 7f;
+                    float sx = isCapE ? 1.12f : (0.88f + ChildHash01(h + 3) * 0.28f);
+                    float sy = isCapE ? 1.16f : (0.88f + ChildHash01(h + 4) * 0.28f);
+
+                    Rect cr = new Rect(cursorX, ruleY - rowH + dy, widths[i] + 10f, rowH);
+                    Vector2 charPivot = new Vector2(cr.x + widths[i] * 0.5f, cr.y + rowH * 0.72f);
+
+                    GUI.matrix = prevMatrix;
+                    GUIUtility.RotateAroundPivot(-2.4f, linePivot);
+                    GUIUtility.RotateAroundPivot(angle, charPivot);
+                    GUIUtility.ScaleAroundPivot(new Vector2(sx, sy), charPivot);
+
+                    string s = signature[i].ToString();
+                    GUI.color = new Color(1f, 1f, 1f, a * 0.25f);
+                    GUI.Label(new Rect(cr.x + 0.8f, cr.y + 0.5f, cr.width, cr.height), s, sigStyle);
+                    GUI.color = new Color(1f, 1f, 1f, a);
+                    GUI.Label(cr, s, sigStyle);
+                }
+                cursorX += widths[i];
+            }
+
+            GUI.matrix = prevMatrix;
+            GUI.color = prevColor;
+        }
+
+        private void LateUpdate()
+        {
+            if (notebookOpen && !Application.isBatchMode) notebookView.PrepareFrame();
         }
 
         private void OnGUI()
@@ -1089,29 +1280,95 @@ namespace MistAndEcho.Narrative
                 GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), darkTex);
                 GUI.color = prev;
 
-                float w = Mathf.Min(680f, Screen.width - 80f);
-                float h = Mathf.Min(420f, Screen.height - 120f);
+                const float aspect = 616f / 550f;
+                float h = Mathf.Min(520f, Screen.height - 130f);
+                float w = Mathf.Min(h * aspect, Screen.width - 80f);
+                h = w / aspect;
                 Rect r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.48f, w, h);
-                GUI.DrawTexture(new Rect(r.x + 8, r.y + 10, r.width, r.height), shadowTex);
                 if (notePaperTex) GUI.DrawTexture(r, notePaperTex, ScaleMode.StretchToFill);
                 else GUI.Box(r, GUIContent.none, panelStyle);
 
-                GUILayout.BeginArea(new Rect(r.x + 42, r.y + 34, r.width - 84, r.height - 64));
-                GUILayout.Label(currentNote.Title, noteTitleStyle);
-                GUILayout.Space(4);
-                Rect sep = GUILayoutUtility.GetRect(1, 1, GUILayout.ExpandWidth(true));
-                GUI.color = new Color(0.35f, 0.29f, 0.22f, 0.45f);
-                GUI.DrawTexture(sep, Texture2D.whiteTexture);
-                GUI.color = Color.white;
-                GUILayout.Space(16);
-                GUILayout.Label(currentNote.Body, noteBodyStyle);
-                GUILayout.FlexibleSpace();
-                if (!string.IsNullOrEmpty(currentNote.Footer))
-                    GUILayout.Label(currentNote.Footer, noteFooterStyle);
-                GUILayout.EndArea();
+                float rowH = h * 0.16f;
+                float tx = r.x + w * 0.085f;
+                float textW = w * 0.83f;
+
+                // Line 1 (0.3327): Title seated directly on the first printed rule below the masking tape
+                var tStyle = new GUIStyle(noteTitleStyle)
+                {
+                    fontSize = Mathf.Max(14, Mathf.RoundToInt(rowH * 0.54f)),
+                    alignment = TextAnchor.LowerLeft,
+                    wordWrap = false,
+                    padding = new RectOffset(0, 0, 0, Mathf.RoundToInt(rowH * 0.08f))
+                };
+                GUI.Label(new Rect(tx, r.y + h * 0.3327f - rowH, textW, rowH), currentNote.Title, tStyle);
+
+                bool isEnvelope = (!string.IsNullOrEmpty(currentNote.NoteId) &&
+                                   currentNote.NoteId.ToLowerInvariant().Contains("envelope")) ||
+                                  (!string.IsNullOrEmpty(currentNote.Body) &&
+                                   currentNote.Body.Contains("На обороте"));
+
+                if (isEnvelope)
+                {
+                    // Lines 2-3 (0.4927, 0.6527): Childlike handwritten message without narrator prefix/quotes
+                    string cleanBody = CleanEnvelopeBody(currentNote.Body);
+                    int bodySize = Mathf.Max(14, Mathf.RoundToInt(rowH * 0.48f));
+                    var cStyle = new GUIStyle(childBodyStyle)
+                    {
+                        fontSize = bodySize,
+                        alignment = TextAnchor.LowerLeft,
+                        wordWrap = false,
+                        padding = new RectOffset(0, 0, 0, Mathf.RoundToInt(rowH * 0.09f))
+                    };
+                    float wrapW = textW * 0.88f;
+                    var lines = WrapToLines(cleanBody, cStyle, wrapW);
+                    while (lines.Count > 2 && bodySize > 12)
+                    {
+                        bodySize -= 2;
+                        cStyle.fontSize = bodySize;
+                        lines = WrapToLines(cleanBody, cStyle, wrapW);
+                    }
+                    float[] envelopeRuleYs = { 0.4927f, 0.6527f };
+                    for (int i = 0; i < lines.Count && i < envelopeRuleYs.Length; i++)
+                        DrawChildHandLine(tx, r.y + h * envelopeRuleYs[i], rowH, lines[i], cStyle, i + 1);
+
+                    // Line 4 (0.8127): Progressively faded signature of Alice (canon-safe before Г01.04)
+                    DrawFadedAliceSignature(tx + textW - w * 0.03f, r.y + h * 0.8127f, rowH, cStyle);
+                }
+                else
+                {
+                    // Lines 2-4 (0.4927, 0.6527, 0.8127): Wrapped body lines mapped 1-to-1 onto printed rules
+                    int bodySize = Mathf.Max(14, Mathf.RoundToInt(rowH * 0.40f));
+                    var bStyle = new GUIStyle(noteBodyStyle)
+                    {
+                        fontSize = bodySize,
+                        alignment = TextAnchor.LowerLeft,
+                        wordWrap = false,
+                        padding = new RectOffset(0, 0, 0, Mathf.RoundToInt(rowH * 0.10f))
+                    };
+                    var lines = WrapToLines(currentNote.Body, bStyle, textW);
+                    while (lines.Count > 3 && bodySize > 12)
+                    {
+                        bodySize -= 2;
+                        bStyle.fontSize = bodySize;
+                        lines = WrapToLines(currentNote.Body, bStyle, textW);
+                    }
+                    float[] ruleYs = { 0.4927f, 0.6527f, 0.8127f };
+                    for (int i = 0; i < lines.Count && i < ruleYs.Length; i++)
+                        GUI.Label(new Rect(tx, r.y + h * ruleYs[i] - rowH, textW, rowH), lines[i], bStyle);
+
+                    if (!string.IsNullOrEmpty(currentNote.Footer))
+                    {
+                        var fStyle = new GUIStyle(noteFooterStyle)
+                        {
+                            fontSize = Mathf.Max(12, Mathf.RoundToInt(rowH * 0.28f)),
+                            alignment = TextAnchor.MiddleLeft
+                        };
+                        GUI.Label(new Rect(tx, r.y + h * 0.825f, textW, rowH * 0.52f), currentNote.Footer, fStyle);
+                    }
+                }
 
                 var closeStyle = new GUIStyle(objectiveStyle) { alignment = TextAnchor.MiddleCenter, fontSize = 14 };
-                DrawShadowLabel(new Rect(r.x, r.yMax + 14, r.width, 26), "[E / Esc]  Убрать письмо", closeStyle, 0.9f);
+                DrawShadowLabel(new Rect(r.x, r.y + h * 0.96f, r.width, 26), "[E / Esc]  Убрать письмо", closeStyle, 0.9f);
             }
         }
     }

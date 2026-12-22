@@ -184,9 +184,9 @@ public static partial class Chapter01Builder
         letterInteract.ConfigureInline(
             "Прочитать письмо",
             "Письмо из Вейла",
-            "На обороте детским почерком:\n«Если меня забудут, найди дом. Я оставила тебе кое-что.»",
+            "Если меня забудут, найди дом.\nЯ оставила тебе кое-что.",
             noteChannel,
-            "Подпись почти выцвела.");
+            "");
 
         // === Stage 1.02: Yard Loop + Woodshed + L01/L02 ===
         var yard = new GameObject("02_YardLoop").transform;
