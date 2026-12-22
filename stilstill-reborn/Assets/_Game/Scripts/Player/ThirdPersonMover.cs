@@ -534,7 +534,11 @@ namespace MistAndEcho.Player
             if (_hasExternalSprint)
                 return _externalSprintHeld;
 
-            return sprintAction != null && sprintAction.action != null && sprintAction.action.IsPressed();
+            if (sprintAction != null && sprintAction.action != null && sprintAction.action.IsPressed())
+                return true;
+
+            var kb = Keyboard.current;
+            return kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
         }
 
         private Vector3 ComputeCameraRelativeDirection(Vector2 moveInput)

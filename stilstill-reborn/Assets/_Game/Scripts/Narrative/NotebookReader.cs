@@ -15,7 +15,7 @@ namespace MistAndEcho.Narrative
         public int ZoomSide { get; private set; }
         public bool EchoActive { get; private set; }
         public float EchoBlend { get; private set; }
-        public bool CanEcho => Current == Garden && ZoomSide != 1 && Book.Echo;
+        public bool CanEcho => Current == Garden && Book.Echo;
         public event Action Turned;
         public float Turn { get; private set; }
         public float Opening { get; private set; }
@@ -63,26 +63,18 @@ namespace MistAndEcho.Narrative
 
         public void Move(int direction)
         {
-            int side = ZoomSide;
-            if (side != 0 && side + direction is 1 or 2) { Zoom(side + direction); return; }
             int next = index + direction;
             if (next < 0 || next >= pages.Count) return;
             Select(pages[next]);
-            if (side != 0) Zoom(direction > 0 ? 1 : 2);
         }
 
         public void Zoom(int side)
         {
-            ZoomSide = side;
+            ZoomSide = 0;
             if (!CanEcho) ResetEcho();
         }
 
-        public bool Back()
-        {
-            if (ZoomSide == 0) return false;
-            Zoom(0);
-            return true;
-        }
+        public bool Back() => false;
 
         public void ResetEcho()
         {

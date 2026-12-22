@@ -252,32 +252,20 @@ public static partial class RebornChecks
         var mouse = InputSystem.AddDevice<Mouse>();
         try
         {
-            foreach (var (x, side) in new[] { (.45f, 1), (.5f, 0), (.55f, 2) })
+            foreach (var x in new[] { .45f, .5f, .55f })
             {
                 var click = new MouseState { position = new Vector2(Screen.width * x, Screen.height * .5f) };
                 InputSystem.QueueStateEvent(mouse, click.WithButton(MouseButton.Left));
                 until = Time.time + .1f;
                 while (Time.time < until) yield return null;
-                Check(book.Current == NotebookSpread.Garden && book.ZoomSide == side, "Неверная страница после ЛКМ: " + side);
+                Check(book.Current == NotebookSpread.Garden && book.ZoomSide == 0, "ЛКМ не должен включать приближение");
                 InputSystem.QueueStateEvent(mouse, click.WithButton(MouseButton.Left, false));
                 until = Time.time + .05f;
                 while (Time.time < until) yield return null;
             }
-            Keys(Key.A);
-            until = Time.time + .1f;
-            while (Time.time < until) yield return null;
-            Check(book.ZoomSide == 1 && book.Current == NotebookSpread.Garden, "A не вернула левую страницу");
-            Keys(Key.D);
-            until = Time.time + .1f;
-            while (Time.time < until) yield return null;
-            Check(book.ZoomSide == 2 && book.CanEcho, "D не вернула страницу качелей");
-            Keys(Key.Escape);
-            until = Time.time + .1f;
-            while (Time.time < until) yield return null;
-            Keys();
         }
         finally { InputSystem.RemoveDevice(mouse); }
-        Check(c.IsNotebookOpen && book.ZoomSide == 0, "Esc не снял приближение");
+        Check(c.IsNotebookOpen && book.ZoomSide == 0, "Блокнот должен оставаться на полном развороте");
         until = Time.unscaledTime + .8f;
         while(Time.unscaledTime < until) yield return null;
         Keys(Key.Q);

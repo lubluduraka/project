@@ -78,7 +78,7 @@ public static partial class RebornChecks
         reader.Move(-1);
         Check(reader.Current == Kitchen && !reader.EchoActive, "Echo leaked into kitchen");
         reader.Zoom(1);
-        Check(reader.Back() && reader.ZoomSide == 0 && !reader.Back(), "Escape must unzoom first");
+        Check(reader.ZoomSide == 0 && !reader.Back(), "Zoom must stay disabled");
         reader.Open();
         Check(reader.Current == Kitchen, "Lost place");
         reader.Select(Garden);
@@ -87,10 +87,6 @@ public static partial class RebornChecks
         Check(reader.EchoActive, "Toggle mode requires a held key");
         reader.SetEcho(true, true, true);
         Check(!reader.EchoActive, "Toggle mode did not release");
-        reader.Zoom(2);
-        reader.SetEcho(true, true, true);
-        reader.Move(-1);
-        Check(!reader.CanEcho && !reader.EchoActive, "Q leaked onto the photo");
         var model = Resources.Load<GameObject>("Notebook/FieldBook");
         Check(model && model.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r => r.sharedMesh.blendShapeCount == 12), "Missing Blender leaf poses");
         foreach (var name in new[] { "Linen", "Ivory", "Cups", "Drawing", "Slip", "Envelope", "Garden", "Seat", "Marks", "Photo", "Arrow", "Underline", "Tab" })

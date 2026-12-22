@@ -76,6 +76,98 @@ namespace MistAndEcho.Narrative
             GL.End();
         }
 
+        public int CountLines(float width, string words, Font font, float size)
+        {
+            if (string.IsNullOrEmpty(words) || !font) return 0;
+            var settings = new TextGenerationSettings
+            {
+                font = font, fontSize = Mathf.RoundToInt(size * 2f), color = Color.white,
+                generationExtents = new Vector2(width * 2f, 2000f), scaleFactor = 1f, lineSpacing = 1f,
+                textAnchor = TextAnchor.UpperLeft, pivot = Vector2.up,
+                horizontalOverflow = HorizontalWrapMode.Wrap, verticalOverflow = VerticalWrapMode.Overflow,
+                generateOutOfBounds = true, alignByGeometry = false
+            };
+            generator.Populate(words, settings);
+            return generator.lineCount;
+        }
+
+        public void WriteOnRules(float x, float width, float[] ruleYs, string words, Font font, float size, Color ink, float baselineLift = 2f)
+        {
+            if (string.IsNullOrEmpty(words) || !font || ruleYs == null || ruleYs.Length == 0) return;
+
+            int maxFont = Mathf.RoundToInt(size * 2f);
+            int minFont = Mathf.Max(12, Mathf.RoundToInt(size * 1.45f));
+            int fontSize = maxFont;
+            TextGenerationSettings wrapSettings;
+            do
+            {
+                wrapSettings = new TextGenerationSettings
+                {
+                    font = font, fontSize = fontSize, color = Color.white,
+                    generationExtents = new Vector2(width * 2f, 2000f), scaleFactor = 1f, lineSpacing = 1f,
+                    textAnchor = TextAnchor.UpperLeft, pivot = Vector2.up,
+                    horizontalOverflow = HorizontalWrapMode.Wrap, verticalOverflow = VerticalWrapMode.Overflow,
+                    generateOutOfBounds = true, alignByGeometry = false
+                };
+                generator.Populate(words, wrapSettings);
+                if (generator.lineCount <= ruleYs.Length || fontSize <= minFont) break;
+                fontSize--;
+            } while (true);
+
+            var lines = new List<string>(generator.lineCount);
+            var genLines = generator.lines;
+            for (int i = 0; i < genLines.Count; i++)
+            {
+                int start = genLines[i].startCharIdx;
+                int end = i + 1 < genLines.Count ? genLines[i + 1].startCharIdx : words.Length;
+                if (start >= words.Length) break;
+                end = Mathf.Clamp(end, start, words.Length);
+                lines.Add(words.Substring(start, end - start).TrimEnd('\r', '\n', ' '));
+            }
+
+            var lineSettings = new TextGenerationSettings
+            {
+                font = font, fontSize = fontSize, color = Color.white,
+                generationExtents = new Vector2(width * 2f, 400f), scaleFactor = 1f, lineSpacing = 1f,
+                textAnchor = TextAnchor.UpperLeft, pivot = Vector2.up,
+                horizontalOverflow = HorizontalWrapMode.Overflow, verticalOverflow = VerticalWrapMode.Overflow,
+                generateOutOfBounds = true, alignByGeometry = false
+            };
+
+            generator.Populate("Н", lineSettings);
+            float minY = -fontSize * 0.85f;
+            var probeVerts = generator.verts;
+            if (probeVerts.Count > 0)
+            {
+                minY = probeVerts[0].position.y;
+                for (int i = 1; i < probeVerts.Count; i++)
+                    if (probeVerts[i].position.y < minY) minY = probeVerts[i].position.y;
+            }
+
+            int count = Mathf.Min(lines.Count, ruleYs.Length);
+            for (int i = 0; i < count; i++)
+            {
+                if (string.IsNullOrWhiteSpace(lines[i])) continue;
+                generator.Populate(lines[i], lineSettings);
+                var vertices = generator.verts;
+                if (vertices.Count == 0) continue;
+
+                material.mainTexture = font.material.mainTexture;
+                material.SetColor("_Ink", ink);
+                material.SetPass(1);
+
+                float yTop = ruleYs[i] - baselineLift + minY / 2f;
+                GL.Begin(GL.QUADS);
+                for (int vIdx = 0; vIdx < vertices.Count; vIdx++)
+                {
+                    var v = vertices[vIdx];
+                    GL.TexCoord2(v.uv0.x, v.uv0.y);
+                    GL.Vertex3(x + v.position.x / 2f, yTop - v.position.y / 2f, 0);
+                }
+                GL.End();
+            }
+        }
+
         void Paint(RenderTexture target, NotebookSpread page)
         {
             RenderTexture.active = target;
