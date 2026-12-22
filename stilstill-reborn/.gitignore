@@ -14,3 +14,16 @@
 *.tmp
 *.log
 /ProjectSettings/PackageManager.policy
+
+# Generated files in nested Unity projects created as My project
+/My project*/[Ll]ibrary/
+/My project*/[Tt]emp/
+/My project*/[Ll]ogs/
+/My project*/[Oo]bj/
+/My project*/[Bb]uild*/
+/My project*/[Uu]ser[Ss]ettings/
+/My project*/MemoryCaptures/
+/My project*/Recordings/
+/My project*/.vs/
+/My project*/.idea/
+/My project*/ProjectSettings/PackageManager.policy
