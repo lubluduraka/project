@@ -243,7 +243,7 @@ public static partial class Chapter01Builder
             if(x>-24 && x<32 && z>-34 && z<62 || Abs(x-Bank(z)-3)<3) continue;
             Tree(x,z,rng.Next(6),.74f+Rand()*.86f,false);
         }
-        foreach(Vector2 p in new Vector2[]{new(-11,-17),new(16,-9),new(-10,6),new(-18,17),new(8.15f,25.9f),new(21,24),new(-6,39),new(-3.65f,55.8f),new(19,53),new(23,41),new(4,57),new(22,56),new(-20,35),new(-7,-12),new(13,-19),new(-6,1),new(-5.3f,29.9f),new(15,27),new(-4.65f,46.6f),new(21,45),new(19,-4),new(-12,-19),new(-15,-10),new(-15,23),new(21,11),new(22,-12),new(8,-27),new(-9,-27)})
+        foreach(Vector2 p in new Vector2[]{new(-11,-17),new(16,-9),new(-10,6),new(-18,17),new(-7.3f,18.3f),new(21,24),new(-13.8f,46.6f),new(-3.65f,55.8f),new(19,53),new(23,41),new(4,57),new(22,56),new(-20,35),new(-7,-12),new(13,-19),new(-6,1),new(-7.55f,24),new(19.9f,25.7f),new(-4.65f,46.6f),new(21,45),new(19,-4),new(-12,-19),new(-15,-10),new(-15,23),new(21,11),new(22,-12),new(8,-27),new(-9,-27)})
             Tree(p.x,p.y,rng.Next(4),(.69f+Rand()*.61f)*(p.y>41?.76f:1),true);
         for(int i=0;i<42;i++)
         {

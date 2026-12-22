@@ -68,7 +68,6 @@ public static partial class Chapter01Builder
         Trim(t,ink,new(-2.3f,2.34f,1.5f),new(.68f,.12f,.4f));
         Trim(t,bulb,new(-2.3f,2.24f,1.5f),new(.53f,.09f,.25f));
         Trim(t,sign,new(-1.29f,2.49f,-.62f),new(1.3f,.39f,.08f));
-        Caption(t,"В Е Й Л",new(-1.29f,2.49f,-.671f),.31f);
         Trim(t,paper,new(-2.72f,1.41f,3.06f),new(.74f,.85f,.045f));
         for(int i=0;i<9;i++) Trim(t,i==0?rust:metal,new(-2.72f,1.76f-i*.078f,3.03f),new(.58f,i==0?.078f:.016f,.01f));
         var p=new Vector3(BusSignX,3.03f,3.8f);
@@ -171,16 +170,15 @@ public static partial class Chapter01Builder
     static void BuildVillage(Transform env)
     {
         Waypost(env,new(-1,0,12.5f),-12,"В Е Й Л","ПЛОЩАДЬ  ↑");
-        Waypost(env,new(12,0,31),38,"ПОЧТА  →","ШКОЛА  →");
         Church(env);
         SquareDetails(env);
         var row=Group("Village",env,Vector3.zero);
         Cottage(row,new(-15,0,7),-24,4.2f,boards);
         Cottage(row,new(-21,0,50),-38,5.8f,plaster);
         Cottage(row,new(-8,0,52),-12,3.6f,boards);
-        Cottage(row,new(13,0,21),148,3.8f,boards);
+        Cottage(row,new(15,0,22.25f),180,3.8f,boards);
         Cottage(row,new(18,0,35),76,5.84f,plaster);
-        Cottage(row,new(21,0,17),30,4.1f,boards);
+        Cottage(row,new(20.3f,0,15.35f),0,4.1f,boards);
         Cottage(row,new(5,0,66),4,5.6f,plaster);
         Cottage(row,new(18,0,64),35,4,boards);
         Batch(row);

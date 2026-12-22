@@ -29,11 +29,11 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Amount: 0.374
-    - _Contact: 1
-    - _Dusk: 1
-    - _Halation: 0.612
-    - _Rows: 500
+    - _Amount: 0.18
+    - _Contact: 0.74
+    - _Dusk: 0.84
+    - _Halation: 0.42
+    - _Rows: 900
     m_Colors: []
   m_BuildTextureStacks: []
   m_AllowLocking: 1

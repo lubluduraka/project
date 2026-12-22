@@ -13,7 +13,8 @@ public static partial class Chapter01Builder
         new Vector2[]{new(-9,21),new(-9,26),new(-17,28),new(-17,42),new(-5,43),new(6,42)},
         new Vector2[]{new(1,33),new(6,41),new(6,44)},
         new Vector2[]{new(6,42),new(15,39),new(19,43),new(19,47),new(15,53),new(14,46),new(11,42),new(6,42)},
-        new Vector2[]{new(12,33),new(19,30),new(23,29)}
+        new Vector2[]{new(-1.85f,26),new(-1.3f,18),new(.4f,14.4f),new(4.1f,15.2f),new(5.5f,16),new(9.55f,16),new(9.4f,24),new(10.3f,26.6f),new(11.9f,27.15f),new(12.4f,27)},
+        new Vector2[]{new(12.4f,33),new(14,30),new(18,29),new(24.8f,29)}
     };
     static float Ramp(float a,float b,float t) => SmoothStep(0,1,InverseLerp(a,b,t));
     public const int RoadStart=-158;
@@ -31,6 +32,10 @@ public static partial class Chapter01Builder
         float verge=Ramp(1.7f,3.8f,laneDistance)*Ramp(16,6,z)*Ramp(-29,-20,z)*Ramp(5.5f,7,r);
         h+=verge*(.54f*(PerlinNoise(x*.24f,z*.22f)-.36f)+.13f*(PerlinNoise(x*.95f,z*.78f)-.5f));
         h-=.071f*Exp(-Pow((laneDistance-1.05f)/.33f,2))*Ramp(25,17,z);
+        // Отмостка квартала плавно сходится со склоном фермы.
+        h*=1-Ramp(11,14,z)*Ramp(27,25,z)*Ramp(-8,-5,x)*Ramp(25,23,x);
+        h*=1-Ramp(15,16.75f,x)*Ramp(10,12.25f,z)*Ramp(19,17,z)*Ramp(25,23.8f,x);
+        h-=.21f*Ramp(20,24.5f,x)*Ramp(24,28,z)*Ramp(34,30,z)*Ramp(27,25,x);
         h=Lerp(h,-1.8f,Ramp(4.4f,2.4f,Abs(x-Bank(z)-3)));
         if(z>=-31)return h;
         float rise=3.25f*Ramp(RoadStart+7,-110,z)-2.94f*Ramp(-110,-79,z)+1.4f*Ramp(-79,-60,z)-1.71f*Ramp(-60,-32,z);
@@ -188,7 +193,7 @@ public static partial class Chapter01Builder
         dome.GetComponent<Renderer>().shadowCastingMode=ShadowCastingMode.Off;
         Ground(env); WildGrass(env); Grove(env); Lines(env);
         var props=Group("Pasture",env,Vector3.zero);
-        R.BuildFarmhouse(props,new(16,3.65f,6),29,boards,roof,wood,stone,glass,smoke);
+        R.BuildFarmhouse(props,new(16,3.65f,6),29,boards,roof,wood,stone,glass,null);
         var farm=props.Find("RuinedFarmhouse").gameObject.AddComponent<BoxCollider>();
         farm.center=new(0,1,0); farm.size=new(8.7f,6,6.6f);
         Batch(props);
@@ -237,7 +242,7 @@ public static partial class Chapter01Builder
         Fence(fences,new(-.8f,-5),new(-2.2f,13),6);
         Fence(fences,new(4,-32),new(6.6f,-15),6);
         Fence(fences,new(6.6f,-15),new(12,-11),2);
-        Fence(fences,new(7,-7),new(5,15),8);
+        Fence(fences,new(7,-7),new(5,13.3f),8);
         Fence(fences,new(-4,14),new(-16,14),5);
         Fence(fences,new(-6,18),new(-6,24),3);
         Fence(fences,new(-19,22),new(-19,43),8);
@@ -246,7 +251,8 @@ public static partial class Chapter01Builder
         Fence(fences,new(13,46.6f),new(13,56),4);
         Fence(fences,new(21,39),new(21,55),6);
         Fence(fences,new(13,56),new(21,55),3);
-        Fence(fences,new(24,-33),new(24,60),32);
+        Fence(fences,new(24,-33),new(24,25),20);
+        Fence(fences,new(24,33),new(24,60),9);
         // Страховка за берегом и частоколом, а не поперёк игрового маршрута.
         Fence(fences,new(-24,-34),new(-24,61),32);
         Fence(fences,new(-24,61),new(24,60),16);

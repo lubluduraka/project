@@ -105,8 +105,8 @@ public static partial class Chapter01Builder
         }
         var signPost=Group("BendSign",root,new(Lane(-60)+2.64f,Height(Lane(-60)+2.64f,-60),-60),15);
         Box("Pole",new(0,.965f,0),new(.134f,2.1f,.137f),dark,signPost);
-        Trim(signPost,wood,new(0,1.66f,0),new(1.65f,.4f,.078f));
-        ShopSign(signPost,"VillageName",1.66f,-.044f,1.6f,.37f);
+        Trim(signPost,wood,new(0,1.66f,-.109f),new(1.65f,.4f,.078f));
+        ShopSign(signPost,"VillageName",1.66f,-.153f,1.6f,.37f);
         Batch(signPost);
         Batch(edges);
     }

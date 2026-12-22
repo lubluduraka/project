@@ -606,7 +606,7 @@ public static class RuralRoadBlockoutPreview
         AddBox("ChimneyCap", chimney, new Vector3(0f, 7.92f, 0f), new Vector3(1.12f, 0.22f, 1.22f), new Vector3(1f, 0f, 2f), matStone, new Color(0.8f, 0.8f, 0.8f));
 
         // Thin vertical wisp of pixelated grey smoke rising from chimney
-        AddCrossedPlanes("ChimneySmoke", chimney, new Vector3(0f, 8.0f, 0f), 1.45f, 5.2f, matSmoke, Color.white);
+        if (matSmoke) AddCrossedPlanes("ChimneySmoke", chimney, new Vector3(0f, 8.0f, 0f), 1.45f, 5.2f, matSmoke, Color.white);
 
         // Small unused local warning suppress
         if (walls == null && slopeLen < 0f && slopeAngle < 0f) Debug.Log("");

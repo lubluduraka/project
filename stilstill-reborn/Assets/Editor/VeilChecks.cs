@@ -11,6 +11,10 @@ using UnityEngine;
 
 public static partial class RebornChecks
 {
+    static readonly Vector2[] CourtLoop = new Vector2[]{new(-5.4f,31),new(-4,28.25f),new(-1.85f,28.25f),new(-1.85f,26),new(-1.3f,18),
+            new(.4f,14.4f),new(4.1f,15.2f),new(5.5f,16),new(9.3f,16),new(9.4f,24),new(10.3f,26.6f),new(11.9f,27.15f),
+            new(12.4f,27),new(12.4f,33),new(1,33),new(-3.5f,31),new(-5.4f,31)};
+
     public static void VeilPlay()
     {
         Veil();
@@ -49,6 +53,39 @@ public static partial class RebornChecks
         Keys(UnityEngine.InputSystem.Key.Escape);
         while(c.IsNoteOpen) yield return null;
         Keys();
+        yield return null;
+        Keys(Key.S);
+        until=Time.time+2.5f;
+        while(Time.time<until && player.position.x<0) yield return null;
+        Keys();
+        Debug.Log("STOP EXIT " + player.position);
+        Check(player.position.x>=0, "Не выйти на дорогу после письма: " + player.position);
+        // Настоящий контроллер с камерой: коллизии на поворотах не видны из одних лучей.
+        Place(CourtLoop[0].x,CourtLoop[0].y);
+        Keys(Key.W);
+        foreach(var point in CourtLoop.Skip(1))
+        {
+            until=Time.time+10;
+            while(true)
+            {
+                var delta=point-new Vector2(player.position.x,player.position.z);
+                if(delta.magnitude<.21f) break;
+                Check(Time.time<until,"Застревание во дворе: "+player.position+" → "+point);
+                camera.yaw=Mathf.Atan2(delta.x,delta.y)*Mathf.Rad2Deg;
+                yield return null;
+            }
+        }
+        Keys();
+        Debug.Log("COURTS PLAY PASS");
+        Place(23,29,90);
+        yield return null;
+        Keys(Key.W);
+        until=Time.time+3.4f;
+        while(Time.time<until) yield return null;
+        Keys();
+        Check(player.position.x>26 && player.position.x<27.2f && player.position.y>-.25f,
+            "Не дойти до обрыва или можно пройти по воде: "+player.position);
+        Debug.Log("BRIDGE PLAY PASS "+player.position);
         Place(2,10);
         until=Time.time+.22f;
         while(Time.time<until) yield return null;
@@ -223,6 +260,50 @@ public static partial class RebornChecks
         Check(c.mover.CurrentHorizontalSpeed > .1f, "Повторное нажатие D не двигает героя");
         Keys();
         Check(failures.Count == 0, string.Join(", ",failures));
+        // Подставляем только результат почты. Оба крепления активируем через игровой сенсор.
+        camera = Camera.main.GetComponent<SimpleFollowCamera>();
+        player = c.mover.transform;
+        cc = player.GetComponent<CharacterController>();
+        Place(25.8f,29,90);
+        Keys(Key.Q);
+        until=Time.time+.4f; while(Time.time<until) yield return null;
+        Check(!GameObject.Find("EchoSpan") && !c.sensor.TryInteract(),"Мост доступен до почты");
+        c.state.SetStoryFlag("QMailRecovered");
+        c.state.SetStoryFlag("MailReviewed");
+        foreach(int side in new[]{-1,1}){
+            Place(25.95f,29+side*.49f,side<0?120:60);
+            until=Time.time+.35f; while(Time.time<until) yield return null;
+            Check(c.sensor.TryInteract(),"Нет крепления Q3: "+side);
+            while(c.sensor.IsApproaching) yield return null;
+            until=Time.time+.13f; while(Time.time<until) yield return null;
+            Check((GameObject.Find("EchoSpan")!=null)==(side>0),"Неверное число креплений: "+side);
+        }
+        Place(26,29,90);
+        Keys(Key.Q,Key.W);
+        until=Time.time+4; while(player.position.x<28.9f && Time.time<until) yield return null;
+        Check(player.position.x>=28.9f,"Не выйти на пролёт: "+player.position);
+        Keys();
+        until=Time.time+.35f; while(Time.time<until) yield return null;
+        Check(player.position.x>24.5f && player.position.x<26.8f && cc.isGrounded && !c.state.HasStoryFlag("BridgeCrossed"),"Нет возврата на опору: "+player.position);
+        Keys(Key.Q,Key.W);
+        until=Time.time+4; while(player.position.x<28.9f && Time.time<until) yield return null;
+        Check(player.position.x>=28.9f,"Не повторить переход");
+        Keys(Key.Q);
+        until=Time.time+8.5f; while(Time.time<until) yield return null;
+        Check(!GameObject.Find("EchoSpan") && player.position.x<26.8f && cc.isGrounded,"Таймер моста не вернул героя");
+        Keys(); yield return null; yield return null;
+        Keys(Key.Q,Key.W);
+        until=Time.time+7; while(player.position.x<34 && Time.time<until) yield return null;
+        Keys();
+        until=Time.time+.35f; while(Time.time<until) yield return null;
+        Check(c.state.HasStoryFlag("BridgeCrossed") && player.position.x>=33.5f && cc.isGrounded,"Нет перехода на берег: "+player.position);
+        Keys(Key.F9);
+        while(c) yield return null;
+        Keys();
+        while(Time.timeSinceLevelLoad<.5f) yield return null;
+        c=Object.FindAnyObjectByType<ChapterOneController>();
+        Check(c.state.HasStoryFlag("BridgeCrossed") && c.mover.transform.position.x>=33.5f,"Загрузка потеряла восточный берег: "+c.mover.transform.position);
+        Debug.Log("Q3 PLAY PASS "+c.mover.transform.position);
         Debug.Log("VEIL PLAY PASS");
     }
 
@@ -305,6 +386,30 @@ public static partial class RebornChecks
         Walk(new(1,16), new(-9,16), new(-9,21), new(-12.4f,21));
         Walk(new(-9,21), new(-9,26), new(-17,28), new(-17,42), new(-5,43), new(6,42));
         Walk(new(6,42), new(15,39), new(19,43), new(19,47), new(15,53), new(14,46), new(11,42), new(6,42));
+        Check(GameObject.Find("MarketArch"), "Нет арки у двора");
+        var loop = CourtLoop;
+        float length=0;
+        for(int i=1;i<loop.Length;i++) length+=Vector2.Distance(loop[i-1],loop[i]);
+        Check(length>=60 && length<=80,"Длина петли: "+length);
+        Walk(loop);
+        Walk(loop.Reverse().ToArray());
+        Walk(new(6,42),new(4,36),new(4,33),new(12.4f,33));
+        Debug.Log("COURTS LOOP PASS "+length);
+        Walk(new(12.4f,33),new(14,30),new(18,29),new(22,29),new(24.25f,29));
+        Check(Physics.Raycast(new Vector3(24.25f,1,29),Vector3.down,out var bankHit,2,~0,QueryTriggerInteraction.Ignore)
+            && bankHit.point.y<-.12f && bankHit.normal.y>.9f,"Нет пологого спуска к воде");
+        Check(GameObject.Find("BrokenBridge"),"У спуска нет моста");
+        for(int i=0;i<=80;i++){
+            float z=25+i*.1f;
+            Check(Physics.Raycast(new Vector3(23,.6f,z),Vector3.right,4.7f,~0,QueryTriggerInteraction.Ignore),
+                "Обход ограды у моста: "+z);
+        }
+        foreach(float x in new[]{25.3f,26.5f,31.7f,33.4f})
+            Check(Physics.Raycast(new Vector3(x,1,29),Vector3.down,out var deck,1.3f) && deck.collider.name=="BridgeDeck","Нет настила: "+x);
+        Check(!Physics.Raycast(new Vector3(29,1,29),Vector3.down,1.5f),"Обвалённый пролёт проходим");
+        Check(!Physics.Raycast(new Vector3(23,.7f,29),Vector3.right,3.4f),"Вход на мост перекрыт");
+        Debug.Log("BROKEN BRIDGE PASS");
+        Debug.Log("WEST BANK PASS");
         Debug.Log("VEIL SCENE PASS");
     }
 }

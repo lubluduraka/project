@@ -61,11 +61,10 @@ public static partial class Chapter01Builder
         foreach(Transform child in env)
         {
             if(child.name=="Waypost"){
-                bool village=child.position.z<20;
                 foreach(var text in child.GetComponentsInChildren<TextMesh>())text.gameObject.SetActive(false);
-                var panels=Group(village?"VillageDirections":"PostalDirections",root,child.position,child.eulerAngles.y);
-                ShopSign(panels,village?"VillageName":"PostArrow",2,-.188f,1.9f,.405f);
-                ShopSign(panels,village?"PlazaArrow":"SchoolArrow",1.46f,-.193f,1.72f,.308f);
+                var panels=Group("VillageDirections",root,child.position,child.eulerAngles.y);
+                ShopSign(panels,"VillageName",2,-.188f,1.9f,.405f);
+                ShopSign(panels,"PlazaArrow",1.46f,-.193f,1.72f,.308f);
                 Batch(panels);
             }
             if(child.name!="Bench")continue;

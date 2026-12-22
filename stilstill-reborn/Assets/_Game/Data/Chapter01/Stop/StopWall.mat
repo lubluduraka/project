@@ -45,6 +45,9 @@ Material:
     - _Tiles: 0.55
     - _Weathering: 1
     m_Colors:
+    - _CentreLamp: {r: 0, g: 0, b: 0, a: 0}
     - _Color: {r: 0.7607843, g: 0.7137255, b: 0.67058825, a: 1}
+    - _FarLamps: {r: 0, g: 0, b: 0, a: 0}
+    - _SquareLamps: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

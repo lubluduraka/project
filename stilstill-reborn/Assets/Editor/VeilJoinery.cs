@@ -134,6 +134,7 @@ public static partial class Chapter01Builder
         Turn(t,Common("LampGlow"),lamp,new(.001f,-.088f),new(.052f,-.073f),new(.085f,-.042f),new(.094f,-.002f),new(.089f,.042f));
         // Кромка плафона видна и снизу.
         Turn(t,iron,lamp,new(.05f,.10f),new(.119f,.058f),new(.208f,0));
+        ShopSign(Group("StopName",t,new(-1.29f,0,0)),"VillageName",2.49f,-.672f,1.22f,.312f);
         var note=Group("Fold",t,new(-3.066f,.56f,1.7f),-8);
         var paperMat=Common("Paper");
         Moulding(note,paperMat,Vector3.zero,new(.201f,.008f,.292f),.003f,Vector3.zero);

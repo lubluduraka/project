@@ -27,6 +27,14 @@ Material:
         m_Texture: {fileID: 2800000, guid: 66f0e402baf99574c933f685d6338b39, type: 2}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Track:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Verge:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _Flow: 0
@@ -35,7 +43,11 @@ Material:
     - _Relief: 0
     - _Sheen: 0
     - _Tiles: 0.82
+    - _Weathering: 0
     m_Colors:
+    - _CentreLamp: {r: 0, g: 0, b: 0, a: 0}
     - _Color: {r: 0.8, g: 0.7529412, b: 0.6784314, a: 1}
+    - _FarLamps: {r: 0, g: 0, b: 0, a: 0}
+    - _SquareLamps: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
