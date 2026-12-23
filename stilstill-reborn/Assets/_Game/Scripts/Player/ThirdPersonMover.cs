@@ -25,7 +25,7 @@ namespace MistAndEcho.Player
 
         [Header("Movement (Grounded Horror Pacing)")]
         [SerializeField, Min(0.1f)] private float walkSpeed = 1.65f;
-        [SerializeField, Min(0.1f)] private float sprintSpeed = 2.25f;
+        [SerializeField, Min(0.1f)] private float sprintSpeed = 3.3f;
         [SerializeField, Min(0.02f)] private float moveSmoothTime = 0.16f;
         [SerializeField, Min(0.02f)] private float stopSmoothTime = 0.14f;
         [SerializeField, Range(0f, 1f)] private float airControlFactor = 0.45f;

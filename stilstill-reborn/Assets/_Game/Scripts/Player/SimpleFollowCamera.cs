@@ -36,13 +36,24 @@ namespace MistAndEcho.Player
         private void Start()
         {
             cam = GetComponent<Camera>();
-            if (cam) baseFov = cam.fieldOfView;
+            if (cam)
+            {
+                if (MistAndEcho.UI.SettingsManager.IsInitialized && !Application.isBatchMode)
+                {
+                    baseFov = MistAndEcho.UI.SettingsManager.Current.cameraFov;
+                    cam.fieldOfView = baseFov;
+                }
+                else
+                {
+                    baseFov = cam.fieldOfView;
+                }
+            }
             if (target)
             {
                 yaw = target.eulerAngles.y;
                 mover = target.GetComponent<ThirdPersonMover>();
             }
-            if (lockCursorInPlay && !Application.isBatchMode)
+            if (lockCursorInPlay && !Application.isBatchMode && !UIOverlayGate.IsLocked(overlay))
             {
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
@@ -66,8 +77,11 @@ namespace MistAndEcho.Player
                 if (Cursor.lockState == CursorLockMode.Locked)
                 {
                     Vector2 delta = Mouse.current.delta.ReadValue();
-                    yaw += delta.x * mouseSensitivity;
-                    pitch = Mathf.Clamp(pitch - delta.y * mouseSensitivity, minPitch, maxPitch);
+                    var settings = MistAndEcho.UI.SettingsManager.Current;
+                    float effectiveSens = mouseSensitivity * settings.mouseSensitivity;
+                    float ySign = settings.invertY ? -1f : 1f;
+                    yaw += delta.x * effectiveSens;
+                    pitch = Mathf.Clamp(pitch - delta.y * effectiveSens * ySign, minPitch, maxPitch);
                 }
             }
 
@@ -95,7 +109,10 @@ namespace MistAndEcho.Player
             Vector3 pivot = target.position + Vector3.up * targetOffset.y + rot * bobOffset;
             if (cam && !Application.isBatchMode && baseFov > 1f)
             {
-                float targetFov = Mathf.Clamp(baseFov + fovOffset, 30f, 100f);
+                float effectiveBaseFov = MistAndEcho.UI.SettingsManager.IsInitialized
+                    ? MistAndEcho.UI.SettingsManager.Current.cameraFov
+                    : baseFov;
+                float targetFov = Mathf.Clamp(effectiveBaseFov + fovOffset, 30f, 100f);
                 cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, targetFov, 1f - Mathf.Exp(-8f * Time.deltaTime));
             }
             // Keep the shoulder on the same side of the screen when the player turns.

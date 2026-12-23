@@ -218,6 +218,19 @@ namespace MistAndEcho.UI
             if (!_initialized)
                 _current = LoadFromPrefs();
 
+            int maxQuality = Mathf.Max(0, QualitySettings.names.Length - 1);
+            if (maxQuality > 0)
+            {
+                int targetQuality = _current.qualityLevel switch
+                {
+                    0 => Mathf.Min(1, maxQuality),
+                    1 => Mathf.Min(2, maxQuality),
+                    _ => Mathf.Min(3, maxQuality)
+                };
+                if (QualitySettings.GetQualityLevel() != targetQuality)
+                    QualitySettings.SetQualityLevel(targetQuality, applyExpensiveChanges: true);
+            }
+
             // Unity's quality switch also replaces the VSync setting.
             QualitySettings.vSyncCount = _current.vSyncEnabled ? 1 : 0;
 
