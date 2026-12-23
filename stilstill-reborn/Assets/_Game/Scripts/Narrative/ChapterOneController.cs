@@ -846,10 +846,13 @@ namespace MistAndEcho.Narrative
             if (!state.HasStoryFlag("EnteredVillage")) return;
             var spawn = GetComponent<OutOfBoundsRespawn>();
             bool square = state.HasStoryFlag("Chapter1Complete") || state.HasStoryFlag("SquareDuringCall");
-            Vector3 point = square ? new(4, .14f, 38) : savedBook.Calling || savedBook.RadioComplete ? new(9.6f, .24f, 49.12f) :
+            bool atRadio = !square && (savedBook.Calling || savedBook.RadioComplete);
+            Vector3 point = square ? new(4, .14f, 38) : atRadio ? radio.transform.position - radio.transform.forward * 1.32f :
                 state.HasStoryFlag("QUnlocked") ? new(4.5f, .24f, 51.65f) :
                 state.HasStoryFlag("EnteredHouse") ? new(5.58f, .24f, 46.5f) : new(2, .14f, 11);
-            spawn.SpawnPoint.SetPositionAndRotation(point, Quaternion.Euler(0, square ? 135 : 0, 0));
+            if (atRadio) point.y = .24f;
+            float yaw = square ? 135f : atRadio ? radio.transform.eulerAngles.y : 0f;
+            spawn.SpawnPoint.SetPositionAndRotation(point, Quaternion.Euler(0, yaw, 0));
             spawn.RespawnPlayer();
         }
 

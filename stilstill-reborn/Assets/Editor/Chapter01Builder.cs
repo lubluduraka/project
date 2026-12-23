@@ -526,7 +526,8 @@ public static partial class Chapter01Builder
             Shot(cam, "06_yard.png", new(-6,1.65f,17), new(-13,1.3f,21), 58);
             Shot(cam, "07_garden.png", new(15,1.6f,43), new(17,1.25f,48), 56);
             Shot(cam, "08_kitchen.png", new(5.8f,1.8f,49.3f), new(2.4f,1.05f,46.6f), 62);
-            Shot(cam, "09_radio.png", new(8,1.6f,48.6f), new(9.6f,1,50.7f), 54);
+            var radio = GameObject.Find("Father_Radio").transform;
+            Shot(cam, "09_radio.png", radio.position - radio.forward * 1.8f - radio.right * 1.3f + Vector3.up * .63f, radio.position, 54);
             Shot(cam, "10_scarecrow.png", new(5.33f,1.55f,-13.68f), new(7.17f,1.52f,-10), 46);
         }
         finally

@@ -11,7 +11,7 @@ using UnityEngine;
 
 public static partial class RebornChecks
 {
-    static readonly Vector2[] CourtLoop = new Vector2[]{new(-5.4f,31),new(-4,28.25f),new(-1.85f,28.25f),new(-1.85f,26),new(-1.3f,18),
+    static readonly Vector2[] CourtLoop = new Vector2[]{new(-5.4f,31),new(-4,28.25f),new(.86f,28.25f),new(.86f,24.8f),new(-1.3f,18),
             new(.4f,14.4f),new(4.1f,15.2f),new(5.5f,16),new(9.3f,16),new(9.4f,24),new(10.3f,26.6f),new(11.9f,27.15f),
             new(12.4f,27),new(12.4f,33),new(1,33),new(-3.5f,31),new(-5.4f,31)};
 
@@ -118,7 +118,13 @@ public static partial class RebornChecks
         Check(!c.echoController.IsEchoActive && c.echoCabinet.batteryPickup.activeSelf && c.sensor.TryInteract(), "Батарейка после Q");
         while(c.sensor.IsApproaching) yield return null;
         Check(c.inventory.HasItem(c.batteryItem), "Подбор батарейки");
-        Place(9.6f,49.12f);
+        Place(8.65f,51.25f,-90);
+        until=Time.time+.3f;
+        while(Time.time<until) yield return null;
+        Check(c.sensor.CurrentTarget is HomeObservation coat && coat.name=="WinterCoat" && c.sensor.TryInteract(), "Куртка недоступна со стороны комнаты");
+        while(c.sensor.IsApproaching) yield return null;
+        Check(c.state.HasStoryFlag("CoatSeen"), "Осмотр куртки не сработал");
+        Place(7.5f,46.9f,90);
         until=Time.time+.28f;
         while(Time.time<until) yield return null;
         Check(ReferenceEquals(c.sensor.CurrentTarget, c.radio) && c.sensor.TryInteract(), "Нет доступа к рации");
@@ -140,12 +146,24 @@ public static partial class RebornChecks
         Check(c.sensor.CurrentTarget is EvidencePickupInteractable && c.sensor.TryInteract(), "Drawing not reachable");
         while(c.sensor.IsApproaching) yield return null;
         Check(c.inventory.HasItem("alice_drawing") && c.state.HasStoryFlag("AliceNameKnown"), "Name not learned");
-        Place(9.6f,49.12f);
+        Place(7.5f,46.9f,90);
         until=Time.time+.28f;
         while(Time.time<until) yield return null;
         Check(ReferenceEquals(c.sensor.CurrentTarget,c.radio) && c.sensor.TryInteract(), "Radio after drawing");
         while(c.sensor.IsApproaching) yield return null;
         Check(c.radio.isPowered && !c.inventory.HasItem("battery") && c.state.collectedIds.Contains("battery"), "Battery not installed");
+        // Reload the call before leaving the room, not just after crossing the square trigger.
+        Keys(Key.F9);
+        while(c) yield return null;
+        Keys();
+        while(Time.timeSinceLevelLoad < .4f) yield return null;
+        c = Object.FindAnyObjectByType<ChapterOneController>();
+        camera = Camera.main.GetComponent<SimpleFollowCamera>();
+        player = c.mover.transform;
+        cc = player.GetComponent<CharacterController>();
+        Check(c.radio.isPowered && c.mover.IsGrounded && Vector2.Distance(new(player.position.x,player.position.z),new(7.5f,46.9f))<.12f && player.forward.x>.95f,
+            "Загрузка должна вернуть героя перед рацией: " + player.position);
+        Debug.Log("RADIO CHECKPOINT PASS " + player.position);
         Place(6,38.5f,180);
         until=Time.time+.25f;
         while(Time.time<until) yield return null;
@@ -422,6 +440,16 @@ public static partial class RebornChecks
         Debug.Log("FOREST LENGTH "+distance);
         Walk(new(0,-27), new(1,-17), new(4,-4), new(1,18), new(1,33), new(6,42), new(6,44), new(6,46), new(5.5f,48), new(5.5f,51), new(4.5f,52.4f));
         Walk(new(5.5f,48.5f), new(8,48.5f), new(9.6f,49.8f));
+        Walk(new(5.5f,48.5f), new(7.5f,48.5f), new(7.5f,46.9f), new(8.15f,46.9f));
+        Walk(new(5.72f,42.1f), new(5.72f,45.7f));
+        var arch = GameObject.Find("MarketArch").transform;
+        Check(Mathf.Abs(arch.position.x-.86f)<.05f && arch.GetComponentsInChildren<Light>().Length==1, "Арка или фонарь смещены");
+        Check(Physics.Linecast(new(-1.85f,.85f,24),new(-1.85f,.85f,25.5f),out var fence,~0,QueryTriggerInteraction.Ignore) && fence.collider.name=="West fence extension", "Разрыв западной ограды");
+        var closet = GameObject.Find("WinterCoat").transform;
+        Check(closet.forward.x>.99f && closet.GetComponent<HomeObservation>(), "Шкаф не обращён в гостиную");
+        var table = GameObject.Find("Living_Table").transform;
+        var sofa = GameObject.Find("Sofa").transform;
+        Check(Mathf.Abs(table.position.z-sofa.position.z)<.1f && table.position.x<sofa.position.x && Vector3.Distance(table.position,chapter.radio.transform.position)<.5f, "Столик и рация перед диваном");
         Walk(new(1,30), new(6.43f,30.28f), new(4,33));
         Walk(new(1,16), new(-9,16), new(-9,21), new(-12.4f,21));
         Walk(new(-9,21), new(-9,26), new(-17,28), new(-17,42), new(-5,43), new(6,42));
