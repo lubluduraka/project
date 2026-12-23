@@ -13,7 +13,10 @@ namespace MistAndEcho.Puzzles
         private CharacterController player;
         private BridgeWater water;
         private bool fromEast, crossedSpan, wasEcho, ready;
-        private float started;
+        private float started, fadeStart;
+        private bool fading, guiding;
+        private float escapeSide, fadeProgress, guideSeconds;
+        internal const float FadeSeconds = 2.45f;
         internal const float Duration = 8f;
 
         private void Start()
@@ -46,9 +49,10 @@ namespace MistAndEcho.Puzzles
             bool echo = chapter.echoController.IsEchoActive && near;
             bool activate = echo && !wasEcho;
             wasEcho = echo;
-            if (activate && !span.activeSelf && chapter.state.HasStoryFlag("EchoCabinetOpened"))
+            if (activate && !guiding && (!span.activeSelf || fading) && chapter.state.HasStoryFlag("EchoCabinetOpened"))
             {
                 fromEast = p.x > 0;
+                fading = false;
                 started = Time.time;
                 foreach (var anchor in anchors) anchor.Secure();
                 water.Begin(fromEast);
@@ -57,15 +61,52 @@ namespace MistAndEcho.Puzzles
             float age = Time.time - started;
             if (span.activeSelf)
             {
-                if (!near || age >= BridgeWater.Landing + Duration)
+                if (!fading && (!near || age >= BridgeWater.Landing + Duration))
                 {
-                    if (Mathf.Abs(p.x) < 2.45f && Mathf.Abs(p.z) < 1.8f)
+                    fading = true;
+                    fadeStart = Time.time;
+                    fadeProgress = guideSeconds = 0;
+                    guiding = ready && Mathf.Abs(p.x) < 2.45f && Mathf.Abs(p.z) < 1.8f;
+                    escapeSide = 0;
+                    if (guiding)
                     {
-                        MoveTo(new Vector3(fromEast ? 3.25f : -3.25f, .22f, 0));
-                        crossedSpan = false;
+                        // Favour the starting bank when the player is still in the middle.
+                        escapeSide = Mathf.Abs(p.x) < .35f ? (fromEast ? 1 : -1) : Mathf.Sign(p.x);
+                        crossedSpan = escapeSide > 0 && !fromEast && crossedSpan;
                     }
-                    water.End();
+                    else water.ClosePassage();
                     ready = false;
+                }
+                if (fading)
+                {
+                    if (guiding && (chapter.mover.IsInputPaused || chapter.mover.IsSequenceLocked)) return;
+                    fadeProgress += Time.deltaTime / FadeSeconds;
+                    if (escapeSide != 0) guideSeconds += Time.deltaTime;
+                    if (guiding)
+                    {
+                        float along = escapeSide * p.x;
+                        // The disappearing edge stays at least two planks behind the heel.
+                        float safeLimit = .16f + .42f * Mathf.Clamp01(.5f + (along-.72f)/3.375f);
+                        fadeProgress = Mathf.Min(fadeProgress, safeLimit);
+                        if (along >= 2.68f || guideSeconds >= 5f)
+                        {
+                            StopGuide();
+                            // Fallback for an unexpected obstruction on the path.
+                            if (along < 2.68f) MoveTo(new Vector3(escapeSide*3.25f,.22f,0));
+                            water.ClosePassage();
+                        }
+                        else
+                        {
+                            var goal = transform.TransformPoint(escapeSide*3.22f,0,0);
+                            chapter.mover.GuideInteraction(goal, guideSeconds < .38f ? 0 : 3.22f-along);
+                        }
+                    }
+                    if (fadeProgress >= 1)
+                    {
+                        water.End();
+                        fading = false;
+                    }
+                    else water.Tick(fadeStart-started, fadeProgress, escapeSide, p.x, guideSeconds);
                 }
                 else
                 {
@@ -89,6 +130,14 @@ namespace MistAndEcho.Puzzles
                 }
             }
         }
+
+        private void StopGuide()
+        {
+            if (guiding && chapter && chapter.mover) chapter.mover.EndInteractionGuide();
+            guiding = false;
+        }
+
+        private void OnDisable() => StopGuide();
 
         private void OnDestroy() => water?.Dispose();
     }

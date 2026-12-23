@@ -76,6 +76,12 @@ namespace MistAndEcho.Narrative
         private float promptAlpha;
         private float subAlpha;
         private float bannerAlpha;
+        private Texture2D badgeGlow;
+        private GUIStyle badgeStyle;
+        private float badgeStart = -1f;
+        private const float BadgeFadeDuration = 1.15f;
+        private float badgeFadeStart = -1f;
+        private bool hadUpdatesOnOpen;
         private Font noteFont, diaryFont, childScriptFont;
         private Texture2D notePaperTex, plateTex, hairlineTex;
         private GUIStyle noteTitleStyle, noteBodyStyle, noteFooterStyle, childBodyStyle, subSpeakerStyle;
@@ -283,6 +289,7 @@ namespace MistAndEcho.Narrative
             if (busRimMat) Destroy(busRimMat);
             if (busHubMat) Destroy(busHubMat);
             if (radioLedMat) Destroy(radioLedMat);
+            if (badgeGlow) Destroy(badgeGlow);
             if (plateTex) Destroy(plateTex);
             if (hairlineTex) Destroy(hairlineTex);
         }
@@ -631,6 +638,8 @@ namespace MistAndEcho.Narrative
             Cursor.visible = true;
             if (film) film.Reading = true;
             notebookView ??= new NotebookView(reader);
+            hadUpdatesOnOpen = reader.HasUpdates;
+            badgeFadeStart = -1f;
             reader.Open();
             notebookView.Open();
             Rustle();
@@ -649,6 +658,8 @@ namespace MistAndEcho.Narrative
                 SaveSystem.Write(saved);
             }
             reader.ResetEcho();
+            if (hadUpdatesOnOpen && !reader.HasUpdates)
+                badgeFadeStart = Time.unscaledTime;
             if (film) film.Reading = false;
             Cursor.lockState = previousCursor;
             Cursor.visible = cursorWasVisible;
@@ -663,9 +674,10 @@ namespace MistAndEcho.Narrative
 
         internal void Mark(NotebookSpread spread)
         {
+            badgeStart = -1f;
+            badgeFadeStart = -1f;
             reader.Mark(spread);
             if (pencil) notebookAudio.PlayOneShot(pencil, .5f * SettingsManager.Current.sfxVolume);
-            ShowBanner("Запись в блокноте  ·  Tab");
         }
 
         private void OnInventoryChanged()
@@ -1019,6 +1031,60 @@ namespace MistAndEcho.Narrative
             };
         }
 
+        private void DrawNotebookBadge()
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            float alpha = 1f;
+            if (badgeFadeStart >= 0f)
+            {
+                float t = (Time.unscaledTime - badgeFadeStart) / BadgeFadeDuration;
+                if (t >= 1f)
+                {
+                    badgeFadeStart = -1f;
+                    return;
+                }
+                alpha = Mathf.SmoothStep(1f, 0f, t);
+            }
+            if (badgeStart < 0f) badgeStart = Time.unscaledTime;
+            float age = Time.unscaledTime - badgeStart;
+            const float beat = .82f;
+            float wave = badgeFadeStart < 0f && age < 2f * beat ? Mathf.Sin(Mathf.PI * age / beat) : 0f;
+            float pulse = wave * wave * (age < beat ? 1f : .62f);
+
+            badgeStyle ??= new GUIStyle(objectiveStyle) {
+                alignment = TextAnchor.MiddleCenter, font = diaryFont
+            };
+            int size = Mathf.Clamp(Mathf.RoundToInt(Screen.height / 15f), 40, 68);
+            badgeStyle.fontSize = size;
+            float inset = Mathf.Max(44f, size * .82f);
+            var center = new Vector2(Screen.width - inset, inset);
+            if (pulse > .001f)
+            {
+                if (!badgeGlow)
+                {
+                    const int n = 64;
+                    badgeGlow = new Texture2D(n, n, TextureFormat.RGBA32, false) {
+                        wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave
+                    };
+                    for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float dx = 2f * x / (n - 1) - 1f, dy = 2f * y / (n - 1) - 1f;
+                        float falloff = Mathf.Clamp01(1f - dx * dx - dy * dy);
+                        badgeGlow.SetPixel(x, y, new Color(1f, 1f, 1f, falloff * falloff * falloff));
+                    }
+                    badgeGlow.Apply(false, true);
+                }
+                var prev = GUI.color;
+                GUI.color = new Color(1f, .56f, .12f, .40f * pulse);
+                var halo = new Rect(0, 0, size * 1.24f, size * 1.54f) { center = center };
+                GUI.DrawTexture(halo, badgeGlow);
+                GUI.color = prev;
+            }
+            badgeStyle.normal.textColor = Color.Lerp(new Color(1f, .77f, .39f), new Color(1f, .94f, .68f), pulse);
+            DrawShadowLabel(new Rect(0, 0, size, size * 1.4f) { center = center }, "!", badgeStyle, alpha);
+        }
+
         private void DrawShadowLabel(Rect r, string text, GUIStyle style, float alpha)
         {
             var prev = GUI.color;
@@ -1294,6 +1360,9 @@ namespace MistAndEcho.Narrative
                 }
                 GUI.color = prev;
             }
+
+            if ((reader.HasUpdates || badgeFadeStart >= 0f) && !noteOpen && bannerAlpha <= .01f)
+                DrawNotebookBadge();
 
             // Transient banner
             if (bannerAlpha > 0.01f && !string.IsNullOrEmpty(transientBanner))

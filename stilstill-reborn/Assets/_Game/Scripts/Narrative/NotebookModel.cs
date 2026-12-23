@@ -243,7 +243,6 @@ namespace MistAndEcho.Narrative
                 material.SetFloat("_Shadow", flipping ? Mathf.Sin(t*Mathf.PI) : 0);
                 material.SetFloat("_ShadowSide", Mathf.Cos(t*Mathf.PI));
                 material.SetFloat("_Offset", -295 * Mathf.SmoothStep(0,1,reader.Opening));
-                Part(pieces["Ribbon"],0,null,new Color(.62f,.22f,.13f),hinge);
                 Half(false, reader.Turn < 0 ? previous : current, 0);
                 Half(true, reader.Turn > 0 ? previous : current, hinge);
                 if (hinge < 1.5f) Part(pieces["Stitches"],0,null,new Color(.75f,.63f,.47f));

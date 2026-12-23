@@ -43,12 +43,6 @@ namespace MistAndEcho.Narrative
             area = new Rect(w/2-center*scale, h/2-428*scale, 1280*scale, 864*scale);
         }
 
-        Rect Marker(int index)
-        {
-            float size = Mathf.Clamp(scale * 64, 34, 96);
-            return new Rect(area.x+1226*scale,area.y+(105+index*Mathf.Min(102, 672 / Mathf.Max(1, reader.Pages.Count-1)))*scale,size,size*.77f);
-        }
-
         public void HandleClick()
         {
             var mouse = Mouse.current;
@@ -56,20 +50,21 @@ namespace MistAndEcho.Narrative
             Layout();
             var pos = mouse.position.ReadValue();
             pos.y = Screen.height - pos.y;
-            if (reader.ZoomSide == 0)
-            {
-                for (int i = 0; i < reader.Pages.Count; ++i)
-                {
-                    var page = reader.Pages[i];
-                    if (!reader.Updated(page) || !Marker(i).Contains(pos)) continue;
-                    reader.Select(page);
-                    return;
-                }
-            }
             var point = (pos - area.position) / scale;
             if (point.y < 39 || point.y > 814 || point.x < 46 || point.x > 1234) return;
             if (point.x < 92) reader.Move(-1);
             else if (point.x > 1188) reader.Move(1);
+            else if (reader.Turn == 0 && reader.Opening == 0 && reader.Single(reader.Current)
+                     && !reader.Companion(reader.Current).HasValue && point.x>=694 && point.x<=1144)
+            {
+                // In the open book the paper starts 40 px below the render surface.
+                for (int i=0; i<reader.Pages.Count; i++)
+                {
+                    if (Mathf.Abs(point.y-(IvoryRules[1+2*i]+30))>23) continue;
+                    reader.Select(reader.Pages[i]);
+                    return;
+                }
+            }
         }
 
         Texture2D Image(string name)
@@ -105,64 +100,6 @@ namespace MistAndEcho.Narrative
         void WriteSlip(float sx, float sy, float sw, float sh, string key, string text, float size, Font font, Color? color = null) =>
             model.WriteOnRules(sx + sw * 0.105f, sw * 0.80f, SlipRules(sy, sh), T(key, text), font ? font : child, size, color ?? ink, 2.5f);
 
-        void WriteRuled(float x, float y, float w, float h, string key, string text, float size = 37, Font font = null, Color? color = null)
-        {
-            string resolved = T(key, text);
-            Font usedFont = font ? font : hand;
-            Color inkColor = color ?? ink;
-            float firstMinY = y + size * 0.55f;
-            int first = -1;
-            for (int i = 0; i < IvoryRules.Length; i++)
-            {
-                if (IvoryRules[i] >= firstMinY) { first = i; break; }
-            }
-            if (first >= 0)
-            {
-                var doubleRules = new List<float>();
-                for (int i = first; i < IvoryRules.Length && IvoryRules[i] <= y + h + 18f; i += 2)
-                    doubleRules.Add(IvoryRules[i]);
-                var singleRules = new List<float>();
-                for (int i = first; i < IvoryRules.Length && IvoryRules[i] <= y + h + 14f; i++)
-                    singleRules.Add(IvoryRules[i]);
-
-                if (doubleRules.Count > 0 && model.CountLines(w, resolved, usedFont, size) <= doubleRules.Count)
-                {
-                    model.WriteOnRules(x, w, doubleRules.ToArray(), resolved, usedFont, size, inkColor, 2f);
-                    return;
-                }
-                if (singleRules.Count > 0)
-                {
-                    model.WriteOnRules(x, w, singleRules.ToArray(), resolved, usedFont, Mathf.Min(size, 29f), inkColor, 1.5f);
-                    return;
-                }
-            }
-            Write(x, y, w, h, key, text, size, font, color);
-        }
-
-        void Title(int x, string key, string text)
-        {
-            Write(x, 49, 467, 70, key, text, 52);
-            Art("Underline", x+2, 112, 195, 10, .82f);
-        }
-
-        void Paint(NotebookSpread spread)
-        {
-            var paper = Image("Ivory");
-            Graphics.DrawTexture(new Rect(0,0,600,780),paper,new Rect(1,0,-1,1),0,0,0,0);
-            Graphics.DrawTexture(new Rect(600,0,600,780),paper);
-            switch (spread)
-            {
-                case Arrival: DrawArrival(); break;
-                case Home: DrawHome(); break;
-                case Radio: DrawRadio(); break;
-                case School: DrawSchool(); break;
-                case SchoolNotes: DrawSchoolNotes(); break;
-                case Marks: DrawMarks(); break;
-                case Kitchen: DrawKitchen(); break;
-                case Garden: DrawGarden(); break;
-            }
-        }
-
         public void Draw()
         {
             if (Event.current.type != EventType.Repaint) return;
@@ -189,24 +126,13 @@ namespace MistAndEcho.Narrative
             GUI.DrawTextureWithTexCoords(shown,frame,uv);
             hint.font = GUI.skin.label.font;
             hint.fontSize = Mathf.Clamp(Screen.height/47, 13, 24);
-            if (reader.ZoomSide == 0 && reader.Opening == 0)
-            {
-                for (int i = 0; i < reader.Pages.Count; i++)
-                {
-                    if (!reader.Updated(reader.Pages[i])) continue;
-                    var rect = Marker(i);
-                    GUI.color = new Color(.94f,.78f,.52f);
-                    GUI.DrawTexture(rect,Image("Tab"));
-                    GUI.color = original;
-                    hint.normal.textColor = ink;
-                    GUI.Label(rect, (i+1).ToString(), hint);
-                }
-            }
             var bar = new Rect(0,Screen.height-Footer,Screen.width,Footer);
-            var parts = new List<string>(3);
+            var parts = new List<string>(4);
+            if (reader.Unread(-1)) parts.Add("!  ←");
             if (reader.Pages.Count > 1) parts.Add(T("leaf", "A / D  Листать").Trim());
             if (reader.CanEcho) parts.Add(T("echo", "Q  Отголосок").Trim());
             parts.Add(T("close", "Tab  Закрыть").Trim());
+            if (reader.Unread(1)) parts.Add("→  !");
             string keys = string.Join("      ", parts);
             while (hint.fontSize > 10 && hint.CalcSize(new GUIContent(keys)).x > bar.width) hint.fontSize--;
             hint.normal.textColor = Color.black;
@@ -216,184 +142,251 @@ namespace MistAndEcho.Narrative
             GUI.Label(bar,keys,hint);
         }
 
-        void DrawArrival()
+        // The next paragraph starts one rule below the last actual line.
+        int line;
+        float x;
+        const float Width = 444;
+        void Heading(string key, string text)
         {
-            Title(75,"arrival","Остановка");
-            WriteRuled(73,154,474,191,"intro","Три дня ношу с собой этот конверт. Почерк знакомый. Не могу вспомнить чей.",39);
-            if (book.Story("LetterRead"))
+            Write(x,48,Width,66,key,text,48);
+            Art("Underline",x,105,182,9,.78f);
+            line=1;
+        }
+
+        void Note(string key, string text, bool accent=false, float size=33, Font font=null)
+        {
+            var usedFont = font ? font : hand;
+            var words = T(key,text);
+            int count = model.CountLines(Width,words,usedFont,size);
+            int available = IvoryRules.Length-line;
+            while (count>available && size>26) count=model.CountLines(Width,words,usedFont,--size);
+            if (available<=0) return;
+            var rules = new float[Mathf.Clamp(count,1,available)];
+            System.Array.Copy(IvoryRules,line,rules,0,rules.Length);
+            model.WriteOnRules(x,Width,rules,words,usedFont,size,accent ? rust : ink);
+            line+=rules.Length+1;
+        }
+
+        void Attachment(string asset, float width, float height)
+        {
+            float top=IvoryRules[line-1]-6;
+            Art(asset,x+(Width-width)/2,top,width,height);
+            After(top+height);
+        }
+
+        void After(float bottom)
+        {
+            while (line<IvoryRules.Length-1 && IvoryRules[line]<bottom+30) line++;
+        }
+
+        void Paint(NotebookSpread spread)
+        {
+            var paper=Image("Ivory");
+            Graphics.DrawTexture(new Rect(0,0,600,780),paper,new Rect(1,0,-1,1),0,0,0,0);
+            Graphics.DrawTexture(new Rect(600,0,600,780),paper);
+            int first=0;
+            while (first<reader.Pages.Count && reader.Pages[first]!=spread) first++;
+            for(int side=0;side<2;side++)
             {
-                Art("Slip",69,340,454,353);
-                WriteSlip(69,340,454,353,"firstLetter","«Если меня забудут, найди дом. Я оставила тебе кое-что.»",36,child);
-                if (book.Linked(Arrival))
+                x=side==0 ? 93 : 662;
+                if (side==1 && reader.Single(spread))
                 {
-                    Art("Underline",105,278,275,10);
-                    Write(84,685,476,70,"letters","Теперь узнал. Это почерк Элис.",33,hand,rust);
+                    if (reader.Companion(spread) is NotebookSpread other) Entry(other,false);
+                    else Contents();
                 }
-            }
-            if (book.Story("EnteredVillage"))
-            {
-                Title(666,"village","Вейл");
-                WriteRuled(663,164,425,183,"road","Дом за площадью. Дорогу я помню.");
-                Art("Underline",666,257,235,12,.7f);
+                else Entry(spread,side==1);
+                model.Write(new Rect(side==0?90:1084,714,56,45),(first*2+side+1).ToString(),hand,25,rust);
             }
         }
 
-        void ChildDrawing(int x, int y)
+        void Entry(NotebookSpread spread, bool right)
         {
-            Art("Drawing",x,y,373,292);
-            Write(x+169,y+212,156,52,"alice","ЭЛИС",36,child,new Color(.26f,.31f,.43f));
+            switch(spread)
+            {
+                case Arrival:
+                    if(!right)
+                    {
+                        Heading("arrival","Остановка");
+                        Note("intro","Три дня ношу этот конверт с собой.\nЗнакомый почерк. Только чей?");
+                        if (book.Story("EnteredVillage"))
+                        {
+                            Write(x,IvoryRules[line]-34,Width,54,"village","Вейл",41);
+                            line+=2;
+                            Note("road","Дом за площадью. Дорогу я помню.");
+                        }
+                    }
+                    else
+                    {
+                        Heading("envelope","Конверт");
+                        if (book.Story("LetterRead"))
+                        {
+                            Art("Slip",x-5,133,452,295);
+                            WriteSlip(x-5,133,452,295,"firstLetter","«Если меня забудут, найди дом. Я оставила тебе кое-что.»",34,child);
+                            After(428);
+                            if (book.Linked(Arrival)) Note("letters","Теперь узнал. Это почерк Элис.",true);
+                        }
+                        else Attachment("Envelope",430,278);
+                    }
+                    break;
+                case Home:
+                    if (!right && book.Story("EnteredHouse"))
+                    {
+                        Heading("home","Вейл. Наш дом");
+                        Note("floor","Я помню, как скрипит половица у окна. Даже сейчас обошёл её.");
+                        if(book.Story("CoatSeen")) Note("coat","Куртка всё ещё в шкафу. На локте мамина заплатка.");
+                        if(book.Story("WallDrawingSeen")) Note("wall","На стене двое детей. Один в моей куртке.");
+                        Note("alone","Я рос один.");
+                        if(book.Drawing || book.Story("WallDrawingSeen")) Note("doubt","Почему я так в этом уверен?",true);
+                    }
+                    else
+                    {
+                        Heading("nursery","В детской");
+                        if(book.Story("QUnlocked")) Note("knock","За стеной стукнуло.\nТам ведь ничего нет.");
+                        if(book.Story("EchoCabinetOpened")) Note("drawer","Нащупал ручку в пустоте. В ящике — половина рисунка.");
+                        if(book.Drawing)
+                        {
+                            float top=IvoryRules[line-1]-5;
+                            Art("Drawing",x+46,top,350,274);
+                            Write(x+204,top+198,145,54,"alice","ЭЛИС",34,child,new Color(.26f,.31f,.43f));
+                            After(top+274);
+                            Note("name","Элис. Кто ты?",false,36);
+                            if(book.Linked(Home)) Note("handMatch","Та же «Э», что на конверте.",true,31);
+                        }
+                    }
+                    break;
+                case Marks:
+                    if(!right && book.Found("L01"))
+                    {
+                        Heading("box","Почтовый ящик");
+                        Note("scratches","Две царапины. Вторая еле видна.");
+                        float top=IvoryRules[line-1];
+                        Write(x+60,top,315,102,"initials","Д     Э",74,child);
+                        After(top+98);
+                        Note("why","Зачем я делал две метки?",true);
+                    }
+                    else
+                    {
+                        Heading("door","На двери сарая");
+                        Art("Marks",x+25,142,372,238);
+                        Write(x+138,142,101,63,"me","Д.",36);
+                        Write(x+322,203,90,64,"height","Э. 10",31);
+                        After(380);
+                        if(book.Linked(Marks)) Note("marks","Та же буква. И опять ниже моей.",true);
+                    }
+                    break;
+                case Kitchen:
+                    if(!right && book.Found("L06"))
+                    {
+                        Heading("fridge","С холодильника");
+                        Art("Slip",x,130,423,324);
+                        WriteSlip(x,130,423,324,"list",NotebookContent.ShoppingList.Replace(". ","\n"),31,script,new Color(.21f,.27f,.34f));
+                        After(454);
+                        Note("mother","Мамин почерк. Два сока?.. Но я ведь был единственным ребёнком.");
+                    }
+                    else
+                    {
+                        Heading("kitchen","На столе");
+                        Attachment("Cups",395,197);
+                        Note("chip","Моя — большая. А маленькая, с ласточкой, — чья?");
+                        if(book.Linked(Kitchen)) Note("juice","Две кружки. Два детских сока.",true);
+                    }
+                    break;
+                case Garden:
+                    if(!right && book.Found("L04"))
+                    {
+                        Heading("porch","У крыльца");
+                        Attachment("Photo",415,304);
+                        if(book.Story("PhotoOutline")) Note("outline","В отголоске у плеча — силуэт. Лица нет.");
+                        else Note("photo","Снимок выцвел у самого плеча.");
+                        if(book.Linked(Garden)) Note("empty","На снимке рядом со мной тоже осталось место.",true);
+                    }
+                    else
+                    {
+                        Heading("yard","За домом");
+                        Art("Garden",x+20,122,392,326);
+                        Art("Seat",x+20,122,392,326,reader.EchoBlend);
+                        After(448);
+                        Note("tracks","В траве две дорожки. Одна ведёт к качелям. Другая обрывается рядом.",false,31);
+                        if(reader.EchoBlend>0)
+                            model.WriteOnRules(x,Width,new[]{IvoryRules[17],IvoryRules[18],IvoryRules[19]},T("together","Мы качались по очереди?\nНет. Мы сидели рядом."),hand,32,new Color(.16f,.22f,.22f,reader.EchoBlend));
+                    }
+                    break;
+                case Radio:
+                    Heading("radio","Папина рация");
+                    if(book.Battery) Note("cell","Батарейка. Проверить рацию.");
+                    if(!book.RadioComplete) break;
+                    Note("nora","Нора узнала меня сразу. Когда я спросил про Элис, она замолчала.");
+                    if(book.Story("Chapter1Complete")) Note("square","Вышел на площадь. Дальше — почта.",true);
+                    else Note("post","Надо дойти до старой почты.",true);
+                    break;
+                case School:
+                    if(!right)
+                    {
+                        Heading("school","Пустое место");
+                        Note("yard","Школа на холме. Нора помнит этот двор.");
+                        if(book.Story("SchoolTokenRecovered"))
+                            Note("tag","Жетон из ящика. На обороте: «Лагерь. Элис».",true);
+                        if(book.Story("SchoolSurname")) Note("surname","Тетрадь  —  Линд",false,34);
+                        if(book.Story("SchoolClass")) Note("class","Доска  —  4 «Б»",false,34);
+                        if(book.Story("SchoolSignature")) Note("signature","Рисунок  —  Элис",false,34);
+                    }
+                    else
+                    {
+                        if(book.Story("AliceConfirmed"))
+                        {
+                            Heading("register","Строка № 15");
+                            Note("aliceRow","Элис Линд, 10 лет. Эвакуация — не подтверждена.",true,36);
+                        }
+                        else line=1;
+                        if(book.Story("CampDestinationKnown")) Note("camp","Лагерь у озера. Там собирали детей.");
+                        if(book.Story("SchoolSwallow")) Note("bird","Ласточка ведёт на север, к калитке.",false,32);
+                        if(book.Story("SchoolClarity")) Note("siblings","У меня была сестра.",true,38);
+                    }
+                    break;
+                case SchoolNotes:
+                    if(!right && (book.Found("L13") || book.Found("L14") || book.Found("L15")))
+                    {
+                        Heading("yards","У школы");
+                        if(book.Found("L13")) Note("l13","Варежка на сетке. Крохотная белая ласточка.");
+                        if(book.Found("L14")) Note("l14","Школьная сборная. Мы с Норой — с краю.");
+                        if(book.Found("L15")) Note("l15","Велосипеды. «Н. + Д. — место занято». И птица.");
+                    }
+                    else
+                    {
+                        Heading("indoors","В коридорах");
+                        if(book.Found("L16")) Note("l16","«У ласточки есть дом даже тогда, когда гнезда нет».",false,32,child);
+                        if(book.Found("L17")) Note("l17","«Дети на сборе. М. Холм просил забрать его свистульку».",false,32);
+                        if(book.Found("L18")) Note("l18","Отражение повернулось раньше меня. Как это возможно?",true,32);
+                    }
+                    break;
+            }
         }
 
-        void DrawHome()
+        void Contents()
         {
-            if (book.Story("EnteredHouse"))
+            Heading("index","Мои записи");
+            for(int i=0;i<reader.Pages.Count;i++)
             {
-                Title(117,"home","Вейл. Наш дом");
-                if (book.Story("WallDrawingSeen"))
-                    WriteRuled(117,154,442,138,"wall","На стене двое детей. Один в моей куртке.");
-                else WriteRuled(117,154,442,138,"floor","Я помню, как скрипит половица у окна. Даже сейчас обошёл её.");
-                if (book.Story("CoatSeen"))
-                    WriteRuled(119,315,432,126,"coat","Куртка всё ещё в шкафу. На локте мамина заплатка.");
-                WriteRuled(117,495,425,92,"alone","Я рос один.",40);
-                if (book.Drawing || book.Story("WallDrawingSeen"))
+                var page=reader.Pages[i];
+                string label=Section(page);
+                string number=(i*2+1).ToString();
+                if (reader.Companion(page) is NotebookSpread other)
                 {
-                    Art("Underline",110,518,181,13);
-                    WriteRuled(125,565,426,108,"doubt","Почему я так в этом уверен?",35,hand,rust);
+                    label+=" · "+Section(other);
+                    number+="–"+(i*2+2);
                 }
-            }
-            if (!book.Story("QUnlocked") && !book.Story("EchoCabinetOpened") && !book.Drawing) return;
-            Title(663,"nursery","В детской");
-            if (book.Story("QUnlocked")) WriteRuled(664,142,427,88,"knock","За стеной стукнуло. Там ведь ничего нет.",34);
-            if (book.Story("EchoCabinetOpened"))
-            {
-                WriteRuled(666,235,431,89,"drawer","Нащупал ручку в пустоте. В ящике — половина рисунка.",34);
-            }
-            if (book.Drawing)
-            {
-                ChildDrawing(681,302);
-                WriteRuled(671,592,345,70,"name","Элис.   Кто ты?",42);
-                Art("Underline",672,652,86,8);
-                if (book.Linked(Home)) WriteRuled(668,668,446,83,"handMatch","Та же «Э», что на конверте.",32,hand,rust);
+                model.Write(new Rect(x,IvoryRules[line]-29,62,48),number,hand,30,rust);
+                model.WriteOnRules(x+62,Width-62,new[]{IvoryRules[line]},label,hand,33,ink);
+                line+=2;
             }
         }
 
-        void DrawSchool()
+        static string Section(NotebookSpread page) => page switch
         {
-            Title(118,"school","Пустое место");
-            WriteRuled(118,151,431,114,"yard","Школа на холме. Нора помнит этот двор.",33);
-            if (book.Story("SchoolTokenRecovered"))
-                WriteRuled(118,274,431,128,"tag","Жетон из ящика. На обороте: «Лагерь. Элис».",33,hand,rust);
-            if (book.Story("SchoolSurname")) WriteRuled(118,421,431,83,"surname","Тетрадь  —  Линд",34);
-            if (book.Story("SchoolClass")) WriteRuled(118,510,431,83,"class","Доска  —  4 «Б»",34);
-            if (book.Story("SchoolSignature")) WriteRuled(118,598,431,84,"signature","Рисунок  —  Элис",34);
-            if (book.Story("AliceConfirmed"))
-            {
-                Title(668,"register","Строка № 15");
-                WriteRuled(668,151,421,187,"aliceRow","Элис Линд, 10 лет. Эвакуация — не подтверждена.",36,hand,rust);
-                Art("Underline",668,196,146,8);
-            }
-            if (book.Story("CampDestinationKnown")) WriteRuled(668,349,420,119,"camp","Лагерь у озера. Там собирали детей.",33);
-            if (book.Story("SchoolSwallow")) WriteRuled(668,487,420,111,"bird","Ласточка ведёт на север, к калитке.",32);
-            if (book.Story("SchoolClarity")) WriteRuled(668,619,420,111,"siblings","У меня была сестра.",38,hand,rust);
-        }
-
-        void DrawSchoolNotes()
-        {
-            Title(118,"yards","У школы");
-            Title(668,"indoors","В коридорах");
-            if (book.Found("L13")) WriteRuled(118,152,430,155,"l13","Варежка на сетке. Крохотная белая ласточка.",33);
-            if (book.Found("L14")) WriteRuled(118,341,430,153,"l14","Школьная сборная. Мы с Норой — с краю.",33);
-            if (book.Found("L15")) WriteRuled(118,520,430,169,"l15","Велосипеды. «Н. + Д. — место занято». И птица.",33);
-            if (book.Found("L16")) WriteRuled(668,152,420,165,"l16","«У ласточки есть дом даже тогда, когда гнезда нет».",32,child);
-            if (book.Found("L17")) WriteRuled(668,342,420,167,"l17","«Дети на сборе. М. Холм просил забрать его свистульку».",32);
-            if (book.Found("L18")) WriteRuled(668,530,420,169,"l18","Отражение повернулось раньше меня. Как это возможно?",32,hand,rust);
-        }
-
-        void DrawRadio()
-        {
-            Title(118,"radio","Папина рация");
-            if (book.Battery)
-            {
-                WriteRuled(121,160,435,81,"cell","Батарейка. Проверить рацию.",34);
-                if (book.Story("RadioPowered")) Art("Underline",117,180,411,14);
-            }
-            if (!book.RadioComplete) return;
-            WriteRuled(117,284,429,208,"nora","Нора.\nОна узнала меня сразу. А когда спросил про Элис — замолчала.");
-            WriteRuled(665,156,429,122,"post","Надо дойти до старой почты.");
-            Art("Underline",942,206,125,11);
-            if (book.Story("Chapter1Complete")) WriteRuled(668,345,420,187,"square","Вышел на площадь. Дальше — почта.");
-        }
-
-        void Link(string key, string note)
-        {
-            Art("Arrow",489,315,198,52,.95f);
-            WriteRuled(669,492,410,142,key,note,35,hand,rust);
-        }
-
-        void DrawMarks()
-        {
-            if (book.Found("L01"))
-            {
-                Title(117,"box","Почтовый ящик");
-                WriteRuled(119,168,432,132,"scratches","Две царапины. Вторая еле видна.");
-                Write(160,319,320,115,"initials","Д     Э",80,child);
-                WriteRuled(122,503,404,120,"why","Зачем я делал две метки?");
-            }
-            if (book.Found("L02"))
-            {
-                Title(661,"door","На двери сарая");
-                Art("Marks",698,174,372,238);
-                Write(811,174,101,63,"me","Д.",36);
-                Write(995,235,90,64,"height","Э. 10",31);
-                if (book.Linked(Marks))
-                {
-                    Art("Underline",313,423,71,11);
-                    Art("Underline",984,281,86,10);
-                    Link("marks","Та же буква. И опять ниже моей.");
-                }
-            }
-        }
-
-        void DrawKitchen()
-        {
-            if (book.Found("L06"))
-            {
-                Title(112,"fridge","С холодильника");
-                Art("Slip",103,158,426,365);
-                WriteSlip(103,158,426,365,"list",NotebookContent.ShoppingList.Replace(". ","\n"),32,script,new Color(.21f,.27f,.34f));
-                WriteRuled(112,548,436,149,"mother","Мамин почерк. Два сока?.. Но я ведь был единственным ребёнком.",34);
-            }
-            if (book.Found("L03"))
-            {
-                Title(666,"kitchen","На столе");
-                Art("Cups",690,179,379,189);
-                WriteRuled(678,383,437,97,"chip","Моя — большая. А маленькая, с ласточкой, — чья?",32);
-                if (book.Linked(Kitchen)) Link("juice","Две кружки. Два детских сока.");
-            }
-        }
-
-        void DrawGarden()
-        {
-            if (book.Found("L04"))
-            {
-                Title(119,"porch","У крыльца");
-                Art("Photo",113,154,404,296);
-                if (book.Story("PhotoOutline")) WriteRuled(120,455,413,94,"outline","В отголоске у плеча — силуэт. Лица нет.",32);
-                else WriteRuled(120,455,413,94,"photo","Снимок выцвел у самого плеча.",34);
-                if (book.Linked(Garden))
-                {
-                    Art("Arrow",489,365,210,48,.85f);
-                    WriteRuled(121,548,411,111,"empty","На снимке рядом со мной тоже осталось место.",32,hand,rust);
-                }
-            }
-            if (!book.Found("L05")) return;
-            Title(665,"yard","За домом");
-            Art("Garden",679,127,392,326);
-            Art("Seat",679,127,392,326,reader.EchoBlend);
-            WriteRuled(663,466,429,97,"tracks","В траве две дорожки. Одна ведёт к качелям. Другая обрывается рядом.",32);
-            WriteRuled(666,565,420,95,"together","Мы качались по очереди?\nНет. Мы сидели рядом.",33,hand,
-                new Color(.16f,.22f,.22f,reader.EchoBlend));
-        }
-
+            Arrival => T("arrival","Остановка"), Marks => T("marksTitle","Метки"),
+            Home => T("houseTitle","Дом"), Kitchen => T("kitchenTitle","Кухня"),
+            Garden => T("gardenTitle","Двор"), School => T("school","Пустое место"),
+            SchoolNotes => T("yards","У школы"), _ => T("radio","Папина рация")
+        };
     }
 }
