@@ -341,8 +341,22 @@ public static partial class RebornChecks
         until=Time.time+4; while(player.position.x<28.9f && Time.time<until) yield return null;
         Check(player.position.x>=28.9f,"Не выйти на пролёт: "+player.position);
         Keys();
-        until=Time.time+8.5f; while(Time.time<until) yield return null;
-        Check(!GameObject.Find("EchoSpan") && player.position.x<26.8f && cc.isGrounded,"Таймер моста не вернул героя");
+        until=Time.time+12;
+        bool sawRetreat=false;
+        while(span.activeSelf && Time.time<until)
+        {
+            var retreatPosition=player.position;
+            int frame=Time.frameCount;
+            while(Time.frameCount==frame) yield return null;
+            Check(Vector3.Distance(retreatPosition,player.position)<.4f,"Резкий перенос с моста");
+            if (span.GetComponent<BoxCollider>().enabled && boards[15].transform.position.y<-.18f)
+            {
+                sawRetreat=true;
+                Check(boards[0].transform.position.y>-.25f && player.position.y>-.3f,"Нет опоры под игроком");
+            }
+        }
+        Check(sawRetreat && !span.activeSelf && GameObject.Find("SpanGuards") && player.position.x<26.8f &&
+            cc.isGrounded && !c.state.HasStoryFlag("BridgeCrossed"),"Отголосок не вывел героя к исходному берегу");
         Keys(Key.Q);
         until=Time.time+.12f; while(Time.time<until) yield return null;
         Keys(Key.W);
@@ -366,6 +380,21 @@ public static partial class RebornChecks
             .OrderBy(r=>r.transform.localPosition.x).ToArray();
         Check(boards.Length==16 && !boards[0].enabled && boards[15].enabled,
             "При возвращении первые доски должны подниматься с востока");
+        until=Time.time+3;
+        while(!span.GetComponent<BoxCollider>().enabled && Time.time<until) yield return null;
+        player=c.mover.transform;
+        cc=player.GetComponent<CharacterController>();
+        camera=Camera.main.GetComponent<SimpleFollowCamera>();
+        Place(29.95f,29.45f,-90);
+        until=Time.time+13;
+        while(span.activeSelf && Time.time<until)
+        {
+            var previousPosition=player.position;
+            int frame=Time.frameCount;
+            while(Time.frameCount==frame) yield return null;
+            Check(Vector3.Distance(previousPosition,player.position)<.4f,"Резкий перенос на восточный берег");
+        }
+        Check(!span.activeSelf && player.position.x>31.7f && cc.isGrounded,"Нет безопасного выхода на восток");
         Debug.Log("WATER BRIDGE PLAY PASS "+c.mover.transform.position);
         Debug.Log("VEIL PLAY PASS");
     }

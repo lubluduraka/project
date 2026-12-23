@@ -41,6 +41,12 @@ public static partial class RebornChecks
             SaveSystem.Write(state, path);
             var restored = SaveSystem.Read("Chapter01_Veil", path);
             var after = new NotebookContent(restored, null);
+            var compact = new NotebookReader(after);
+            compact.Open();
+            Check(compact.Current == Kitchen && compact.CanEcho && !compact.Updated(Kitchen),
+                "Restored garden and kitchen must share a spread with working Q");
+            restored.SetLoreFlag("Lore_L03");
+            compact.Mark(Kitchen);
             var loaded = new NotebookReader(after);
             loaded.Open();
             Check(loaded.Current == Garden && loaded.Updated(Kitchen), "Lost place after earlier insert and reload");
@@ -71,6 +77,20 @@ public static partial class RebornChecks
             Add(left);
             Check(b.Pages().SequenceEqual(new[] { Arrival, spread }) && b.Linked(spread), "Duplicate or lost pair: " + spread);
         }
+        state.SetLoreFlag("Lore_L03");
+        var sparse = new GameStateManager();
+        sparse.SetLoreFlag("Lore_L03");
+        sparse.SetLoreFlag("Lore_L04");
+        var paired = new NotebookReader(new NotebookContent(sparse,null));
+        paired.Mark(Kitchen);
+        paired.Mark(Garden);
+        paired.Open();
+        Check(paired.HasUpdates && paired.Pages.Count == 2, "Unpaired single finds");
+        paired.Select(Garden);
+        Check(!paired.HasUpdates && paired.Current == Kitchen, "Both visible finds should be read");
+        sparse.SetLoreFlag("Lore_L06");
+        paired.Open();
+        Check(paired.Current == Garden && paired.Pages.Count == 3, "Lost photo when kitchen expanded");
         var reader = new NotebookReader(book);
         reader.Open();
         reader.SetEcho(true, true, false);
@@ -89,7 +109,7 @@ public static partial class RebornChecks
         Check(!reader.EchoActive, "Toggle mode did not release");
         var model = Resources.Load<GameObject>("Notebook/FieldBook");
         Check(model && model.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r => r.sharedMesh.blendShapeCount == 12), "Missing Blender leaf poses");
-        foreach (var name in new[] { "Linen", "Ivory", "Cups", "Drawing", "Slip", "Envelope", "Garden", "Seat", "Marks", "Photo", "Arrow", "Underline", "Tab" })
+        foreach (var name in new[] { "Linen", "Ivory", "Cups", "Drawing", "Slip", "Envelope", "Garden", "Seat", "Marks", "Photo", "Arrow", "Underline" })
             Check(Resources.Load<Texture2D>("Notebook/" + name), "Missing notebook art: " + name);
         foreach (var name in new[] { "caveat", "badscript", "neucha" })
             Check(Resources.Load<Font>("Notebook/" + name), "Missing notebook hand: " + name);

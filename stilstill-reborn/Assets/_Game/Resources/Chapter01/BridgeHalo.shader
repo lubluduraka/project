@@ -14,7 +14,7 @@ Shader "Stilstill/BridgeHalo"
    #pragma vertex haloVert
    #pragma fragment haloFrag
    #include "UnityCG.cginc"
-   float _Age, _Dir, _Origin;
+   float _Age, _Dir, _Origin, _Dissolve;
    struct Halo { float4 pos:SV_POSITION; float3 world:TEXCOORD0; float3 halfAxis:TEXCOORD1; float2 radius:TEXCOORD2; };
    Halo haloVert(appdata_base v) {
      Halo o;
@@ -42,6 +42,9 @@ Shader "Stilstill/BridgeHalo"
      float d2=dot(radial,radial)/(i.radius.x*i.radius.x);
      float front=exp(-7*abs(_Age-3.15-1.22*(1+_Dir*(center.x-_Origin)/1.69)));
      float glow=(.52*exp(-5*d2)+.48*exp(-24*d2))*(.27+.18*front)*i.radius.y;
+     float order=saturate(.5-_Dir*(center.x-_Origin)/3.375);
+     float start=i.radius.y<.5 ? .16+.42*order : 0;
+     glow*=1-smoothstep(start,start+.36,_Dissolve);
      return float4(float3(1,.24,.021)*glow,0);
    }
    ENDCG

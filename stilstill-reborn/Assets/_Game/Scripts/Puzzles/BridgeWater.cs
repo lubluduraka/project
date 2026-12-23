@@ -105,9 +105,11 @@ namespace MistAndEcho.Puzzles
         {
             direction = east ? -1 : 1;
             fireflies.SetActive(true);
+            SetFenceHeight(1);
             foreach (var collider in deck) collider.enabled = false;
             span.SetActive(true);
             pool.SetActive(true);
+            sound.volume = .7f;
             sound.Play();
         }
 
@@ -127,25 +129,60 @@ namespace MistAndEcho.Puzzles
             }
         }
 
-        public void Tick(float age)
+        // Only the two batched meshes move. The guard colliders stay at deck height.
+        void SetFenceHeight(float height)
         {
-            if (age >= Landing && guards.activeSelf)
+            foreach (var fence in fences)
+            {
+                fence.enabled = height > .001f;
+                fence.transform.localScale = new Vector3(1,Mathf.Max(.001f,height),1);
+            }
+        }
+
+        public void ClosePassage()
+        {
+            foreach (var collider in deck) collider.enabled = false;
+            guards.SetActive(true);
+        }
+
+        public void Tick(float age, float fade = -1, float exitSide = 0, float playerX = 0, float guideSeconds = 0)
+        {
+            // Freeze construction on an early departure. Keep ripples and motes moving.
+            if (fade >= 0)
+            {
+                sound.volume = .7f * (1-Ease(fade/.58f));
+                SetFenceHeight(Mathf.Max(1-Ease(age/.36f),Ease((fade-.68f)/.32f)));
+            }
+            else if (age >= Landing && guards.activeSelf)
             {
                 foreach (var collider in deck) collider.enabled = true;
                 guards.SetActive(false);
             }
             else if (age < Landing)
-                foreach (var fence in fences) fence.enabled = age < .36f;
+                SetFenceHeight(1-Ease(age/.36f));
 
-            reflection.SetFloat("_Age",age);
+            fade = Mathf.Max(0,fade);
+            float clock = age + Mathf.Max(guideSeconds, fade * EchoBridge.FadeSeconds);
+            float dissolveDirection = exitSide == 0 ? direction : -exitSide;
+            float guide = Ease(guideSeconds/.4f)*(1-Ease((fade-.52f)/.35f));
+            var trail = new Vector4(playerX, exitSide, guide, clock);
+            glow.SetVector("_Trail",trail);
+            timber.SetVector("_Trail",trail);
+            reflection.SetFloat("_Age",clock);
+            reflection.SetFloat("_Dissolve",fade);
+            spray.SetFloat("_Dissolve",fade);
+            timber.SetFloat("_Dissolve",fade);
+            halo.SetFloat("_Dissolve",fade);
+            glow.SetFloat("_Dissolve",fade);
             spray.SetFloat("_Age",age);
             timber.SetFloat("_Age",age);
-            timber.SetFloat("_Dir",direction / root.lossyScale.x); timber.SetFloat("_Origin",root.position.x);
+            timber.SetFloat("_Dir",dissolveDirection / root.lossyScale.x); timber.SetFloat("_Origin",root.position.x);
             halo.SetFloat("_Age",age);
-            halo.SetFloat("_Dir",direction / root.lossyScale.x);
+            halo.SetFloat("_Dir",dissolveDirection / root.lossyScale.x);
             halo.SetFloat("_Origin",root.position.x);
-            glow.SetFloat("_Age",age);
-            float amount = Ease(age/.95f)*Ease((Landing+EchoBridge.Duration-age)/1.5f);
+            glow.SetFloat("_Age",clock);
+            float warning = Ease((age-Landing-EchoBridge.Duration+1.25f)/1.25f);
+            float amount = Ease(age/.95f)*(1-.24f*warning)*(1-Ease((fade-.12f)/.88f));
             glow.SetFloat("_Fade", amount);
             WarmEnds(amount * Ease((age-1.6f)/2.3f));
             float railProgress = Mathf.Clamp01((age - Landing) / 1.53f);
@@ -162,7 +199,9 @@ namespace MistAndEcho.Puzzles
                     float height = target.y-root.position.y-Surface;
                     float lift = Ease(t/.68f);
                     float crest = Ease((t-.18f)/.5f)*(1-Ease((t-.68f)/.32f));
-                    float offset = .30f*crest - (height+.06f)*(1-lift);
+                    float retreat = Mathf.InverseLerp(1.6875f,-1.6875f,p.x*dissolveDirection);
+                    float sink = Ease((fade-.16f-.42f*retreat)/.34f);
+                    float offset = .30f*crest - (height+.06f)*(1-lift) - sink*height*.84f;
                     part.item.localRotation = Quaternion.Euler(0,0,18f*direction*crest);
                     part.item.position = target + Vector3.up*offset;
                     float length = (height+offset-.055f)*Ease((1.46f-t)/.46f);
@@ -228,7 +267,7 @@ namespace MistAndEcho.Puzzles
             foreach (var part in parts) if (part.drops) part.drops.gameObject.SetActive(false);
             span.SetActive(false);
             guards.SetActive(true);
-            foreach (var fence in fences) fence.enabled = true;
+            SetFenceHeight(1);
         }
 
         public void Dispose()

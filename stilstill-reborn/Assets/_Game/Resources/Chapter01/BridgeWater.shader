@@ -14,8 +14,8 @@ Shader "Stilstill/BridgeWater"
    #pragma fragment frag
    #pragma target 3.0
    #include "UnityCG.cginc"
-   float _Age, _Spray, _Fade;
-   float4 _InvScale;
+   float _Age, _Spray, _Fade, _Dissolve;
+   float4 _InvScale, _Trail;
    struct V {float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float3 world:TEXCOORD1;};
    V vert(appdata_base v) {
      V o;
@@ -24,6 +24,15 @@ Shader "Stilstill/BridgeWater"
        float r=frac(seed);
        float t=_Age*(.52+.55*r)+seed;
        float3 p=v.vertex.xyz+float3(.28*sin(1.41*t),.19*sin(t*1.9)+.09*sin(3.2*t),.3*cos(t));
+       p.y+=_Dissolve*_Dissolve*(.52+.8*r);
+       p.xz+=_Dissolve*.25*float2(cos(seed),sin(seed));
+       if (_Trail.z>0) {
+         float u=frac(seed*.63);
+         float side=step(.5,r)*2-1;
+         float3 path=float3(lerp(_Trail.x,_Trail.y*3.35,u),
+             .36+.28*r+.13*sin(t*2.7),side*(.58+.18*sin(t)));
+         p=lerp(p,path,_Trail.z*.94);
+       }
        float3 eye=UnityObjectToViewPos(p);
        eye.xy+=(v.texcoord.xy-.5)*(.40+.34*r);
        o.pos=mul(UNITY_MATRIX_P,float4(eye,1));
@@ -40,7 +49,7 @@ Shader "Stilstill/BridgeWater"
      if (_Spray>1.5) {
        float d=dot(i.uv,i.uv);
        float core=1-smoothstep(.001,.007,d);
-       float pulse=i.world.x*smoothstep(.45,2.5,i.world.y)*smoothstep(.2,2.4,t-i.world.z);
+       float pulse=max(i.world.x,.64*_Trail.z)*smoothstep(.45,2.5,i.world.y)*smoothstep(.2,2.4,t-i.world.z);
        float glow=exp(-5*d)*.18+exp(-32*d)*.45+exp(-115*d)*.65;
        return float4(1,.29+core*.5,.014+core*.26,saturate((glow+core)*pulse)*_Fade);
      }
@@ -49,7 +58,7 @@ Shader "Stilstill/BridgeWater"
        float seed=hash(floor(lane));
        float strand=1-smoothstep(.03,.16,abs(frac(lane)-.5));
        float drop=1-smoothstep(.01,.085,abs(frac(i.world.y*2+t*(1+seed)+seed*13)-.5));
-       return float4(1,.53+.4*drop,.12+.5*drop,saturate((.14+strand*(.76+drop))*(.36+seed)*smoothstep(0,.14,i.uv.y)));
+       return float4(1,.53+.4*drop,.12+.5*drop,saturate((.14+strand*(.76+drop))*(.36+seed)*smoothstep(0,.14,i.uv.y))*(1-smoothstep(0,.45,_Dissolve)));
      }
      float2 p=(i.uv-.5)*10;
      float2 ray=_InvScale.xy*(i.world.xz-_WorldSpaceCameraPos.xz)/max(.18,_WorldSpaceCameraPos.y-i.world.y);
@@ -71,6 +80,7 @@ Shader "Stilstill/BridgeWater"
        rails=max(rails,step(0,h)*step(abs(x),4.5)*step(abs(y-.52),.57)*max(step(bars,.052),step(post,.038)));
      }
      float fade=smoothstep(.65,1.94,t)*(1-smoothstep(4,4.95,max(abs(p.x),abs(p.y))));
+     fade*=1-smoothstep(.35,1,_Dissolve);
      float shine=pow(saturate(wave),8)*(.3+pulse);
      float2 ringP=float2(p.x-lerp(-1.7,1.7,saturate((t-2.12)/2.44)),abs(p.y)-1.2);
      float ring=length(ringP);

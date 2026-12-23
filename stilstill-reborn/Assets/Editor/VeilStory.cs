@@ -64,7 +64,7 @@ public static partial class Chapter01Builder
             ch.busPath[i] = new(x, y, z);
         }
         ch.departingBus = Prop("LastBus",env,ch.busPath[0]);
-        var pack = Prop("Satchel",ch.mover.transform,new(0,1.235f,-.221f));
+        var pack = Prop("Satchel",ch.mover.transform,new(0,1.235f,-.191f),180);
         pack.SetParent(ch.mover.GetComponentsInChildren<Transform>().Single(b => b.name == "spine.002"),true);
         ForestShore(env);
         var bend = env.Find("SouthRoad/BendSign");
