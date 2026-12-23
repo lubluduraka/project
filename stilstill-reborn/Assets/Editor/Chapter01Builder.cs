@@ -84,6 +84,13 @@ public static partial class Chapter01Builder
     [MenuItem("Stilstill/Chapter 01/Build Veil Scene")]
     public static void Build()
     {
+        // The west bank and the Lind interior are authored in the scene, not by the legacy generator.
+        if (File.Exists(ScenePath) && AssetDatabase.GetDependencies(ScenePath).Contains(AssetDir + "/Veil/WestBank.asset"))
+        {
+            Debug.Log("Chapter01_Veil: сохранена авторская карта. Для проверки используйте Capture Verification Shots.");
+            return;
+        }
+
         EnsureFolder("Assets/Scenes");
         EnsureFolder(AssetDir);
         EnsureFolder(matDir);

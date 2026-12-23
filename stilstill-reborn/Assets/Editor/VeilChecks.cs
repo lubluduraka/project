@@ -343,7 +343,12 @@ public static partial class RebornChecks
 
     public static void Veil()
     {
-        EditorSceneManager.OpenScene(Chapter01Builder.ScenePath);
+        var scene = EditorSceneManager.OpenScene(Chapter01Builder.ScenePath);
+        Check(scene.buildIndex == 0, "Вейл должен открываться первой сценой игры");
+        Check(!AssetDatabase.GetDependencies(scene.path).Any(p => p.StartsWith("Assets/Scenes/VeilTest1/")),
+            "Игровая глава зависит от тестовых ресурсов или слота сохранения");
+        Check(GameObject.Find("04_LindHouse/Rabbit/Mended Hare") && !GameObject.Find("StoneBed"),
+            "Потеряны обновления дома Линд или площади");
         var chapter = Object.FindAnyObjectByType<ChapterOneController>();
         var hero = chapter.mover.GetComponentInChildren<AshfallAnimation>();
         Check(hero && hero.GetComponent<Animator>().runtimeAnimatorController, "Нет игрового Ashfall с анимациями");
@@ -417,6 +422,7 @@ public static partial class RebornChecks
         Debug.Log("FOREST LENGTH "+distance);
         Walk(new(0,-27), new(1,-17), new(4,-4), new(1,18), new(1,33), new(6,42), new(6,44), new(6,46), new(5.5f,48), new(5.5f,51), new(4.5f,52.4f));
         Walk(new(5.5f,48.5f), new(8,48.5f), new(9.6f,49.8f));
+        Walk(new(1,30), new(6.43f,30.28f), new(4,33));
         Walk(new(1,16), new(-9,16), new(-9,21), new(-12.4f,21));
         Walk(new(-9,21), new(-9,26), new(-17,28), new(-17,42), new(-5,43), new(6,42));
         Walk(new(6,42), new(15,39), new(19,43), new(19,47), new(15,53), new(14,46), new(11,42), new(6,42));
