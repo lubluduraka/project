@@ -39,6 +39,7 @@ namespace MistAndEcho.Narrative
         public TriggerZone exitToSquareTrigger;
         public EchoCabinetPuzzle echoCabinet;
         public RadioInteractable radio;
+        public SchoolChapter school;
         public EvidenceItemSO batteryItem;
         public LoreInspectable[] loreItems = new LoreInspectable[0];
 
@@ -78,8 +79,8 @@ namespace MistAndEcho.Narrative
         private Font noteFont, diaryFont, childScriptFont;
         private Texture2D notePaperTex, plateTex, hairlineTex;
         private GUIStyle noteTitleStyle, noteBodyStyle, noteFooterStyle, childBodyStyle, subSpeakerStyle;
-        private bool Inside => mover.transform.position.z is > 44.35f and < 54.6f && mover.transform.position.x is > 0 and < 12;
-        private bool UnderShelter => mover.transform.position.x is > -4.4f and < -0.4f && mover.transform.position.z is > -159.2f and < -154.0f;
+        private bool Inside => (school && SchoolChapter.Inside(mover.transform.position)) || mover.transform.position.z is > 44.35f and < 54.6f && mover.transform.position.x is > 0 and < 12;
+        private bool UnderShelter => (school && SchoolChapter.Sheltered(mover.transform.position)) || mover.transform.position.x is > -4.4f and < -0.4f && mover.transform.position.z is > -159.2f and < -154.0f;
         public bool IsCalling => state.HasStoryFlag("NoraStarted") && !state.HasStoryFlag("NoraFinished");
         private bool NeedsDrawer => state.HasStoryFlag("QUnlocked") && !state.HasStoryFlag("EchoCabinetOpened");
         private bool titleCardActive;
@@ -432,7 +433,7 @@ namespace MistAndEcho.Narrative
         private void UpdateObjective()
         {
             bool Has(string key) => state.HasStoryFlag(key);
-            if (Has("Chapter1Complete")) currentObjective = "Глава II: дойти до старой почты";
+            if (Has("Chapter1Complete")) currentObjective = school ? "Глава II: мимо почты к мосту через ручей" : "Глава II: дойти до старой почты";
             else if (IsCalling) currentObjective = "Слушать Нору по рации";
             else if (Has("RadioPowered")) currentObjective = "Выйти на площадь к старой почте";
             else if (Has("EchoCabinetOpened"))
@@ -484,7 +485,7 @@ namespace MistAndEcho.Narrative
             if (!gameplaySessionStarted) BeginGameplaySession();
 
             if (departingBus.gameObject.activeSelf) DriveBus();
-            if (state.HasStoryFlag("RadioPowered") && dusk < 1)
+            if ((state.HasStoryFlag("RadioPowered") || state.HasStoryFlag("BridgeCrossed")) && dusk < 1)
             {
                 dusk = Mathf.MoveTowards(dusk, 1, Time.deltaTime / 16);
                 ApplyAtmosphere(echoController.EchoBlend);
@@ -660,7 +661,7 @@ namespace MistAndEcho.Narrative
             if (paper) notebookAudio.PlayOneShot(paper, .55f * SettingsManager.Current.sfxVolume);
         }
 
-        private void Mark(NotebookSpread spread)
+        internal void Mark(NotebookSpread spread)
         {
             reader.Mark(spread);
             if (pencil) notebookAudio.PlayOneShot(pencil, .5f * SettingsManager.Current.sfxVolume);
@@ -846,6 +847,7 @@ namespace MistAndEcho.Narrative
         public void SaveCheckpoint()
         {
             state.currentScene = SceneManager.GetActiveScene().name;
+            if (school) state.schoolCheckpoint = school.Checkpoint();
             if (inventory) state.Capture(inventory);
             SaveSystem.Write(state);
         }
@@ -877,6 +879,8 @@ namespace MistAndEcho.Narrative
                 state.HasStoryFlag("EnteredHouse") ? new(5.58f, .24f, 46.5f) : new(2, .14f, 11);
             if (atRadio) point.y = .24f;
             float yaw = square ? 135f : atRadio ? radio.transform.eulerAngles.y : 0f;
+            if (school && state.HasStoryFlag("BridgeCrossed") && !string.IsNullOrEmpty(state.schoolCheckpoint))
+                (point, yaw) = SchoolChapter.Restore(state.schoolCheckpoint);
             spawn.SpawnPoint.SetPositionAndRotation(point, Quaternion.Euler(0, yaw, 0));
             spawn.RespawnPlayer();
         }

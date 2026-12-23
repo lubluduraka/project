@@ -5,7 +5,7 @@ using static MistAndEcho.Narrative.NotebookSpread;
 
 namespace MistAndEcho.Narrative
 {
-    public enum NotebookSpread { Arrival, Marks, Home, Kitchen, Garden, Radio }
+    public enum NotebookSpread { Arrival, Marks, Home, Kitchen, Garden, Radio, School, SchoolNotes }
 
     public sealed class NotebookContent
     {
@@ -40,6 +40,9 @@ namespace MistAndEcho.Narrative
             if (Found("L03") || Found("L06")) pages.Add(Kitchen);
             if (Found("L04") || Found("L05")) pages.Add(Garden);
             if (Battery || RadioComplete) pages.Add(Radio);
+            if (Story("SchoolYard")) pages.Add(School);
+            if (Found("L13") || Found("L14") || Found("L15") || Found("L16") || Found("L17") || Found("L18"))
+                pages.Add(SchoolNotes);
             return pages;
         }
 

@@ -46,7 +46,7 @@ namespace MistAndEcho.Narrative
         Rect Marker(int index)
         {
             float size = Mathf.Clamp(scale * 64, 34, 96);
-            return new Rect(area.x+1226*scale,area.y+(105+index*102)*scale,size,size*.77f);
+            return new Rect(area.x+1226*scale,area.y+(105+index*Mathf.Min(102, 672 / Mathf.Max(1, reader.Pages.Count-1)))*scale,size,size*.77f);
         }
 
         public void HandleClick()
@@ -155,6 +155,8 @@ namespace MistAndEcho.Narrative
                 case Arrival: DrawArrival(); break;
                 case Home: DrawHome(); break;
                 case Radio: DrawRadio(); break;
+                case School: DrawSchool(); break;
+                case SchoolNotes: DrawSchoolNotes(); break;
                 case Marks: DrawMarks(); break;
                 case Kitchen: DrawKitchen(); break;
                 case Garden: DrawGarden(); break;
@@ -273,6 +275,38 @@ namespace MistAndEcho.Narrative
                 Art("Underline",672,652,86,8);
                 if (book.Linked(Home)) WriteRuled(668,668,446,83,"handMatch","Та же «Э», что на конверте.",32,hand,rust);
             }
+        }
+
+        void DrawSchool()
+        {
+            Title(118,"school","Пустое место");
+            WriteRuled(118,151,431,114,"yard","Школа на холме. Нора помнит этот двор.",33);
+            if (book.Story("SchoolTokenRecovered"))
+                WriteRuled(118,274,431,128,"tag","Жетон из ящика. На обороте: «Лагерь. Элис».",33,hand,rust);
+            if (book.Story("SchoolSurname")) WriteRuled(118,421,431,83,"surname","Тетрадь  —  Линд",34);
+            if (book.Story("SchoolClass")) WriteRuled(118,510,431,83,"class","Доска  —  4 «Б»",34);
+            if (book.Story("SchoolSignature")) WriteRuled(118,598,431,84,"signature","Рисунок  —  Элис",34);
+            if (book.Story("AliceConfirmed"))
+            {
+                Title(668,"register","Строка № 15");
+                WriteRuled(668,151,421,187,"aliceRow","Элис Линд, 10 лет. Эвакуация — не подтверждена.",36,hand,rust);
+                Art("Underline",668,196,146,8);
+            }
+            if (book.Story("CampDestinationKnown")) WriteRuled(668,349,420,119,"camp","Лагерь у озера. Там собирали детей.",33);
+            if (book.Story("SchoolSwallow")) WriteRuled(668,487,420,111,"bird","Ласточка ведёт на север, к калитке.",32);
+            if (book.Story("SchoolClarity")) WriteRuled(668,619,420,111,"siblings","У меня была сестра.",38,hand,rust);
+        }
+
+        void DrawSchoolNotes()
+        {
+            Title(118,"yards","У школы");
+            Title(668,"indoors","В коридорах");
+            if (book.Found("L13")) WriteRuled(118,152,430,155,"l13","Варежка на сетке. Крохотная белая ласточка.",33);
+            if (book.Found("L14")) WriteRuled(118,341,430,153,"l14","Школьная сборная. Мы с Норой — с краю.",33);
+            if (book.Found("L15")) WriteRuled(118,520,430,169,"l15","Велосипеды. «Н. + Д. — место занято». И птица.",33);
+            if (book.Found("L16")) WriteRuled(668,152,420,165,"l16","«У ласточки есть дом даже тогда, когда гнезда нет».",32,child);
+            if (book.Found("L17")) WriteRuled(668,342,420,167,"l17","«Дети на сборе. М. Холм просил забрать его свистульку».",32);
+            if (book.Found("L18")) WriteRuled(668,530,420,169,"l18","Отражение повернулось раньше меня. Как это возможно?",32,hand,rust);
         }
 
         void DrawRadio()

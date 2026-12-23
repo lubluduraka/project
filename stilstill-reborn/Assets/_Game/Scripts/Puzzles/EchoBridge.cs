@@ -21,7 +21,8 @@ namespace MistAndEcho.Puzzles
             chapter = FindAnyObjectByType<ChapterOneController>();
             player = chapter.mover.GetComponent<CharacterController>();
             water = new BridgeWater(transform, span, barriers);
-            if (chapter.state.HasStoryFlag("BridgeCrossed") && !chapter.state.HasStoryFlag("BridgeShortcutOpen"))
+            if (chapter.state.HasStoryFlag("BridgeCrossed") && !chapter.state.HasStoryFlag("BridgeShortcutOpen") &&
+                (!chapter.school || string.IsNullOrEmpty(chapter.state.schoolCheckpoint)))
             {
                 MoveTo(new Vector3(5.15f, .32f, 0));
                 chapter.currentObjective = "Найти обратный путь у ручья";

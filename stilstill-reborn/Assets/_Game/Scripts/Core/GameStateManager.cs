@@ -10,6 +10,7 @@ namespace MistAndEcho.Core
         public const int CurrentSchemaVersion = 1;
         public int schemaVersion = CurrentSchemaVersion;
         public string currentScene;
+        public string schoolCheckpoint;
         public string notebookPlace;
         public List<string> notebookUpdates = new();
         public List<string> itemIds = new();

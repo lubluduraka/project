@@ -909,7 +909,13 @@ namespace MistAndEcho.UI
                 return en ? "Chapter I · Checkpoint" : "Глава I · Сохранение";
 
             string place;
-            if (saved.HasStoryFlag("Chapter1Complete"))
+            if (saved.schoolCheckpoint == "camp")
+                place = en ? "The camp · Ch. IV" : "Лагерь · Глава IV";
+            else if (saved.schoolCheckpoint is "hall" or "yard" or "porch" or "staff" or "trail")
+                place = en ? "School · Ch. III" : "Школа · Глава III";
+            else if (saved.schoolCheckpoint is "bank" or "west")
+                place = en ? "Bridge · Veil" : "Мост · Вейл";
+            else if (saved.HasStoryFlag("Chapter1Complete"))
                 place = en ? "Veil Square · Ch. II" : "Площадь Вейла · Глава II";
             else if (saved.HasStoryFlag("RadioPowered"))
                 place = en ? "Lind House · Radio" : "Дом Линд · Рация";
@@ -926,7 +932,7 @@ namespace MistAndEcho.UI
 
             int loreCount = saved.loreFlags != null ? saved.loreFlags.Count : 0;
             return loreCount > 0
-                ? (en ? $"{place}  ·  Notes {loreCount}/6" : $"{place}  ·  Находок {loreCount}/6")
+                ? (en ? $"{place}  ·  Notes {loreCount}" : $"{place}  ·  Находок {loreCount}")
                 : place;
         }
 

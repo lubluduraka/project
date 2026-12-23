@@ -88,7 +88,12 @@ namespace MistAndEcho.Player
         {
             AudioClip[] bank;
             float baseVol;
-            if (pos.x is > -0.2f and < 12.2f && pos.z is > 43.2f and < 54.8f)
+            if (SchoolChapter.Inside(pos))
+            {
+                bank = pos.x < 69 && pos.z > 44 ? wood : stone;
+                baseVol = .24f;
+            }
+            else if (pos.x is > -0.2f and < 12.2f && pos.z is > 43.2f and < 54.8f)
             {
                 bank = wood;
                 baseVol = 0.28f;
