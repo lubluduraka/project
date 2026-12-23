@@ -70,19 +70,21 @@ namespace MistAndEcho.Narrative
 
         public void Mix(bool indoors, float echo, bool reading, bool calling)
         {
-            float level = SettingsManager.Current.sfxVolume;
-            float air = level * (indoors ? .21f : 1f) * (reading || calling ? .48f : 1f);
-            if (weather) weather.volume = air * .18f;
-            if (birds) birds.volume = air * .085f * (1 - echo);
-            if (swing) swing.volume = air * .35f;
-            if (drone) drone.volume = level * echo * (calling ? .017f : .07f);
-            if (lakeStream) lakeStream.volume = air * .16f * (1 - echo * 0.5f);
-            if (eastStream) eastStream.volume = air * .20f * (1 - echo * 0.4f);
+            float sfx = SettingsManager.Current.sfxVolume;
+            float music = SettingsManager.Current.musicVolume;
+            float airMusic = music * (indoors ? .21f : 1f) * (reading || calling ? .48f : 1f);
+            float airSfx = sfx * (indoors ? .21f : 1f) * (reading || calling ? .48f : 1f);
+            if (weather) weather.volume = airMusic * .18f;
+            if (birds) birds.volume = airMusic * .085f * (1 - echo);
+            if (swing) swing.volume = airSfx * .35f;
+            if (drone) drone.volume = music * echo * (calling ? .017f : .07f);
+            if (lakeStream) lakeStream.volume = airMusic * .16f * (1 - echo * 0.5f);
+            if (eastStream) eastStream.volume = airMusic * .20f * (1 - echo * 0.4f);
             if (clock)
             {
                 // Time stalls quietly while holding Q.
                 float tickGate = echo > 0.35f ? 0f : (1f - echo / 0.35f);
-                clock.volume = level * (indoors ? .36f : .05f) * (calling || reading ? .45f : 1f) * tickGate;
+                clock.volume = sfx * (indoors ? .36f : .05f) * (calling || reading ? .45f : 1f) * tickGate;
             }
             if (windFilter) windFilter.cutoffFrequency = Mathf.Lerp(indoors ? 460 : 1200, 380, echo);
             if (outsideFilter) outsideFilter.cutoffFrequency = Mathf.Lerp(indoors ? 1260 : 14500, 540, echo);
@@ -97,7 +99,8 @@ namespace MistAndEcho.Narrative
             if (!clip) return;
             var source = id == "Wood" || id == "Drawer" ? wood : effects;
             float mult = id == "Bus" ? .64f : id == "TitleChord" ? .58f : .94f;
-            source.PlayOneShot(clip, SettingsManager.Current.sfxVolume * mult);
+            float level = id == "TitleChord" ? SettingsManager.Current.musicVolume : SettingsManager.Current.sfxVolume;
+            source.PlayOneShot(clip, level * mult);
         }
 
         public void PlayEchoToggle(bool entering)
@@ -127,7 +130,7 @@ namespace MistAndEcho.Narrative
         public void PlayTitleChord()
         {
             var clip = Clip("TitleChord");
-            if (clip) effects.PlayOneShot(clip, SettingsManager.Current.sfxVolume * .60f);
+            if (clip) effects.PlayOneShot(clip, SettingsManager.Current.musicVolume * .60f);
         }
 
         public void PlayCrowAt(Vector3 worldPos)

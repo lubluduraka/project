@@ -96,6 +96,7 @@ namespace MistAndEcho.Narrative
         private AudioClip paper, pencil;
         private bool hadDrawing, hadBattery;
         private int lastOverlayToggleFrame = -1;
+        private bool gameplaySessionStarted;
 
         private GUIStyle promptStyle;
         private GUIStyle objectiveStyle;
@@ -219,8 +220,22 @@ namespace MistAndEcho.Narrative
             atmosphere = gameObject.AddComponent<ChapterOneAtmosphere>();
             atmosphere.Setup(mover ? mover.transform : null, departingBus, echoCabinet ? echoCabinet.transform : null, swingLore ? swingLore.transform : null);
             ApplyAtmosphere(0f);
+            if (MainMenuSession.IsMenuBlockingGameplay)
+            {
+                if (departingBus) departingBus.gameObject.SetActive(false);
+            }
+            else
+            {
+                BeginGameplaySession();
+            }
+        }
+
+        private void BeginGameplaySession()
+        {
+            if (gameplaySessionStarted) return;
+            gameplaySessionStarted = true;
             bool arriving = state.SetStoryFlag("IntroSeen");
-            departingBus.gameObject.SetActive(arriving);
+            if (departingBus) departingBus.gameObject.SetActive(arriving);
             if (reader.Book.Calling) StartCoroutine(PlayNoraRadioCall());
             else if (arriving)
             {
@@ -459,6 +474,15 @@ namespace MistAndEcho.Narrative
 
         private void Update()
         {
+            if (MainMenuSession.IsMenuBlockingGameplay)
+            {
+                sound.Mix(Inside, 0f, true, false);
+                if (atmosphere)
+                    atmosphere.Tick(Inside, UnderShelter, 0f, false, SettingsManager.Current.sfxVolume);
+                return;
+            }
+            if (!gameplaySessionStarted) BeginGameplaySession();
+
             if (departingBus.gameObject.activeSelf) DriveBus();
             if (state.HasStoryFlag("RadioPowered") && dusk < 1)
             {
@@ -535,6 +559,7 @@ namespace MistAndEcho.Narrative
             }
             else if (kb.f9Key.wasPressedThisFrame)
             {
+                MainMenuSession.SkipMenuOnNextLoad = true;
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
             }
 
@@ -1178,7 +1203,7 @@ namespace MistAndEcho.Narrative
 
         private void OnGUI()
         {
-            if (Application.isBatchMode) return;
+            if (Application.isBatchMode || MainMenuSession.IsMenuBlockingGameplay) return;
             if (notebookOpen)
             {
                 notebookView.Draw();

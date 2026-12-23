@@ -312,40 +312,41 @@ public static partial class RebornChecks
         Check(c.mover.CurrentHorizontalSpeed > .1f, "Повторное нажатие D не двигает героя");
         Keys();
         Check(failures.Count == 0, string.Join(", ",failures));
-        // Подставляем только результат почты. Оба крепления активируем через игровой сенсор.
         camera = Camera.main.GetComponent<SimpleFollowCamera>();
         player = c.mover.transform;
         cc = player.GetComponent<CharacterController>();
         Place(25.8f,29,90);
         Keys(Key.Q);
-        until=Time.time+.4f; while(Time.time<until) yield return null;
-        Check(!GameObject.Find("EchoSpan") && !c.sensor.TryInteract(),"Мост доступен до почты");
-        c.state.SetStoryFlag("QMailRecovered");
-        c.state.SetStoryFlag("MailReviewed");
-        foreach(int side in new[]{-1,1}){
-            Place(25.95f,29+side*.49f,side<0?120:60);
-            until=Time.time+.35f; while(Time.time<until) yield return null;
-            Check(c.sensor.TryInteract(),"Нет крепления Q3: "+side);
-            while(c.sensor.IsApproaching) yield return null;
-            until=Time.time+.13f; while(Time.time<until) yield return null;
-            Check((GameObject.Find("EchoSpan")!=null)==(side>0),"Неверное число креплений: "+side);
-        }
-        Place(26,29,90);
-        Keys(Key.Q,Key.W);
+        until=Time.time+.12f; while(Time.time<until) yield return null;
+        Keys();
+        var span=GameObject.Find("EchoSpan");
+        Check(span && !span.GetComponent<BoxCollider>().enabled,"Q не запустила сборку или открыла проход раньше времени");
+        until=Time.time+3.46f; while(Time.time<until) yield return null;
+        Check(Quaternion.Angle(Camera.main.transform.rotation,Quaternion.Euler(camera.pitch,camera.yaw,0)) < .1f,"Bridge changed player camera rotation");
+        var boards=span.GetComponentsInChildren<Renderer>().Where(r=>r.transform.localScale.z>2 && r.name=="Trim")
+            .OrderBy(r=>r.transform.localPosition.x).ToArray();
+        Check(boards.Length==16 && boards[0].enabled && !boards[15].enabled &&
+            boards[0].transform.position.y>-.25f && GameObject.Find("SpanGuards"),"Доски должны подниматься от игрока");
+        var rails=span.GetComponentsInChildren<Renderer>().Where(r=>r.name=="Trim" && Mathf.Abs(r.transform.localPosition.z)>1).ToArray();
+        until=Time.time+1.85f; while(Time.time<until) yield return null;
+        Check(rails.Length==10 && rails.All(r=>!r.enabled),"Перила появились до укладки настила");
+        until=Time.time+.85f; while(Time.time<until) yield return null;
+        var beams=rails.Where(r=>r.transform.localScale.x>.2f).ToArray();
+        Check(beams.Length==6 && beams.All(r=>r.enabled && r.transform.localScale.x<3.77f &&
+            Mathf.Approximately(r.transform.localScale.x,beams[0].transform.localScale.x) &&
+            Mathf.Approximately(r.transform.localPosition.x,beams[0].transform.localPosition.x)),
+            "Перила должны расти параллельно с одинаковой скоростью");
+        Check(span.GetComponent<BoxCollider>().enabled && !GameObject.Find("SpanGuards"),"Нет прохода после сборки");
+        Keys(Key.W);
         until=Time.time+4; while(player.position.x<28.9f && Time.time<until) yield return null;
         Check(player.position.x>=28.9f,"Не выйти на пролёт: "+player.position);
         Keys();
-        until=Time.time+.35f; while(Time.time<until) yield return null;
-        Check(player.position.x>24.5f && player.position.x<26.8f && cc.isGrounded && !c.state.HasStoryFlag("BridgeCrossed"),"Нет возврата на опору: "+player.position);
-        Keys(Key.Q,Key.W);
-        until=Time.time+4; while(player.position.x<28.9f && Time.time<until) yield return null;
-        Check(player.position.x>=28.9f,"Не повторить переход");
-        Keys(Key.Q);
         until=Time.time+8.5f; while(Time.time<until) yield return null;
         Check(!GameObject.Find("EchoSpan") && player.position.x<26.8f && cc.isGrounded,"Таймер моста не вернул героя");
-        Keys(); yield return null; yield return null;
-        Keys(Key.Q,Key.W);
-        until=Time.time+7; while(player.position.x<34 && Time.time<until) yield return null;
+        Keys(Key.Q);
+        until=Time.time+.12f; while(Time.time<until) yield return null;
+        Keys(Key.W);
+        until=Time.time+11; while(player.position.x<34 && Time.time<until) yield return null;
         Keys();
         until=Time.time+.35f; while(Time.time<until) yield return null;
         Check(c.state.HasStoryFlag("BridgeCrossed") && player.position.x>=33.5f && cc.isGrounded,"Нет перехода на берег: "+player.position);
@@ -355,7 +356,17 @@ public static partial class RebornChecks
         while(Time.timeSinceLevelLoad<.5f) yield return null;
         c=Object.FindAnyObjectByType<ChapterOneController>();
         Check(c.state.HasStoryFlag("BridgeCrossed") && c.mover.transform.position.x>=33.5f,"Загрузка потеряла восточный берег: "+c.mover.transform.position);
-        Debug.Log("Q3 PLAY PASS "+c.mover.transform.position);
+        Keys(Key.Q);
+        until=Time.time+.15f; while(Time.time<until) yield return null;
+        Keys();
+        until=Time.time+3.45f; while(Time.time<until) yield return null;
+        span=GameObject.Find("EchoSpan");
+        Check(span,"Мост не восстанавливается с востока");
+        boards=span.GetComponentsInChildren<Renderer>().Where(r=>r.transform.localScale.z>2 && r.name=="Trim")
+            .OrderBy(r=>r.transform.localPosition.x).ToArray();
+        Check(boards.Length==16 && !boards[0].enabled && boards[15].enabled,
+            "При возвращении первые доски должны подниматься с востока");
+        Debug.Log("WATER BRIDGE PLAY PASS "+c.mover.transform.position);
         Debug.Log("VEIL PLAY PASS");
     }
 

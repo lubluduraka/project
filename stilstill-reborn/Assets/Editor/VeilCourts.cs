@@ -150,6 +150,7 @@ public static partial class Chapter01Builder
     static void BrokenBridge(Transform env)
     {
         var bridge=Group("BrokenBridge",env,new(29,0,29));
+        bridge.localScale=new(1.04f,1f,1.1f);
         // В локальных координатах обеих опор ось X направлена к разрыву.
         foreach(int side in new[]{-1,1}){
             var end=Group(side<0?"WestAbutment":"EastAbutment",bridge,new(side*4.55f,side<0?-.11f:.09f,0),side<0?0:180);

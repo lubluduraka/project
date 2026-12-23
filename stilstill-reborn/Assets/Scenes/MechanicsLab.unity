@@ -1532,7 +1532,7 @@ MonoBehaviour:
   jumpAction: {fileID: 0}
   interactAction: {fileID: -5548793354506133487, guid: 9a80b7bcaf76fff4eb00cfcbfe2df5e9, type: 3}
   walkSpeed: 1.65
-  sprintSpeed: 2.25
+  sprintSpeed: 3.3
   moveSmoothTime: 0.16
   stopSmoothTime: 0.14
   airControlFactor: 0.45

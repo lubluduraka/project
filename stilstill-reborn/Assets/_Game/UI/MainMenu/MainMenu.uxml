@@ -1,0 +1,184 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Style src="MainMenu.uss" />
+    <ui:VisualElement name="menu-root" class="menu-root">
+
+        <!-- Home / Title / Pause View -->
+        <ui:VisualElement name="home-view" class="home-view">
+            <ui:VisualElement class="menu-column">
+                <ui:VisualElement class="brand-block">
+                    <ui:Label name="eyebrow-label" text="ГЛАВА I  ·  ВОЗВРАЩЕНИЕ" class="eyebrow-label" />
+                    <ui:Label name="game-title" text="ТАМ, ГДЕ НАС ЗАБЫЛИ" class="game-title" />
+                    <ui:VisualElement class="title-rule" />
+                    <ui:Label name="subtitle-label" text="Дорога в Вейл" class="subtitle-label" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="nav-list">
+                    <ui:Button name="btn-continue" class="nav-btn nav-btn-primary">
+                        <ui:VisualElement class="btn-icon icon-play" picking-mode="Ignore" />
+                        <ui:VisualElement class="nav-btn-text-col" picking-mode="Ignore">
+                            <ui:Label name="lbl-continue" text="Продолжить" class="nav-btn-label" picking-mode="Ignore" />
+                            <ui:Label name="continue-meta" text="" class="nav-btn-meta" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                    </ui:Button>
+
+                    <ui:Button name="btn-new-game" class="nav-btn">
+                        <ui:VisualElement name="icon-new-game" class="btn-icon icon-restart" picking-mode="Ignore" />
+                        <ui:Label name="lbl-new-game" text="Новая игра" class="nav-btn-label" picking-mode="Ignore" />
+                    </ui:Button>
+
+                    <ui:Button name="btn-settings" class="nav-btn">
+                        <ui:VisualElement class="btn-icon icon-settings" picking-mode="Ignore" />
+                        <ui:Label name="lbl-settings" text="Настройки" class="nav-btn-label" picking-mode="Ignore" />
+                    </ui:Button>
+
+                    <ui:Button name="btn-main-menu" class="nav-btn hidden">
+                        <ui:VisualElement class="btn-icon icon-chevron-left" picking-mode="Ignore" />
+                        <ui:Label name="lbl-main-menu" text="В главное меню" class="nav-btn-label" picking-mode="Ignore" />
+                    </ui:Button>
+
+                    <ui:Button name="btn-exit" class="nav-btn">
+                        <ui:VisualElement class="btn-icon icon-exit" picking-mode="Ignore" />
+                        <ui:Label name="lbl-exit" text="Выход" class="nav-btn-label" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+
+                <ui:Label name="footer-hint" text="Esc — пауза  ·  Tab — блокнот  ·  F5 / F9 — сохранение" class="footer-hint" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Settings View -->
+        <ui:VisualElement name="settings-view" class="settings-view hidden">
+            <ui:VisualElement class="settings-card">
+                <ui:VisualElement class="settings-header">
+                    <ui:VisualElement class="settings-header-left">
+                        <ui:Button name="btn-settings-back" class="ghost-btn">
+                            <ui:VisualElement class="btn-icon icon-chevron-left" picking-mode="Ignore" />
+                            <ui:Label name="lbl-back" text="Назад" picking-mode="Ignore" />
+                        </ui:Button>
+                        <ui:Label name="settings-title" text="НАСТРОЙКИ" class="settings-title" />
+                    </ui:VisualElement>
+                    <ui:Label name="settings-status" text="" class="settings-status" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="tabs-row">
+                    <ui:Button name="tab-audio" class="tab-btn tab-btn-active">
+                        <ui:VisualElement class="btn-icon icon-audio" picking-mode="Ignore" />
+                        <ui:Label name="lbl-tab-audio" text="Звук" class="tab-btn-label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="tab-graphics" class="tab-btn">
+                        <ui:VisualElement class="btn-icon icon-display" picking-mode="Ignore" />
+                        <ui:Label name="lbl-tab-graphics" text="Графика" class="tab-btn-label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="tab-controls" class="tab-btn">
+                        <ui:VisualElement class="btn-icon icon-camera" picking-mode="Ignore" />
+                        <ui:Label name="lbl-tab-controls" text="Управление и язык" class="tab-btn-label" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+
+                <ui:ScrollView name="settings-scroll" class="settings-scroll">
+                    <!-- Audio Panel -->
+                    <ui:VisualElement name="panel-audio" class="settings-panel">
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-master" text="Общая громкость" class="setting-label" />
+                            <ui:VisualElement class="setting-control-group">
+                                <ui:Slider name="slider-master" low-value="0" high-value="100" value="85" class="setting-slider" />
+                                <ui:Label name="val-master" text="85%" class="setting-value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-music" text="Музыка и атмосфера" class="setting-label" />
+                            <ui:VisualElement class="setting-control-group">
+                                <ui:Slider name="slider-music" low-value="0" high-value="100" value="75" class="setting-slider" />
+                                <ui:Label name="val-music" text="75%" class="setting-value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-sfx" text="Звуковые эффекты и речь" class="setting-label" />
+                            <ui:VisualElement class="setting-control-group">
+                                <ui:Slider name="slider-sfx" low-value="0" high-value="100" value="85" class="setting-slider" />
+                                <ui:Label name="val-sfx" text="85%" class="setting-value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <!-- Graphics Panel -->
+                    <ui:VisualElement name="panel-graphics" class="settings-panel hidden">
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-fullscreen" text="Режим экрана" class="setting-label" />
+                            <ui:DropdownField name="dropdown-fullscreen" class="setting-dropdown" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-resolution" text="Разрешение" class="setting-label" />
+                            <ui:DropdownField name="dropdown-resolution" class="setting-dropdown" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-quality" text="Качество графики" class="setting-label" />
+                            <ui:DropdownField name="dropdown-quality" class="setting-dropdown" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-vsync" text="Вертикальная синхронизация (VSync)" class="setting-label" />
+                            <ui:Toggle name="toggle-vsync" class="setting-toggle" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-pixelation" text="Эффект VHS-плёнки" class="setting-label" />
+                            <ui:Toggle name="toggle-pixelation" class="setting-toggle" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <!-- Controls & Language Panel -->
+                    <ui:VisualElement name="panel-controls" class="settings-panel hidden">
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-sensitivity" text="Чувствительность мыши" class="setting-label" />
+                            <ui:VisualElement class="setting-control-group">
+                                <ui:Slider name="slider-sensitivity" low-value="0.2" high-value="3.0" value="1.0" class="setting-slider" />
+                                <ui:Label name="val-sensitivity" text="1.0x" class="setting-value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-fov" text="Угол обзора (FOV)" class="setting-label" />
+                            <ui:VisualElement class="setting-control-group">
+                                <ui:Slider name="slider-fov" low-value="45" high-value="75" value="55" class="setting-slider" />
+                                <ui:Label name="val-fov" text="55°" class="setting-value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-invert-y" text="Инверсия оси Y" class="setting-label" />
+                            <ui:Toggle name="toggle-invert-y" class="setting-toggle" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-camera-bob" text="Покачивание камеры" class="setting-label" />
+                            <ui:Toggle name="toggle-camera-bob" class="setting-toggle" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-language" text="Язык интерфейса" class="setting-label" />
+                            <ui:DropdownField name="dropdown-language" class="setting-dropdown" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:ScrollView>
+
+                <ui:VisualElement class="settings-footer">
+                    <ui:Button name="btn-reset-defaults" class="ghost-btn">
+                        <ui:VisualElement class="btn-icon icon-reset" picking-mode="Ignore" />
+                        <ui:Label name="lbl-reset" text="По умолчанию" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="btn-settings-done" class="primary-btn">
+                        <ui:Label name="lbl-done" text="Готово" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- New Game Confirmation Modal -->
+        <ui:VisualElement name="confirm-modal" class="confirm-overlay hidden">
+            <ui:VisualElement class="confirm-card">
+                <ui:Label name="confirm-title" text="Начать новую игру?" class="confirm-title" />
+                <ui:Label name="confirm-body" text="Текущее сохранение будет удалено, и вы начнёте Главу I с остановки." class="confirm-body" />
+                <ui:VisualElement class="confirm-actions">
+                    <ui:Button name="btn-confirm-cancel" text="Отмена" class="ghost-btn" />
+                    <ui:Button name="btn-confirm-ok" text="Начать заново" class="danger-btn" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>

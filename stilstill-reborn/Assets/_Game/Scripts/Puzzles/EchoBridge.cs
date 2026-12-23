@@ -3,28 +3,28 @@ using UnityEngine;
 
 namespace MistAndEcho.Puzzles
 {
+    // Project the glow after the normal player camera has updated.
+    [DefaultExecutionOrder(110)]
     public sealed class EchoBridge : MonoBehaviour
     {
         public GameObject span, barriers;
         public EchoBridgeAnchor[] anchors;
         private ChapterOneController chapter;
         private CharacterController player;
-        private bool fromEast, crossedSpan, expired;
-        private float deadline;
-        private const float Duration = 8f;
+        private BridgeWater water;
+        private bool fromEast, crossedSpan, wasEcho, ready;
+        private float started;
+        internal const float Duration = 8f;
 
         private void Start()
         {
             chapter = FindAnyObjectByType<ChapterOneController>();
             player = chapter.mover.GetComponent<CharacterController>();
-            if (chapter.state.HasStoryFlag("BridgeCrossed"))
+            water = new BridgeWater(transform, span, barriers);
+            if (chapter.state.HasStoryFlag("BridgeCrossed") && !chapter.state.HasStoryFlag("BridgeShortcutOpen"))
             {
-                foreach (var anchor in anchors) anchor.Secure();
-                if (!chapter.state.HasStoryFlag("BridgeShortcutOpen"))
-                {
-                    MoveTo(new Vector3(5.15f, .32f, 0));
-                    chapter.currentObjective = "Найти обратный путь у ручья";
-                }
+                MoveTo(new Vector3(5.15f, .32f, 0));
+                chapter.currentObjective = "Найти обратный путь у ручья";
             }
             fromEast = player.transform.position.x > transform.position.x;
         }
@@ -32,38 +32,49 @@ namespace MistAndEcho.Puzzles
         private void MoveTo(Vector3 local)
         {
             player.enabled = false;
-            player.transform.position = transform.position + local;
+            player.transform.position = transform.TransformPoint(local);
             chapter.mover.ResetVelocity();
             player.enabled = true;
         }
 
         private void LateUpdate()
         {
-            if (!player || !chapter) return;
-            var p = player.transform.position - transform.position;
+            if (!player || !chapter || Time.timeScale <= 0) return;
+            var p = transform.InverseTransformPoint(player.transform.position);
             bool near = Mathf.Abs(p.z) < 1.65f && Mathf.Abs(p.x) < 6;
-            bool echo = near && chapter.echoController.IsEchoActive &&
-                chapter.state.HasStoryFlag("QMailRecovered") && chapter.state.HasStoryFlag("MailReviewed");
-            if (!echo) expired = false;
-            foreach (var anchor in anchors)
-                if (anchor.gameObject.activeSelf != echo) anchor.gameObject.SetActive(echo);
+            bool echo = chapter.echoController.IsEchoActive && near;
+            bool activate = echo && !wasEcho;
+            wasEcho = echo;
+            if (activate && !span.activeSelf && chapter.state.HasStoryFlag("EchoCabinetOpened"))
+            {
+                fromEast = p.x > 0;
+                started = Time.time;
+                foreach (var anchor in anchors) anchor.Secure();
+                water.Begin(fromEast);
+            }
 
-            if (span.activeSelf && Time.time >= deadline) expired = true;
-            bool open = echo && !expired && anchors[0].secured && anchors[1].secured;
-            if (open && !span.activeSelf) deadline = Time.time + Duration;
-            if (span.activeSelf && !open && Mathf.Abs(p.x) < 2.45f && Mathf.Abs(p.z) < 1.8f)
+            float age = Time.time - started;
+            if (span.activeSelf)
             {
-                // Возвращаем на настил до включения заграждения, не оставляя капсулу в воде.
-                MoveTo(new Vector3(fromEast ? 3.25f : -3.25f, .22f, 0));
-                crossedSpan = false;
+                if (!near || age >= BridgeWater.Landing + Duration)
+                {
+                    if (Mathf.Abs(p.x) < 2.45f && Mathf.Abs(p.z) < 1.8f)
+                    {
+                        MoveTo(new Vector3(fromEast ? 3.25f : -3.25f, .22f, 0));
+                        crossedSpan = false;
+                    }
+                    water.End();
+                    ready = false;
+                }
+                else
+                {
+                    water.Tick(age);
+                    ready = age >= BridgeWater.Landing;
+                }
             }
-            if (open != span.activeSelf)
-            {
-                barriers.SetActive(!open);
-                span.SetActive(open);
-            }
+
             if (!near) { crossedSpan = false; return; }
-            if (open && Mathf.Abs(p.x) < 1) crossedSpan = !fromEast;
+            if (ready && Mathf.Abs(p.x) < 1) crossedSpan = !fromEast;
             if (!player.isGrounded) return;
             if (p.x <= -2.45f) { fromEast = false; crossedSpan = false; }
             if (p.x >= 2.45f) fromEast = true;
@@ -77,5 +88,7 @@ namespace MistAndEcho.Puzzles
                 }
             }
         }
+
+        private void OnDestroy() => water?.Dispose();
     }
 }

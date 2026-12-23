@@ -101,6 +101,25 @@ namespace MistAndEcho.Core
             return true;
         }
 
+        public static bool HasSave(string scene, string customPath = null) => Read(scene, customPath) != null;
+
+        public static bool Delete(string customPath = null)
+        {
+            string path = ResolvePath(customPath);
+            try
+            {
+                if (File.Exists(path)) File.Delete(path);
+                string pending = path + ".tmp";
+                if (File.Exists(pending)) File.Delete(pending);
+                return true;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                Debug.LogWarning($"Checkpoint could not be deleted: {e.Message}");
+                return false;
+            }
+        }
+
         private static string ResolvePath(string customPath) =>
             string.IsNullOrWhiteSpace(customPath) ? CheckpointSaveProbe.GetDefaultSavePath() : customPath;
 
