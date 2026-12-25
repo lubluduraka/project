@@ -153,6 +153,65 @@ namespace MistAndEcho.Narrative
             };
         }
 
+        // The echo drawer sits below the desktop. Reveal the real token at its nearest clear edge
+        // only after the drawer opens, so a side approach never reaches through the desk.
+        Vector3 tokenInDrawer, tokenOnDesk;
+        float revealStarted;
+        bool revealing;
+
+        internal Vector3 TokenPosition(Vector3 contact)
+        {
+            var table = desk.transform;
+            var edge = table.InverseTransformPoint(contact);
+            // Keep the disc clear of the textbook, the ink well and the wooden pencil groove.
+            if (Mathf.Abs(edge.x) > .36f)
+            {
+                edge.x = Mathf.Sign(edge.x) * .42f;
+                edge.z = Mathf.Clamp(edge.z, -.20f, .075f);
+            }
+            else
+            {
+                edge.x = Mathf.Clamp(edge.x, -.32f, .32f);
+                edge.z = edge.z > 0 ? .208f : -.21f;
+            }
+            edge.y = .734f;
+            return table.TransformPoint(edge);
+        }
+
+        internal Vector3 RevealToken(Vector3 contact)
+        {
+            tokenInDrawer = metalTag.transform.localPosition;
+            tokenOnDesk = contact;
+            revealStarted = Time.time;
+            revealing = true;
+            return tokenOnDesk + Vector3.up * .015f;
+        }
+
+        void UpdateToken()
+        {
+            bool taken = Has("SchoolTokenRecovered");
+            if (revealing && (!chapter.sensor.IsApproaching || !Echo || taken))
+            {
+                revealing = false;
+                if (!taken) metalTag.transform.localPosition = tokenInDrawer;
+                metalTag.transform.localScale = Vector3.one;
+            }
+            var end = taken || revealing ? Vector3.back * .24f : Vector3.zero;
+            drawer.localPosition = Vector3.MoveTowards(drawer.localPosition, end, Time.deltaTime * .82f);
+            if (!revealing) return;
+
+            float phase = Mathf.InverseLerp(.25f, .49f, Time.time - revealStarted);
+            if (phase >= .5f) metalTag.transform.position = tokenOnDesk;
+            metalTag.transform.localScale = Vector3.one * Mathf.SmoothStep(0f, 1f, Mathf.Abs(phase * 2f - 1f));
+        }
+
+        internal bool IsPickup(SchoolClue clue) => clue switch
+        {
+            SchoolClue.Desk => !Has("SchoolTokenRecovered"),
+            SchoolClue.Register => CanRestore && !Confirmed,
+            _ => false
+        };
+
         public string Prompt(SchoolPoint p) => p.clue switch
         {
             SchoolClue.Desk when Has("SchoolTokenRecovered") => "Прочитать фамилию на тетради",
@@ -281,8 +340,7 @@ namespace MistAndEcho.Narrative
                 gateTime = Mathf.Max(0, gateTime - Time.deltaTime / 1.23f);
                 gate.localRotation = Quaternion.Euler(0, Mathf.SmoothStep(-94, 0, gateTime), 0);
             }
-            if (Has("SchoolTokenRecovered"))
-                drawer.localPosition = Vector3.MoveTowards(drawer.localPosition, Vector3.back * .24f, Time.deltaTime * .56f);
+            if (revealing || (!Has("SchoolTokenRecovered") && drawer.localPosition != Vector3.zero)) UpdateToken();
             if (!Has("Chapter1Complete"))
             {
                 if (!chapter.IsCalling && !Has("RadioPowered"))

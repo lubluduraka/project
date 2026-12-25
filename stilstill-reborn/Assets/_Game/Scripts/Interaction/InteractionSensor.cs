@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MistAndEcho.Core;
+using MistAndEcho.Evidence;
 using MistAndEcho.Narrative;
 using MistAndEcho.Player;
 using UnityEngine;
@@ -175,6 +176,20 @@ namespace MistAndEcho.Interaction
                 (_heldAtStart.sqrMagnitude < 0.04f || Vector2.Dot(move.normalized, _heldAtStart.normalized) < 0.6f);
         }
 
+        // An animated pickup commits on the grip key, not on the generic reach timer.
+        internal void WaitForGrip()
+        {
+            _contactTime = float.PositiveInfinity;
+            _deadline = Mathf.Max(_deadline, Time.time + 1.6f);
+        }
+
+        internal void GripReached()
+        {
+            if (!IsApproaching || !float.IsPositiveInfinity(_contactTime)) return;
+            _contactTime = Time.time;
+            AdvanceInteraction(); // Recheck Q, line of sight, movement and the original recipient.
+        }
+
         private void AdvanceInteraction()
         {
             // Pin the original collider. Turning the camera must never switch the recipient.
@@ -203,9 +218,25 @@ namespace MistAndEcho.Interaction
             float gap = horizontal.magnitude;
             bool talking = target is DialogueInteractable;
             float stop = talking ? 0.92f : 0.43f;
-            bool aligned = gap < 0.05f || Vector3.Dot(transform.forward, horizontal.normalized) > 0.963f;
             bool close = gap <= stop + 0.065f;
-            playerMover.GuideInteraction(transform.position + horizontal, close ? 0f : gap - stop);
+            var schoolPoint = target as SchoolPoint;
+            bool schoolPickup = schoolPoint && schoolPoint.school.IsPickup(schoolPoint.clue);
+            bool deskPickup = schoolPickup && schoolPoint.clue == SchoolClue.Desk;
+            bool smallItem = target is EvidencePickupInteractable && _approachCollider.bounds.size.magnitude < .5f;
+            Vector3 contact = smallItem ? _approachCollider.bounds.center : ContactOnCollider(_approachCollider);
+            bool frontPickup = schoolPickup || (target is EvidencePickupInteractable &&
+                contact.y >= transform.position.y - playerMover.GetComponent<CharacterController>().skinWidth + .65f);
+            Vector3 facing = horizontal;
+            if (close && frontPickup && (deskPickup || smallItem))
+            {
+                // Turn before planting the boots so the object is slightly right of centre.
+                // The original approach distance, collision checks and recipient stay unchanged.
+                if (deskPickup) contact = schoolPoint.school.TokenPosition(point);
+                facing = Quaternion.AngleAxis(-14f, Vector3.up) * Vector3.ProjectOnPlane(contact - transform.position, Vector3.up);
+            }
+            float alignment = Vector3.Dot(transform.forward, facing.normalized);
+            bool aligned = facing.sqrMagnitude < .0025f || alignment > .963f;
+            playerMover.GuideInteraction(transform.position + facing, close ? 0f : gap - stop);
             if (!aligned || !close || !playerMover.IsGrounded || playerMover.CurrentHorizontalSpeed > 0.24f)
             {
                 if (_contactTime >= 0f) ClearTargetAndPublishHidden();
@@ -215,7 +246,10 @@ namespace MistAndEcho.Interaction
             if (_contactTime < 0f)
             {
                 // Animation leads inventory, sound and UI. A low reach needs time for the knees to bend.
-                Vector3 contact = ContactOnCollider(_approachCollider);
+                // Let the last few millimetres of guided movement settle before planting the boots.
+                if (frontPickup &&
+                    (playerMover.CurrentHorizontalSpeed > .001f || (facing.sqrMagnitude > .0025f && alignment < .99999f)))
+                    return;
                 LastInteractionContactPoint = contact;
                 _contactTime = Time.time + (talking ? 0.06f : contact.y < transform.position.y + 0.72f ? 0.43f : 0.29f);
                 InteractedWithPoint?.Invoke(target, root, contact);
