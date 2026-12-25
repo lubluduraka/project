@@ -49,7 +49,7 @@ public static partial class RebornChecks
             SessionState.EraseBool("Reborn.School");
             run = school ? SchoolRun() : SessionState.GetBool("Reborn.Veil", false) ? ExerciseVillage() : Exercise();
             SessionState.EraseBool("Reborn.Veil");
-            deadline = EditorApplication.timeSinceStartup + (school ? 360 : 90);
+            deadline = EditorApplication.timeSinceStartup + (school ? 720 : 90);
             EditorApplication.update += Tick;
         };
     }

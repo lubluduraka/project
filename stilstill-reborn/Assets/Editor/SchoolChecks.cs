@@ -159,17 +159,36 @@ public static partial class RebornChecks
             Keys(q ? new[]{Key.Q,Key.E} : new[]{Key.E});
             yield return Wait(.09f);
             Check(c.sensor.IsApproaching,"No E input: " + id);
-            Keys(q ? new[]{Key.Q} : new Key[0]);
             while(c.sensor.IsApproaching) yield return null;
+            if (q) yield return Wait(2.1f);
             Keys();
             yield return Wait(.25f);
             Debug.Log("SCHOOL E " + id + " " + player.position);
         }
+        foreach (var id in new[]{"NoraArrival","NoraIntro","NoraHill","NoraRecords","NoraYard","NoraFlood","NoraPencil","NoraMeeting","NoraYes","AliceWhisper","YardLaugh"})
+        {
+            var clip=Resources.Load<AudioClip>("SchoolAudio/"+id);
+            Check(clip && clip.channels==1 && clip.length>.8f, "Missing school clip " + id);
+            var samples=new float[clip.samples];
+            Check(clip.GetData(samples,0) && samples.Any(x=>Mathf.Abs(x)>.1f) &&
+                !samples.Any(x=>Mathf.Abs(x)>.99f),"Silent or clipped " + id);
+        }
+        Debug.Log("SCHOOL AUDIO 11 decoded clips PASS");
         Place(25.8f,.16f,29,90);
         yield return Wait(.4f);
         Keys(Key.Q); yield return Wait(.17f); Keys(); yield return Wait(5.83f);
-        yield return Walk(new Vector2(34.15f,29),new(42,29),new(57,29),new(61,30),new(67,31.9f),new(71,35),new(71,42),new(71,55),new(71,61),new(72.08f,63.4f));
+        yield return Walk(new Vector2(34.15f,29),new(42,29),new(45,29));
+        var laugh=c.school.ApproachSource;
+        Check(Has("SchoolLaughHeard") && laugh.clip.name=="YardLaugh" && laugh.spatialBlend>.95f,"Missing laughter at hill");
+        Keys(Key.Q); yield return Wait(.45f);
+        Check(laugh.spatialBlend<.6f && laugh.GetComponent<AudioLowPassFilter>().cutoffFrequency>6000,"No Q sound perspective");
+        Keys(); yield return Wait(.48f);
+        Check(laugh.spatialBlend>.95f,"Laugh did not return to school");
+        Check(laugh.timeSamples>0,"Laugh failed to play");
+        Debug.Log($"SCHOOL AUDIO hill PASS, playing={laugh.isPlaying}, samples={laugh.timeSamples}");
+        yield return Walk(new Vector2(57,29),new(61,30),new(67,31.9f),new(71,35),new(71,42),new(71,55),new(71,61),new(72.08f,63.4f));
         Check(Has("SchoolEntered") && Has("BridgeCrossed"),"Arrival");
+        Check(c.school.VoiceSource.clip && c.school.VoiceSource.clip.name=="NoraYard","Yard radio missing");
         yield return Use(Bolt,0);
         Check(!Has("SchoolGateOpen"),"Early Q5");
         yield return Walk(new Vector2(71,61),new(71,50.2f),new(77.18f,50.2f),new(77.18f,51.58f));
@@ -183,40 +202,103 @@ public static partial class RebornChecks
         Keys(Key.Q,Key.E); yield return Wait(.13f); Keys(); yield return Wait(.6f);
         Check(!Has("SchoolTokenRecovered") && !c.school.desk.activeSelf,"Early release gave token");
         yield return Use(Desk,-90);
+        Check(Has("SchoolDrawerOpened") && !Has("SchoolTokenRecovered") && c.school.metalTag.activeInHierarchy,"Drop");
+        float whisperDeadline=Time.unscaledTime+30;
+        while (!Has("SchoolDeskWhisperHeard") && Time.unscaledTime<whisperDeadline) yield return null;
+        var whisper=c.school.VoiceSource;
+        Check(Has("SchoolDeskWhisperHeard") && whisper.clip && whisper.clip.name=="AliceWhisper" &&
+            whisper.spatialBlend>0 && whisper.spatialBlend<1,"Alice whisper missing");
+        float audioDeadline=Time.realtimeSinceStartup+2f;
+        while(whisper.timeSamples<17000 && Time.realtimeSinceStartup<audioDeadline) yield return null;
+        Check(whisper.timeSamples>0, "Whisper failed to play");
+        Debug.Log($"SCHOOL AUDIO Alice PASS, samples={whisper.timeSamples}");
+        yield return Reload("classroom");
+        Check(Has("SchoolDeskWhisperHeard"),"Whisper repeated after reload");
+        yield return Use(FallenToken,-120,false);
         Check(Has("SchoolTokenRecovered") && c.inventory.HasItem("school_token"),"Drawer");
-        yield return Use(Desk,-90);
+        yield return Use(Copybook,-90);
         Check(Has("SchoolSurname"),"Name");
+        // Return across the real bridge with partial evidence, read the notebook
+        // while the boards are raised, then come back from the western bank.
+        Place(34.1f, .22f, 29, -90);
+        yield return Wait(.45f);
+        Keys(Key.Q); yield return Wait(.23f); Keys(); yield return Wait(5.83f);
+        Keys(Key.Tab); yield return Wait(.21f); Keys(); yield return Wait(8.5f);
+        Check(c.IsNotebookOpen, "Bridge reading");
+        Keys(Key.Tab); yield return Wait(.24f); Keys();
+        yield return Walk(new Vector2(25.71f,29));
+        c.SaveCheckpoint();
+        yield return Reload("west");
+        Keys(Key.Q); yield return Wait(.23f); Keys(); yield return Wait(5.83f);
+        yield return Walk(new Vector2(34.15f,29));
+        Check(c.school.TraceCount==2 && !Has("AliceConfirmed") && c.inventory.HasItem("school_token"),"Bridge lost clues");
+        Debug.Log("SCHOOL return before register PASS");
+        Place(64.16f,4.76f,49.75f,-90);
+        yield return Wait(.4f);
         yield return Walk(new Vector2(64.15f,49.75f),new(64.15f,54.89f),new(62.49f,55.25f));
         yield return Use(Board,0);
         Check(Has("SchoolClass"),"Number");
         yield return Walk(new Vector2(62.49f,54.77f),new(71,54.71f),new(71,50.23f),new(77.18f,50.23f),new(77.18f,51.58f));
         yield return Use(SchoolClue.Register,0);
+        Check(c.state.Solved("Q4_SchoolRegister"),"Q4 solve missing");
         Check(Has("AliceConfirmed") && c.inventory.HasItem("school_register"),"Q4");
         yield return Reload("staff");
         Check(c.inventory.HasItem("school_register") && c.inventory.HasItem("school_token"),"Lost evidence");
         float start = Time.unscaledTime;
         var radioLines = new HashSet<string>();
-        while (!Has("CampDestinationKnown") && Time.unscaledTime - start < 25)
+        while (!Has("CampDestinationKnown") && Time.unscaledTime - start < 33)
         {
             if (!string.IsNullOrEmpty(c.dialogueManager.Text)) radioLines.Add(c.dialogueManager.Text);
             yield return null;
         }
         Check(Has("CampDestinationKnown") && radioLines.Count == 4,"Radio did not resume");
+        // F5 must resume the current transmission, including its final sentence.
+        for (int step=0;step<4;step++)
+        {
+            var radioSave=SaveSystem.Read("Chapter01_Veil");
+            radioSave.storyFlags.Remove("CampDestinationKnown");
+            radioSave.schoolRadioStep=step;
+            SaveSystem.Write(radioSave);
+            yield return Reload("staff");
+            Check(c.state.schoolRadioStep==step && !Has("CampDestinationKnown") &&
+                c.dialogueManager.Text.Contains(new[]{"вода поднялась","карандаш","куда она ушла","пунктом сбора"}[step]),"Radio step " + step);
+            string expected=new[]{"NoraFlood","NoraPencil",null,"NoraMeeting"}[step];
+            var voice=c.school.VoiceSource;
+            Check(expected==null ? !voice.clip : voice.clip && voice.clip.name==expected && voice.spatialBlend==0, "Radio voice "+step);
+            if (step==0)
+            {
+                Keys(Key.Tab); yield return Wait(.16f); Keys(); yield return Wait(.12f);
+                Check(c.IsNotebookOpen && !voice.isPlaying, "Voice leaked into journal");
+                Keys(Key.Tab); yield return Wait(.17f); Keys(); yield return Wait(.13f);
+                Check(!c.IsNotebookOpen && voice.clip.name==expected && voice.isPlaying,"Lost voice after Tab");
+            }
+            Keys(Key.F5); yield return Wait(.14f); Keys(); yield return Wait(.14f);
+            Check(SaveSystem.Read("Chapter01_Veil").schoolRadioStep==step,"Radio not saved");
+        }
+        start=Time.unscaledTime;
+        while (!Has("CampDestinationKnown") && Time.unscaledTime-start < 11) yield return null;
+        Check(Has("CampDestinationKnown"),"Last transmission did not finish");
+        Debug.Log("SCHOOL radio checkpoints PASS");
         yield return Walk(new Vector2(77.18f,50.18f),new(71,50.2f),new(71,60.46f),new(66.83f,60.46f),new(66.83f,58.74f));
         yield return Use(Notice,180);
         Check(Has("SchoolSwallow"),"Notice");
         yield return Walk(new Vector2(66.83f,61),new(72.09f,63.4f));
+        yield return Interrupt(Bolt,0,.7f);
+        Check(!Has("SchoolGateOpen"),"Released latch");
         yield return Use(Bolt,0);
         Check(Has("SchoolGateOpen") && c.state.loreFlags.Count == 0,"Q5 required extras");
+        Check(c.state.Solved("Q5_SchoolGate"),"Missing solved gate");
         yield return Wait(1.6f);
         Check(!Physics.Linecast(new(71,5.25f,64), new(71,5.25f,66), ~0, QueryTriggerInteraction.Ignore), "Gate open only after reload");
-        yield return Reload("trail");
+        yield return Reload("gate");
         Check(Has("SchoolGateOpen") && !c.school.bolt.activeSelf && c.inventory.HasItem("school_register") && c.inventory.HasItem("school_token"),"Gate reset");
         yield return Walk(new Vector2(71,67),new(71,72),new(75,77),new(87,79),new(96,87),new(107,90),new(118,87),new(129,91),new(134,91));
         Check(Has("Chapter4Active") && Has("SchoolTrail") && Has("Chapter3Complete"), "No transition");
         start = Time.unscaledTime;
         while (!Has("SchoolClarity") && Time.unscaledTime-start < 14) yield return null;
         Check(Has("SchoolClarity"),"Sister line missing");
+        Check(c.school.VoiceSource.clip && c.school.VoiceSource.clip.name=="NoraYes","Missing final yes");
+        Debug.Log("SCHOOL AUDIO radio, pause, F9, clarity PASS");
         yield return Reload("camp");
         yield return Walk(new Vector2(129,91),new(118,87),new(107,90),new(96,87),new(87,79),new(75,77),new(71,72),new(71,62),new(71,42),new(76,42),new(76,44.8f),new(81.25f,44.8f),new(81.25f,50.22f),new(71,50.22f),new(71,36));
         yield return Walk(new Vector2(81,33),new(81,24),new(74,22),new(66,22),new(56.56f,26),new(56.56f,29),new(45,29),new(34.1f,29));
@@ -232,47 +314,123 @@ public static partial class RebornChecks
             yield return Wait(.32f);
             var count=c.state.storyFlags.Count;
             yield return Use(clue,yaw,clue==Reflection);
+            yield return Wait(1.6f);
             Check(c.state.storyFlags.Count==count && c.state.HasLoreFlag("Lore_L"+(13+(int)clue-(int)Mitten)),"Lore changed story or missing " + clue);
         }
         yield return Reload("hall");
         Check(c.state.loreFlags.Count==6 && new NotebookContent(c.state,c.inventory).Pages().Contains(NotebookSpread.SchoolNotes),"Lore save");
         Debug.Log("SCHOOL L13-18 and saves PASS");
-        // Replay the real interaction sensor against an empty chapter checkpoint for each order.
-        foreach (var order in new[]{"DBC","DCB","BDC","BCD","CDB","CBD"})
+        // Use the physical contact points, including a north-side approach to the book.
+        IEnumerator Interrupt(SchoolClue id, float yaw, float progress, bool tab = false)
         {
-            saved.SetStoryFlag("BridgeCrossed");
-            saved.SetStoryFlag("SchoolYard");
-            saved.SetStoryFlag("SchoolEntered");
-            saved.schoolCheckpoint = "hall";
+            cam.yaw = yaw;
+            Keys(Key.Q);
+            yield return Wait(.34f);
+            Check(c.sensor.CurrentTarget is SchoolPoint target && target.clue == id, "Cancel target " + id);
+            Keys(Key.Q,Key.E);
+            float until = Time.time + 5;
+            while (c.school.ActionProgress < progress && Time.time < until) yield return null;
+            Check(c.school.ActionProgress >= progress, "Action never started " + id);
+            if (tab)
+            {
+                Keys(Key.Q,Key.E,Key.Tab);
+                yield return Wait(.18f);
+                Check(c.IsNotebookOpen && c.school.ActionProgress==0, "Notebook input leaked");
+                Keys(); yield return Wait(.18f);
+                Keys(Key.Tab); yield return Wait(.18f);
+            }
+            else
+            {
+                Keys(Key.E);
+                yield return Wait(.15f);
+            }
+            Keys(); yield return Wait(.45f);
+            Check(c.school.ActionProgress==0, "Did not cancel " + id);
+        }
+
+        saved.SetStoryFlag("BridgeCrossed");
+        saved.SetStoryFlag("SchoolYard");
+        saved.SetStoryFlag("SchoolEntered");
+        saved.schoolCheckpoint = "hall";
+        SaveSystem.Write(saved);
+        yield return Reload("hall");
+        Place(64.16f,4.76f,49.75f,-90);
+        yield return Interrupt(Desk,-90,.32f);
+        Check(!Has("SchoolDrawerOpened"),"Jam gave token");
+        Place(62.49f,4.76f,55.25f,0);
+        yield return Interrupt(Board,0,.46f,true);
+        Check(!Has("SchoolClass"),"Board wrote through Tab");
+        Place(66.83f,4.54f,58.74f,180);
+        yield return Use(Notice,180);
+        Check(Has("SchoolSwallow") && !Has("AliceConfirmed"), "Early route");
+        Place(72.08f,4.54f,63.4f,0);
+        yield return Use(Bolt,0);
+        Check(!Has("SchoolGateOpen"), "Early route bypassed gate");
+        Place(61.91f,4.76f,42.38f,0);
+        c.echoController.SetEchoInputMode(EchoInputMode.Toggle);
+        Keys(Key.Q); yield return Wait(.12f); Keys(); yield return Wait(1);
+        Check(c.echoController.IsEchoActive && Has("SchoolSignature"),"Toggle alignment without E");
+        Keys(Key.Q); yield return Wait(.12f); Keys(); yield return Wait(.12f);
+        c.echoController.SetEchoInputMode(EchoInputMode.Hold);
+        Check(!c.echoController.IsEchoActive,"Q toggle stuck");
+        Debug.Log("SCHOOL cancellation, early route, toggle PASS");
+
+        // Four positions of the token in every permutation of the three traces.
+        // Capture at 30 Hz here to exercise slower frames as well as the continuous 60 Hz walk.
+        Time.captureFramerate = 30;
+        foreach (var order in new[]{"DBC","DCB","BDC","BCD","CDB","CBD"})
+        for (int slot = 0; slot <= 3; slot++)
+        {
+            var sequence = order.Insert(slot,"T");
             SaveSystem.Write(saved);
             yield return Reload("hall");
-            foreach (var code in order)
+            int traces = 0;
+            foreach (var code in sequence)
             {
-                if (code == 'D')
+                switch (code)
                 {
-                    Place(64.16f,4.76f,49.75f,-90);
-                    yield return Use(Desk,-90);
-                    yield return Use(Desk,-90);
+                    case 'T':
+                        Place(64.16f,4.76f,49.75f,-90);
+                        yield return Use(Desk,-90);
+                        Check(Has("SchoolDrawerOpened") && !c.inventory.HasItem("school_token"),"Drop " + sequence);
+                        Place(64.16f,4.76f,49.75f,-120);
+                        yield return Use(FallenToken,-120,false);
+                        break;
+                    case 'D':
+                        Place(64.16f,4.76f,50.43f,-110);
+                        yield return Use(Copybook,-110);
+                        break;
+                    case 'B':
+                        Place(62.49f,4.76f,55.25f,0);
+                        yield return Use(Board,0);
+                        break;
+                    case 'C':
+                        Place(61.91f,4.76f,42.38f,0);
+                        yield return Use(Drawing,0);
+                        break;
                 }
-                else if (code == 'B')
-                {
-                    Place(62.49f,4.76f,55.25f,0);
-                    yield return Use(Board,0);
-                }
-                else
-                {
-                    Place(61.91f,4.76f,42.38f,0);
-                    yield return Use(Drawing,0);
-                }
+                if (code!='T') traces++;
+                Check(c.school.TraceCount==traces,"Lost trace " + sequence + code);
                 Place(77.18f,4.76f,51.58f,0);
                 yield return Wait(.34f);
+                if (slot==3 && order is "DBC" or "BCD" or "CDB")
+                {
+                    Keys(Key.F5); yield return Wait(.15f); Keys(); yield return Wait(.15f);
+                    yield return Reload("staff");
+                    Check(c.school.TraceCount==traces, "Reload trace " + sequence);
+                }
                 Check(!c.echoController.IsEchoActive && c.sensor.CurrentTarget is SchoolPoint sheet && sheet.clue==Duty,
                       "Only the duty sheet should be available without Q: " + c.sensor.CurrentTarget);
-                yield return Use(SchoolClue.Register,0);
-                Check(Has("AliceConfirmed") == (code == order[2]), "Anchor order " + order + " at " + code);
+                if (sequence=="DBCT" && code=='T')
+                {
+                    yield return Interrupt(SchoolClue.Register,0,.82f);
+                    Check(!Has("AliceConfirmed") && !c.inventory.HasItem("school_register"),"Early ink");
+                }
+                if (slot==3 || code==sequence[3]) yield return Use(SchoolClue.Register,0);
+                Check(Has("AliceConfirmed") == (code == sequence[3]), "Anchor order " + sequence + " at " + code);
             }
             Check(c.inventory.HasItem("school_register") && c.inventory.HasItem("school_token"), "Incomplete Q4");
-            Debug.Log("SCHOOL order PASS " + order);
+            Debug.Log("SCHOOL order PASS " + sequence);
         }
     }
 }

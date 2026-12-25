@@ -12,6 +12,7 @@ namespace MistAndEcho.Puzzles
         private ChapterOneController chapter;
         private CharacterController player;
         private BridgeWater water;
+        private float reading;
         private bool fromEast, crossedSpan, wasEcho, ready;
         private float started, fadeStart;
         private bool fading, guiding;
@@ -28,7 +29,7 @@ namespace MistAndEcho.Puzzles
                 (!chapter.school || string.IsNullOrEmpty(chapter.state.schoolCheckpoint)))
             {
                 MoveTo(new Vector3(5.15f, .32f, 0));
-                chapter.currentObjective = "Найти обратный путь у ручья";
+                chapter.currentObjective = chapter.state.HasStoryFlag("Chapter1Complete") ? "Вверх по тропе к школе" : "Вернуться к рации домой";
             }
             fromEast = player.transform.position.x > transform.position.x;
         }
@@ -54,17 +55,23 @@ namespace MistAndEcho.Puzzles
                 fromEast = p.x > 0;
                 fading = false;
                 started = Time.time;
+                reading = 0;
                 foreach (var anchor in anchors) anchor.Secure();
                 water.Begin(fromEast);
             }
 
-            float age = Time.time - started;
+            if (span.activeSelf && UIOverlayGate.IsLocked(chapter.overlay))
+            {
+                reading += Time.deltaTime;
+                return;
+            }
+            float age = Time.time - started - reading;
             if (span.activeSelf)
             {
                 if (!fading && (!near || age >= BridgeWater.Landing + Duration))
                 {
                     fading = true;
-                    fadeStart = Time.time;
+                    fadeStart = Time.time - reading;
                     fadeProgress = guideSeconds = 0;
                     guiding = ready && Mathf.Abs(p.x) < 2.45f && Mathf.Abs(p.z) < 1.8f;
                     escapeSide = 0;
@@ -125,7 +132,7 @@ namespace MistAndEcho.Puzzles
                 crossedSpan = false;
                 if (chapter.state.SetStoryFlag("BridgeCrossed"))
                 {
-                    chapter.currentObjective = "Найти обратный путь у ручья";
+                    chapter.currentObjective = chapter.state.HasStoryFlag("Chapter1Complete") ? "Вверх по тропе к школе" : "Вернуться к рации домой";
                     chapter.SaveCheckpoint();
                 }
             }

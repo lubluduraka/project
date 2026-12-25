@@ -11,6 +11,7 @@ namespace MistAndEcho.Core
         public int schemaVersion = CurrentSchemaVersion;
         public string currentScene;
         public string schoolCheckpoint;
+        public int schoolRadioStep;
         public string notebookPlace;
         public List<string> notebookUpdates = new();
         public List<string> itemIds = new();

@@ -26,6 +26,7 @@ namespace MistAndEcho.Player
 
         private readonly RaycastHit[] hits = new RaycastHit[16];
         private float currentLength = -1f;
+        public SchoolChapter school;
         private Camera cam;
         private float baseFov;
         private ThirdPersonMover mover;
@@ -85,7 +86,9 @@ namespace MistAndEcho.Player
                 }
             }
 
-            Quaternion rot = Quaternion.Euler(pitch, yaw, 0f);
+            float shift = school ? school.Shoulder : 0;
+            float look = school ? school.Tilt : 0;
+            Quaternion rot = Quaternion.Euler(pitch + look * Mathf.Clamp01(1-pitch/45f), yaw, 0f);
             Vector3 desiredBob = Vector3.zero;
             if (Application.isPlaying && !Application.isBatchMode && !overlayLocked &&
                 MistAndEcho.UI.SettingsManager.Current.cameraBobEnabled && Time.timeScale > 0f && mover)
@@ -116,7 +119,7 @@ namespace MistAndEcho.Player
                 cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, targetFov, 1f - Mathf.Exp(-8f * Time.deltaTime));
             }
             // Keep the shoulder on the same side of the screen when the player turns.
-            Vector3 arm = rot * new Vector3(targetOffset.x, 0f, -distance);
+            Vector3 arm = rot * new Vector3(targetOffset.x + shift, 0f, -distance);
             float length = arm.magnitude;
             float limit = length;
             int count = Physics.SphereCastNonAlloc(pivot, 0.18f, arm.normalized, hits,
@@ -133,7 +136,7 @@ namespace MistAndEcho.Player
             else
                 currentLength = Mathf.Lerp(currentLength, limit, 1f - Mathf.Exp(-10f * Time.deltaTime));
 
-            transform.SetPositionAndRotation(pivot + arm.normalized * currentLength, rot);
+            transform.SetPositionAndRotation(pivot + arm.normalized * currentLength, Quaternion.Euler(0,-shift*19,0) * rot);
         }
     }
 }

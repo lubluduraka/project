@@ -189,7 +189,17 @@ public static partial class RebornChecks
         Check(c.dialogueManager.Text.Contains("помех"), "Static shorter than 3 s");
         while(Time.timeSinceLevelLoad < 3.35f) yield return null;
         Check(c.dialogueManager.Text.Contains("приехал"), "No Nora after static");
-        while(!c.state.HasStoryFlag("NoraFinished")) yield return null;
+        var routeLines=new System.Collections.Generic.HashSet<string>();
+        while(!c.state.HasStoryFlag("NoraFinished"))
+        {
+            if(c.school && c.school.VoiceSource.clip) routeLines.Add(c.school.VoiceSource.clip.name);
+            yield return null;
+        }
+        if (c.school)
+        {
+            Check(routeLines.SetEquals(new[]{"NoraArrival","NoraIntro","NoraHill","NoraRecords"}),"School route voice mismatch");
+            Debug.Log("SCHOOL AUDIO house directions PASS");
+        }
         Check(c.state.HasStoryFlag("Chapter1Complete"), "Потерян ранний выход на площадь");
         while(c.IsTitleCardActive) yield return null;
         Check(c.state.HasStoryFlag("Chapter2Active") && c.state.loreFlags.Count == 0, "Chapter II without lore");

@@ -104,7 +104,7 @@ namespace MistAndEcho.Player
 
         void Reach(IInteractable target, Transform targetRoot, Vector3 contact)
         {
-            if (!(target is EvidencePickupInteractable)) return;
+            if (target is not EvidencePickupInteractable && target is not Narrative.SchoolPoint { clue: Narrative.SchoolClue.FallenToken }) return;
             reaching = true;
             animator.SetBool("Moving", false);
             animator.CrossFadeInFixedTime("Base Layer.Pickup", 0.15f, 0, 0f);
