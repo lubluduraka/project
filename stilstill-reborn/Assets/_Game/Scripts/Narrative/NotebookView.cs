@@ -316,8 +316,8 @@ namespace MistAndEcho.Narrative
                     if(book.Battery) Note("cell","Батарейка. Проверить рацию.");
                     if(!book.RadioComplete) break;
                     Note("nora","Нора узнала меня сразу. Когда я спросил про Элис, она замолчала.");
-                    if(book.Story("Chapter1Complete")) Note("square","Вышел на площадь. Дальше — почта.",true);
-                    else Note("post","Надо дойти до старой почты.",true);
+                    if(book.Story("Chapter1Complete")) Note("square","Через мост на холм. Журналы в учительской.",true);
+                    else Note("post","Школа за ручьём. Надо выйти на площадь.",true);
                     break;
                 case School:
                     if(!right)
@@ -337,7 +337,14 @@ namespace MistAndEcho.Narrative
                             Heading("register","Строка № 15");
                             Note("aliceRow","Элис Линд, 10 лет. Эвакуация — не подтверждена.",true,36);
                         }
-                        else line=1;
+                        else
+                        {
+                            Heading("emptyRow","Строка № 15");
+                            Note("fieldClass",book.Story("SchoolClass") ? "Класс     4-Б" : "Класс     ______   доска",false,30);
+                            Note("fieldName",book.Story("SchoolSignature") ? "Имя       Элис" : "Имя       ______   рисунок",false,30);
+                            Note("fieldFamily",book.Story("SchoolSurname") ? "Фамилия   Линд" : "Фамилия   ______   тетрадь",false,30);
+                            Note("missingRow",book.Story("SchoolTokenRecovered") ? "Сверить с журналом в учительской." : "Осмотреть ящик последней парты.",true,29);
+                        }
                         if(book.Story("CampDestinationKnown")) Note("camp","Лагерь у озера. Там собирали детей.");
                         if(book.Story("SchoolSwallow")) Note("bird","Ласточка ведёт на север, к калитке.",false,32);
                         if(book.Story("SchoolClarity")) Note("siblings","У меня была сестра.",true,38);

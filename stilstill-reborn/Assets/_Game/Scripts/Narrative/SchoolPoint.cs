@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MistAndEcho.Narrative
 {
-    public enum SchoolClue { Graduates, Desk, Board, Drawing, Register, Notice, Bolt, Mitten, Team, Bike, Pencil, Duty, Reflection }
+    public enum SchoolClue { Graduates, Desk, Board, Drawing, Register, Notice, Bolt, Mitten, Team, Bike, Pencil, Duty, Reflection, Copybook, FallenToken }
 
     public sealed class SchoolPoint : MonoBehaviour, IInteractable
     {

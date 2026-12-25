@@ -144,6 +144,7 @@ namespace MistAndEcho.Narrative
             {
                 film = Camera.main.GetComponent<VeilFilm>();
                 followCam = Camera.main.GetComponent<SimpleFollowCamera>();
+                if (followCam) followCam.school = school;
             }
             if (mover && !mover.GetComponent<FootstepFoley>())
             {
@@ -440,9 +441,9 @@ namespace MistAndEcho.Narrative
         private void UpdateObjective()
         {
             bool Has(string key) => state.HasStoryFlag(key);
-            if (Has("Chapter1Complete")) currentObjective = school ? "Глава II: мимо почты к мосту через ручей" : "Глава II: дойти до старой почты";
+            if (Has("Chapter1Complete")) currentObjective = school ? "Глава II: через ручей к школе на холме" : "Глава II: дойти до старой почты";
             else if (IsCalling) currentObjective = "Слушать Нору по рации";
-            else if (Has("RadioPowered")) currentObjective = "Выйти на площадь к старой почте";
+            else if (Has("RadioPowered")) currentObjective = school ? "Через площадь к мосту" : "Выйти на площадь к старой почте";
             else if (Has("EchoCabinetOpened"))
                 currentObjective = hadBattery && hadDrawing ? "Вставить батарейку в рацию в гостиной" :
                     hadBattery ? "Подобрать обрывок рисунка в детской" :
@@ -497,11 +498,11 @@ namespace MistAndEcho.Narrative
                 dusk = Mathf.MoveTowards(dusk, 1, Time.deltaTime / 16);
                 ApplyAtmosphere(echoController.EchoBlend);
             }
-            sound.Mix(Inside, echoController.EchoBlend, notebookOpen || noteOpen, IsCalling);
+            sound.Mix(Inside, echoController.EchoBlend, notebookOpen || noteOpen, IsCalling || (school && school.Speaking));
             if (atmosphere)
                 atmosphere.Tick(Inside, UnderShelter, echoController ? echoController.EchoBlend : 0f, busSpeed > 0.1f, SettingsManager.Current.sfxVolume);
             if (followCam && mover)
-                followCam.fovOffset = -2.8f * (echoController ? echoController.EchoBlend : 0f) + (mover.IsSprinting ? 1.8f : 0f);
+                followCam.fovOffset = (school ? -9f * school.Focus : 0) -2.8f * (echoController ? echoController.EchoBlend : 0f) + (mover.IsSprinting ? 1.8f : 0f);
             if (radioIndicator && radioLight && radio)
             {
                 bool on = radio.isPowered;
@@ -838,13 +839,23 @@ namespace MistAndEcho.Narrative
                 dialogueManager.ShowTransientSubtitle(words, speaker, seconds);
                 return new WaitForSeconds(seconds + pause);
             }
+            WaitForSeconds SchoolDirection(string cue, string text, float duration)
+            {
+                duration = school.SpeakSchool(cue, duration);
+                dialogueManager.ShowTransientSubtitle(text, "Нора", duration);
+                return new WaitForSeconds(duration + .12f);
+            }
             yield return Line("RadioClick", "Рация", "[Щелчок переключателя]", 0.08f);
             yield return Line("Static", "Рация", "[Шипение помех]", 0);
-            yield return Line("Nora1", "Нора", "Ты всё-таки приехал, Даниэль.");
-            yield return Line("Nora2", "Нора", "Это Нора. Я знала твою семью. Я сейчас на выезде, в соседнем районе.");
-            yield return Line("Nora3", "Нора", "Найди старую почту. Письмо прошло через неё. Там осталась схема эвакуации.");
+            if (school) yield return SchoolDirection("NoraArrival", "Ты всё-таки приехал, Даниэль.", 2.35f);
+            else yield return Line("Nora1", "Нора", "Ты всё-таки приехал, Даниэль.");
+            if (school) yield return SchoolDirection("NoraIntro", "Это Нора. Я знала твою семью. Я сейчас на выезде, в соседнем районе.", 5.9f);
+            else yield return Line("Nora2", "Нора", "Это Нора. Я знала твою семью. Я сейчас на выезде, в соседнем районе.");
+            if (school) yield return SchoolDirection("NoraHill", "Помнишь нашу школу на холме? За ручьём.", 3.7f);
+            else yield return Line("Nora3", "Нора", "Найди старую почту. Письмо прошло через неё. Там осталась схема эвакуации.");
             yield return Line("Ask", "Даниэль", "Нора, кто такая Элис?", 1.65f);
-            yield return Line("Nora4", "Нора", "Я… не уверена. Найди почту.");
+            if (school) yield return SchoolDirection("NoraRecords", "Я… не уверена. Посмотри классные журналы. Они хранились в учительской.", 5.2f);
+            else yield return Line("Nora4", "Нора", "Я… не уверена. Найди почту.");
             if (sound) sound.PlayRadioClick();
             state.SetStoryFlag("NoraFinished");
             if (state.HasStoryFlag("SquareDuringCall")) CompleteChapter();
@@ -1328,6 +1339,8 @@ namespace MistAndEcho.Narrative
                 GUI.Box(new Rect(Screen.width * 0.5f - 180, Screen.height * 0.72f, 360, 38),
                     echoController.inputMode == EchoInputMode.Hold ? "Удерживайте [Q] у пустой стены" : "Нажмите [Q] у пустой стены", promptStyle);
             }
+
+            if (school) school.DrawPage(diaryFont);
 
             // Interaction prompt with smooth fade
             if (promptAlpha > 0.01f && !string.IsNullOrEmpty(promptState.PromptText))

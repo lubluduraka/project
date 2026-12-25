@@ -6,7 +6,7 @@ using UnityEngine;
 namespace MistAndEcho.Narrative
 {
     // Chapter III is part of the same world as the bridge. All saves use the existing slot.
-    public sealed class SchoolChapter : MonoBehaviour
+    public sealed partial class SchoolChapter : MonoBehaviour
     {
         public ChapterOneController chapter;
         public EvidenceItemSO token, register;
@@ -16,10 +16,10 @@ namespace MistAndEcho.Narrative
         public Light deskLight;
         public AudioClip gateSound, radioNoise, pickup, squeak;
 
-        readonly Queue<(string speaker, string text, float duration)> speech = new();
+        readonly Queue<(string speaker, string text, float duration, int step, string cue)> speech = new();
         AudioSource effects, chains;
         float windowTime, shimmer, echoTime, gateTime;
-        bool heardAlice, held, pendingNora, pendingClarity;
+        bool heardAlice, held, pendingNora, pendingClarity, whisperPending;
         Vector3 Position => chapter.mover.transform.position;
         bool Has(string key) => chapter.state.HasStoryFlag(key);
         bool Set(string key) => chapter.state.SetStoryFlag(key);
@@ -46,7 +46,8 @@ namespace MistAndEcho.Narrative
             }
             if (p.x < 55) return "bank";
             if (Has("Chapter4Active") && p.x > 120 && p.z > 80) return "camp";
-            if (p.z > 57) return Open ? "trail" : "porch";
+            if (p.z > 57) return !Open ? "porch" : p.z > 65.6f ? "trail" : "gate";
+            if (Inside(p) && p.x < 68 && p.z > 44) return "classroom";
             if (Inside(p)) return p.x > 73 && p.z > 48 ? "staff" : "hall";
             return "yard";
         }
@@ -59,7 +60,9 @@ namespace MistAndEcho.Narrative
             "hall" => (new(71, 4.76f, 42), 0),
             "staff" => (new(77.18f, 4.76f, 51.47f), 0),
             "porch" => (new(70.9f, 4.53f, 61), 185),
-            "trail" => (new(71, 4.53f, 62.3f), 0),
+            "classroom" => (new(64.16f, 4.76f, 49.75f), -90),
+            "gate" => (new(71, 4.53f, 62.3f), 0),
+            "trail" => (new(71, 4.53f, 67), 0),
             "camp" => (new(134, 1.83f, 91), 90),
             _ => (new(4, .14f, 38), 135)
         };
@@ -77,9 +80,10 @@ namespace MistAndEcho.Narrative
             chains.volume = 0;
             if (!Application.isBatchMode) chains.Play();
             if (Open) gate.localRotation = Quaternion.Euler(0, -94, 0);
-            if (Has("SchoolTokenRecovered")) drawer.localPosition = Vector3.back * .24f;
+            PrepareSchoolSound();
+            SetupActions();
             if (Confirmed && !Has("CampDestinationKnown")) Nora();
-            if (Open && !Has("SchoolClarity")) Clarity();
+
             UpdateEcho(false);
         }
 
@@ -88,32 +92,49 @@ namespace MistAndEcho.Narrative
             if (clip && !Application.isBatchMode) effects.PlayOneShot(clip, .57f * SettingsManager.Current.sfxVolume);
         }
 
-        void Say(string speaker, string text, float duration = 3.6f) => speech.Enqueue((speaker, text, duration));
+        void Say(string speaker, string text, float duration = 3.6f, int step = -1, string cue = null) =>
+            speech.Enqueue((speaker, text, duration, step, cue));
 
         void Nora()
         {
             pendingNora = true;
-            Say("Нора  ·  рация", "Пятнадцать лет назад вода поднялась за ночь. Вывезли весь посёлок. В списках Элис нет.", 5f);
-            Say("Нора  ·  рация", "Но я помню девочку. Она дала мне карандаш. У меня вечно ломался грифель.", 4.4f);
-            Say("Даниэль", "Нора, куда она ушла? Скажи мне, куда!", 2.8f);
-            Say("Нора  ·  рация", "Я была ребёнком. Я не знаю. Но лагерь был нашим пунктом сбора.", 4.3f);
+            int step = Mathf.Clamp(chapter.state.schoolRadioStep, 0, 3);
+            if (step <= 0) Say("Нора  ·  рация", "Пятнадцать лет назад вода поднялась за ночь. Вывезли весь посёлок. В списках Элис нет.", 5f, 0, "NoraFlood");
+            if (step <= 1) Say("Нора  ·  рация", "Но я помню девочку. Она дала мне карандаш. У меня вечно ломался грифель.", 4.4f, 1, "NoraPencil");
+            if (step <= 2) Say("Даниэль", "Нора, куда она ушла? Скажи мне, куда!", 2.8f, 2);
+            if (step <= 3) Say("Нора  ·  рация", "Я была ребёнком. Я не знаю. Но лагерь был нашим пунктом сбора.", 4.3f, 3, "NoraMeeting");
         }
 
         void Clarity()
         {
             pendingClarity = true;
             Say("Даниэль", "У меня была сестра.", 3.4f);
-            Say("Нора  ·  рация", "Да.", 2.1f);
+            Say("Нора  ·  рация", "Да.", 2.1f, cue: "NoraYes");
         }
 
         void Dialogue()
         {
             if (chapter.dialogueManager.IsDialogueActive || chapter.IsCalling) return;
+            // The desk memory takes precedence over queued observations, never over a live call.
+            if (whisperPending)
+            {
+                whisperPending = false;
+                if (Vector3.Distance(Position,desk.transform.position) < 4)
+                {
+                    float time = SpeakSchool("AliceWhisper",3.6f);
+                    studentUntil = Time.time + time;
+                    heardAlice = true;
+                    chapter.dialogueManager.ShowTransientSubtitle("Дан, обещай, что не забудешь.", "Элис", time, true);
+                    if (Set("SchoolDeskWhisperHeard")) chapter.SaveCheckpoint();
+                    return;
+                }
+            }
             if (speech.Count > 0)
             {
                 var next = speech.Dequeue();
-                if (next.speaker.StartsWith("Нора")) Sound(radioNoise);
-                chapter.dialogueManager.ShowTransientSubtitle(next.text, next.speaker, next.duration);
+                if (next.step >= 0) chapter.state.schoolRadioStep = next.step;
+                float seconds = SpeakSchool(next.cue, next.duration);
+                chapter.dialogueManager.ShowTransientSubtitle(next.text, next.speaker, seconds);
                 return;
             }
             if (pendingNora)
@@ -138,7 +159,7 @@ namespace MistAndEcho.Narrative
 
         public bool Available(SchoolPoint point)
         {
-            if (!Has("BridgeCrossed") || !Has("Chapter1Complete") || chapter.IsCalling || (point.echoOnly && !Echo)) return false;
+            if (acting || UIOverlayGate.IsLocked(chapter.overlay) || !Has("BridgeCrossed") || !Has("Chapter1Complete") || chapter.IsCalling || (point.echoOnly && !Echo)) return false;
             if (!string.IsNullOrEmpty(point.loreId) && chapter.state.HasLoreFlag("Lore_" + point.loreId)) return false;
             return point.clue switch
             {
@@ -147,7 +168,10 @@ namespace MistAndEcho.Narrative
                 SchoolClue.Reflection => Mathf.Abs(Position.x - reflection.transform.position.x) > .27f && shimmer <= 0,
                 SchoolClue.Board => !Has("SchoolClass"),
                 SchoolClue.Drawing => !Has("SchoolSignature"),
-                SchoolClue.Desk => !Has("SchoolSurname") || !Has("SchoolTokenRecovered"),
+                SchoolClue.Desk => !Dropped && !PreferBook,
+                SchoolClue.Copybook => !Has("SchoolSurname") && PreferBook,
+                SchoolClue.FallenToken => Dropped && !Has("SchoolTokenRecovered"),
+
                 SchoolClue.Register => !Confirmed,
                 _ => true
             };
@@ -205,18 +229,19 @@ namespace MistAndEcho.Narrative
             metalTag.transform.localScale = Vector3.one * Mathf.SmoothStep(0f, 1f, Mathf.Abs(phase * 2f - 1f));
         }
 
-        internal bool IsPickup(SchoolClue clue) => clue switch
-        {
-            SchoolClue.Desk => !Has("SchoolTokenRecovered"),
-            SchoolClue.Register => CanRestore && !Confirmed,
-            _ => false
-        };
+        // Desk and Register are hold-E gestures owned by SchoolChapter.Actions.cs; only FallenToken is an instant pickup.
+        internal bool IsPickup(SchoolClue clue) => false;
 
         public string Prompt(SchoolPoint p) => p.clue switch
         {
-            SchoolClue.Desk when Has("SchoolTokenRecovered") => "Прочитать фамилию на тетради",
-            SchoolClue.Register when !CanRestore => "Осмотреть пустую строку",
-            SchoolClue.Bolt when !CanOpen => "Осмотреть засов",
+            SchoolClue.Desk => "Держать E · вытянуть ящик",
+            SchoolClue.Copybook => "Держать E · разгладить угол тетради",
+            SchoolClue.FallenToken => "Поднять жетон",
+            SchoolClue.Drawing => "Шаг вбок · совместить берега  /  держать E",
+            SchoolClue.Board => "Держать E · провести губкой",
+            SchoolClue.Register => CanRestore ? "Держать E · совместить строку" : "Осмотреть пустую строку",
+            SchoolClue.Notice => "Держать E · приподнять лист",
+            SchoolClue.Bolt => !Echo ? "Потянуть калитку" : CanOpen ? "Держать E · сдвинуть засов" : "Осмотреть крепление",
             _ => p.prompt
         };
 
@@ -226,6 +251,12 @@ namespace MistAndEcho.Narrative
             if (!string.IsNullOrEmpty(p.loreId))
             {
                 if (p.clue == SchoolClue.Reflection) shimmer = 1.6f;
+                else Local(p.transform, p.clue switch
+                {
+                    SchoolClue.Bike => pickup, SchoolClue.Pencil => pencil,
+                    SchoolClue.Mitten => Resources.Load<AudioClip>("Chapter01/Coat"), _ => paper
+                }, .33f);
+                if (p.clue != SchoolClue.Reflection) StartCoroutine(ExamineProp(p));
                 Say(p.caption, p.observation, 4.2f);
                 chapter.state.SetLoreFlag("Lore_" + p.loreId);
                 Record(NotebookSpread.SchoolNotes);
@@ -236,56 +267,26 @@ namespace MistAndEcho.Narrative
                 case SchoolClue.Graduates:
                     Say("Даниэль", "С краю — мы с Норой. А я и забыл, как она коротко стриглась.");
                     return;
-                case SchoolClue.Desk:
-                    if (!Has("SchoolTokenRecovered"))
-                    {
-                        chapter.inventory.AddItem(token);
-                        Set("SchoolTokenRecovered");
-                        Sound(pickup);
-                        Say("Даниэль", "Металлический жетон. На обороте выбито: «Лагерь. Элис». А на парте — тетрадь…");
-                    }
-                    else
-                    {
-                        Set("SchoolSurname");
-                        Say("Даниэль", "На тетради наша фамилия. Линд.");
-                    }
+                case SchoolClue.FallenToken:
+                    if (!chapter.inventory.HasItem(token)) chapter.inventory.AddItem(token);
+                    Set("SchoolTokenRecovered");
+                    Sound(pickup);
+                    Say("Даниэль", "Лагерь… Элис. Почему он здесь?");
                     break;
-                case SchoolClue.Board:
-                    Set("SchoolClass");
-                    Say("Даниэль", "Четвёртый «Б». Четырнадцать мест. А в задаче — пятнадцать.");
-                    break;
-                case SchoolClue.Drawing:
-                    Set("SchoolSignature");
-                    Say("Даниэль", "Рисунок озера подписан: «Элис». Почерк как на письме.");
-                    break;
-                case SchoolClue.Register:
-                    if (!CanRestore)
-                    {
-                        Say("Даниэль", "Пятнадцатая строка стёрта. Нужны жетон, фамилия с тетради, класс с доски и подпись с рисунка.", 5f);
-                        return;
-                    }
-                    chapter.inventory.AddItem(register);
-                    Set("AliceConfirmed");
-                    chapter.state.Solve("Q4_SchoolRegister");
-                    Say("Классный журнал", "Элис Линд, 10 лет, эвакуация — не подтверждена.", 4.6f);
-                    Nora();
-                    break;
-                case SchoolClue.Notice:
-                    Set("SchoolSwallow");
-                    Say("Сбор у озера", "К лагерю — через северную калитку. Идите по меткам ласточки.");
-                    break;
-                case SchoolClue.Bolt:
-                    if (!CanOpen)
-                    {
-                        Say("Даниэль", !Confirmed ? "Сначала нужно выяснить, чьё место пустует." : !Has("CampDestinationKnown") ? "Нора ещё на связи…" : "Ласточка. У заднего крыльца есть доска объявлений.");
-                        return;
-                    }
-                    Set("SchoolGateOpen");
-                    chapter.state.Solve("Q5_SchoolGate");
-                    gateTime = 1;
-                    Sound(gateSound);
-                    Clarity();
-                    break;
+                case SchoolClue.Register when !CanRestore:
+                    Say("Даниэль", Missing(), 4);
+                    return;
+                case SchoolClue.Bolt when !CanOpen || !Echo:
+                    rattle = .38f;
+                    Local(p.transform, wood, .65f);
+                    Say("Даниэль", !Confirmed ? "Я ещё не понял, чьё место пустует." :
+                        !Has("CampDestinationKnown") ? "Нора ещё на связи…" :
+                        !Has("SchoolSwallow") ? "Такая птица есть на доске у заднего крыльца." :
+                        "Здесь что-то держит створку. Взгляну через отголосок.");
+                    return;
+                default:
+                    BeginAction(p);
+                    return;
             }
             Record();
             UpdateEcho(Echo);
@@ -294,39 +295,38 @@ namespace MistAndEcho.Narrative
         void UpdateEcho(bool active)
         {
             held = active;
-            desk.SetActive(active);
             metalTag.SetActive(!Has("SchoolTokenRecovered"));
-            classNumber.SetActive(active);
-            signature.SetActive(active);
-            line.SetActive(Confirmed || (active && CanRestore));
-            route.SetActive(active);
-            bolt.SetActive(active && !Open);
+            line.SetActive(Confirmed);
             reflection.SetActive(active && shimmer <= 0);
-            children.SetActive(active && Confirmed);
-            adult.SetActive(!active && Confirmed);
+            children.SetActive(active && Open);
+            adult.SetActive(!active && Open);
         }
 
         string Goal()
         {
             if (Has("Chapter4Active") && Position.x > 130) return "Глава IV · Лагерь у озера";
             if (Position.x < 55) return "За мостом — вверх по тропе к школе";
-            if (Open) return "За калиткой — по лесной тропе к лагерю";
+            if (Open) return Position.z < 65 ? "Выйти за северную калитку" : "Идти по тропе";
             if (Confirmed)
             {
                 if (!Has("CampDestinationKnown")) return "Выслушать Нору по рации";
                 return Has("SchoolSwallow") ? "Ласточка на северной калитке · Q + E" : "У заднего крыльца — доска с ласточкой · Q";
             }
             if (!Has("SchoolEntered")) return "Глава III · Пустое место — войти в школу";
-            if (!Has("SchoolTokenRecovered")) return "В классе четырнадцать парт. Найти след пятнадцатой · Q";
-            if (!Has("SchoolSurname")) return "Прочитать фамилию на тетради у парты · Q";
-            if (!Has("SchoolClass")) return "Найти номер класса на доске · Q";
-            if (!Has("SchoolSignature")) return "Найти подпись на рисунке в южном коридоре · Q";
+            if (Dropped && !Has("SchoolTokenRecovered")) return "Поднять жетон у последней парты";
+            if (!CanRestore) return "Сверить следы с журналом · Tab — блокнот";
             return "Восстановить строку журнала в учительской · Q + E";
         }
 
         void Update()
         {
-            if (Time.timeScale <= 0 || MainMenuSession.IsMenuBlockingGameplay) return;
+            MixSchoolSound();
+            if (Time.timeScale <= 0 || MainMenuSession.IsMenuBlockingGameplay)
+            {
+                acting = null;
+                progress = aligned = 0;
+                return;
+            }
             var p = Position;
             if (!Has("BridgeCrossed"))
             {
@@ -340,32 +340,33 @@ namespace MistAndEcho.Narrative
                 gateTime = Mathf.Max(0, gateTime - Time.deltaTime / 1.23f);
                 gate.localRotation = Quaternion.Euler(0, Mathf.SmoothStep(-94, 0, gateTime), 0);
             }
-            if (revealing || (!Has("SchoolTokenRecovered") && drawer.localPosition != Vector3.zero)) UpdateToken();
             if (!Has("Chapter1Complete"))
             {
                 if (!chapter.IsCalling && !Has("RadioPowered"))
                     chapter.currentObjective = p.x > 32 ? "Вернуться через мост и связаться с Норой дома" : "Вернуться в дом к рации";
                 return;
             }
-            chains.volume = (Inside(p) ? .035f : .27f) * SettingsManager.Current.sfxVolume;
-            if (chapter.IsNoteOpen || chapter.IsNotebookOpen) return;
+            chains.volume = (Inside(p) ? .035f : .21f) * SettingsManager.Current.sfxVolume * (Speaking ? .34f : 1);
+            TickActions();
+            if (UIOverlayGate.IsLocked(chapter.overlay) || chapter.IsNoteOpen || chapter.IsNotebookOpen) return;
             if (p.x > 55 && Set("SchoolYard"))
             {
-                Sound(gateSound);
-                Say("Нора  ·  рация", "Вот здесь ты мне разбил нос мячом. Прости, я почему-то только сейчас вспомнила.", 5f);
+                Local(swing, squeak, .35f);
+                Say("Нора  ·  рация", "Вот здесь ты мне разбил нос мячом. Прости, я почему-то только сейчас вспомнила.", 5f, cue: "NoraYard");
+                Say("Даниэль", "А ты потом неделю со мной не разговаривала.");
                 Record();
             }
-            if (p.x is > 59 and < 68 && p.z is > 28 and < 38 && Set("SchoolWindow")) windowTime = .91f;
+            if (p.x is > 56 and < 69 && p.z is > 26 and < 38 && !Has("SchoolWindow") && WindowVisible() && Set("SchoolWindow")) windowTime = 1.45f;
             if (windowTime > 0)
             {
                 windowTime -= Time.deltaTime;
                 windowChild.SetActive(windowTime > 0);
+                windowChild.transform.position = windowOrigin + Vector3.right * Mathf.SmoothStep(0,.82f,1-windowTime);
             }
             if (Inside(p) && Set("SchoolEntered")) Record();
-            if (Echo && !heardAlice && Vector3.Distance(p, desk.transform.position) < 3.4f)
+            if (Echo && reveal >= 1 && !heardAlice && Vector3.Distance(p, desk.transform.position) < 3.4f)
             {
-                heardAlice = true;
-                Say("Элис", "Дан, обещай, что не забудешь.");
+                whisperPending = true;
             }
             echoTime = Mathf.MoveTowards(echoTime, Echo ? 1 : 0, Time.deltaTime * 3);
             deskLight.intensity = 1.17f + echoTime * (.36f + .1f * Mathf.Sin(Time.time * 4));
@@ -383,7 +384,9 @@ namespace MistAndEcho.Narrative
                 reflection.SetActive(Echo && (shimmer > .8f || shimmer == 0));
             }
             Dialogue();
-            if (Open && p.z > 70 && Set("SchoolTrail")) chapter.SaveCheckpoint();
+            if (Open && !pendingClarity && !Has("SchoolClarity") &&
+                ((p.z > 65.5f && p.z < 73 && Mathf.Abs(p.x-71)<5) || sawPair && !Echo)) Clarity();
+            if (Open && p.z > 66 && p.z < 73 && Mathf.Abs(p.x-71)<4 && Set("SchoolTrail")) chapter.SaveCheckpoint();
             if (Open && Has("SchoolTrail") && p.x > 131 && p.z is > 85 and < 96 && Set("Chapter4Active"))
             {
                 Set("Chapter3Complete");

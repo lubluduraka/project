@@ -115,18 +115,7 @@ namespace MistAndEcho.Player
 
         void Reach(IInteractable target, Transform targetRoot, Vector3 contact)
         {
-            if (target is SchoolPoint point && point.school.IsPickup(point.clue))
-            {
-                // The Q triggers cover the whole desk/book. Reach for the near edge, not the top of the trigger.
-                if (point.clue == SchoolClue.Desk) contact = point.school.RevealToken(contact);
-                else
-                {
-                    contact.y = point.transform.position.y;
-                    contact += transform.forward * .10f;
-                }
-            }
-            else if (target is not EvidencePickupInteractable) return;
-
+            if (target is not EvidencePickupInteractable && target is not SchoolPoint { clue: SchoolClue.FallenToken }) return;
             reaching = true;
             animator.SetBool("Moving", false);
             float height = contact.y - transform.position.y;
