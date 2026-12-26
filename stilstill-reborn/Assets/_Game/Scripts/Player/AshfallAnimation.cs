@@ -29,6 +29,9 @@ namespace MistAndEcho.Player
         Light beam;
         Transform notebook, letter;
         Material pageStock;
+        int frontState;
+        Vector3 gripTarget, clipGrip;
+        Transform upperArm, elbow, wrist;
 
         void Start()
         {
@@ -120,6 +123,7 @@ namespace MistAndEcho.Player
         void OnDisable()
         {
             pickingUp = touching = inspecting = paused = false;
+            frontState = 0;
             pitch = turn = leftLift = rightLift = pan = nod = 0f;
             reach = read = radio = listen = inspect = inspectUntil = 0f;
             lastFoot = -1;
@@ -168,9 +172,13 @@ namespace MistAndEcho.Player
             if (!mover.IsGrounded || speed < .2f) lastFoot = -1;
             // After a successful contact the player can leave before the recovery
             // finishes. Do not keep sliding in a crouch until the exit time.
+            var current = animator.GetCurrentAnimatorStateInfo(0);
             if (!pickingUp && speed > .24f && !animator.IsInTransition(0) &&
-                animator.GetCurrentAnimatorStateInfo(0).fullPathHash == Pickup)
+                (current.fullPathHash == Pickup || (frontState != 0 && current.fullPathHash == frontState)))
+            {
+                frontState = 0;
                 animator.CrossFadeInFixedTime(Stride, .15f, 0, 0f);
+            }
 
             float target = pickingUp || speed < .08f ? 0f : speed;
             if (target == 0f && animator.GetFloat(Speed) < .015f) animator.SetFloat(Speed, 0f);
@@ -195,9 +203,16 @@ namespace MistAndEcho.Player
             }
             if (Time.deltaTime <= 0f) return;
             var state = animator.GetCurrentAnimatorStateInfo(0);
-            if (pickingUp || state.fullPathHash == Pickup ||
+            bool inFront = frontState != 0 &&
+                (state.fullPathHash == frontState ||
+                 (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).fullPathHash == frontState));
+            if (frontState != 0 && !animator.IsInTransition(0) && state.fullPathHash != frontState && !pickingUp)
+                frontState = 0;
+            if (pickingUp || state.fullPathHash == Pickup || inFront ||
                 (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).fullPathHash == Pickup))
             {
+                if (frontState != 0 && !animator.IsInTransition(0) && state.fullPathHash == frontState)
+                    FitReach(state.normalizedTime * 48f);
                 // Pickup animates a ground flashlight, but our pickups are clues.
                 // Leave the clip's hands and crouch intact, hide the unrelated mesh.
                 inspect = reach = radio = read = listen = pan = nod = 0f;
@@ -424,13 +439,86 @@ namespace MistAndEcho.Player
             if (!pickingUp) return;
             lastFoot = -1;
             animator.SetFloat(Speed, 0f);
-            animator.CrossFadeInFixedTime(Pickup, .15f, 0, 0f);
+            float height = contact.y - transform.position.y;
+            if (height < .65f)
+            {
+                frontState = 0;
+                animator.CrossFadeInFixedTime(Pickup, .15f, 0, 0f);
+                return;
+            }
+
+            string state = height < .83f ? "Base Layer.Pickup_Front_Low" :
+                           height > 1.13f ? "Base Layer.Pickup_Front_High" : "Base Layer.Pickup_Front";
+            frontState = Animator.StringToHash(state);
+            clipGrip = height < .83f ? new Vector3(.149f, .759f, .544f) :
+                       height > 1.13f ? new Vector3(.106f, 1.281f, .582f) : new Vector3(.148f, .902f, .623f);
+            gripTarget = contact;
+            sensor.WaitForGrip();
+            // A microsecond avoids rounding the exact 60 Hz grip tick down to F21.99999.
+            animator.CrossFadeInFixedTime(frontState, .11f, 0, .000001f);
+        }
+
+        // AnimationEvent on all three one-shots. Ignore outgoing clips after cancellation or retargeting.
+        void OnFrontGrip(AnimationEvent key)
+        {
+            if (pickingUp && sensor && frontState != 0 && key.animatorStateInfo.fullPathHash == frontState &&
+                !animator.IsInTransition(0)) sensor.GripReached();
+        }
+
+        // Generic rigs have no Humanoid IK pass. Preserve the keyed elbow plane and wrist rotation.
+        void FitReach(float frame)
+        {
+            if (frame <= 4f || frame >= 41f) return;
+            if (!upperArm)
+            {
+                upperArm = transform.Find("root/hips/spine/spine.001/spine.002/shoulder.R/upper_arm.R");
+                elbow = upperArm.Find("forearm.R");
+                wrist = elbow.Find("hand.R");
+            }
+            float weight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(7, 19, frame)) *
+                           Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(25, 33, frame));
+            Vector3 offset = Vector3.ClampMagnitude(gripTarget - transform.TransformPoint(clipGrip), .26f);
+            // The authored table is farther away than the sensor's closest stop. Gather
+            // on the near side of the lip and lift before advancing over the surface.
+            float gather = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(4, 11, frame)) *
+                           Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(12, 19, frame));
+            float lift = Mathf.Lerp(.065f, .155f, Mathf.InverseLerp(.75f, .96f, clipGrip.y));
+            float clearance = lift + Mathf.Max(0, offset.y) * .74f;
+            Vector3 arc = (Vector3.up * clearance - transform.forward * .08f) * gather;
+            float cushion = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(12, 19, frame)) *
+                            Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(20, 22, frame));
+            arc.y += cushion * .018f;
+            if (clipGrip.y < .8f || clipGrip.y > 1.2f) arc.y += .008f * weight;
+            else arc.y += .005f * weight;
+            if (clipGrip.y > 1.2f)
+            {
+                // Clear a shelf before lowering the hand; keep the folded elbow outside the coat.
+                float withdraw = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(24, 31, frame)) *
+                                 Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(34, 41, frame));
+                arc += (-transform.forward * .105f + transform.right * .065f + Vector3.up * .055f) * withdraw;
+            }
+            Vector3 shoulder = upperArm.position;
+            Vector3 reach = wrist.position + offset * weight + arc - shoulder;
+            Vector3 axis = reach.normalized;
+            Vector3 originalAxis = (wrist.position - shoulder).normalized;
+            Vector3 pole = Quaternion.FromToRotation(originalAxis, axis) *
+                           Vector3.ProjectOnPlane(elbow.position - shoulder, originalAxis);
+            if (pole.sqrMagnitude < .000001f) return;
+            float a = Vector3.Distance(elbow.position, shoulder), b = Vector3.Distance(wrist.position, elbow.position);
+            float length = Mathf.Clamp(reach.magnitude, Mathf.Abs(a - b) + .001f, a + b - .008f);
+            float along = (a * a - b * b + length * length) / (2 * length);
+            Vector3 bend = axis * along + pole.normalized * Mathf.Sqrt(Mathf.Max(0, a * a - along * along));
+            Quaternion rotation = wrist.rotation;
+            upperArm.rotation = Quaternion.FromToRotation(elbow.position - shoulder, bend) * upperArm.rotation;
+            elbow.rotation = Quaternion.FromToRotation(wrist.position - elbow.position, axis * length - bend) * elbow.rotation;
+            wrist.rotation = rotation;
         }
 
         void Cancel()
         {
             touching = inspecting = false;
             inspectUntil = 0f;
+            frontState = 0;
             if (!pickingUp) return;
             pickingUp = false;
             animator.CrossFadeInFixedTime(Stride, .18f, 0, 0f);
