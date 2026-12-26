@@ -18,7 +18,8 @@ Shader "Stilstill/VeilSky"
             v2f vert(appdata_base v) {
                 v2f o;
                 o.vertex=UnityObjectToClipPos(v.vertex);
-                o.ray=mul(unity_ObjectToWorld,v.vertex).xyz-_WorldSpaceCameraPos;
+                // The skybox view omits translation; the scene dome uses the regular camera view.
+                o.ray=mul(UnityObjectToViewPos(v.vertex), (float3x3)UNITY_MATRIX_V);
                 return o;
             }
             half4 frag(v2f i):SV_Target {
@@ -31,6 +32,7 @@ Shader "Stilstill/VeilSky"
                 half glow=pow(saturate(dot(d,normalize(float3(-.45,.31,1)))),5);
                 half3 sky=lerp(half3(.338,.33,.352),half3(.57,.565,.59),openSky);
                 sky+=half3(.105,.094,.084)*glow*(.34+.66*openSky);
+                sky*=lerp(.72,1.,smoothstep(.26,.64,unity_AmbientSky.b));
                 return half4(lerp(_HorizonColor.rgb,sky,smoothstep(.008,.29,d.y)),1);
             }
             ENDCG

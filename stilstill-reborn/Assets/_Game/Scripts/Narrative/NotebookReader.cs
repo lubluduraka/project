@@ -33,6 +33,7 @@ namespace MistAndEcho.Narrative
             Home => !Book.Story("EnteredHouse") || !(Book.Story("QUnlocked") || Book.Story("EchoCabinetOpened") || Book.Drawing),
             Radio => true,
             School => !(Book.Story("AliceConfirmed") || Book.Story("CampDestinationKnown") || Book.Story("SchoolSwallow") || Book.Story("SchoolClarity")),
+            Camp or CampCase or Boathouse or CampNotes => false,
             SchoolNotes => !(Book.Found("L13") || Book.Found("L14") || Book.Found("L15")) || !(Book.Found("L16") || Book.Found("L17") || Book.Found("L18")),
             _ => !Book.Linked(page)
         };
@@ -53,11 +54,25 @@ namespace MistAndEcho.Narrative
         }
 
         NotebookSpread Resolve(NotebookSpread topic) => pages.Find(p => Contains(p,topic));
+        bool SpreadUpdated(NotebookSpread page) => Updated(page) ||
+            (Companion(page) is NotebookSpread right && Updated(right));
+
+        void NextUnread()
+        {
+            for (int step = 1; step < pages.Count; step++)
+            {
+                var page = pages[(index + step) % pages.Count];
+                if (!SpreadUpdated(page)) continue;
+                Select(page);
+                return;
+            }
+        }
+
         internal bool Unread(int direction)
         {
             if (direction == 0) return false;
             for (int i=index+direction; i>=0 && i<pages.Count; i+=direction)
-                if (Updated(pages[i]) || (Companion(pages[i]) is NotebookSpread right && Updated(right))) return true;
+                if (SpreadUpdated(pages[i])) return true;
             return false;
         }
 
@@ -126,15 +141,22 @@ namespace MistAndEcho.Narrative
         public void SetEcho(bool held, bool pressed, bool toggle) =>
             EchoActive = CanEcho && (toggle ? pressed != EchoActive : held);
 
-        public bool HandleKeys(Keyboard kb, EchoInputMode mode)
+        internal bool NavigationPressed { get; private set; }
+
+        public bool HandleKeys(Keyboard kb, MemoryFlashController echo)
         {
             if (kb.tabKey.wasPressedThisFrame || kb.iKey.wasPressedThisFrame ||
                 (kb.escapeKey.wasPressedThisFrame && !Back())) return false;
             Turn = Mathf.MoveTowards(Turn, 0, Time.unscaledDeltaTime / .57f);
             Opening = Mathf.MoveTowards(Opening, 0, Time.unscaledDeltaTime / .71f);
-            if (kb.aKey.wasPressedThisFrame) Move(-1);
+            NavigationPressed = true;
+            if (kb.homeKey.wasPressedThisFrame) Select(pages[0]);
+            else if (kb.endKey.wasPressedThisFrame) Select(pages[pages.Count - 1]);
+            else if (kb.nKey.wasPressedThisFrame) NextUnread();
+            else if (kb.aKey.wasPressedThisFrame) Move(-1);
             else if (kb.dKey.wasPressedThisFrame) Move(1);
-            SetEcho(kb.qKey.isPressed, kb.qKey.wasPressedThisFrame, mode == EchoInputMode.Toggle);
+            else NavigationPressed = false;
+            SetEcho(echo && echo.Held, echo && echo.Pressed, echo && echo.inputMode == EchoInputMode.Toggle);
             EchoBlend = Mathf.MoveTowards(EchoBlend, EchoActive ? 1 : 0, Time.unscaledDeltaTime * 3);
             return true;
         }

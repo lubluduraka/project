@@ -11,7 +11,7 @@ namespace MistAndEcho.Narrative
         AudioLowPassFilter yardDistance;
         AudioClip yardLaugh;
         float presence;
-        bool audioPaused;
+        bool audioPaused, transmitting;
         public bool Speaking => speechSource && speechSource.isPlaying;
         public AudioSource VoiceSource => speechSource;
         public AudioSource ApproachSource => yardSource;
@@ -32,9 +32,11 @@ namespace MistAndEcho.Narrative
         void PrepareSchoolSound()
         {
             speechSource = Channel("School · receiver and whisper", desk.transform.position + Vector3.up);
+            VeilAudio.Route(speechSource, "Voice");
             speechSource.minDistance = 4;
             speechSource.maxDistance = 14;
             yardSource = Channel("School · voices beyond the fence", swing.position + Vector3.up * 1.25f);
+            VeilAudio.Route(yardSource, "Ambience");
             yardSource.minDistance = 6;
             yardSource.maxDistance = 34;
             yardSource.spatialBlend = 1;
@@ -52,14 +54,20 @@ namespace MistAndEcho.Narrative
             if (!clip) return minimum;
             bool whisper = cue == "AliceWhisper";
             speechSource.Stop();
+            bool radio = cue.StartsWith("Nora");
+            VeilAudio.Receiver(speechSource, radio);
+            transmitting = radio && !chapter.IsCalling;
+            if (transmitting)
+            {
+                VeilAudio.PushToTalk(effects);
+                if (cue is "NoraYard" or "NoraFlood" or "NoraYes") chapter.Score("Call");
+            }
             speechSource.clip = clip;
             speechSource.spatialBlend = whisper ? .48f : 0;
             speechSource.pitch = whisper ? 1.065f : 1;
             speechSource.volume = VoiceLevel();
-            if (!whisper && radioNoise && cue is ("NoraYard" or "NoraFlood" or "NoraMeeting" or "NoraYes"))
-                effects.PlayOneShot(radioNoise, SettingsManager.Current.sfxVolume * .085f);
             speechSource.Play();
-            return Mathf.Max(minimum, clip.length / speechSource.pitch + .1f);
+            return radio ? clip.length + (chapter.IsCalling ? 0 : .55f) : Mathf.Max(minimum, clip.length / speechSource.pitch + .1f);
         }
 
         float VoiceLevel() => SettingsManager.Current.sfxVolume * (speechSource.spatialBlend > 0 ? .85f : .91f);
@@ -75,6 +83,11 @@ namespace MistAndEcho.Narrative
                 else { speechSource.UnPause(); yardSource.UnPause(); chains.UnPause(); effects.UnPause(); }
             }
             if (pause) return;
+            if (transmitting && !speechSource.isPlaying)
+            {
+                transmitting = false;
+                VeilAudio.PushToTalk(effects, true);
+            }
             speechSource.volume = VoiceLevel();
             if (!Has("BridgeCrossed") || !Has("Chapter1Complete")) return;
             var p = Position;

@@ -12,9 +12,9 @@ namespace MistAndEcho.Puzzles
         private ChapterOneController chapter;
         private CharacterController player;
         private BridgeWater water;
-        private float reading;
+        readonly AnchoredSpan crossing = new();
         private bool fromEast, crossedSpan, wasEcho, ready;
-        private float started, fadeStart;
+        private float fadeStart;
         private bool fading, guiding;
         private float escapeSide, fadeProgress, guideSeconds;
         internal const float FadeSeconds = 2.45f;
@@ -29,7 +29,6 @@ namespace MistAndEcho.Puzzles
                 (!chapter.school || string.IsNullOrEmpty(chapter.state.schoolCheckpoint)))
             {
                 MoveTo(new Vector3(5.15f, .32f, 0));
-                chapter.currentObjective = chapter.state.HasStoryFlag("Chapter1Complete") ? "Вверх по тропе к школе" : "Вернуться к рации домой";
             }
             fromEast = player.transform.position.x > transform.position.x;
         }
@@ -54,31 +53,27 @@ namespace MistAndEcho.Puzzles
             {
                 fromEast = p.x > 0;
                 fading = false;
-                started = Time.time;
-                reading = 0;
+                crossing.Begin();
                 foreach (var anchor in anchors) anchor.Secure();
                 water.Begin(fromEast);
             }
 
-            if (span.activeSelf && UIOverlayGate.IsLocked(chapter.overlay))
-            {
-                reading += Time.deltaTime;
-                return;
-            }
-            float age = Time.time - started - reading;
+            if (span.activeSelf && !crossing.Advance(chapter,fading)) return;
+            float age = crossing.Age;
             if (span.activeSelf)
             {
                 if (!fading && (!near || age >= BridgeWater.Landing + Duration))
                 {
                     fading = true;
-                    fadeStart = Time.time - reading;
+                    fadeStart = age;
                     fadeProgress = guideSeconds = 0;
                     guiding = ready && Mathf.Abs(p.x) < 2.45f && Mathf.Abs(p.z) < 1.8f;
                     escapeSide = 0;
                     if (guiding)
                     {
                         // Favour the starting bank when the player is still in the middle.
-                        escapeSide = Mathf.Abs(p.x) < .35f ? (fromEast ? 1 : -1) : Mathf.Sign(p.x);
+                        crossing.Rescue(chapter.mover,p.x,fromEast,.35f);
+                        escapeSide = crossing.Side;
                         crossedSpan = escapeSide > 0 && !fromEast && crossedSpan;
                     }
                     else water.ClosePassage();
@@ -95,17 +90,10 @@ namespace MistAndEcho.Puzzles
                         // The disappearing edge stays at least two planks behind the heel.
                         float safeLimit = .16f + .42f * Mathf.Clamp01(.5f + (along-.72f)/3.375f);
                         fadeProgress = Mathf.Min(fadeProgress, safeLimit);
-                        if (along >= 2.68f || guideSeconds >= 5f)
+                        if(crossing.Step(transform,p.x,2.68f,3.22f,.22f))
                         {
-                            StopGuide();
-                            // Fallback for an unexpected obstruction on the path.
-                            if (along < 2.68f) MoveTo(new Vector3(escapeSide*3.25f,.22f,0));
+                            guiding=false;
                             water.ClosePassage();
-                        }
-                        else
-                        {
-                            var goal = transform.TransformPoint(escapeSide*3.22f,0,0);
-                            chapter.mover.GuideInteraction(goal, guideSeconds < .38f ? 0 : 3.22f-along);
                         }
                     }
                     if (fadeProgress >= 1)
@@ -113,7 +101,7 @@ namespace MistAndEcho.Puzzles
                         water.End();
                         fading = false;
                     }
-                    else water.Tick(fadeStart-started, fadeProgress, escapeSide, p.x, guideSeconds);
+                    else water.Tick(fadeStart, fadeProgress, escapeSide, p.x, guideSeconds);
                 }
                 else
                 {
@@ -132,7 +120,6 @@ namespace MistAndEcho.Puzzles
                 crossedSpan = false;
                 if (chapter.state.SetStoryFlag("BridgeCrossed"))
                 {
-                    chapter.currentObjective = chapter.state.HasStoryFlag("Chapter1Complete") ? "Вверх по тропе к школе" : "Вернуться к рации домой";
                     chapter.SaveCheckpoint();
                 }
             }
@@ -140,7 +127,7 @@ namespace MistAndEcho.Puzzles
 
         private void StopGuide()
         {
-            if (guiding && chapter && chapter.mover) chapter.mover.EndInteractionGuide();
+            crossing.Stop();
             guiding = false;
         }
 

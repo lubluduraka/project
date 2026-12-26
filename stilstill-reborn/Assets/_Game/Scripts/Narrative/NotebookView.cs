@@ -6,6 +6,45 @@ using static MistAndEcho.Narrative.NotebookSpread;
 
 namespace MistAndEcho.Narrative
 {
+    // Shared ink mask for the notebook and the three printed clues. Rasterize once, not per repaint.
+    internal sealed class InkSketch
+    {
+        const int Scale = 4, Width = 104 * Scale, Height = 52 * Scale;
+        readonly Color[] pixels = new Color[Width * Height];
+
+        public void Stroke(Color ink, float width, params Vector2[] path)
+        {
+            float radius = width * Scale * .5f + .5f;
+            for (int i = 1; i < path.Length; i++)
+            {
+                Vector2 a = path[i-1] * Scale, b = path[i] * Scale, delta = b-a;
+                float length2 = Mathf.Max(.001f, delta.sqrMagnitude);
+                int left = Mathf.Max(0, (int)(Mathf.Min(a.x,b.x)-radius));
+                int right = Mathf.Min(Width-1, (int)(Mathf.Max(a.x,b.x)+radius));
+                int top = Mathf.Max(0, (int)(Mathf.Min(a.y,b.y)-radius));
+                int bottom = Mathf.Min(Height-1, (int)(Mathf.Max(a.y,b.y)+radius));
+                for (int y = top; y <= bottom; y++)
+                for (int x = left; x <= right; x++)
+                {
+                    var d = new Vector2(x+.5f,y+.5f) - a;
+                    float u = Mathf.Clamp01(Vector2.Dot(d,delta)/length2);
+                    float coverage = Mathf.Clamp01(radius - (d-delta*u).magnitude);
+                    int index = (Height-1-y)*Width+x;
+                    if (coverage > 0 && coverage >= pixels[index].a)
+                        pixels[index] = new Color(ink.r,ink.g,ink.b,coverage);
+                }
+            }
+        }
+
+        public Texture2D Finish()
+        {
+            var texture = new Texture2D(Width, Height, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear };
+            texture.SetPixels(pixels);
+            texture.Apply(true, true);
+            return texture;
+        }
+    }
+
     internal sealed class NotebookView : System.IDisposable
     {
         readonly NotebookReader reader;
@@ -32,7 +71,13 @@ namespace MistAndEcho.Narrative
         Texture frame;
         public void Open() => model.Invalidate();
         public void PrepareFrame() => frame = model.Render(reader);
-        public void Dispose() => model.Dispose();
+        readonly Dictionary<NotebookSpread, Texture2D> sketches = new();
+        public void Dispose()
+        {
+            model.Dispose();
+            foreach (var sketch in sketches.Values) Object.Destroy(sketch);
+            sketches.Clear();
+        }
         float Footer => Mathf.Clamp(Screen.height * .054f, 35, 68);
         void Layout()
         {
@@ -60,7 +105,7 @@ namespace MistAndEcho.Narrative
                 // In the open book the paper starts 40 px below the render surface.
                 for (int i=0; i<reader.Pages.Count; i++)
                 {
-                    if (Mathf.Abs(point.y-(IvoryRules[1+2*i]+30))>23) continue;
+                    if (Mathf.Abs(point.y-(IvoryRules[1+(reader.Pages.Count>10?1:2)*i]+30))>23) continue;
                     reader.Select(reader.Pages[i]);
                     return;
                 }
@@ -124,14 +169,20 @@ namespace MistAndEcho.Narrative
             GUI.DrawTextureWithTexCoords(shadow,frame,uv);
             GUI.color = original;
             GUI.DrawTextureWithTexCoords(shown,frame,uv);
-            hint.font = GUI.skin.label.font;
+            hint.font = MistAndEcho.UI.InterfaceFonts.Regular;
             hint.fontSize = Mathf.Clamp(Screen.height/47, 13, 24);
             var bar = new Rect(0,Screen.height-Footer,Screen.width,Footer);
-            var parts = new List<string>(4);
+            bool en = LocalizationService.CurrentLanguage == "en";
+            var parts = new List<string>(7);
             if (reader.Unread(-1)) parts.Add("!  ←");
-            if (reader.Pages.Count > 1) parts.Add(T("leaf", "A / D  Листать").Trim());
-            if (reader.CanEcho) parts.Add(T("echo", "Q  Отголосок").Trim());
-            parts.Add(T("close", "Tab  Закрыть").Trim());
+            if (reader.Pages.Count > 1)
+            {
+                parts.Add(T("leaf", en ? "A / D  Turn" : "A / D  Листать").Trim());
+                parts.Add(en ? "Home / End  First / last" : "Home / End  В начало / конец");
+                if (reader.HasUpdates) parts.Add(en ? "N  Next unread" : "N  К новой записи");
+            }
+            if (reader.CanEcho) parts.Add(T("echo", en ? "Q  Echo" : "Q  Отголосок").Trim());
+            parts.Add(T("close", en ? "Tab  Close" : "Tab  Закрыть").Trim());
             if (reader.Unread(1)) parts.Add("→  !");
             string keys = string.Join("      ", parts);
             while (hint.fontSize > 10 && hint.CalcSize(new GUIContent(keys)).x > bar.width) hint.fontSize--;
@@ -199,6 +250,55 @@ namespace MistAndEcho.Narrative
             }
         }
 
+        void MarginSketch(NotebookSpread page)
+        {
+            // Never reserve lines that a longer translation or a newly found clue might need.
+            if (line >= IvoryRules.Length || IvoryRules[line] > 608) return;
+            if (page == Boathouse && !book.Story("TapeRecovered")) return;
+            if (page == CampCase && !book.Story("MikkelWhistleRecovered")) return;
+            if (!sketches.TryGetValue(page, out var texture))
+            {
+                var pen = new InkSketch();
+                if (page == School || page == SchoolNotes)
+                {
+                    // Swallow, with a split tail.
+                    pen.Stroke(ink,1.1f,new(4,17),new(22,18),new(35,21),new(28,12),new(25,4),new(39,10),new(52,20),new(64,18),new(72,20),new(79,24),new(71,24),new(60,30),new(49,32),new(35,42),new(23,47),new(33,34),new(36,29),new(11,35),new(27,25),new(4,17));
+                    pen.Stroke(ink,.7f,new(31,10),new(42,19),new(47,25),new(41,32),new(30,42));
+                    pen.Stroke(rust,.9f,new(62,23),new(66,22),new(68,23));
+                }
+                else if (page == CampCase)
+                {
+                    // Mikkel's whistle on its cord, only after it has actually been found.
+                    pen.Stroke(ink,.9f,new(40,26),new(33,22),new(16,18),new(10,12),new(13,7),new(24,7),new(31,13),new(37,25));
+                    pen.Stroke(ink,.9f,new(37,25),new(41,18),new(50,15),new(58,17),new(86,10),new(89,19),new(65,27),new(62,37),new(53,42),new(43,40),new(37,33),new(37,25));
+                    pen.Stroke(ink,.8f,new(58,17),new(63,21),new(65,27));
+                    pen.Stroke(ink,1.3f,new(67,19),new(73,17));
+                    pen.Stroke(rust,1.1f,new(46,34),new(45,24),new(51,29),new(55,23),new(57,32));
+                }
+                else if (page == Boathouse)
+                {
+                    pen.Stroke(ink,1,new(17,9),new(86,5),new(88,43),new(19,47),new(17,9));
+                    pen.Stroke(ink,.7f,new(24,14),new(80,11),new(81,30),new(25,33),new(24,14));
+                    pen.Stroke(ink,.8f,new(30,46),new(34,37),new(73,35),new(77,43));
+                    foreach (int i in new[]{0,32})
+                        pen.Stroke(ink,1,new(31+i,22),new(34+i,18),new(39+i,18),new(42+i,22),new(41+i,26),new(36+i,28),new(32+i,26),new(31+i,22));
+                    pen.Stroke(rust,1.8f,new(47,22),new(58,21));
+                }
+                else
+                {
+                    // The flag at the lake, reflected in broken strokes.
+                    pen.Stroke(ink,1,new(32,34),new(33,4),new(54,10),new(33,16));
+                    pen.Stroke(rust,.8f,new(35,8),new(45,11),new(36,13));
+                    pen.Stroke(ink,.9f,new(6,33),new(26,31),new(45,35),new(67,30),new(94,32));
+                    pen.Stroke(ink,.7f,new(10,38),new(25,37),new(38,39),new(58,37));
+                    pen.Stroke(ink,.8f,new(63,40),new(83,38),new(96,39));
+                    pen.Stroke(rust,.6f,new(26,44),new(43,43),new(36,46));
+                }
+                sketches[page] = texture = pen.Finish();
+            }
+            Graphics.DrawTexture(new Rect(x+216,608,196,98),texture);
+        }
+
         void Entry(NotebookSpread spread, bool right)
         {
             switch(spread)
@@ -211,7 +311,7 @@ namespace MistAndEcho.Narrative
                         if (book.Story("EnteredVillage"))
                         {
                             Write(x,IvoryRules[line]-34,Width,54,"village","Вейл",41);
-                            line+=2;
+                            line+=reader.Pages.Count>10?1:2;
                             Note("road","Дом за площадью. Дорогу я помню.");
                         }
                     }
@@ -350,6 +450,12 @@ namespace MistAndEcho.Narrative
                         if(book.Story("SchoolClarity")) Note("siblings","У меня была сестра.",true,38);
                     }
                     break;
+                case Camp: case CampCase: case Boathouse: case CampNotes:
+                    if (!right) Heading("camp."+spread,CampChapter.Title(spread));
+                    else line = 0;
+                    foreach (var row in CampChapter.Notes(book.Facts,spread,right))
+                        Note("camp."+row,row,false,30);
+                    break;
                 case SchoolNotes:
                     if(!right && (book.Found("L13") || book.Found("L14") || book.Found("L15")))
                     {
@@ -367,6 +473,8 @@ namespace MistAndEcho.Narrative
                     }
                     break;
             }
+            if ((!right && spread is School or SchoolNotes) || (right && spread is Camp or CampCase or CampNotes or Boathouse))
+                MarginSketch(spread);
         }
 
         void Contents()
@@ -384,7 +492,7 @@ namespace MistAndEcho.Narrative
                 }
                 model.Write(new Rect(x,IvoryRules[line]-29,62,48),number,hand,30,rust);
                 model.WriteOnRules(x+62,Width-62,new[]{IvoryRules[line]},label,hand,33,ink);
-                line+=2;
+                line+=reader.Pages.Count>10?1:2;
             }
         }
 
@@ -393,6 +501,7 @@ namespace MistAndEcho.Narrative
             Arrival => T("arrival","Остановка"), Marks => T("marksTitle","Метки"),
             Home => T("houseTitle","Дом"), Kitchen => T("kitchenTitle","Кухня"),
             Garden => T("gardenTitle","Двор"), School => T("school","Пустое место"),
+            Camp or CampCase or Boathouse or CampNotes => CampChapter.Title(page),
             SchoolNotes => T("yards","У школы"), _ => T("radio","Папина рация")
         };
     }

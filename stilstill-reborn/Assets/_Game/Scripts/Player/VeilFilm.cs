@@ -15,6 +15,7 @@ namespace MistAndEcho.Player
         private float baseDusk = 0.84f;
         private float lastEchoBlend;
         private float lastDuskFactor;
+        private float echoStart;
         private bool hasBase;
 
         private Material ActiveFilm
@@ -39,7 +40,8 @@ namespace MistAndEcho.Player
 
         public void SetEffects(float echoBlend, float duskFactor)
         {
-            lastEchoBlend = echoBlend;
+            if (echoBlend > 0f && lastEchoBlend <= 0f) echoStart = Time.time;
+            lastEchoBlend = Mathf.Clamp01(echoBlend);
             lastDuskFactor = duskFactor;
             ApplyCurrentFilmSettings();
         }
@@ -51,10 +53,10 @@ namespace MistAndEcho.Player
             if (!mat) return;
             bool pix = SettingsManager.Current.pixelationEnabled;
             mat.SetFloat("_Rows", pix ? baseRows : 4320f);
-            mat.SetFloat("_Amount", pix
-                ? Mathf.Lerp(baseAmount, Mathf.Clamp01(baseAmount + 0.34f), lastEchoBlend)
-                : Mathf.Lerp(0f, 0.22f, lastEchoBlend));
-            mat.SetFloat("_Dusk", Mathf.Lerp(baseDusk, 1f, lastDuskFactor));
+            mat.SetFloat("_Amount", lastEchoBlend * (pix ? Mathf.Min(.56f, baseAmount) : .22f));
+            mat.SetFloat("_Dusk", Mathf.Lerp(baseDusk * .57f, .72f, lastDuskFactor));
+            mat.SetFloat("_Echo", lastEchoBlend);
+            mat.SetFloat("_EchoStart", echoStart);
         }
 
         private void HandleSettingsChanged(GameSettingsData _) => ApplyCurrentFilmSettings();
@@ -89,9 +91,10 @@ namespace MistAndEcho.Player
         // Интерфейс рисуется после камеры и сохраняет исходное разрешение.
         void OnRenderImage(RenderTexture source, RenderTexture destination)
         {
-            if (Reading)
+            if (Reading || (Application.isPlaying && MainMenuSession.IsMenuBlockingGameplay))
             {
-                var soft = RenderTexture.GetTemporary(Mathf.Max(1, source.width / 9), Mathf.Max(1, source.height / 9), 0, source.format);
+                int divisor = Reading ? 12 : 5;
+                var soft = RenderTexture.GetTemporary(Mathf.Max(1, source.width / divisor), Mathf.Max(1, source.height / divisor), 0, source.format);
                 soft.filterMode = FilterMode.Bilinear;
                 try
                 {

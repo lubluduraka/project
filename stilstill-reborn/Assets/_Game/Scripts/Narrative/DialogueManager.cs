@@ -99,9 +99,9 @@ namespace MistAndEcho.Narrative
             if (!shouldAutoAdvance)
                 return;
 
-            // Wait for typewriter reveal to finish before ticking the reading duration so lines are never flashed for 1 frame.
-
-            _autoAdvanceTimer -= Time.unscaledDeltaTime;
+            // Ambient lines follow the same clock as the scene that queued them.
+            // Modal dialogue can advance even when it pauses the game.
+            _autoAdvanceTimer -= _isTransientSubtitle ? Time.deltaTime : Time.unscaledDeltaTime;
             if (_autoAdvanceTimer <= 0f)
                 AdvanceLineOrFinishInternal();
         }

@@ -62,12 +62,18 @@ Shader "Stilstill/BridgeWater"
      }
      float2 p=(i.uv-.5)*10;
      float2 ray=_InvScale.xy*(i.world.xz-_WorldSpaceCameraPos.xz)/max(.18,_WorldSpaceCameraPos.y-i.world.y);
+     // Keep the broad current at grazing angles, fade subpixel ripples before they shimmer.
+     float2 footprint=fwidth(p);
+     float detail=1-smoothstep(.018,.075,max(footprint.x,footprint.y));
      float wave=sin(p.y*81+sin(p.x*19+t)+t*3)*sin(36*p.x+42*p.y-t);
+     wave=wave*detail*.82+.18*sin(6.7*p.x+9.3*p.y+t*1.35);
      float pulse=exp(-4*abs(abs(p.y)-1.32))*exp(-1.6*abs(t-3.8));
      ray+=wave*(.009+.033*smoothstep(5.5,7,t)+.04*pulse);
      // Mirror the intact deck and rails across the creek, independent of animated geometry.
      float2 q=p+ray*((.68+.056*p.x)/max(.25,1-.056*ray.x));
-     float deck=step(abs(q.x),4.53)*step(abs(q.y),1.31);
+     float2 blur=clamp(fwidth(q)*.5,.008,.14);
+     float2 edge=1-smoothstep(float2(4.53,1.31)-blur,float2(4.53,1.31)+blur,abs(q));
+     float deck=edge.x*edge.y;
      float seam=smoothstep(.01,.08,abs(frac(q.x/.225+.5)-.5));
      float stripe=step(.95,frac((q.x+.11)/.225));
      float rails=0;
@@ -85,8 +91,12 @@ Shader "Stilstill/BridgeWater"
      float2 ringP=float2(p.x-lerp(-1.7,1.7,saturate((t-2.12)/2.44)),abs(p.y)-1.2);
      float ring=length(ringP);
      shine+=pow(saturate(cos(ring*32-t*14)),12)*exp(-ring*1.7)*smoothstep(2,2.6,t)*(1-smoothstep(5,5.9,t));
-     float brightness=deck*(.11+.36*seam+.27*stripe)+rails*.58+shine;
-     float3 col=float3(.105,.052,.019)+brightness*float3(1.25,.62,.18);
+     float planks=lerp(.45,.11+.36*seam+.27*stripe,1-smoothstep(.025,.11,blur.x));
+     float brightness=deck*planks+rails*.58+shine;
+     float3 view=normalize(UnityWorldSpaceViewDir(i.world));
+     float fresnel=pow(1-saturate(abs(view.y)),4);
+     float3 water=lerp(float3(.062,.075,.088),unity_FogColor.rgb,.45*fresnel);
+     float3 col=water+brightness*float3(1.2,.64,.21);
      return float4(col,fade*saturate(.31+.57*max(deck,rails)+shine)*(1-.55*smoothstep(5.65,7.35,t)));
    }
    ENDCG

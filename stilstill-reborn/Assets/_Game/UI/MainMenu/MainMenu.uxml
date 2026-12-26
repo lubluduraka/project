@@ -5,6 +5,7 @@
         <!-- Home / Title / Pause View -->
         <ui:VisualElement name="home-view" class="home-view">
             <ui:VisualElement class="menu-column">
+                <ui:VisualElement class="column-falloff" picking-mode="Ignore" />
                 <ui:VisualElement class="brand-block">
                     <ui:Label name="eyebrow-label" text="ГЛАВА I  ·  ВОЗВРАЩЕНИЕ" class="eyebrow-label" />
                     <ui:Label name="game-title" text="ТАМ, ГДЕ НАС ЗАБЫЛИ" class="game-title" />
@@ -42,7 +43,7 @@
                     </ui:Button>
                 </ui:VisualElement>
 
-                <ui:Label name="footer-hint" text="Esc — пауза  ·  Tab — блокнот  ·  F5 / F9 — сохранение" class="footer-hint" />
+                <ui:Label name="footer-hint" text="Esc  Пауза     Tab  Блокнот     F5  Сохранить     F9  Загрузить" class="footer-hint" />
             </ui:VisualElement>
         </ui:VisualElement>
 

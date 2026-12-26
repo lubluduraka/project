@@ -10,6 +10,7 @@ namespace MistAndEcho.Player
     /// survival-horror pacing: smooth damped acceleration/turning, camera-relative direction,
     /// slope sticking, no jumping, and smooth interaction facing/slowdown helpers.
     /// </summary>
+    [DefaultExecutionOrder(-90)]
     [RequireComponent(typeof(CharacterController))]
     public sealed class ThirdPersonMover : MonoBehaviour
     {
@@ -74,6 +75,8 @@ namespace MistAndEcho.Player
         public event Action InteractPressed;
 
         public bool IsGrounded => _isGrounded;
+        public bool InteractDown => interactAction && interactAction.action?.WasPressedThisFrame() == true;
+        public bool InteractHeld => interactAction && interactAction.action?.IsPressed() == true;
         public bool IsSprinting { get; private set; }
         public bool IsInputPaused => _isInputPaused;
         public bool IsSequenceLocked => _isSequenceLocked;
@@ -108,12 +111,7 @@ namespace MistAndEcho.Player
             _lastYaw = transform.eulerAngles.y;
             EnableAction(moveAction);
             EnableAction(sprintAction);
-
-            if (interactAction != null && interactAction.action != null)
-            {
-                interactAction.action.Enable();
-                interactAction.action.performed += HandleInteractPerformed;
-            }
+            EnableAction(interactAction);
 
             if (onUIOverlayToggled != null)
                 onUIOverlayToggled.Raised += HandleUIOverlayToggled;
@@ -122,9 +120,6 @@ namespace MistAndEcho.Player
         private void OnDisable()
         {
             EndInteractionGuide();
-            if (interactAction != null && interactAction.action != null)
-                interactAction.action.performed -= HandleInteractPerformed;
-
             if (onUIOverlayToggled != null)
                 onUIOverlayToggled.Raised -= HandleUIOverlayToggled;
 
@@ -142,6 +137,8 @@ namespace MistAndEcho.Player
 
             ResolveCameraIfNeeded();
             SimulateStep(dt);
+            // Resolve simultaneous Q + E after Echo and this frame's ground contact.
+            if (InteractDown) TriggerInteract();
         }
 
         public void SetCameraTransform(Transform targetCamera)
@@ -209,7 +206,7 @@ namespace MistAndEcho.Player
             _turnRateSmoothing = 0f;
             _hasFaceTarget = false;
             _actionSlowdownTimer = 0f;
-            _isGrounded = true;
+            _isGrounded = false;
             IsSprinting = false;
         }
 
@@ -285,6 +282,15 @@ namespace MistAndEcho.Player
         // Keep approach movement on the same collision, slope and animation path as WASD.
         internal Vector2 InteractionMoveInput => ReadMoveInput();
         private bool _approaching;
+        private int _suppressMoveThroughFrame = -1;
+        private Vector2 _suppressedDirection;
+
+        // Renewed only by an ongoing gesture. Cancellation needs no explicit unlock.
+        internal void SuppressInteractionMove(Vector2 direction)
+        {
+            _suppressedDirection = direction.normalized;
+            _suppressMoveThroughFrame = Time.frameCount + 1;
+        }
         private Vector3 _approachVelocity;
 
         internal void GuideInteraction(Vector3 point, float remaining)
@@ -308,10 +314,11 @@ namespace MistAndEcho.Player
 
         private void SimulateStep(float dt)
         {
-            _isGrounded = EvaluateGrounded();
-
             bool effectivelyPaused = _isInputPaused || _isSequenceLocked || _approaching;
             Vector2 moveInput = effectivelyPaused ? Vector2.zero : ReadMoveInput();
+            if (Time.frameCount <= _suppressMoveThroughFrame &&
+                Vector2.Dot(moveInput.normalized, _suppressedDirection) >= .6f)
+                moveInput = Vector2.zero;
             bool sprintHeld = !effectivelyPaused && ReadSprintHeld();
 
             Vector3 desiredDirection = ComputeCameraRelativeDirection(moveInput);
@@ -426,8 +433,7 @@ namespace MistAndEcho.Player
                 }
             }
 
-            if ((flags & CollisionFlags.Below) != 0 && _verticalVelocity <= 0f && _hadWalkableContactLastMove)
-                _isGrounded = true;
+            _isGrounded = EvaluateGrounded(flags);
 
             IsSprinting = wantsSprint && _planarVelocity.magnitude > walkSpeed * 0.85f;
         }
@@ -438,7 +444,7 @@ namespace MistAndEcho.Player
                 return;
 
             float surfaceAngle = Vector3.Angle(hit.normal, Vector3.up);
-            if (surfaceAngle <= _controller.slopeLimit)
+            if (surfaceAngle <= _controller.slopeLimit || HasWalkableRim(hit))
             {
                 _hadWalkableContactLastMove = true;
                 return;
@@ -572,13 +578,28 @@ namespace MistAndEcho.Player
             return direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.zero;
         }
 
-        private bool EvaluateGrounded()
+        // At a box edge the capsule can report a diagonal contact normal. Check the actual
+        // surface just inside the rim; a wall with no walkable top must not count as ground.
+        private bool HasWalkableRim(ControllerColliderHit hit)
+        {
+            if (hit.normal.y <= 0f || hit.point.y > _controller.bounds.min.y + _controller.radius)
+                return false;
+            Vector3 inset = Vector3.ProjectOnPlane(hit.normal, Vector3.up).normalized * .01f;
+            var ray = new Ray(hit.point - inset + Vector3.up * .03f, Vector3.down);
+            return hit.collider.Raycast(ray, out var surface, .06f) &&
+                Vector3.Angle(surface.normal, Vector3.up) <= _controller.slopeLimit;
+        }
+
+        private bool EvaluateGrounded(CollisionFlags flags)
         {
             if (_verticalVelocity > 0.1f)
                 return false;
 
-            if (_controller.isGrounded && _hadWalkableContactLastMove)
+            bool below = (flags & CollisionFlags.Below) != 0;
+            if (below && _hadWalkableContactLastMove)
                 return true;
+            if (!below && _verticalVelocity < groundedStickVelocity)
+                return false;
 
             float controllerRadius = _controller.radius;
             float castRadius = Mathf.Max(0.05f, controllerRadius * groundCheckRadiusScale);
@@ -619,11 +640,6 @@ namespace MistAndEcho.Player
         {
             if (cameraTransform == null && Camera.main != null)
                 cameraTransform = Camera.main.transform;
-        }
-
-        private void HandleInteractPerformed(InputAction.CallbackContext _)
-        {
-            TriggerInteract();
         }
 
         private void HandleUIOverlayToggled(bool isOverlayOpen)

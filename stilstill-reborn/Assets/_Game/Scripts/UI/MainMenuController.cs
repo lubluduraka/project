@@ -135,11 +135,12 @@ namespace MistAndEcho.UI
                 overlay = m_Chapter.overlay;
 
             m_AudioSource = gameObject.AddComponent<AudioSource>();
+            VeilAudio.Route(m_AudioSource, "SFX");
             m_AudioSource.playOnAwake = false;
             m_AudioSource.spatialBlend = 0f;
             m_AudioSource.ignoreListenerPause = true;
             if (!clickSound)
-                clickSound = Resources.Load<AudioClip>("Chapter01/RadioClick");
+                clickSound = Resources.Load<AudioClip>("Notebook/Pencil");
             if (!hoverSound)
                 hoverSound = Resources.Load<AudioClip>("Notebook/Paper");
 
@@ -748,8 +749,8 @@ namespace MistAndEcho.UI
 
             if (m_FooterHint != null)
                 m_FooterHint.text = en
-                    ? "Esc — Pause  ·  Tab — Notebook  ·  F5 / F9 — Save / Load"
-                    : "Esc — пауза  ·  Tab — блокнот  ·  F5 / F9 — сохранение";
+                    ? "Esc  Pause     Tab  Notebook     F5  Save     F9  Load"
+                    : "Esc  Пауза     Tab  Блокнот     F5  Сохранить     F9  Загрузить";
 
             if (m_SettingsTitle != null)
                 m_SettingsTitle.text = en ? "SETTINGS" : "НАСТРОЙКИ";
@@ -909,7 +910,9 @@ namespace MistAndEcho.UI
                 return en ? "Chapter I · Checkpoint" : "Глава I · Сохранение";
 
             string place;
-            if (saved.schoolCheckpoint == "camp")
+            if (saved.schoolCheckpoint == "camp" && saved.HasStoryFlag("Chapter4Active") && !string.IsNullOrEmpty(saved.campCheckpoint))
+                place = MistAndEcho.Narrative.CampChapter.Place(saved.campCheckpoint, en);
+            else if (saved.schoolCheckpoint == "camp")
                 place = en ? "The camp · Ch. IV" : "Лагерь · Глава IV";
             else if (saved.schoolCheckpoint is "hall" or "yard" or "porch" or "staff" or "trail")
                 place = en ? "School · Ch. III" : "Школа · Глава III";

@@ -1,127 +1,111 @@
+using System.Collections.Generic;
 using MistAndEcho.Core;
 using MistAndEcho.Narrative;
+using MistAndEcho.UI;
 using UnityEngine;
 
 namespace MistAndEcho.Player
 {
-    /// <summary>
-    /// Distance-driven surface footsteps for Chapter 1. Skipped in batchmode and while overlays lock input.
-    /// </summary>
+    // BootContact is sent by the animated child. No stride timer or world-coordinate zones.
     [RequireComponent(typeof(ThirdPersonMover))]
     public sealed class FootstepFoley : MonoBehaviour
     {
         public BoolEventChannelSO overlay;
-        public float walkStride = 0.62f;
-        public float jogStride = 0.88f;
+        readonly Dictionary<string, AudioClip[]> banks = new();
+        readonly RaycastHit[] hits = new RaycastHit[12];
+        ThirdPersonMover mover;
+        AudioSource left, right, cloth;
+        Transform leftFoot, rightFoot;
+        AudioClip previous;
+        AudioClip[] coats;
+        int lastCoat;
+        public event System.Action<AudioSource> Footfall;
+        bool running, lastLeft;
+        float lastStep = -1;
 
-        private ThirdPersonMover mover;
-        private AudioSource source;
-        private AudioClip[] dirt, stone, wood, grass;
-        private float accum;
-        private int lastIndex = -1;
+        AudioSource Channel(string label,float side)
+        {
+            var owner = new GameObject(label);
+            owner.transform.SetParent(transform,false);
+            owner.transform.localPosition = new Vector3(side,side == 0 ? 1.2f : .12f,0);
+            var source = owner.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = .68f;
+            source.minDistance = 3.8f;
+            source.dopplerLevel = 0;
+            VeilAudio.Route(source,"SFX");
+            return source;
+        }
 
-        private void Awake()
+        void Awake()
         {
             mover = GetComponent<ThirdPersonMover>();
-            source = gameObject.AddComponent<AudioSource>();
-            source.playOnAwake = false;
-            source.spatialBlend = 0f;
-
-            dirt = LoadClips("StepDirt1", "StepDirt2", "StepDirt3");
-            stone = LoadClips("StepStone1", "StepStone2");
-            wood = LoadClips("StepWood1", "StepWood2");
-            grass = LoadClips("StepGrass1", "StepGrass2");
+            foreach(var bone in GetComponentsInChildren<Transform>(true))
+            {
+                if(bone.name == "foot.L") leftFoot=bone;
+                if(bone.name == "foot.R") rightFoot=bone;
+            }
+            left = Channel("Boot L",-.16f);
+            right = Channel("Boot R",.16f);
+            cloth = Channel("Straps",0);
+            coats = new[] {VeilAudio.Gear, Resources.Load<AudioClip>("Chapter01/Gear2"),
+                Resources.Load<AudioClip>("Chapter01/Gear3"), Resources.Load<AudioClip>("Chapter01/Gear4")};
+            foreach(var id in new[]{"Wood","Stone","Gravel","Grass","Water"})
+                banks[id] = Resources.LoadAll<AudioClip>("Footsteps/"+id);
+            var dirt=Resources.LoadAll<AudioClip>("Footsteps/Dirt");
+            banks["Dirt"] = System.Array.FindAll(dirt, clip=>clip.name.StartsWith("Boot"));
+            banks["MudRun"] = System.Array.FindAll(dirt, clip=>clip.name.StartsWith("Run"));
         }
 
-        private static AudioClip[] LoadClips(params string[] names)
+        void Update()
         {
-            var list = new System.Collections.Generic.List<AudioClip>(names.Length);
-            for (int i = 0; i < names.Length; i++)
-            {
-                var c = Resources.Load<AudioClip>("Chapter01/" + names[i]);
-                if (c) list.Add(c);
-            }
-            return list.ToArray();
+            if(!running || mover.CurrentHorizontalSpeed >= .22f) return;
+            running=false;
+            if(mover.IsGrounded && !UIOverlayGate.IsLocked(overlay)) Rustle();
         }
 
-        private void Update()
+        void Rustle()
         {
-            if (Application.isBatchMode || !mover || !mover.IsGrounded || UIOverlayGate.IsLocked(overlay))
-            {
-                accum = 0f;
-                return;
-            }
-
-            float speed = mover.CurrentHorizontalSpeed;
-            if (speed < 0.25f)
-            {
-                accum = Mathf.MoveTowards(accum, 0f, Time.deltaTime * 2f);
-                return;
-            }
-
-            float stride = mover.IsSprinting ? jogStride : walkStride;
-            accum += speed * Time.deltaTime;
-            if (accum < stride) return;
-            accum -= stride;
-
-            PlayStep(mover.transform.position, mover.IsSprinting);
+            if(cloth.isPlaying) return;
+            lastCoat=(lastCoat+Random.Range(1,coats.Length))%coats.Length;
+            if(coats[lastCoat]) cloth.PlayOneShot(coats[lastCoat],.055f * SettingsManager.Current.sfxVolume);
         }
 
-        private static float RoadLane(float z)
+        public void Contact(bool isLeft)
         {
-            if (z >= -31f)
+            if (!isActiveAndEnabled || !mover.IsGrounded || mover.CurrentHorizontalSpeed < .2f || UIOverlayGate.IsLocked(overlay)) return;
+            // During a blend both clips can emit the same contact. Keep one attack per footfall.
+            if(Time.time-lastStep < (isLeft==lastLeft ? .24f : .105f)) return;
+            var channel=isLeft ? left : right;
+            var foot=isLeft ? leftFoot : rightFoot;
+            var origin=(foot ? foot.position : channel.transform.position) + Vector3.up*.29f;
+            int count=Physics.RaycastNonAlloc(origin,Vector3.down,hits,.86f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore);
+            int best=-1;
+            for(int i=0;i<count;i++)
             {
-                float r1 = Smooth(-27f, -4f, z);
-                float r2 = Smooth(-4f, 18f, z);
-                return 4f * r1 - 3f * r2;
+                if(hits[i].transform.IsChildOf(transform) || hits[i].normal.y < .45f) continue;
+                if(best<0 || hits[i].distance < hits[best].distance) best=i;
             }
-            return 13f * Smooth(-151f, -110f, z) - 24f * Smooth(-110f, -63f, z) + 11f * Smooth(-63f, -34f, z);
-        }
-
-        private static float Smooth(float a, float b, float t)
-        {
-            float u = Mathf.Clamp01((t - a) / (b - a));
-            return u * u * (3f - 2f * u);
-        }
-
-        private void PlayStep(Vector3 pos, bool sprinting)
-        {
-            AudioClip[] bank;
-            float baseVol;
-            if (SchoolChapter.Inside(pos))
-            {
-                bank = pos.x < 69 && pos.z > 44 ? wood : stone;
-                baseVol = .24f;
-            }
-            else if (pos.x is > -0.2f and < 12.2f && pos.z is > 43.2f and < 54.8f)
-            {
-                bank = wood;
-                baseVol = 0.28f;
-            }
-            else if (pos.z is > 13f and < 43.5f && pos.x is > -8f and < 34f)
-            {
-                bank = stone;
-                baseVol = 0.24f;
-            }
-            else if (Mathf.Abs(pos.x - RoadLane(pos.z)) < 3.4f && pos.z >= -168f && pos.z <= 15f)
-            {
-                bank = dirt;
-                baseVol = 0.26f;
-            }
-            else
-            {
-                bank = grass;
-                baseVol = 0.22f;
-            }
-
-            if (bank == null || bank.Length == 0) return;
-            int idx = Random.Range(0, bank.Length);
-            if (bank.Length > 1 && idx == lastIndex) idx = (idx + 1) % bank.Length;
-            lastIndex = idx;
-
-            float sfx = MistAndEcho.UI.SettingsManager.Current.sfxVolume;
-            source.pitch = Random.Range(0.91f, 1.09f) * (sprinting ? 1.05f : 1f);
-            source.PlayOneShot(bank[idx], sfx * baseVol * (sprinting ? 1.28f : 0.92f));
+            if(best<0) return;
+            var hit=hits[best];
+            var surface=hit.collider.sharedMaterial;
+            var id=surface ? surface.name : "Stone";
+            if(hit.collider.TryGetComponent(out TrailSurface trail)) id=trail.Sample(hit);
+            if(id=="Dirt" && mover.IsSprinting) id="MudRun";
+            if(!banks.TryGetValue(id,out var clips) || clips.Length==0) return;
+            int index=Random.Range(0,clips.Length);
+            if(clips[index]==previous && clips.Length>1) index=(index+1)%clips.Length;
+            lastStep=Time.time;
+            lastLeft=isLeft;
+            previous=clips[index];
+            channel.pitch=Random.Range(.96f,1.04f);
+            channel.clip=previous;
+            channel.volume=SettingsManager.Current.sfxVolume*Random.Range(.22f,.28f)*(mover.IsSprinting?1.18f:1f);
+            channel.Play();
+            Footfall?.Invoke(channel);
+            if(!mover.IsSprinting) return;
+            running=true;
+            if(isLeft) Rustle();
         }
     }
 }

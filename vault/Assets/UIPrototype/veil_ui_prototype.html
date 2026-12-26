@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Veil / Stilstill — UI Toolkit Visual Reference (HUD · Q6 · Q8)</title>
+<style>
+  :root {
+    --bg-void: #0e1114;
+    --bg-slate: #1d2228;
+    --panel: rgba(18, 22, 27, 0.80);
+    --panel-strong: rgba(16, 20, 24, 0.92);
+    --border-soft: rgba(234, 225, 206, 0.18);
+    --paper: #eae1ce;
+    --paper-dim: #cfc3ab;
+    --ink: #18343c;
+    --amber: #df9a4c;
+    --amber-soft: rgba(223, 154, 76, 0.24);
+    --rust: #8c3c26;
+    --ok: #799e77;
+    --font-ui: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-serif: Georgia, "Times New Roman", serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg-void);
+    color: var(--paper);
+    font-family: var(--font-ui);
+    min-height: 100vh;
+  }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 10px 16px;
+    background: #14181d;
+    border-bottom: 1px solid var(--border-soft);
+    position: sticky; top: 0; z-index: 40;
+  }
+  .toolbar h1 {
+    font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--amber);
+    margin: 0 12px 0 0;
+  }
+  .btn {
+    background: rgba(234, 225, 206, 0.07);
+    color: var(--paper);
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+    padding: 6px 11px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .btn:hover { background: rgba(234, 225, 206, 0.14); }
+  .btn.active {
+    background: var(--amber-soft);
+    border-color: var(--amber);
+    color: #fff2dc;
+  }
+  .spacer { flex: 1; }
+
+  .stage-wrap {
+    display: flex; justify-content: center; align-items: center;
+    padding: 20px;
+    min-height: calc(100vh - 54px);
+  }
+
+  .viewport {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid rgba(234,225,206,0.22);
+    box-shadow: 0 24px 80px rgba(0,0,0,0.65);
+    background: #1b2025 url("../Textures/key_art_veil_cover.png") center/cover no-repeat;
+    transition: width .2s ease, height .2s ease;
+  }
+  .viewport.res-1080 { width: min(1280px, 95vw); aspect-ratio: 16/9; font-size: 16px; }
+  .viewport.res-720  { width: min(960px, 95vw); aspect-ratio: 16/9; font-size: 14px; }
+
+  .backdrop-grade {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(16,20,25,0.28) 0%, rgba(16,20,25,0.08) 45%, rgba(12,15,19,0.52) 100%);
+    transition: background .3s, backdrop-filter .3s;
+  }
+
+  /* Echo [Q] visual overlay */
+  .echo-fx {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    transition: opacity .3s ease;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(223,154,76,0.06) 0%, rgba(62,40,18,0.48) 70%, rgba(18,12,8,0.78) 100%),
+      repeating-linear-gradient(0deg, rgba(255,220,170,0.035) 0px, rgba(255,220,170,0.035) 1px, transparent 1px, transparent 3px);
+  }
+  .viewport.echo-on .echo-fx { opacity: 1; }
+  .dust {
+    position: absolute; width: 4px; height: 4px; border-radius: 50%;
+    background: rgba(245, 200, 128, 0.75);
+    box-shadow: 0 0 8px rgba(223,154,76,0.85);
+    animation: drift 6s infinite ease-in-out alternate;
+  }
+  @keyframes drift {
+    from { transform: translateY(0px) translateX(0px); opacity: .25; }
+    to   { transform: translateY(-28px) translateX(14px); opacity: .85; }
+  }
+
+  /* Top-left Objective pill */
+  .hud-obj {
+    position: absolute; top: 22px; left: 24px;
+    background: var(--panel);
+    backdrop-filter: blur(8px);
+    border-left: 3px solid var(--amber);
+    border-radius: 0 6px 6px 0;
+    padding: 8px 14px;
+    max-width: 360px;
+  }
+  .hud-obj .ch {
+    font-size: 0.68em; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--amber); opacity: 0.92; margin-bottom: 2px;
+  }
+  .hud-obj .goal {
+    font-size: 0.92em; color: var(--paper); line-height: 1.25;
+  }
+
+  /* Top-right Notebook badge + Echo indicator */
+  .hud-right {
+    position: absolute; top: 22px; right: 24px;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--panel);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+    padding: 6px 11px;
+    font-size: 0.78em; letter-spacing: 0.04em;
+    color: var(--paper);
+  }
+  .keycap {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 24px; height: 22px; padding: 0 6px;
+    border-radius: 4px;
+    background: rgba(234,225,206,0.14);
+    border: 1px solid rgba(234,225,206,0.38);
+    font-size: 0.85em; font-weight: 700; color: #fff6e6;
+  }
+  .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--amber);
+    box-shadow: 0 0 10px var(--amber);
+    animation: pulse 1.8s infinite ease-in-out;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.35;} }
+  .badge.echo-pill.active {
+    border-color: var(--amber);
+    background: rgba(58, 36, 16, 0.82);
+    color: #ffe3b8;
+  }
+
+  /* Save toast */
+  .save-toast {
+    position: absolute; bottom: 22px; right: 24px;
+    font-size: 0.72em; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--paper-dim);
+    background: rgba(16,20,24,0.68);
+    border: 1px solid rgba(234,225,206,0.16);
+    padding: 5px 10px; border-radius: 4px;
+  }
+
+  /* Interact prompt (NO duplicate keys!) */
+  .prompt-area {
+    position: absolute; left: 50%; bottom: 22%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .prompt-pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--panel-strong);
+    border: 1px solid rgba(223,154,76,0.45);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 0.9em; color: var(--paper);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.45);
+    cursor: pointer; user-select: none;
+  }
+  .hold-bar {
+    width: 220px; height: 6px; border-radius: 99px;
+    background: rgba(234,225,206,0.16); overflow: hidden;
+  }
+  .hold-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #b57839, #f0b76e);
+    transition: width .05s linear;
+  }
+  .hold-hint {
+    font-size: 0.72em; color: var(--paper-dim);
+  }
+
+  /* Subtitles positioned comfortably ABOVE the bottom edge / hero legs */
+  .subtitle-box {
+    position: absolute; left: 50%; bottom: 7%;
+    transform: translateX(-50%);
+    max-width: 72%;
+    text-align: center;
+    background: rgba(12, 15, 19, 0.78);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(234,225,206,0.12);
+    border-radius: 6px;
+    padding: 10px 18px;
+  }
+  .subtitle-box .speaker {
+    font-size: 0.72em; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--amber); margin-bottom: 3px;
+  }
+  .subtitle-box .line {
+    font-family: var(--font-serif);
+    font-size: 1.02em; line-height: 1.38; color: #f4ecdc;
+  }
+
+  /* Board overlays (Q6 & Q8) */
+  .modal-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(10, 13, 17, 0.80);
+    backdrop-filter: blur(8px);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 24px;
+    gap: 14px;
+  }
+  .board-title {
+    font-family: var(--font-serif);
+    font-size: 1.3em; color: var(--paper); letter-spacing: 0.04em;
+    margin: 0;
+  }
+  .board-sub {
+    font-size: 0.8em; color: var(--paper-dim); margin: -8px 0 4px;
+  }
+  .q6-row {
+    display: flex; align-items: stretch; gap: 10px;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .paper-card {
+    width: 195px;
+    background: #e8dfce;
+    color: var(--ink);
+    border: 2px solid transparent;
+    border-radius: 4px;
+    padding: 10px;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+    cursor: pointer;
+    display: flex; flex-direction: column; gap: 6px;
+    transition: transform .12s, border-color .15s;
+  }
+  .paper-card:hover { transform: translateY(-2px); }
+  .paper-card.selected { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(223,154,76,0.35); }
+  .paper-card .card-head { font-weight: 700; font-size: 0.9em; border-bottom: 1px solid rgba(24,52,60,0.22); padding-bottom: 4px; }
+  .paper-card .card-note { font-family: var(--font-serif); font-size: 0.76em; color: #3d4847; }
+
+  .fish-crop {
+    width: 100%; height: 74px;
+    border-radius: 2px;
+    background-image: url("../Textures/q6_fish_spritesheet.png");
+    background-repeat: no-repeat;
+    background-size: 112% auto;
+    border: 1px solid rgba(24,52,60,0.12);
+  }
+  .fish-whole { background-position: center 9%; }
+  .fish-left  { background-position: center 49%; }
+  .fish-right { background-position: center 91%; }
+
+  .link-btn {
+    align-self: center;
+    background: rgba(24, 30, 36, 0.9);
+    border: 1px solid var(--amber);
+    color: var(--paper);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 0.72em;
+    max-width: 132px;
+    text-align: center;
+    cursor: pointer;
+    line-height: 1.25;
+  }
+  .status-msg {
+    min-height: 22px;
+    font-family: var(--font-serif);
+    font-size: 0.88em;
+    color: #ffd599;
+    text-align: center;
+  }
+  .status-msg.ok { color: #b7e0b4; }
+  .status-msg.err { color: #f2a288; }
+
+  /* Q8 Archive */
+  .q8-grid { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .q8-slot {
+    width: 210px;
+    background: rgba(25, 34, 37, 0.92);
+    border: 1px solid rgba(223,154,76,0.45);
+    border-radius: 6px;
+    padding: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .q8-slot .slot-name { font-weight: 700; color: var(--amber); font-size: 0.9em; }
+  .q8-slot .slot-desc { font-size: 0.74em; color: var(--paper-dim); }
+  .q8-slot select {
+    background: #141a1d; color: var(--paper);
+    border: 1px solid var(--border-soft);
+    border-radius: 4px; padding: 6px; font-size: 0.78em;
+  }
+
+  /* USS tokens drawer */
+  .drawer {
+    position: fixed; right: 16px; bottom: 16px; width: 340px; max-height: 70vh; overflow: auto;
+    background: #12161b; border: 1px solid var(--amber); border-radius: 8px;
+    padding: 14px; font-family: ui-monospace, Consolas, monospace; font-size: 11px;
+    color: #e4d8c1; box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    z-index: 60;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <h1>Veil UI Prototype</h1>
+    <button class="btn active" data-mode="hud">Обычный HUD</button>
+    <button class="btn" data-mode="hold">Удержание [E]</button>
+    <button class="btn" data-mode="echo">Режим [Q] Отголосок</button>
+    <button class="btn" data-mode="q6">Доска Q6</button>
+    <button class="btn" data-mode="q8">Архив Q8 (Г05)</button>
+    <div class="spacer"></div>
+    <button class="btn active" data-res="1080">1920×1080</button>
+    <button class="btn" data-res="720">1280×720</button>
+    <button class="btn" id="toggle-uss">USS Токены</button>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="viewport res-1080" id="vp">
+      <div class="backdrop-grade"></div>
+      <div class="echo-fx">
+        <div class="dust" style="left:18%;top:62%;animation-delay:0s;"></div>
+        <div class="dust" style="left:36%;top:44%;animation-delay:1.2s;"></div>
+        <div class="dust" style="left:58%;top:55%;animation-delay:2.1s;"></div>
+        <div class="dust" style="left:74%;top:38%;animation-delay:0.7s;"></div>
+        <div class="dust" style="left:48%;top:70%;animation-delay:1.7s;"></div>
+      </div>
+
+      <!-- Persistent scaled HUD -->
+      <div class="hud-obj" id="hudObj">
+        <div class="ch" id="chLabel">Глава I · Возвращение</div>
+        <div class="goal" id="goalLabel">Найти дом Линд на северном краю площади</div>
+      </div>
+
+      <div class="hud-right" id="hudRight">
+        <div class="badge"><span class="keycap">Tab</span> Блокнот <span class="dot"></span></div>
+        <div class="badge echo-pill" id="echoPill"><span class="keycap">Q</span> Отголосок</div>
+      </div>
+
+      <!-- Standard / Hold Prompt -->
+      <div class="prompt-area" id="promptArea">
+        <div class="prompt-pill" id="promptBtn">
+          <span class="keycap">E</span>
+          <span id="promptText">Осмотреть письмо</span>
+        </div>
+        <div class="hold-bar hidden" id="holdBar"><div class="hold-fill" id="holdFill"></div></div>
+        <div class="hold-hint hidden" id="holdHint">Удерживайте кнопку мыши или клавишу E (1.2 с)</div>
+      </div>
+
+      <!-- Subtitles -->
+      <div class="subtitle-box" id="subBox">
+        <div class="speaker" id="subSpeaker">Нора · рация</div>
+        <div class="line" id="subLine">«Ты всё-таки приехал, Даниэль. Помнишь нашу школу на холме? За ручьём.»</div>
+      </div>
+
+      <div class="save-toast" id="saveToast">Сохранено · Вейл</div>
+
+      <!-- Q6 Interactive Board -->
+      <div class="modal-backdrop hidden" id="q6Overlay">
+        <h2 class="board-title">День эвакуации — Восстановить порядок</h2>
+        <div class="board-sub">Нажми на две карточки, чтобы поменять местами · нажми на связку, чтобы выбрать причину</div>
+        <div class="q6-row" id="q6Row"></div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <button class="btn active" id="q6Check">Проверить [Q + E]</button>
+          <button class="btn" id="q6Reset">Сбросить</button>
+        </div>
+        <div class="status-msg" id="q6Msg"></div>
+      </div>
+
+      <!-- Q8 Archive Overlay -->
+      <div class="modal-backdrop hidden" id="q8Overlay">
+        <h2 class="board-title">Архив Q8 — Подтвердить три имени</h2>
+        <div class="board-sub">Свяжи физические улики из прошлых глав с проявившимися секциями</div>
+        <div class="q8-grid">
+          <div class="q8-slot">
+            <div class="slot-name">Секция 1 · Элис Линд</div>
+            <div class="slot-desc">4-Б класс, 10 лет · пустая строка №15</div>
+            <select data-expect="token">
+              <option value="">— Выбрать улику —</option>
+              <option value="token">Школьный жетон</option>
+              <option value="whistle">Детская свистулька</option>
+              <option value="ledger">Почтовый журнал</option>
+            </select>
+          </div>
+          <div class="q8-slot">
+            <div class="slot-name">Секция 2 · Миккель Холм</div>
+            <div class="slot-desc">Нижняя койка, 10 лет · лагерь</div>
+            <select data-expect="whistle">
+              <option value="">— Выбрать улику —</option>
+              <option value="token">Школьный жетон</option>
+              <option value="whistle">Детская свистулька</option>
+              <option value="ledger">Почтовый журнал</option>
+            </select>
+          </div>
+          <div class="q8-slot">
+            <div class="slot-name">Секция 3 · Мара Вест</div>
+            <div class="slot-desc">Почтальон · помощница эвакуации</div>
+            <select data-expect="ledger">
+              <option value="">— Выбрать улику —</option>
+              <option value="token">Школьный жетон</option>
+              <option value="whistle">Детская свистулька</option>
+              <option value="ledger">Почтовый журнал</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn active" id="q8Check">Закрепить архив</button>
+        <div class="status-msg" id="q8Msg"></div>
+      </div>
+    </div>
+  </div>
+
+  <pre class="drawer hidden" id="ussDrawer">/* Готовые токены для GameHUD.uss (UI Toolkit) */
+:root {
+  --veil-bg-panel: rgba(18, 22, 27, 0.80);
+  --veil-bg-strong: rgba(16, 20, 24, 0.92);
+  --veil-border: rgba(234, 225, 206, 0.18);
+  --veil-paper: #EAE1CE;
+  --veil-paper-dim: #CFC3AB;
+  --veil-ink: #18343C;
+  --veil-amber: #DF9A4C;      /* вместо #FCC25E */
+  --veil-rust: #8C3C26;
+}
+
+/* Размеры шрифтов (1920x1080 reference, PanelSettings Scale With Screen Size) */
+.hud-chapter  { font-size: 11px; letter-spacing: 2px; color: var(--veil-amber); }
+.hud-goal     { font-size: 15px; color: var(--veil-paper); }
+.hud-prompt   { font-size: 15px; padding: 8px 16px; border-radius: 8px; }
+.hud-sub-name { font-size: 12px; letter-spacing: 2px; color: var(--veil-amber); }
+.hud-sub-line { font-size: 17px; color: #F4ECDC; }
+.hud-keycap   { min-width: 24px; height: 22px; border-radius: 4px; }</pre>
+
+<script>
+const vp = document.getElementById('vp');
+const echoPill = document.getElementById('echoPill');
+const holdBar = document.getElementById('holdBar');
+const holdFill = document.getElementById('holdFill');
+const holdHint = document.getElementById('holdHint');
+const promptArea = document.getElementById('promptArea');
+const promptText = document.getElementById('promptText');
+const promptBtn = document.getElementById('promptBtn');
+const subBox = document.getElementById('subBox');
+const subSpeaker = document.getElementById('subSpeaker');
+const subLine = document.getElementById('subLine');
+const chLabel = document.getElementById('chLabel');
+const goalLabel = document.getElementById('goalLabel');
+const q6Overlay = document.getElementById('q6Overlay');
+const q8Overlay = document.getElementById('q8Overlay');
+const ussDrawer = document.getElementById('ussDrawer');
+
+let currentMode = 'hud';
+let holdTimer = null, holdVal = 0;
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  vp.classList.toggle('echo-on', mode === 'echo');
+  echoPill.classList.toggle('active', mode === 'echo');
+  q6Overlay.classList.toggle('hidden', mode !== 'q6');
+  q8Overlay.classList.toggle('hidden', mode !== 'q8');
+  const inModal = mode === 'q6' || mode === 'q8';
+  promptArea.classList.toggle('hidden', inModal);
+  subBox.classList.toggle('hidden', inModal);
+  holdBar.classList.toggle('hidden', mode !== 'hold');
+  holdHint.classList.toggle('hidden', mode !== 'hold');
+  stopHold();
+
+  if (mode === 'hud') {
+    chLabel.textContent = 'Глава I · Возвращение';
+    goalLabel.textContent = 'Найти дом Линд на северном краю площади';
+    promptText.textContent = 'Осмотреть письмо';
+    subSpeaker.textContent = 'Нора · рация';
+    subLine.textContent = '«Ты всё-таки приехал, Даниэль. Помнишь нашу школу на холме? За ручьём.»';
+  } else if (mode === 'hold') {
+    chLabel.textContent = 'Глава III · Пустое место';
+    goalLabel.textContent = 'Проверить парту Элис у окна';
+    promptText.textContent = 'Вытянуть ящик'; // БЕЗ дубля «[E] Держать E»!
+    subSpeaker.textContent = 'Даниэль';
+    subLine.textContent = '«Что-то звякнуло внутри… Нужно потянуть аккуратно.»';
+  } else if (mode === 'echo') {
+    chLabel.textContent = 'Глава IV · Лагерь (Отголосок активен)';
+    goalLabel.textContent = 'Восстановить три фрагмента дня эвакуации';
+    promptText.textContent = 'Стереть ил с отметки';
+    subSpeaker.textContent = 'Элис · отголосок';
+    subLine.textContent = '«Если меня не найдут, пусть хотя бы напишут имя.»';
+  }
+}
+
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('[data-res]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-res]').forEach(x => x.classList.toggle('active', x === b));
+  vp.classList.toggle('res-1080', b.dataset.res === '1080');
+  vp.classList.toggle('res-720', b.dataset.res === '720');
+}));
+document.getElementById('toggle-uss').addEventListener('click', () => ussDrawer.classList.toggle('hidden'));
+
+function startHold() {
+  if (currentMode !== 'hold' || holdTimer) return;
+  holdTimer = setInterval(() => {
+    holdVal = Math.min(100, holdVal + 4);
+    holdFill.style.width = holdVal + '%';
+    if (holdVal >= 100) {
+      stopHold(true);
+      subSpeaker.textContent = 'Даниэль';
+      subLine.textContent = '«Ящик поддался… На полу блеснул лагерный жетон.»';
+    }
+  }, 45);
+}
+function stopHold(done = false) {
+  clearInterval(holdTimer); holdTimer = null;
+  if (!done) { holdVal = 0; holdFill.style.width = '0%'; }
+}
+promptBtn.addEventListener('mousedown', startHold);
+window.addEventListener('mouseup', () => { if (holdVal < 100) stopHold(); });
+window.addEventListener('keydown', e => {
+  if (e.code === 'KeyE' && currentMode === 'hold' && !e.repeat) startHold();
+});
+window.addEventListener('keyup', e => {
+  if (e.code === 'KeyE' && holdVal < 100) stopHold();
+});
+
+// Interactive Q6 board (correct: A -> C -> B, links: K, U)
+const cardMeta = {
+  A: { title: 'Столовая', note: 'Целый лист · первые капли', fish: 'fish-whole' },
+  B: { title: 'Костёр', note: 'Хвост рыбы · уходят пешком', fish: 'fish-right' },
+  C: { title: 'Причал', note: 'Лист рвут · два гудка', fish: 'fish-left' },
+};
+const reasons = ['— Выбрать причину —', 'В автобус по отметкам (K)', 'Остальных ведут в укрытие (U)', 'Все ждут второй автобус (R)'];
+const reasonKeys = ['-', 'K', 'U', 'R'];
+
+let order = ['B', 'A', 'C'];
+let links = [0, 0];
+let picked = -1;
+
+function renderQ6() {
+  const row = document.getElementById('q6Row');
+  row.innerHTML = '';
+  order.forEach((id, idx) => {
+    const m = cardMeta[id];
+    const el = document.createElement('div');
+    el.className = 'paper-card' + (picked === idx ? ' selected' : '');
+    el.innerHTML = `<div class="card-head">${m.title}</div><div class="fish-crop ${m.fish}"></div><div class="card-note">${m.note}</div>`;
+    el.onclick = () => {
+      if (picked === -1) picked = idx;
+      else if (picked === idx) picked = -1;
+      else { [order[picked], order[idx]] = [order[idx], order[picked]]; picked = -1; }
+      renderQ6();
+    };
+    row.appendChild(el);
+    if (idx < 2) {
+      const lb = document.createElement('button');
+      lb.className = 'link-btn';
+      lb.textContent = reasons[links[idx]];
+      lb.onclick = () => { links[idx] = (links[idx] + 1) % 4; renderQ6(); };
+      row.appendChild(lb);
+    }
+  });
+}
+renderQ6();
+
+document.getElementById('q6Reset').onclick = () => {
+  order = ['B', 'A', 'C']; links = [0, 0]; picked = -1;
+  document.getElementById('q6Msg').textContent = '';
+  document.getElementById('q6Msg').className = 'status-msg';
+  renderQ6();
+};
+document.getElementById('q6Check').onclick = () => {
+  const msg = document.getElementById('q6Msg');
+  const o = order.join('');
+  const l0 = reasonKeys[links[0]], l1 = reasonKeys[links[1]];
+  if (o === 'ACB' && l0 === 'K' && l1 === 'U') {
+    msg.className = 'status-msg ok';
+    msg.textContent = 'Восстановлено: Столовая → Причал (по отметкам) → Костёр (остальных ведут в укрытие).';
+  } else if (o !== 'ACB') {
+    msg.className = 'status-msg err';
+    msg.textContent = o.startsWith('B')
+      ? '«Погоди — если лист уже порвали, как он потом снова оказался целым?»'
+      : '«Погоди, в столовой на листе рыбка ещё целая — значит, всё началось именно там.»';
+  } else if (l0 !== 'K') {
+    msg.className = 'status-msg err';
+    msg.textContent = '«Возле автобуса дежурный сверял только галочки.»';
+  } else {
+    msg.className = 'status-msg err';
+    msg.textContent = '«У этих двоих напротив имён пусто. В автобус их не пустили.»';
+  }
+};
+
+// Interactive Q8 archive matcher
+document.getElementById('q8Check').onclick = () => {
+  const selects = [...document.querySelectorAll('#q8Overlay select')];
+  const msg = document.getElementById('q8Msg');
+  const allOk = selects.every(s => s.value === s.dataset.expect);
+  if (allOk) {
+    msg.className = 'status-msg ok';
+    msg.textContent = 'Архив восстановлен: Элис Линд · Миккель Холм · Мара Вест. Пора выходить на связь с Норой.';
+  } else {
+    msg.className = 'status-msg err';
+    msg.textContent = '«Не сходится. Посмотри на сами вещи — жетон, свистулька, почтовый журнал.»';
+  }
+};
+</script>
+</body>
+</html>

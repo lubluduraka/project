@@ -8,13 +8,16 @@ namespace MistAndEcho.Narrative
     {
         AudioSource weather, birds, swing, drone, voice, wood, effects, clock, lakeStream, eastStream;
         AudioLowPassFilter windFilter, outsideFilter;
+        AudioSource score;
+        float scoreGain, duck = 1, voiceGain;
         bool paused;
         static AudioClip Clip(string id) => Resources.Load<AudioClip>("Chapter01/" + id);
 
-        static AudioSource Source(GameObject owner, string loop = null, float radius = 0, float minDist = 3f)
+        static AudioSource Source(GameObject owner, string loop = null, float radius = 0, float minDist = 3f, string bus = null)
         {
             var s = owner.AddComponent<AudioSource>();
             s.playOnAwake = false;
+            VeilAudio.Route(s, bus ?? (loop != null ? "Ambience" : "SFX"));
             if (radius > 0)
             {
                 s.spatialBlend = 1;
@@ -48,7 +51,10 @@ namespace MistAndEcho.Narrative
             outsideFilter = outside.AddComponent<AudioLowPassFilter>();
             swing = Source(garden.gameObject, "Swing", 21);
             wood = Source(cabinet.gameObject, radius: 16);
-            voice = Source(gameObject);
+            var receiver = new GameObject("Receiver");
+            receiver.transform.SetParent(transform,false);
+            voice = Source(receiver, bus: "Voice");
+            score = Source(gameObject, bus: "Music");
             drone = Source(gameObject, "Echo");
             effects = Source(gameObject);
 
@@ -66,20 +72,23 @@ namespace MistAndEcho.Narrative
             eastGo.transform.SetParent(transform, false);
             eastGo.transform.position = new Vector3(28f, 0.2f, 29f);
             eastStream = Source(eastGo, "Stream", 28f, 5f);
+            if (eastStream.clip) eastStream.time = eastStream.clip.length * .43f;
         }
 
         public void Mix(bool indoors, float echo, bool reading, bool calling)
         {
             float sfx = SettingsManager.Current.sfxVolume;
             float music = SettingsManager.Current.musicVolume;
-            float airMusic = music * (indoors ? .21f : 1f) * (reading || calling ? .48f : 1f);
+            duck = Mathf.MoveTowards(duck, calling || voice.isPlaying ? .32f : 1f, Time.unscaledDeltaTime * 2.8f);
+            score.volume = music * scoreGain * duck;
+            voice.volume = sfx * voiceGain;
             float airSfx = sfx * (indoors ? .21f : 1f) * (reading || calling ? .48f : 1f);
-            if (weather) weather.volume = airMusic * .18f;
-            if (birds) birds.volume = airMusic * .085f * (1 - echo);
+            if (weather) weather.volume = airSfx * .18f;
+            if (birds) birds.volume = airSfx * .085f * (1 - echo);
             if (swing) swing.volume = airSfx * .35f;
-            if (drone) drone.volume = music * echo * (calling ? .017f : .07f);
-            if (lakeStream) lakeStream.volume = airMusic * .16f * (1 - echo * 0.5f);
-            if (eastStream) eastStream.volume = airMusic * .20f * (1 - echo * 0.4f);
+            if (drone) drone.volume = sfx * echo * (calling ? .017f : .07f);
+            if (lakeStream) lakeStream.volume = airSfx * .16f * (1 - echo * 0.5f);
+            if (eastStream) eastStream.volume = airSfx * .20f * (1 - echo * 0.4f);
             if (clock)
             {
                 // Time stalls quietly while holding Q.
@@ -90,7 +99,8 @@ namespace MistAndEcho.Narrative
             if (outsideFilter) outsideFilter.cutoffFrequency = Mathf.Lerp(indoors ? 1260 : 14500, 540, echo);
             if (paused == reading) return;
             paused = reading;
-            if (paused) voice.Pause(); else voice.UnPause();
+            if (paused) { voice.Pause(); score.Pause(); }
+            else { voice.UnPause(); score.UnPause(); }
         }
 
         public void Cue(string id)
@@ -98,9 +108,8 @@ namespace MistAndEcho.Narrative
             var clip = Clip(id);
             if (!clip) return;
             var source = id == "Wood" || id == "Drawer" ? wood : effects;
-            float mult = id == "Bus" ? .64f : id == "TitleChord" ? .58f : .94f;
-            float level = id == "TitleChord" ? SettingsManager.Current.musicVolume : SettingsManager.Current.sfxVolume;
-            source.PlayOneShot(clip, level * mult);
+            float mult = id == "Bus" ? .64f : .94f;
+            source.PlayOneShot(clip, SettingsManager.Current.sfxVolume * mult);
         }
 
         public void PlayEchoToggle(bool entering)
@@ -115,11 +124,7 @@ namespace MistAndEcho.Narrative
             if (clip) effects.PlayOneShot(clip, SettingsManager.Current.sfxVolume * .52f);
         }
 
-        public void PlayRadioClick()
-        {
-            var clip = Clip("RadioClick");
-            if (clip) effects.PlayOneShot(clip, SettingsManager.Current.sfxVolume * .55f);
-        }
+        public float PlayRadioClick(bool release = false) => VeilAudio.PushToTalk(effects, release);
 
         public void PlayFloorThud()
         {
@@ -127,19 +132,27 @@ namespace MistAndEcho.Narrative
             if (clip && wood) wood.PlayOneShot(clip, SettingsManager.Current.sfxVolume * .62f);
         }
 
-        public void PlayTitleChord()
+        public void PlayScore(string beat)
         {
-            var clip = Clip("TitleChord");
-            if (clip) effects.PlayOneShot(clip, SettingsManager.Current.musicVolume * .60f);
+            // Optional original stems; until supplied use the existing single accent.
+            var clip = Resources.Load<AudioClip>("Music/" + beat) ?? Clip("TitleChord");
+            if (!clip || (score.isPlaying && score.clip == clip)) return;
+            scoreGain = beat switch { "Discovery" => .38f, "Call" => .27f, "Transition" => .60f, _ => .4f };
+            score.clip = clip;
+            score.volume = SettingsManager.Current.musicVolume * scoreGain * duck;
+            score.Play();
         }
 
-        public void PlayCrowAt(Vector3 worldPos)
+        public void PlayCrowAt(Vector3 worldPos) => PlayAt("Crow", worldPos);
+
+        public void PlayAt(string id, Vector3 worldPos)
         {
-            var clip = Clip("Crow");
+            var clip = Clip(id);
             if (!clip) return;
-            var go = new GameObject("CrowCue");
+            var go = new GameObject(id + "Cue");
             go.transform.position = worldPos;
             var src = go.AddComponent<AudioSource>();
+            VeilAudio.Route(src,"SFX");
             src.spatialBlend = 1f;
             src.rolloffMode = AudioRolloffMode.Linear;
             src.minDistance = 8f;
@@ -148,15 +161,21 @@ namespace MistAndEcho.Narrative
             Destroy(go, clip.length + 0.5f);
         }
 
+        public void StopVoice() => voice.Stop();
+
         public float Speak(string id)
         {
+            voice.Stop();
+            if (id == "RadioClick") return PlayRadioClick();
+            // Keep the original three-second receiver search on arrival and checkpoint resume.
             var clip = Clip(id);
             if (!clip) return 2.4f;
-            voice.Stop();
+            VeilAudio.Receiver(voice,id.StartsWith("Nora"));
             voice.clip = clip;
-            voice.volume = SettingsManager.Current.sfxVolume * (id == "Static" ? .36f : .96f);
+            voiceGain = id == "Static" ? .36f : .96f;
+            voice.volume = SettingsManager.Current.sfxVolume * voiceGain;
             voice.Play();
-            return clip.length;
+            return id == "Static" ? Mathf.Min(3f, clip.length) : clip.length;
         }
     }
 }

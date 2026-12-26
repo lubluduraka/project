@@ -14,6 +14,7 @@ namespace MistAndEcho.Player
         Toggle = 1
     }
 
+    [DefaultExecutionOrder(-100)]
     public sealed class MemoryFlashController : MonoBehaviour
     {
         public InputActionAsset controls;
@@ -36,6 +37,8 @@ namespace MistAndEcho.Player
         public event Action<float> EchoBlendChanged;
 
         private InputAction flash;
+        public bool Held => flash?.IsPressed() == true;
+        public bool Pressed => flash?.WasPressedThisFrame() == true;
         private float nextFlash;
         private float nextCooldownCue;
         private bool toggledOn;

@@ -5,6 +5,8 @@ Shader "Stilstill/VeilMatte"
         _MainTex ("Фактура", 2D) = "white" {}
         _Color ("Цвет", Color) = (1,1,1,1)
         _Tiles ("Повторов на метр (0 = UV модели)", Float) = 0
+        _PatternContrast ("Pattern contrast", Range(0,1)) = 1
+        _SoilBlend ("Soil softening", Range(0,1)) = 0
         _Relief ("Рельеф", Range(0,0.12)) = 0
         _Sheen ("Блеск", Range(0,1)) = 0
         _Rain ("Маска воды", Range(0,1)) = 0
@@ -19,14 +21,16 @@ Shader "Stilstill/VeilMatte"
     }
     SubShader
     {
-        Tags { "RenderType"="Opaque" "DisableBatching"="True" }
+        // Materials with object-space tiling use VeilMatteTiled and share these passes.
+        Tags { "RenderType"="Opaque" }
         CGINCLUDE
         #include "UnityCG.cginc"
         #include "Lighting.cginc"
         #include "AutoLight.cginc"
         #include "VeilAir.cginc"
+        #include "SchoolGesture.cginc"
         sampler2D _MainTex, _Track, _Verge;
-        half _Weathering;
+        half _Weathering, _PatternContrast, _SoilBlend;
         float4 _SquareLamps, _FarLamps, _CentreLamp;
         // Виртуальный источник под плоскостью мостовой. Швы дробят отражение.
         half pavingLight(float2 p,float2 lamp,half3 view,half grain) {
@@ -52,15 +56,23 @@ Shader "Stilstill/VeilMatte"
         Varyings vert(appdata_full v)
         {
             Varyings o;
+            float3 rest = v.vertex.xyz;
+            float3 restNormal = v.normal;
+            ApplySchoolGesture(v.vertex,v.normal);
             o.pos = UnityObjectToClipPos(v.vertex);
             o.world = mul(unity_ObjectToWorld,v.vertex).xyz;
             o.normal = UnityObjectToWorldNormal(v.normal);
             o.tint = _Color * v.color;
+            // Retain path paint and moisture, soften the half-metre vertex brightness grid.
+            if (_SoilBlend > 0) {
+                half value = dot(o.tint.rgb, half3(.28,.62,.10));
+                o.tint.rgb *= lerp(1, lerp(.32,.45,saturate(o.tint.a*2.5))/max(.12,value),_SoilBlend);
+            }
             o.uv = v.texcoord.xy;
             // Масштаб досок и камня не зависит от размеров стены.
             if (_Tiles > 0) {
-                float3 p = v.vertex.xyz * float3(length(unity_ObjectToWorld._m00_m10_m20),length(unity_ObjectToWorld._m01_m11_m21),length(unity_ObjectToWorld._m02_m12_m22));
-                float3 n = abs(v.normal);
+                float3 p = rest * float3(length(unity_ObjectToWorld._m00_m10_m20),length(unity_ObjectToWorld._m01_m11_m21),length(unity_ObjectToWorld._m02_m12_m22));
+                float3 n = abs(restNormal);
                 o.uv = (n.y > .7 ? p.xz : n.x > .7 ? p.zy : p.xy) * _Tiles + .5;
             }
             UNITY_TRANSFER_FOG(o,o.pos);
@@ -74,6 +86,12 @@ Shader "Stilstill/VeilMatte"
             UNITY_LIGHT_ATTENUATION(atten, i, i.world);
             float2 uv=i.uv+_Time.y*_Flow*float2(.021,.11);
             half3 sampleRGB=tex2D(_MainTex,uv).rgb;
+            sampleRGB=lerp(half3(.72,.70,.65),sampleRGB,_PatternContrast);
+            if (_Flow>0) {
+                // A second current breaks the straight scroll and moves the reflected sky.
+                half3 crossCurrent=tex2D(_MainTex,i.uv.yx*1.65-_Time.y*_Flow*float2(.048,.014)).rgb;
+                sampleRGB=lerp(sampleRGB,crossCurrent,.35);
+            }
             #if defined(VEIL_APPROACH)
                 // Начальный изгиб Lane из VeilLandscape. Плавно возвращаем исходный грунт за холмом.
                 float2 p=i.world.xz;
@@ -126,8 +144,8 @@ Shader "Stilstill/VeilMatte"
                 half3 light = _LightColor0.rgb * atten * (.18 + .82*saturate(dot(l,n)));
             #else
                 // Матовая земля даёт тёплый рефлекс снизу, открытое небо — холодный сверху.
-                half facing=saturate(.5+.5*n.y);
-                half3 light=lerp(half3(.24,.205,.18),half3(.58,.65,.73),facing);
+                half3 ambient=lerp(unity_AmbientEquator.rgb,unity_AmbientSky.rgb,saturate(n.y));
+                half3 light=lerp(ambient,unity_AmbientGround.rgb,saturate(-n.y));
                 light*=lerp(.83,1.,atten);
                 light+=_Glow+_LightColor0.rgb*atten*(.055+.53*saturate(dot(l,n)));
             #endif
@@ -140,7 +158,11 @@ Shader "Stilstill/VeilMatte"
                 reflection+=half3(.19,.16,.12)*pow(saturate(dot(reflected,l)),6);
                 reflection*=.52+.48*atten;
                 half fresnel=shine*(.026+.33*horizon)+pool*(.16+.15*horizon);
-                lit=lerp(lit,reflection,fresnel);
+                if (_Flow>0) {
+                    reflection=lerp(reflection,unity_FogColor.rgb,.4);
+                    fresnel+=_Flow*(.17+.54*horizon)*saturate(n.y);
+                }
+                lit=lerp(lit,reflection,saturate(fresnel));
                 #if defined(VEIL_SQUARE)
                     float2 pos=i.world.xz;
                     half grain=saturate((h-.23)*2.7)*(.29+.71*pool);
@@ -161,6 +183,7 @@ Shader "Stilstill/VeilMatte"
         }
         ENDCG
         Pass {
+            Name "BASE"
             Tags { "LightMode"="ForwardBase" }
             CGPROGRAM
             #pragma target 3.0
@@ -173,6 +196,7 @@ Shader "Stilstill/VeilMatte"
             ENDCG
         }
         Pass {
+            Name "ADD"
             Tags { "LightMode"="ForwardAdd" }
             Blend One One
             ZWrite Off

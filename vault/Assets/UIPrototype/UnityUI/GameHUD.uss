@@ -1,0 +1,254 @@
+/* Stilstill / Veil — Unified Runtime Game HUD (Unity UI Toolkit USS)
+ * Matches MainMenu.uss palette and font paths strictly (zero browser-only CSS).
+ * PanelSettings recommended: Scale With Screen Size, Reference 1920x1080, Match 0.5.
+ */
+
+:root {
+    --hud-panel: rgba(15, 19, 17, 0.84);
+    --hud-panel-strong: rgba(14, 17, 16, 0.94);
+    --hud-border: rgba(176, 171, 152, 0.24);
+    --hud-accent: rgb(206, 178, 124);
+    --hud-accent-warm: rgb(223, 154, 76);
+    --hud-accent-dim: rgba(206, 178, 124, 0.42);
+    --hud-echo-bg: rgba(54, 34, 16, 0.86);
+    --hud-text: rgb(238, 232, 217);
+    --hud-text-dim: rgb(174, 172, 160);
+    --hud-key-bg: rgba(238, 232, 217, 0.14);
+    --hud-key-border: rgba(238, 232, 217, 0.36);
+}
+
+.hud-root,
+.hud-root .unity-text-element {
+    -unity-font: url("project://database/Assets/_Game/Resources/Interface/LiberationSans-Regular.ttf");
+}
+
+.hud-root .keycap-label,
+.hud-root .chapter-label,
+.hud-root .subtitle-speaker,
+.hud-root .save-toast-text {
+    -unity-font: url("project://database/Assets/_Game/Resources/Interface/LiberationSans-Bold.ttf");
+}
+
+.hud-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    color: var(--hud-text);
+}
+
+.hidden {
+    display: none;
+}
+
+/* Echo [Q] soft frame tint (opacity driven by GameHUDController.SetEchoBlend) */
+.echo-vignette {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0;
+    background-color: rgba(62, 38, 16, 0.16);
+    border-left-width: 18px;
+    border-right-width: 18px;
+    border-top-width: 14px;
+    border-bottom-width: 14px;
+    border-color: rgba(223, 154, 76, 0.18);
+}
+
+/* Top-left Objective Card */
+.objective-card {
+    position: absolute;
+    left: 32px;
+    top: 28px;
+    max-width: 480px;
+    padding-left: 16px;
+    padding-right: 20px;
+    padding-top: 10px;
+    padding-bottom: 12px;
+    background-color: var(--hud-panel);
+    border-left-width: 3px;
+    border-left-color: var(--hud-accent-warm);
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+.chapter-label {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--hud-accent);
+    margin-bottom: 4px;
+    -unity-font-style: normal;
+}
+
+.goal-label {
+    font-size: 18px;
+    color: var(--hud-text);
+    white-space: normal;
+    -unity-font-style: normal;
+}
+
+/* Top-right status badges */
+.status-column {
+    position: absolute;
+    right: 32px;
+    top: 28px;
+    flex-direction: column;
+    align-items: flex-end;
+}
+
+.status-badge {
+    flex-direction: row;
+    align-items: center;
+    padding-left: 10px;
+    padding-right: 14px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    background-color: var(--hud-panel);
+    border-width: 1px;
+    border-color: var(--hud-border);
+    border-radius: 6px;
+}
+
+.echo-badge.echo-active {
+    background-color: var(--hud-echo-bg);
+    border-color: var(--hud-accent-warm);
+}
+
+.keycap-label {
+    min-width: 28px;
+    height: 24px;
+    padding-left: 7px;
+    padding-right: 7px;
+    margin-right: 9px;
+    background-color: var(--hud-key-bg);
+    border-width: 1px;
+    border-color: var(--hud-key-border);
+    border-radius: 4px;
+    font-size: 14px;
+    color: var(--hud-text);
+    -unity-text-align: middle-center;
+    -unity-font-style: normal;
+}
+
+.badge-text {
+    font-size: 16px;
+    color: var(--hud-text);
+    -unity-font-style: normal;
+}
+
+.unread-dot {
+    width: 9px;
+    height: 9px;
+    margin-left: 10px;
+    border-radius: 5px;
+    background-color: var(--hud-accent-warm);
+}
+
+/* Center-bottom interaction prompt */
+.prompt-container {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 22%;
+    align-items: center;
+    justify-content: center;
+}
+
+.prompt-pill {
+    flex-direction: row;
+    align-items: center;
+    padding-left: 14px;
+    padding-right: 20px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+    background-color: var(--hud-panel-strong);
+    border-width: 1px;
+    border-color: var(--hud-accent-dim);
+    border-radius: 8px;
+}
+
+.prompt-key {
+    margin-right: 12px;
+}
+
+.prompt-text {
+    font-size: 19px;
+    color: var(--hud-text);
+    -unity-font-style: normal;
+}
+
+.hold-track {
+    width: 240px;
+    height: 6px;
+    margin-top: 8px;
+    border-radius: 3px;
+    background-color: rgba(238, 232, 217, 0.16);
+    overflow: hidden;
+}
+
+.hold-fill {
+    width: 0%;
+    height: 100%;
+    background-color: var(--hud-accent-warm);
+    border-radius: 3px;
+}
+
+/* Bottom-center subtitles */
+.subtitle-card {
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    bottom: 7%;
+    align-items: center;
+    padding-left: 24px;
+    padding-right: 24px;
+    padding-top: 12px;
+    padding-bottom: 14px;
+    background-color: rgba(11, 14, 13, 0.80);
+    border-width: 1px;
+    border-color: rgba(238, 232, 217, 0.14);
+    border-radius: 6px;
+}
+
+.subtitle-speaker {
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--hud-accent);
+    margin-bottom: 4px;
+    -unity-text-align: middle-center;
+    -unity-font-style: normal;
+}
+
+.subtitle-text {
+    font-size: 21px;
+    color: var(--hud-text);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    -unity-font-style: normal;
+}
+
+/* Bottom-right save toast */
+.save-toast {
+    position: absolute;
+    right: 32px;
+    bottom: 26px;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    background-color: rgba(15, 19, 17, 0.78);
+    border-width: 1px;
+    border-color: var(--hud-border);
+    border-radius: 4px;
+}
+
+.save-toast-text {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--hud-text-dim);
+    -unity-font-style: normal;
+}

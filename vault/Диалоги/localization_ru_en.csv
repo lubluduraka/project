@@ -1,0 +1,116 @@
+﻿key,section,speaker,ru,en
+hud.prompt.inspect,hud,,Осмотреть,Inspect
+hud.prompt.read_letter,hud,,Прочитать письмо,Read letter
+hud.prompt.pull_drawer,hud,,Вытянуть ящик,Pull out drawer
+hud.prompt.smooth_copybook,hud,,Разгладить угол тетради,Smooth copybook corner
+hud.prompt.take_token,hud,,Поднять жетон,Pick up tag
+hud.prompt.wipe_board,hud,,Провести губкой,Wipe the board
+hud.prompt.align_drawing,hud,,Совместить рисунок,Align the drawing
+hud.prompt.restore_register,hud,,Совместить строку журнала,Restore register row
+hud.prompt.lift_notice,hud,,Приподнять лист,Lift the sheet
+hud.prompt.slide_bolt,hud,,Сдвинуть засов,Slide the bolt
+hud.prompt.lift_plank,hud,,Приподнять доску,Lift the plank
+hud.prompt.clear_silt,hud,,Стереть ил с отметки,Clear silt from mark
+hud.prompt.open_board,hud,,Сверить записи на стенде,Check the noticeboard
+hud.goal.ch1,hud,,Прочитать письмо на остановке,Read the letter at the bus stop
+hud.goal.ch2,hud,,Перейти ручей по старому мосту,Cross the stream at the old bridge
+hud.goal.ch3,hud,,Войти в школу на холме,Enter the school on the hill
+hud.goal.ch4,hud,,Восстановить день эвакуации,Reconstruct the evacuation day
+hud.goal.ch5,hud,,Восстановить три имени в архиве,Restore three names in the archive
+hud.goal.ch6,hud,,Сохранить имена на южном мысу,Preserve the names at the south cape
+ch1.arrival,ch1,Даниэль,Три дня назад в ящике лежало это письмо. Без обратного адреса… но я слишком хорошо знаю этот почерк.,Three days ago this letter showed up. No return address… yet I know that handwriting by heart.
+ch1.village,ch1,Даниэль,"Вейл. Странно — ноги сами знают, куда сворачивать, хотя я не был здесь пятнадцать лет.","Veil. Strange — my feet still know every turn, even after fifteen years away."
+ch1.home,ch1,Даниэль,Тихо так… будто все вышли за хлебом пять минут назад и сейчас вернутся.,So quiet… like everyone stepped out five minutes ago and might walk back in any second.
+ch1.cabinet,ch1,Даниэль,"Что-то звякнуло у плинтуса… Погоди, что там закатилось?","Something clinked by the baseboard… Wait, what rolled out?"
+ch1.radio_need_battery,ch1,Даниэль,Папина старая рация. Молчит — батарейка давно села. Дома запасные всегда лежали где-то в детской.,Dad's old radio. Dead — battery's long gone. We always used to keep spares somewhere in the nursery.
+ch1.radio_need_drawing,ch1,Даниэль,"Я там в детской что-то упустил на полу… Надо вернуться и посмотреть, пока не ушёл.",I missed something on the nursery floor… Better look before I head out.
+ch1.obs_drawing,ch1,Даниэль,"Смотрю на эти линии — и внутри всё сжимается. Но не могу вспомнить, чья это рука.",Looking at these lines makes my chest tighten. Still can't remember whose hand drew it.
+ch1.obs_coat,ch1,Даниэль,Моя старая куртка. Мама зашила этот рукав кривой ниткой — я тогда порвал его о забор.,My old coat. Mom stitched that sleeve with crooked thread after I tore it on the fence.
+road.lake_water,ch1,Даниэль,Вода здесь всегда пахла мокрой хвоей и ржавчиной. Будто осень тут никогда не кончалась.,The water here always smelled like wet pine and rust. Like autumn never really ended.
+road.scarecrow,ch1,Даниэль,Крыша у сарая всё-таки рухнула. А пугало стоит — будто сторожит пустую дорогу.,The barn roof finally gave in. Yet the scarecrow's still standing — guarding an empty road.
+trail.nora_ping,ch3,Нора · рация,"Дан, слышишь? Связь тут совсем плохая… Не отключайся, ладно? Мне так спокойнее.","Dan, you there? Signal's breaking up… Stay on the line, okay? Makes it easier."
+trail.dan_reply,ch3,Даниэль,"Я здесь, Нора. Иду вдоль обрыва.","I'm here, Nora. Walking along the ridge."
+ch3.graduates,ch3,Даниэль,"Вот мы с Норой, совсем с краю… Надо же, я и забыл, как коротко она тогда стриглась.",That's Nora and me on the edge… I'd completely forgotten how short she wore her hair.
+ch3.token,ch3,Даниэль,Лагерный жетон. Нацарапано «Элис»… Зачем он оказался у неё в парте?,"A camp tag. Scratched with ""Alice""… Why was it stuffed inside her desk?"
+ch3.bolt_need_reg,ch3,Даниэль,"Рано уходить. Я так и не разобрался, чьё имя пропало из класса.",Too soon to leave. I still haven't figured out whose name vanished from this class.
+ch3.bolt_need_swallow,ch3,Даниэль,На створке вырезана ласточка… Где-то у заднего крыльца я видел точно такую же.,There's a swallow carved into the latch… I saw that exact bird on a board by the back porch.
+ch3.bolt_need_echo,ch3,Даниэль,"Засов будто прикипел, не сдвинуть… А если прислушаться к отголоску?","The bolt won't budge, feels seized shut… Maybe the echo still remembers how it moved."
+ch3.clarity_dan,ch3,Даниэль,Нора… у меня ведь была сестра.,Nora… I had a sister.
+ch3.clarity_nora,ch3,Нора · рация,"Да, Дан. Была.","Yes, Dan. You did."
+camp.voice.berg,ch4,Даниэль,"Линд, Даниэль — тринадцать… Берг, Нора — четырнадцать.","Lind, Daniel — thirteen… Berg, Nora — fourteen."
+camp.voice.empty,ch4,Даниэль,"Галочки стоят только напротив тех, кто ушёл в первый автобус. А куда дели остальных?",They only checked off who made the first bus. Where did everyone else go?
+camp.voice.one,ch4,Даниэль,Подожди… Я ведь уже видел точно такой же бланк. Где?,Wait… I've seen this exact sheet somewhere else. Where?
+camp.voice.two,ch4,Даниэль,Двух обрывков мало — тут всё обрывается на полуслове. Где-то должен быть третий след.,Two fragments aren't enough — it cuts off mid-sentence. There has to be a third piece.
+camp.voice.missingM,ch4,Даниэль,Стой… под скамейкой что-то тихо звякнуло о доски.,Hold on… something just clinked softly under the bench.
+camp.voice.ABC,ch4,Даниэль,Не сходится… Кого вообще приказали пускать в автобус первым?,Doesn't add up… Who were they actually told to let on first?
+camp.voice.BAC,ch4,Даниэль,"Подожди — если его уже порвали, как он потом снова оказался целым?","Wait — if it was already torn, how did it end up whole again later?"
+camp.voice.BCA,ch4,Даниэль,"Нет, у неё в руках уже был оторванный край — значит, лист рвали раньше.","No, she was already holding a torn edge — the sheet was split before that."
+camp.voice.CAB,ch4,Даниэль,Кто-то крикнул про нижнюю половину списка… и ему ответили прямо от сходней.,Someone yelled about the bottom half of the list… and got an answer right from the gangway.
+camp.voice.CBA,ch4,Даниэль,"Погоди, в столовой на листе рыбка ещё целая — значит, всё началось именно там.","Wait, the fish on the sheet was still whole in the dining hall — that's where it started."
+camp.voice.AC.U,ch4,Даниэль,Возле автобуса дежурный сверял только галочки — никуда пешком их тогда не гнали.,By the bus the officer only checked the tick marks — nobody was marching on foot yet.
+camp.voice.AC.R,ch4,Даниэль,"Нет, ждать не заставляли — первую часть списка сразу посадили в автобус.","No, they didn't make everyone wait — the top half boarded right away."
+camp.voice.CB.K,ch4,Даниэль,У этих двоих напротив имён пусто. В автобус их не пустили.,Their boxes are empty. They never got on that bus.
+camp.voice.CB.R,ch4,Даниэль,"Они не стали ждать второй рейс — я слышу, как они уходят по гравию в темноту.",They didn't wait for a second bus — I can hear them walking off across the gravel into the dark.
+camp.voice.L19,ch4,Даниэль,Под свежей краской проступают старые буквы… Кто-то очень спешил это замазать.,Old letters showing through the fresh paint… Someone was in a hurry to cover this up.
+camp.voice.L20,ch4,Даниэль,"Через озеро видно посёлок — кажется, до него рукой подать. А в ту ночь всё было отрезано.",You can see the village right across the water — looks so close. Yet that night it was completely cut off.
+camp.voice.L21,ch4,Даниэль,Кто-то торопливо приписал карандашом на полях: «к старому мысу». Почерк дрожит.,"Someone scribbled in pencil along the margin: ""to the old cape."" Shaky hand."
+camp.voice.L22,ch4,Даниэль,"На бирке выцарапано «Миккель Холм». Он спал здесь, на нижней койке.","""Mikkel Holm"" scratched into the tag. He slept right here on the lower bunk."
+camp.voice.L24,ch4,Даниэль,На самом дне кружки — «М. Вест». Почтальонша… она тоже была здесь в ту ночь.,"Scratched on the bottom of the mug — ""M. West."" The mail carrier… she was here that night too."
+camp.voice.fish,ch4,Даниэль,"На краю бланка — маленькая кривая рыбка синими чернилами. Элис всегда их рисовала, когда боялась.",On the edge of the form — a tiny crooked fish in blue ink. Alice always drew those when she was scared.
+camp.voice.left,ch4,Даниэль,"Дверь автобуса захлопнулась, и мы поехали… А она осталась стоять под дождём.",The bus doors folded shut and we pulled away… And she just stayed there in the rain.
+camp.voice.handle,ch4,Даниэль,Ручку вырвали с корнем — остались только два ржавых следа от болтов.,The handle was ripped right off — only two rusted bolt marks left.
+ch5.voice.station_arrival,ch5,Даниэль,На том берегу — школа и крыши посёлка. Я ведь не ушёл далеко… просто обошёл озеро кругом.,That's the school and the village roofs across the water. I never went far… just walked right around the lake.
+ch5.voice.station_shortcut,ch5,Даниэль,Служебная калитка открывается только отсюда. Удобно — от площади сюда было рукой подать.,The service gate only unlatches from this side. Good to know — the square was right around the bend.
+ch5.voice.station_reports_1,ch5,Даниэль,Два разных отчёта за одну и ту же ночь. В черновом — трое ушли к южному укрытию.,Two different reports for the same night. The rough sheet says three people went to the south shelter.
+ch5.voice.station_reports_2,ch5,Даниэль,А в итоговом… просто пропуски в нумерации. Будто их не вычёркивали — просто забыли переписать.,And the final one… just gaps in the numbers. Like nobody crossed them out — just forgot to copy them over.
+ch5.voice.station_reports_3,ch5,Даниэль,Дежурный не врал. В ту ночь все спешили… и память не выдержала первой.,The duty officer wasn't lying. Everyone rushed that night… and memory gave out first.
+ch5.voice.q8_empty,ch5,Даниэль,"На стеллажах три пустых пролёта. Ни табличек, ни папок — как будто здесь всегда была пустота.","Three empty bays in the shelves. No labels, no folders — like nothing was ever filed here."
+ch5.voice.q8_reveal,ch5,Даниэль,"Вот они… Секции проступают в отголоске. Осталось привязать к каждой то, что реально сохранилось.",There they are… The sections surface inside the echo. Just have to pin each one to something real.
+ch5.voice.q8_alice,ch5,Даниэль,"Школьный жетон. Элис Линд, десять лет.","The school tag. Alice Lind, ten years old."
+ch5.voice.q8_mikkel,ch5,Даниэль,Деревянная свистулька. Миккель Холм.,The wooden whistle. Mikkel Holm.
+ch5.voice.q8_mara,ch5,Даниэль,Копия почтового журнала. Мара Вест.,The mail ledger copy. Mara West.
+ch5.voice.q8_tape,ch5,Дежурный · кассета,В южное укрытие ушли трое… отметка о возврате не поступала. Повторяю: не поступала.,Three headed to the south shelter… no return logged. Repeat: no return logged.
+ch5.voice.q8_done,ch5,Даниэль,"Всё на месте. Теперь надо успеть передать имена Норе, пока её связь совсем не осыпалась.",All three accounted for. Have to get these names to Nora before her line fades out completely.
+ch5.voice.nora_remember_1,ch5,Даниэль,"Нора? Слышишь меня? Я нашёл архив. Запиши, пожалуйста, три имени…",Nora? You there? I found the archive. Please write down three names…
+ch5.voice.nora_remember_2,ch5,Нора · рация,"Кто… кто вы? Извините, я не понимаю, о каком посёлке речь.","Who… who is this? Sorry, I don't know what town you're talking about."
+ch5.voice.nora_remember_3,ch5,Даниэль,"Подожди. Не вешай трубку, прошу. Это я — Дан.","Wait. Don't hang up, please. It's me — Dan."
+ch5.voice.nora_remember_4,ch5,Даниэль,"Ты коротко стриглась в четвёртом классе. Я разбил тебе нос мячом у школы, а ты потом неделю молчала.","You wore your hair cropped short in fourth grade. I hit you in the nose with a ball by the school, and you didn't talk to me for a week."
+ch5.voice.nora_remember_5,ch5,Даниэль,"У тебя всё время ломался грифель, и одна девочка отдала тебе свой карандаш. Синий велосипед у крыльца… вспомни!","Your pencil lead kept snapping, and a girl lent you hers. The blue bike by the porch… remember!"
+ch5.voice.nora_remember_6,ch5,Нора · рация,…Синий… я его ободрала о забор.,…Blue… I scraped it against the fence.
+ch5.voice.nora_remember_7,ch5,Нора · рация,Дан. Я здесь. Я тебя слышу.,Dan. I'm here. I hear you.
+ch5.voice.nora_remember_8,ch5,Нора · рация,Диктуй. Я запишу на бумагу и прямо сейчас позвоню в окружной архив — пусть след будет не только у нас.,Go ahead. I'll put them on paper and call the district archive right now — so they exist in more than one place.
+ch5.voice.nora_remember_9,ch5,Даниэль,Элис Линд. Миккель Холм. Мара Вест.,Alice Lind. Mikkel Holm. Mara West.
+ch5.voice.q9_locked,ch5,Даниэль,Поздняя бетонная кладка перекрыла проход. А под ней — три метки со схемы.,Newer concrete sealed the passage. Under it — the three marks from the diagram.
+ch5.voice.q9_echo_people,ch5,Даниэль,Они просто стояли и ждали… Никаких врагов. Одни отсутствующие строки.,They were just standing there waiting… No monsters. Just missing lines.
+ch5.voice.q9_silence,ch5,Даниэль,Элис Линд. Миккель Холм. Мара Вест.,Alice Lind. Mikkel Holm. Mara West.
+ch5.voice.q9_open,ch5,Даниэль,Южный канал открыт. Впереди мыс.,The south channel is open. The cape is straight ahead.
+ch6.voice.cape_anchor_1,ch6,Даниэль,Каменный уступ. Пока держу отголосок — можно пройти над водой.,"Stone footing. As long as I hold the echo, I can cross over the water."
+ch6.voice.cape_anchor_2,ch6,Даниэль,Половина пути. Вода совсем тихая перед рассветом.,Halfway there. The water's completely still before dawn.
+ch6.voice.cape_shelter_in,ch6,Даниэль,"Старое укрытие. Три пустых места… Пора разложить всё, что я донёс сюда.",The old shelter. Three empty spots… Time to set down everything I carried here.
+ch6.voice.alice_meet_1,ch6,Элис,Ты долго.,You took a long time.
+ch6.voice.alice_meet_2,ch6,Даниэль,"Я не знал, что забыл.",I didn't know I'd forgotten.
+ch6.voice.alice_meet_3,ch6,Элис,Я знаю.,I know.
+ch6.voice.alice_meet_4,ch6,Элис,"Мы дошли сюда вместе — Миккель устал, а Мара несла фонарь. Нам сказали ждать… но это место не попало в отчёт.","We made it here together — Mikkel was tired, and Mara carried the lantern. They told us to wait… but this shelter never made it into the report."
+ch6.voice.alice_meet_5,ch6,Даниэль,Что с вами стало?,What happened to you?
+ch6.voice.alice_meet_6,ch6,Элис,Не знаю. Потом всё стало тихим.,"I don't know. After a while, everything just went quiet."
+ch6.voice.board_names_fade,ch6,Даниэль,Погоди… за порогом ты пропадаешь даже в отголоске. Я не могу тебя увести.,Wait… past the threshold you fade even in the echo. I can't lead you out.
+ch6.voice.board_names_alice,ch6,Элис,"Если забудешь, просто прочитай.","If you forget, just read it."
+ch6.voice.board_names_dan,ch6,Даниэль,"Я не обещаю никогда не забывать. Но теперь знаю, где искать.",I can't promise I'll never forget. But now I know where to look.
+ch6.voice.board_names_done,ch6,Даниэль,Тропа на площадь открыта.,The path back to the square is open.
+ch6.voice.epilogue_nora,ch6,Нора · рация,"Дан, копии уже у внешнего архива. Они приняли все три имени. Теперь это не только в наших головах.","Dan, the copies are with the district archive now. They logged all three names. It's not just in our heads anymore."
+ch6.voice.epilogue_board,ch6,Даниэль,"Пусть висит прямо на площади. На виду у всех, кто когда-нибудь вернётся.",Let it hang right on the square. Where anyone who ever comes back can read it.
+ch6.voice.epilogue_photo,ch6,Даниэль,Восстановил снимок из найденных копий. На нём снова двое детей.,I pieced the photo back together from the copies. There are two kids in it again.
+ch6.voice.epilogue_busstop,ch6,Даниэль,Та же дорога… только утро уже другое.,Same road… just a different morning.
+ch6.voice.post_credits,ch6,Неизвестный,А меня?,What about me?
+lore.L25,lore,Даниэль,Вода дошла до отметки +2.5… кто-то считал часы мелом прямо на эмали.,The water reached +2.5… someone tallied the hours in chalk right on the enamel.
+lore.L26,lore,Даниэль,"Ржавая цепочка без имени. В отголоске чувствуется, что она здесь не от этой двери.","A rusted chain with no name. Inside the echo, it feels like it belongs to another door."
+lore.L27,lore,Даниэль,Обрывок сводки: «Проверить южное укрытие — после рассвета». Никто не успел.,"Torn log: ""Check south shelter — after dawn."" Nobody made it in time."
+lore.L28,lore,Даниэль,"Личный блокнот диспетчера. Последние три строчки обведены, будто он боялся их потерять.","The dispatcher's personal notebook. The last three lines are circled, like he was afraid to lose them."
+lore.L29,lore,Даниэль,"На копирке проступают имена, которых в чистовом листе уже нет.",The carbon sheet still shows names missing from the clean copy.
+lore.L30,lore,Даниэль,Часы над дверью повторяют одну секунду — а потом уходят назад. Не по себе.,The clock over the door repeats one second — then slips backward. Unsettling.
+lore.L31,lore,Даниэль,"Камень с выцарапанной ласточкой. Та же птица, что у нас на кружке и на школьной калитке.",A stone scratched with a swallow. Same bird as on our mug and the school gate.
+lore.L32,lore,Даниэль,Верёвка обрезана в спешке — кто-то переходил здесь в темноте по высокой воде.,Rope cut in a hurry — someone crossed here in the dark with the water rising.
+lore.L33,lore,Даниэль,След на воде тянется к берегу… хотя здесь уже давно никого не было.,A wake ripples toward the shore… even though nobody's been here in years.
+lore.L34,lore,Даниэль,На скамье вырезаны инициалы семьи Линд. Мы ведь сидели здесь летом.,The Lind family initials carved into the bench. We used to sit here every summer.
+lore.L35,lore,Даниэль,"Рисунок птицы под сиденьем. Почерк Элис — она правда ждала, что за ней придут.",A bird drawing tucked under the seat. Alice's hand — she really waited for someone to come.
+lore.L36,lore,Даниэль,Под нашим списком на секунду проступает четвёртая пустая полоска. Имени не разобрать.,"Beneath our list, a fourth blank line flickers for a second. Can't make out any name."

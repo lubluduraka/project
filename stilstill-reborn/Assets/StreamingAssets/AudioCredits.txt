@@ -1,0 +1,62 @@
+Footsteps on different surfaces — congusbongus
+https://opengameart.org/content/footsteps-on-different-surfaces
+Original OGG samples, grouped by surface. CC BY 3.0 except CC0 gravel.
+
+Stone
+Derived from footstep-concrete.wav by swuing
+http://www.freesound.org/people/swuing/sounds/38873/
+
+http://creativecommons.org/licenses/by/3.0/
+
+Grass
+Derived from footstep-grass.wav by swuing
+https://freesound.org/people/swuing/sounds/38874/
+
+http://creativecommons.org/licenses/by/3.0/
+
+Gravel
+Derived from Pack: Gravel Footsteps by Ali_6868
+https://freesound.org/people/Ali_6868/packs/21608/
+
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Wood
+Derived from footstep-wood.wav by swuing
+https://freesound.org/people/swuing/sounds/38876/
+
+http://creativecommons.org/licenses/by/3.0/
+
+Water
+Derived from Water Footsteps by EminYILDIRIM
+https://freesound.org/people/EminYILDIRIM/sounds/608663/
+
+And footstep-concrete.wav by swuing
+http://www.freesound.org/people/swuing/sounds/38873/
+
+http://creativecommons.org/licenses/by/3.0/
+
+
+Recorded ambience and wet ground (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/):
+Nox_Sound · Footsteps_Mountain_Boots_Mud_Mono.wav — https://freesound.org/people/Nox_Sound/sounds/548384/
+Boot1–5 and Run1–5: individual walking and running contacts, cut and gain adjusted from HQ Ogg.
+pepasystem · Small Brook Flowing Around Rocks — https://freesound.org/people/pepasystem/sounds/819768/
+birdswkaren · Park_Autumn.wav — https://freesound.org/people/birdswkaren/sounds/540011/
+Stream and Birds: 48 kHz stereo WAV edits of HQ Ogg recordings with crossfaded loop points and gain adjustments.
+
+Additional sound credits, edited for duration, level, crossfades and sample rate:
+Analog Radio — Fredrik Johansson, Sounds of Changes, CC BY 4.0, excerpt 30–35 s, Static and StaticShort.
+https://www.soundsofchanges.eu/sound/analog-radio/
+The Coal mining Museum of Slovenia, wooden door – opening and closing — Boštjan Troha / barbara.grilc, Sounds of Changes, CC BY 4.0, closing impact (FloorThud).
+https://www.soundsofchanges.eu/sound/the-coal-mining-museum-of-slovenia-wooden-door-opening-and-closing/
+https://creativecommons.org/licenses/by/4.0/
+
+Wikimedia Commons (CC0 1.0):
+Weather: kvgarlic https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav
+ClockTick, ClockTap: Marble Toast https://commons.wikimedia.org/wiki/File:Tick2.ogg
+Echo: Tvabutzku1234 https://commons.wikimedia.org/wiki/File:Howling_wind.ogg
+Kenney Vleugels, CC0 1.0, https://kenney.nl/assets/rpg-audio (cloth1–4, handleSmallLeather) and https://kenney.nl/assets/interface-sounds (switch_001, switch_002). Short edits for Gear, Pickup and radio buttons.
+
+Original music: Discovery, Call, Transition. Bow swells: EchoEnter, EchoExit.
+Cello: Sam Gossner / Versilian Studios, 256-Sample Pack of Orchestral Sounds, unrestricted use, modification and redistribution. https://versilian-studios.com/vsco-community/
+Individual piano notes: University of Iowa Musical Instrument Samples, Steinway Model B, unrestricted use. https://theremin.music.uiowa.edu/MISpiano.html
+

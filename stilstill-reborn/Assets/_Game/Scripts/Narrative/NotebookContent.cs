@@ -5,7 +5,7 @@ using static MistAndEcho.Narrative.NotebookSpread;
 
 namespace MistAndEcho.Narrative
 {
-    public enum NotebookSpread { Arrival, Marks, Home, Kitchen, Garden, Radio, School, SchoolNotes }
+    public enum NotebookSpread { Arrival, Marks, Home, Kitchen, Garden, Radio, School, SchoolNotes, Camp, CampCase, Boathouse, CampNotes }
 
     public sealed class NotebookContent
     {
@@ -29,6 +29,7 @@ namespace MistAndEcho.Narrative
         public bool Echo => Found("L05") && Story("QUnlocked");
         public bool Calling => Story("NoraStarted") && !Story("NoraFinished");
         public bool RadioComplete => Story("RadioPowered") && !Calling;
+        internal GameStateManager Facts => state;
         internal string Place { get => state.notebookPlace; set => state.notebookPlace = value; }
         internal List<string> Updates => state.notebookUpdates ??= new List<string>();
 
@@ -43,6 +44,10 @@ namespace MistAndEcho.Narrative
             if (Story("SchoolYard")) pages.Add(School);
             if (Found("L13") || Found("L14") || Found("L15") || Found("L16") || Found("L17") || Found("L18"))
                 pages.Add(SchoolNotes);
+            if (Story("CampEntered")) pages.Add(Camp);
+            if (Story("CampDiningSeen") || Story("CampPierSeen") || Story("CampFireSeen")) pages.Add(CampCase);
+            if (Story("DockUnlocked")) pages.Add(Boathouse);
+            for (int i=19;i<=24;i++) if (Found("L"+i)) { pages.Add(CampNotes); break; }
             return pages;
         }
 

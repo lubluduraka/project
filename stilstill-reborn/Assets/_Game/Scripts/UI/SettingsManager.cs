@@ -203,14 +203,9 @@ namespace MistAndEcho.UI
             if (!_initialized)
                 _current = LoadFromPrefs();
 
-            if (_audioMixer != null)
-            {
-                _audioMixer.SetFloat(MasterVolumeParam, LinearToDecibels(_current.masterVolume));
-                _audioMixer.SetFloat(MusicVolumeParam, LinearToDecibels(_current.musicVolume));
-                _audioMixer.SetFloat(SfxVolumeParam, LinearToDecibels(_current.sfxVolume));
-            }
-
-            AudioListener.volume = _audioMixer != null ? 1f : Mathf.Clamp01(_current.masterVolume);
+            // Veil exposes RoomDecay only. Each source applies its category gain;
+            // global volume belongs to the listener, including UI and the wet return.
+            AudioListener.volume = Mathf.Clamp01(_current.masterVolume);
         }
 
         public static void ApplyGraphics(bool savePixelationPref = false)

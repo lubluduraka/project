@@ -14,6 +14,7 @@ namespace MistAndEcho.Player
         public Transform target;
         public BoolEventChannelSO overlay;
         public Vector3 targetOffset = new Vector3(0.45f, 1.48f, 0f);
+        private float shelterBlend, lockerBlend;
         public float distance = 3.2f;
         public float pitch = 14f;
         public float yaw = 0f;
@@ -28,6 +29,7 @@ namespace MistAndEcho.Player
         private float currentLength = -1f;
         public SchoolChapter school;
         private Camera cam;
+        private MistAndEcho.UI.MainMenuController titleMenu;
         private float baseFov;
         private ThirdPersonMover mover;
         private float bobPhase;
@@ -37,6 +39,7 @@ namespace MistAndEcho.Player
         private void Start()
         {
             cam = GetComponent<Camera>();
+            titleMenu = FindAnyObjectByType<MistAndEcho.UI.MainMenuController>();
             if (cam)
             {
                 if (MistAndEcho.UI.SettingsManager.IsInitialized && !Application.isBatchMode)
@@ -66,6 +69,16 @@ namespace MistAndEcho.Player
             if (!target)
                 return;
 
+            // The title shot is independent of the last checkpoint. Never move the player,
+            // or replace the player's view when they pause in the middle of a scene.
+            if (titleMenu && titleMenu.IsOpen && !titleMenu.IsPauseMode && school)
+            {
+                float drift = Mathf.SmoothStep(-.28f, .28f, Mathf.PingPong(Time.unscaledTime / 24f, 1f));
+                Vector3 eye = new(3.55f + drift, 1.42f, -162.85f);
+                Vector3 lookAt = new(-5.3f, 1.44f, -155.2f);
+                transform.SetPositionAndRotation(eye, Quaternion.LookRotation(lookAt-eye));
+                return;
+            }
             bool overlayLocked = UIOverlayGate.IsLocked(overlay);
             if (!overlayLocked && !Application.isBatchMode && Mouse.current != null)
             {
@@ -86,8 +99,23 @@ namespace MistAndEcho.Player
                 }
             }
 
-            float shift = school ? school.Shoulder : 0;
-            float look = school ? school.Tilt : 0;
+            var pos = target.position;
+            float shelter = Mathf.Clamp01(3.2f - Mathf.Abs(pos.x + 2.4f)) *
+                Mathf.Clamp01(3.8f - Mathf.Abs(pos.z + 156.6f));
+            shelterBlend = Mathf.Lerp(shelterBlend, shelter, 1f - Mathf.Exp(-6f * Time.deltaTime));
+            // Step to Daniel's right at the locker; ease out as soon as the player looks away.
+            var camp = school && school.chapter ? school.chapter.camp : null;
+            float locker = 0;
+            if (camp && camp.InCamp && camp.handle)
+            {
+                Vector3 toHandle = camp.handle.position - pos;
+                toHandle.y = 0;
+                locker = Mathf.Clamp01((2.55f - toHandle.magnitude) * 1.4f) *
+                    Mathf.InverseLerp(.48f, .9f, Vector3.Dot(toHandle.normalized, Quaternion.Euler(0,yaw,0) * Vector3.forward));
+            }
+            lockerBlend = Mathf.Lerp(lockerBlend, locker, 1f - Mathf.Exp(-7f * Time.deltaTime));
+            float shift = (school ? school.Shoulder : 0) + .98f * lockerBlend;
+            float look = (school ? school.Tilt : 0) + 6f * lockerBlend;
             Quaternion rot = Quaternion.Euler(pitch + look * Mathf.Clamp01(1-pitch/45f), yaw, 0f);
             Vector3 desiredBob = Vector3.zero;
             if (Application.isPlaying && !Application.isBatchMode && !overlayLocked &&
@@ -109,7 +137,7 @@ namespace MistAndEcho.Player
                 }
             }
             bobOffset = Vector3.SmoothDamp(bobOffset, desiredBob, ref bobVel, 0.14f, Mathf.Infinity, Mathf.Max(0.0001f, Time.deltaTime));
-            Vector3 pivot = target.position + Vector3.up * targetOffset.y + rot * bobOffset;
+            Vector3 pivot = target.position + Vector3.up * (targetOffset.y - .16f * shelterBlend) + rot * bobOffset;
             if (cam && !Application.isBatchMode && baseFov > 1f)
             {
                 float effectiveBaseFov = MistAndEcho.UI.SettingsManager.IsInitialized
@@ -119,7 +147,7 @@ namespace MistAndEcho.Player
                 cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, targetFov, 1f - Mathf.Exp(-8f * Time.deltaTime));
             }
             // Keep the shoulder on the same side of the screen when the player turns.
-            Vector3 arm = rot * new Vector3(targetOffset.x + shift, 0f, -distance);
+            Vector3 arm = rot * new Vector3(targetOffset.x * (1f - .6f * shelterBlend) + shift, 0f, -distance * (1f - .24f * shelterBlend));
             float length = arm.magnitude;
             float limit = length;
             int count = Physics.SphereCastNonAlloc(pivot, 0.18f, arm.normalized, hits,

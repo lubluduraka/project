@@ -6,7 +6,7 @@ namespace MistAndEcho.Narrative
     /// <summary>
     /// Atmospheric runtime layer for Chapter 1: drizzle, drifting leaves, mist wisps,
     /// bus exhaust, warm indoor dust motes, Echo ash motes, nursery dust burst,
-    /// subtle breathing lamps, and wind/clock prop motion. Skipped in batchmode.
+    /// subtle breathing lamps, and wind/clock prop motion. Requires a graphics device.
     /// </summary>
     public sealed class ChapterOneAtmosphere : MonoBehaviour
     {
@@ -28,7 +28,7 @@ namespace MistAndEcho.Narrative
 
         public void Setup(Transform playerTransform, Transform busTransform, Transform cabinetTransform, Transform swingSeat)
         {
-            if (Application.isBatchMode) { enabled = false; return; }
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) { enabled = false; return; }
             player = playerTransform;
             bus = busTransform;
 
@@ -74,7 +74,7 @@ namespace MistAndEcho.Narrative
 
         public void Tick(bool indoors, bool underShelter, float echoBlend, bool busMoving, float sfxLevel)
         {
-            if (Application.isBatchMode) return;
+            if (!enabled) return;
             float dt = Time.deltaTime;
             simTime += dt;
 
@@ -84,7 +84,9 @@ namespace MistAndEcho.Narrative
                 {
                     rainPS.transform.position = player.position + Vector3.up * 10.5f;
                     var em = rainPS.emission;
-                    em.enabled = !indoors && !underShelter;
+                    bool raining = !indoors && !underShelter;
+                    if (!raining && em.enabled) rainPS.Clear(true);
+                    em.enabled = raining;
                 }
                 if (leavesPS)
                 {
@@ -96,7 +98,8 @@ namespace MistAndEcho.Narrative
                 {
                     echoMotesPS.transform.position = player.position + Vector3.up * 1.4f;
                     var em = echoMotesPS.emission;
-                    em.enabled = echoBlend > 0.05f;
+                    if (echoBlend <= 0f && em.enabled) echoMotesPS.Clear();
+                    em.enabled = echoBlend > 0f;
                     em.rateOverTime = 16f * echoBlend;
                 }
             }
@@ -110,12 +113,20 @@ namespace MistAndEcho.Narrative
             for (int i = 0; i < lamps.Count; i++)
             {
                 var ls = lamps[i];
-                if (!ls.light) continue;
+                if (!ls.light || !player || !ls.light.gameObject.activeInHierarchy) continue;
+                float fade = LampFade(ls.light, player.position);
+                if (ls.light.enabled != (fade > 0f)) ls.light.enabled = fade > 0f;
+                if (fade <= 0f) continue;
+                if (ls.seed == 0f)
+                {
+                    ls.light.intensity = ls.baseInt * fade;
+                    continue;
+                }
                 float n = Mathf.PerlinNoise(simTime * (ls.outdoor ? 1.8f : 0.7f), ls.seed) - 0.5f;
                 float dip = 1f;
                 if (ls.outdoor && Mathf.PerlinNoise(simTime * 0.45f, ls.seed + 13.7f) > 0.86f)
                     dip = 0.88f;
-                ls.light.intensity = ls.baseInt * (1f + n * (ls.outdoor ? 0.12f : 0.06f)) * dip;
+                ls.light.intensity = ls.baseInt * fade * (1f + n * (ls.outdoor ? 0.12f : 0.06f)) * dip;
             }
 
             // Gentle wind sway on garden swing
@@ -142,10 +153,18 @@ namespace MistAndEcho.Narrative
 
         public void BurstNurseryDust(Vector3 worldPos)
         {
-            if (Application.isBatchMode || !burstPS) return;
+            if (!burstPS) return;
             burstPS.transform.position = worldPos;
             burstPS.Emit(14);
         }
+
+        internal static float LampFade(Light lamp, Vector3 observer)
+        {
+            float distance = Vector3.Distance(lamp.transform.position, observer);
+            return Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(23f, 43f, distance));
+        }
+
+        internal void RegisterLamp(Light light) => lamps.Add(new LampState { light = light, baseInt = light.intensity });
 
         private void CacheLights()
         {
@@ -166,6 +185,14 @@ namespace MistAndEcho.Narrative
                 if (l) lamps.Add(new LampState { light = l, baseInt = l.intensity, seed = seed, outdoor = false });
                 seed += 5.1f;
             }
+            // Names repeat across the square and school. Do not take ownership of the Q desk light.
+            var chapter = GetComponent<ChapterOneController>();
+            foreach (var light in FindObjectsByType<Light>())
+            {
+                if (!light.enabled || (chapter && chapter.school && light == chapter.school.deskLight)) continue;
+                if (light.name is "LanternWarmGlow" or "Living_OilLamp_Light" or "WarmPool" or "Amber")
+                    RegisterLamp(light);
+            }
         }
 
         private void SetupSwing(Transform swingSeat)
@@ -185,6 +212,7 @@ namespace MistAndEcho.Narrative
             var go = new GameObject(name);
             go.transform.SetParent(parent ? parent : transform, false);
             var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.sharedMaterial = mat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -201,24 +229,53 @@ namespace MistAndEcho.Narrative
             var main = ps.main;
             main.startLifetime = 1.05f;
             main.startSpeed = new ParticleSystem.MinMaxCurve(10.5f, 13.5f);
-            main.startSize3D = true;
-            main.startSizeX = new ParticleSystem.MinMaxCurve(0.012f, 0.017f);
-            main.startSizeY = new ParticleSystem.MinMaxCurve(0.115f, 0.165f);
-            main.startSizeZ = 0.01f;
-            main.startRotation = -6f * Mathf.Deg2Rad;
-            main.startColor = new Color(0.82f, 0.86f, 0.90f, 0.76f);
-            main.maxParticles = 1280;
+            main.startSize = new ParticleSystem.MinMaxCurve(.012f, .017f);
+            main.startColor = new Color(.82f, .86f, .9f, .67f);
+            main.maxParticles = 1080;
             main.gravityModifier = 0f;
-            ps.transform.rotation = Quaternion.Euler(90f, 0f, 6f);
+            ps.transform.rotation = Quaternion.Euler(84f, 0f, 0f);
+            if (player) ps.transform.position = player.position + Vector3.up * 10.5f;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = new Vector3(18f, 18f, 0.8f);
             var em = ps.emission;
-            em.rateOverTime = 1080f;
+            em.rateOverTime = 920f;
             var ren = ps.GetComponent<ParticleSystemRenderer>();
-            ren.renderMode = ParticleSystemRenderMode.Billboard;
-            ren.maxParticleSize = 0.025f;
-            ps.Play();
+            ren.renderMode = ParticleSystemRenderMode.Stretch;
+            ren.velocityScale = .012f;
+            ren.lengthScale = 1.15f;
+            ren.maxParticleSize = .025f;
+
+            // Use the surface actually struck, not a second cloud following the player's feet.
+            var collision = ps.collision;
+            collision.enabled = true;
+            collision.type = ParticleSystemCollisionType.World;
+            collision.quality = ParticleSystemCollisionQuality.Medium;
+            collision.enableDynamicColliders = false;
+            collision.lifetimeLoss = 1f;
+            var splashes = NewPS("RainSplashes", softMat, ps.transform);
+            splashes.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+            var drops = splashes.main;
+            drops.loop = false;
+            drops.playOnAwake = false;
+            drops.startSpeed = new ParticleSystem.MinMaxCurve(.55f, .95f);
+            drops.startLifetime = new ParticleSystem.MinMaxCurve(.085f, .145f);
+            drops.startSize = new ParticleSystem.MinMaxCurve(.028f, .055f);
+            drops.startColor = new Color(.77f, .85f, .95f, .65f);
+            drops.gravityModifier = 1f;
+            drops.maxParticles = 48;
+            var cone = splashes.shape;
+            cone.shapeType = ParticleSystemShapeType.Cone;
+            cone.angle = 40f;
+            cone.radius = .012f;
+            var burst = splashes.emission;
+            burst.rateOverTime = 0f;
+            burst.SetBursts(new[] { new ParticleSystem.Burst(0f, 3) });
+            var impacts = ps.subEmitters;
+            impacts.enabled = true;
+            impacts.AddSubEmitter(splashes, ParticleSystemSubEmitterType.Collision,
+                ParticleSystemSubEmitterProperties.InheritNothing, .008f);
+            ps.Play(false);
             return ps;
         }
 
@@ -321,7 +378,14 @@ namespace MistAndEcho.Narrative
             main.startLifetime = new ParticleSystem.MinMaxCurve(1.4f, 2.4f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.08f, 0.22f);
             main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.07f);
-            main.startColor = new Color(0.59f, 0.61f, 0.55f, 0.30f);
+            main.startColor = new Color(1f, .71f, .32f, .58f);
+            var fade = ps.colorOverLifetime;
+            fade.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, .18f), new GradientAlphaKey(0f, 1f) });
+            fade.color = gradient;
             main.maxParticles = 48;
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;

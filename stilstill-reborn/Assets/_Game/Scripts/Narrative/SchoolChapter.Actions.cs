@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using MistAndEcho.UI;
 using static MistAndEcho.Narrative.SchoolClue;
 
@@ -18,7 +17,17 @@ namespace MistAndEcho.Narrative
         bool Dropped => Has("SchoolDrawerOpened");
         bool PreferBook => !Has("SchoolSurname") && (Dropped || Position.z > desk.transform.position.z + .42f);
         public float Focus => pageBlend;
-        public float ActionProgress => progress;
+        public float ActionProgress
+        {
+            get
+            {
+                var point = acting ? acting : chapter.sensor.CurrentTarget as SchoolPoint;
+                if (!point) return 0f;
+                float progress = acting ? this.progress : chapter.sensor.ContactProgress;
+                // On first use the desk can take longer to appear than the gesture itself.
+                return point.clue is Desk or Copybook ? Mathf.Min(progress, reveal) : progress;
+            }
+        }
         public int TraceCount => (Has("SchoolSurname") ? 1 : 0) + (Has("SchoolClass") ? 1 : 0) + (Has("SchoolSignature") ? 1 : 0);
 
         string Missing()
@@ -35,6 +44,7 @@ namespace MistAndEcho.Narrative
         {
             if (!clip || Application.isBatchMode) return;
             var source = new GameObject("School · " + clip.name).AddComponent<AudioSource>();
+            VeilAudio.Route(source, "SFX");
             source.transform.position = place.position;
             source.spatialBlend = 1;
             source.minDistance = 3;
@@ -44,7 +54,7 @@ namespace MistAndEcho.Narrative
             source.volume = gain * SettingsManager.Current.sfxVolume * (Speaking ? .52f : 1);
             source.clip = clip;
             source.Play();
-            Destroy(source.gameObject, clip.length / pitch + .1f);
+            Destroy(source.gameObject, clip == clock ? Mathf.Min(2f, clip.length / pitch) : clip.length / pitch + .1f);
         }
 
         void SetupActions()
@@ -70,7 +80,7 @@ namespace MistAndEcho.Narrative
             pencil = Resources.Load<AudioClip>("Notebook/Pencil");
             wood = Resources.Load<AudioClip>("Chapter01/Wood");
             slide = Resources.Load<AudioClip>("Chapter01/Drawer");
-            clock = Resources.Load<AudioClip>("Chapter01/ClockTick");
+            clock = Resources.Load<AudioClip>("Chapter01/ClockTap");
             nextHint = Time.time + 90;
 
             foreach (var point in GetComponentsInChildren<SchoolPoint>(true))
@@ -81,10 +91,12 @@ namespace MistAndEcho.Narrative
                         var book = Instantiate(point, point.transform.parent);
                         book.name = "Copybook contact";
                         book.clue = Copybook;
+                        book.prompt = Prompt(book);
                         book.transform.position += new Vector3(.12f,.09f,.12f);
                         var floor = Instantiate(point, point.transform.parent);
                         floor.name = "Dropped tag contact";
                         floor.clue = FallenToken;
+                        floor.prompt = Prompt(floor);
                         floor.echoOnly = false;
                         floor.transform.position = tagRest + Vector3.up * .19f;
                         floor.GetComponent<BoxCollider>().size = new Vector3(.4f,.42f,.4f);
@@ -103,20 +115,17 @@ namespace MistAndEcho.Narrative
             journalTag = Instantiate(metalTag.transform, line.transform.parent);
             journalTag.position = line.transform.position + new Vector3(-.24f,.018f,.12f);
             journalTag.gameObject.SetActive(false);
-            Material surface = drawer.GetComponentInChildren<Renderer>(true).sharedMaterial;
-            Transform Block(string title, Transform parent, Vector3 size)
+            Transform Prop(string key, Transform parent, Vector3 size)
             {
-                var obj = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                obj.name = title;
-                obj.GetComponent<Collider>().enabled = false;
-                obj.GetComponent<Renderer>().sharedMaterial = surface;
-                obj.transform.SetParent(parent,false);
-                obj.transform.localScale = size;
-                return obj.transform;
+                var model = Resources.Load<GameObject>("Props/" + key);
+                var instance = Instantiate(model, parent, false).transform;
+                instance.name = key;
+                instance.localScale = size;
+                return instance;
             }
-            sponge = Block("Felt eraser",classNumber.transform.parent,new(.23f,.088f,.063f));
-            flap = Block("Folded corner",desk.transform,new(.14f,.004f,.10f));
-            cover = Block("Notice cover",route.transform.parent,new(1.09f,.71f,.008f));
+            sponge = Prop("Eraser",classNumber.transform.parent,new(.23f,.088f,.063f));
+            flap = Prop("PaperCurl",desk.transform,new(.14f,.041f,.10f));
+            cover = Prop("NoticeSheet",route.transform.parent,new(1.09f,.71f,.018f));
             PrepareVisuals();
             if (Dropped) RestTag();
             Present();
@@ -140,17 +149,24 @@ namespace MistAndEcho.Narrative
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
         }
 
+        internal float HoldDuration(SchoolPoint point) => point.clue switch
+        {
+            Desk => 1.3f, Board => 1.5f, Drawing => 1.6f,
+            SchoolClue.Register when CanRestore => 1.75f,
+            Notice => .9f, Copybook => 1.1f, Bolt when CanOpen && Echo => 1.1f,
+            _ => 0f
+        };
+
         void BeginAction(SchoolPoint point)
         {
-            if (acting || !Echo || Keyboard.current?.eKey.isPressed != true || UIOverlayGate.IsLocked(chapter.overlay)) return;
+            if (acting || !Echo || !chapter.mover.InteractHeld || UIOverlayGate.IsLocked(chapter.overlay)) return;
+            duration = HoldDuration(point);
+            if (duration <= 0f) return;
             acting = point;
             startPosition = Position;
-            progress = lastCue = 0;
-            duration = point.clue switch
-            {
-                Desk => 1.3f, Board => 1.5f, Drawing => 1.6f,
-                SchoolClue.Register => 1.75f, Notice => .9f, _ => 1.1f
-            };
+            progress = chapter.sensor.ContactProgress;
+            chapter.sensor.SuppressInteractionMove();
+            lastCue = 0;
             Local(point.transform, point.clue switch
             {
                 Desk => slide, Board => pencil, Bolt => gateSound, _ => paper
@@ -234,18 +250,19 @@ namespace MistAndEcho.Narrative
             pageBlend = Mathf.MoveTowards(pageBlend,page?1:0,dt*2.7f);
             if (acting)
             {
-                if (!q || Keyboard.current?.eKey.isPressed != true || (pos-startPosition).sqrMagnitude > .09f)
+                if (!q || !chapter.mover.InteractHeld || (pos-startPosition).sqrMagnitude > .09f ||
+                    !chapter.sensor.CanContinueAction(acting))
                 {
                     acting = null;
                     progress = 0;
                 }
-                else if (acting.clue is not (Desk or Copybook) || reveal >= 1)
+                else if (chapter.sensor.CanAdvanceAction)
                 {
                     progress = Mathf.Min(1,progress+dt/duration);
                     if (acting.clue == Desk && lastCue < .3f && progress >= .3f) Local(drawer,wood,.48f);
                     if (acting.clue == Board && (int)(progress*3) > (int)(lastCue*3)) Local(acting.transform,pencil,.24f,1.3f);
                     lastCue = progress;
-                    if (progress >= 1)
+                    if (ActionProgress >= 1f)
                     {
                         var done = acting;
                         acting = null;
@@ -254,7 +271,8 @@ namespace MistAndEcho.Narrative
                     }
                 }
             }
-            bool match = q && !acting && !chapter.sensor.IsApproaching && !Has("SchoolSignature") &&
+            if (acting) chapter.sensor.SuppressInteractionMove();
+            bool match = q && chapter.mover.IsGrounded && !acting && !chapter.sensor.IsApproaching && !Has("SchoolSignature") &&
                 ReferenceEquals(chapter.sensor.CurrentTarget,drawingPoint) && Mathf.Abs(pos.x-lakeHome.x)<.4f &&
                 pos.z > 41.55f && pos.z < 43.76f;
             aligned = match ? aligned+dt : 0;
@@ -262,7 +280,7 @@ namespace MistAndEcho.Narrative
             if (q && Open && pos.z > 57 && Vector3.Distance(pos,children.transform.position)<4 &&
                 Vector3.Dot(chapter.mover.transform.forward,(children.transform.position-pos).normalized)>.55f) sawPair=true;
 
-            if (!blocked && Inside(pos) && Time.time > nextHint && !Confirmed)
+            if (!blocked && !q && Inside(pos) && Time.time > nextHint && !Confirmed)
             {
                 var target = !Dropped || !Has("SchoolSurname") ? drawer :
                     !Has("SchoolClass") ? classNumber.transform : !Has("SchoolSignature") ? drawingPoint.transform : registerPoint.transform;
@@ -343,7 +361,7 @@ namespace MistAndEcho.Narrative
             type.normal.textColor = Color.white;
             void Write(float x,float y,string value,int size,Color tint,float alpha=1, bool script=false)
             {
-                type.font = script ? hand : null;
+                type.font = script ? hand : InterfaceFonts.Regular;
                 type.fontSize = size;
                 tint.a = alpha*pageBlend;
                 GUI.color = tint;
@@ -377,7 +395,7 @@ namespace MistAndEcho.Narrative
             Write(440,83,"не подтверждена",20,sepia,Ramp(time,1.5f,1.75f));
             Write(22,134,Confirmed ? "Элис Линд, 10 лет, эвакуация — не подтверждена." :
                 !Has("SchoolTokenRecovered") ? "Нет жетона с последней парты" :
-                TraceCount<3 ? "Жетон · «Лагерь. Элис»" : "Удерживайте E, чтобы совместить строку",17,sepia);
+                TraceCount<3 ? "Жетон · «Лагерь. Элис»" : "Совместите следы с пустой строкой",17,sepia);
             GUI.matrix = matrix;
             GUI.color = previous;
         }

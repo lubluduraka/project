@@ -1,0 +1,529 @@
+{
+  "nodes": [
+    {
+      "id": "0202585b59f0d8f3",
+      "type": "group",
+      "x": 0,
+      "y": 0,
+      "width": 340,
+      "height": 500,
+      "label": "Г01 · Возвращение",
+      "color": "5"
+    },
+    {
+      "id": "7d0f7ddb5dd96afc",
+      "type": "text",
+      "x": 20,
+      "y": 40,
+      "width": 300,
+      "height": 170,
+      "text": "### Q1 · Тумба в детской\nФлаги: `QUnlocked` → `EchoCabinetOpened`\nЧекпоинт: Дом Линд\n\n[[Г01 — Возвращение]]",
+      "color": "2"
+    },
+    {
+      "id": "3c16aeb68c6a2285",
+      "type": "text",
+      "x": 20,
+      "y": 240,
+      "width": 300,
+      "height": 110,
+      "text": "**Улика:** `alice_drawing`\nДетский рисунок с буквой «Э»\n→ `AliceNameKnown`",
+      "color": "3"
+    },
+    {
+      "id": "16f95210779766a6",
+      "type": "text",
+      "x": 20,
+      "y": 370,
+      "width": 300,
+      "height": 110,
+      "text": "**Улика:** `battery`\nБатарейка → рация Норы\n→ `RadioPowered` / `Chapter1Complete`",
+      "color": "3"
+    },
+    {
+      "id": "fd449d8f5a1d3b1c",
+      "type": "group",
+      "x": 420,
+      "y": 0,
+      "width": 340,
+      "height": 500,
+      "label": "Г02 · Здесь кто-то был",
+      "color": "5"
+    },
+    {
+      "id": "1ed45e0625595767",
+      "type": "text",
+      "x": 440,
+      "y": 40,
+      "width": 300,
+      "height": 190,
+      "text": "### Q2–Q3 · Почта и сломанный мост\nФлаг: `BridgeCrossed`\nПри отпускании Q над водой → безопасный откат\n\n[[Г02 — Здесь кто-то был]]",
+      "color": "2"
+    },
+    {
+      "id": "c4251b8d8455e7eb",
+      "type": "text",
+      "x": 440,
+      "y": 270,
+      "width": 300,
+      "height": 120,
+      "text": "**Улика:** `mail_register_copy`\nКопия почтового журнала\n*(сейчас дублируется в Г04)*",
+      "color": "3"
+    },
+    {
+      "id": "1070087fdad65f1d",
+      "type": "text",
+      "x": 440,
+      "y": 410,
+      "width": 300,
+      "height": 75,
+      "text": "[[L11 — Жетон с буквой E|L11 · Жетон «Э»]]\nОпциональный намёк (не обязателен для сюжета)"
+    },
+    {
+      "id": "c965a00e0de404a4",
+      "type": "group",
+      "x": 840,
+      "y": 0,
+      "width": 340,
+      "height": 500,
+      "label": "Г03 · Пустое место",
+      "color": "5"
+    },
+    {
+      "id": "9c215bca82ffcf85",
+      "type": "text",
+      "x": 860,
+      "y": 40,
+      "width": 300,
+      "height": 170,
+      "text": "### Q4 · Парта Элис и журнал\nДоска `4-Б` + ящик + тетрадь + рисунок\nФлаг: `AliceConfirmed`\n\n[[Г03 — Пустое место]]",
+      "color": "2"
+    },
+    {
+      "id": "af846a04965f76f7",
+      "type": "text",
+      "x": 860,
+      "y": 230,
+      "width": 300,
+      "height": 110,
+      "text": "**Улика:** `school_token`\nЛагерный жетон Элис из парты\n→ `SchoolTokenRecovered`",
+      "color": "3"
+    },
+    {
+      "id": "280d2dd75402a00b",
+      "type": "text",
+      "x": 860,
+      "y": 365,
+      "width": 300,
+      "height": 115,
+      "text": "### Q5 · Ласточка и засов\nСеверная калитка → тропа\nФлаг: `SchoolGateOpen` / `SchoolTrail`",
+      "color": "2"
+    },
+    {
+      "id": "9217b08a906583f3",
+      "type": "group",
+      "x": 1260,
+      "y": 0,
+      "width": 360,
+      "height": 500,
+      "label": "Г04 · День исчезновения",
+      "color": "4"
+    },
+    {
+      "id": "33cc7635989b4dc2",
+      "type": "text",
+      "x": 1280,
+      "y": 40,
+      "width": 320,
+      "height": 180,
+      "text": "### Q6 · Стенд эвакуации\nПорядок: **A → C → B** (Столовая → Причал → Костёр)\nСвязки: **K** (по отметкам) + **U** (в укрытие)\nФлаг: `CampSequenceSolved`",
+      "color": "2"
+    },
+    {
+      "id": "ab7a71986466e8b7",
+      "type": "text",
+      "x": 1280,
+      "y": 240,
+      "width": 320,
+      "height": 105,
+      "text": "**Улика:** `mikkel_whistle`\nСвистулька под скамьёй у костра\n→ `MikkelWhistleRecovered`",
+      "color": "3"
+    },
+    {
+      "id": "28968a3bef17f25a",
+      "type": "text",
+      "x": 1280,
+      "y": 365,
+      "width": 320,
+      "height": 115,
+      "text": "### Q7 · Причал и лодочный сарай\nКольцо `ring` → `BoathouseReached`\nКассета дежурного → `TapeRecovered`\nГлюк Норы: «Я забыла, зачем ты там»",
+      "color": "2"
+    },
+    {
+      "id": "37e47d0e7bfa0ddd",
+      "type": "group",
+      "x": 1700,
+      "y": 0,
+      "width": 360,
+      "height": 500,
+      "label": "Г05 · Те, кого не было",
+      "color": "6"
+    },
+    {
+      "id": "97ce8f0544c92330",
+      "type": "text",
+      "x": 1720,
+      "y": 40,
+      "width": 320,
+      "height": 220,
+      "text": "### Q8 · Архив (3 Q-секции)\nСвязать **3 физические улики** с именами\nФлаг: `ArchiveRestored`\n\nДалее **Г05.04**: «Кто вы?» → «Дан. Я здесь.» (`NoraRemembers`)",
+      "color": "1"
+    },
+    {
+      "id": "ae727bdd322b3df9",
+      "type": "text",
+      "x": 1720,
+      "y": 300,
+      "width": 320,
+      "height": 170,
+      "text": "### Q9 · Южная решётка\nОткрывается только в Q после `ArchiveRestored`\nФлаг: `SouthServiceGateOpen` (Persistent)\n\n[[Г05 — Пакет сборки и промпт для ИИ]]",
+      "color": "2"
+    },
+    {
+      "id": "1b19a1a0286afa0c",
+      "type": "group",
+      "x": 2140,
+      "y": 0,
+      "width": 360,
+      "height": 500,
+      "label": "Г06 · Помни меня",
+      "color": "3"
+    },
+    {
+      "id": "dafc5ac02f3174d6",
+      "type": "text",
+      "x": 2160,
+      "y": 40,
+      "width": 320,
+      "height": 145,
+      "text": "### Q10 · Набережная (3 сегмента)\nКаменные якоря 2, 3, 4 (авточекпоинты)\nФлаг: `FinalAnchorsFixed`",
+      "color": "2"
+    },
+    {
+      "id": "ab09e2d62ff98b04",
+      "type": "text",
+      "x": 2160,
+      "y": 210,
+      "width": 320,
+      "height": 145,
+      "text": "### Q11 · Укрытие и доска имён\nВстреча с Элис → закрепить 3 имени\nФлаг: `NamesPreserved` → обратная тропа открыта",
+      "color": "1"
+    },
+    {
+      "id": "f9e0621b22c724f9",
+      "type": "text",
+      "x": 2160,
+      "y": 375,
+      "width": 320,
+      "height": 105,
+      "text": "### Финал · Остановка (Г06.05)\nОсознанное `[E]` на рассвете\nФлаг: `EndingComplete`",
+      "color": "4"
+    },
+    {
+      "id": "ad9bae499960dbd4",
+      "type": "group",
+      "x": 840,
+      "y": 590,
+      "width": 920,
+      "height": 220,
+      "label": "Три пропавших (центр Q8 и Q11)",
+      "color": "1"
+    },
+    {
+      "id": "0c88c20a763565ee",
+      "type": "text",
+      "x": 865,
+      "y": 635,
+      "width": 265,
+      "height": 145,
+      "text": "### Элис Линд · 10 лет\nШкольный журнал №15\nУлика: `school_token`\nСимвол: ласточка / рыбка",
+      "color": "1"
+    },
+    {
+      "id": "a78a0447ab044a49",
+      "type": "text",
+      "x": 1165,
+      "y": 635,
+      "width": 265,
+      "height": 145,
+      "text": "### Миккель Холм · 10 лет\nНижняя койка (`L22`), деж. лист (`L17`)\nУлика: `mikkel_whistle`",
+      "color": "1"
+    },
+    {
+      "id": "e22bfef6a0697b29",
+      "type": "text",
+      "x": 1465,
+      "y": 635,
+      "width": 265,
+      "height": 145,
+      "text": "### Мара Вест · почтальон\nКружка (`L24`), адреса (`L12`)\nУлика: `mail_register_copy`",
+      "color": "1"
+    },
+    {
+      "id": "10d46089b0189cbc",
+      "type": "group",
+      "x": 1840,
+      "y": 590,
+      "width": 660,
+      "height": 220,
+      "label": "Необязательный шёпот после титров",
+      "color": "6"
+    },
+    {
+      "id": "c22dc9695db30784",
+      "type": "text",
+      "x": 1860,
+      "y": 640,
+      "width": 145,
+      "height": 120,
+      "text": "[[L18 — Неправильное отражение|L18]]\nШкола (Q)"
+    },
+    {
+      "id": "5f255b2fb9b9990a",
+      "type": "text",
+      "x": 2025,
+      "y": 640,
+      "width": 145,
+      "height": 120,
+      "text": "[[L30 — Сломанные часы|L30]]\nСтанция (Q)"
+    },
+    {
+      "id": "fe50ab0b90098e6a",
+      "type": "text",
+      "x": 2190,
+      "y": 640,
+      "width": 145,
+      "height": 120,
+      "text": "[[L36 — Неназванная строка|L36]]\nПлощадь (Q)"
+    },
+    {
+      "id": "2273cd1da4aa21c3",
+      "type": "text",
+      "x": 2355,
+      "y": 640,
+      "width": 130,
+      "height": 120,
+      "text": "**«А меня?»**\nРадиошум после титров\n*(не меняет финал)*",
+      "color": "6"
+    }
+  ],
+  "edges": [
+    {
+      "id": "3f9fea326fc7d820",
+      "fromNode": "7d0f7ddb5dd96afc",
+      "fromSide": "bottom",
+      "toNode": "3c16aeb68c6a2285",
+      "toSide": "top",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "ef3a3443086dabe8",
+      "fromNode": "3c16aeb68c6a2285",
+      "fromSide": "bottom",
+      "toNode": "16f95210779766a6",
+      "toSide": "top",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "b828595071261a85",
+      "fromNode": "16f95210779766a6",
+      "fromSide": "right",
+      "toNode": "1ed45e0625595767",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "звонок Норы"
+    },
+    {
+      "id": "f2889bdaea044bd6",
+      "fromNode": "1ed45e0625595767",
+      "fromSide": "right",
+      "toNode": "9c215bca82ffcf85",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "мост пройден"
+    },
+    {
+      "id": "b73d59d2b603de87",
+      "fromNode": "9c215bca82ffcf85",
+      "fromSide": "bottom",
+      "toNode": "af846a04965f76f7",
+      "toSide": "top",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e12ece7beed2aa4c",
+      "fromNode": "af846a04965f76f7",
+      "fromSide": "bottom",
+      "toNode": "280d2dd75402a00b",
+      "toSide": "top",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "677ad361eca75ec9",
+      "fromNode": "280d2dd75402a00b",
+      "fromSide": "right",
+      "toNode": "33cc7635989b4dc2",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "тропа → лагерь"
+    },
+    {
+      "id": "55c80baf38041bdd",
+      "fromNode": "33cc7635989b4dc2",
+      "fromSide": "bottom",
+      "toNode": "28968a3bef17f25a",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "Не бросил"
+    },
+    {
+      "id": "d1a718df8fede872",
+      "fromNode": "ab7a71986466e8b7",
+      "fromSide": "top",
+      "toNode": "33cc7635989b4dc2",
+      "toSide": "bottom",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "78a9f6cb7253efa8",
+      "fromNode": "28968a3bef17f25a",
+      "fromSide": "right",
+      "toNode": "97ce8f0544c92330",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "дорога к станции"
+    },
+    {
+      "id": "c7778fed1a043a6a",
+      "fromNode": "97ce8f0544c92330",
+      "fromSide": "bottom",
+      "toNode": "ae727bdd322b3df9",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "ArchiveRestored"
+    },
+    {
+      "id": "4d2bc2dc133376e2",
+      "fromNode": "ae727bdd322b3df9",
+      "fromSide": "right",
+      "toNode": "dafc5ac02f3174d6",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "южный канал"
+    },
+    {
+      "id": "d8d5b57e9f1dd146",
+      "fromNode": "dafc5ac02f3174d6",
+      "fromSide": "bottom",
+      "toNode": "ab09e2d62ff98b04",
+      "toSide": "top",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "37d1fc03ace18246",
+      "fromNode": "ab09e2d62ff98b04",
+      "fromSide": "bottom",
+      "toNode": "f9e0621b22c724f9",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "NamesPreserved"
+    },
+    {
+      "id": "fb4ee6d45a1db56c",
+      "fromNode": "af846a04965f76f7",
+      "fromSide": "bottom",
+      "toNode": "0c88c20a763565ee",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "подтверждает",
+      "color": "1"
+    },
+    {
+      "id": "83fd42b6ddc31d0e",
+      "fromNode": "ab7a71986466e8b7",
+      "fromSide": "bottom",
+      "toNode": "a78a0447ab044a49",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "подтверждает",
+      "color": "1"
+    },
+    {
+      "id": "5ddbac9080020830",
+      "fromNode": "c4251b8d8455e7eb",
+      "fromSide": "bottom",
+      "toNode": "e22bfef6a0697b29",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "подтверждает",
+      "color": "1"
+    },
+    {
+      "id": "f78f5b9ac0e3274e",
+      "fromNode": "0c88c20a763565ee",
+      "fromSide": "top",
+      "toNode": "97ce8f0544c92330",
+      "toSide": "bottom",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "9dd943e664d84ff1",
+      "fromNode": "a78a0447ab044a49",
+      "fromSide": "top",
+      "toNode": "97ce8f0544c92330",
+      "toSide": "bottom",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "dac05d4515be0b49",
+      "fromNode": "e22bfef6a0697b29",
+      "fromSide": "top",
+      "toNode": "97ce8f0544c92330",
+      "toSide": "bottom",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "e66b0090a78a9be7",
+      "fromNode": "c22dc9695db30784",
+      "fromSide": "right",
+      "toNode": "5f255b2fb9b9990a",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "+",
+      "color": "6"
+    },
+    {
+      "id": "5866511f1d11fbd6",
+      "fromNode": "5f255b2fb9b9990a",
+      "fromSide": "right",
+      "toNode": "fe50ab0b90098e6a",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "+",
+      "color": "6"
+    },
+    {
+      "id": "9badbf72c766fa77",
+      "fromNode": "fe50ab0b90098e6a",
+      "fromSide": "right",
+      "toNode": "2273cd1da4aa21c3",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "label": "→",
+      "color": "6"
+    }
+  ]
+}

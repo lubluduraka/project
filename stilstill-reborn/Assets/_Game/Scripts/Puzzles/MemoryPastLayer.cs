@@ -398,7 +398,7 @@ namespace MistAndEcho.Puzzles
                 EnsureLocalAudioSource(origin);
                 localAudioSource.Stop();
                 localAudioSource.clip = clip;
-                localAudioSource.volume = localSoundVolume;
+                localAudioSource.volume = localSoundVolume * MistAndEcho.UI.SettingsManager.Current.sfxVolume;
                 localAudioSource.minDistance = Mathf.Max(0.5f, soundMinDistance);
                 localAudioSource.maxDistance = Mathf.Max(localAudioSource.minDistance + 0.5f, soundMaxDistance);
                 localAudioSource.Play();
@@ -421,6 +421,7 @@ namespace MistAndEcho.Puzzles
             createdAudioObject.transform.SetParent(origin, false);
             createdAudioObject.transform.localPosition = Vector3.zero;
             localAudioSource = createdAudioObject.AddComponent<AudioSource>();
+            MistAndEcho.Narrative.VeilAudio.Route(localAudioSource, "SFX");
             localAudioSource.playOnAwake = false;
             localAudioSource.loop = false;
             localAudioSource.spatialBlend = 1f;

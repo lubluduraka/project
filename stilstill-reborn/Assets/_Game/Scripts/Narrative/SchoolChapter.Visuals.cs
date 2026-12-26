@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections.Generic;
 using static MistAndEcho.Narrative.SchoolClue;
 
 namespace MistAndEcho.Narrative
@@ -26,74 +27,74 @@ namespace MistAndEcho.Narrative
             _ => acting.transform.position
         } : Position;
 
-        Transform upperArm, elbow, wrist;
-        Vector3 lastContact;
-        float reachWeight;
+        // AshfallAnimation owns both arms after sampling the torso. Supply the
+        // moving chapter target, never a second LateUpdate on the same wrist.
+        internal bool HandOnRadio => transmitting || pendingNora;
 
-        // Generic Ashfall rig. Aim the existing two bones after Animator sampling.
-        // Never stretch the skeleton, move the capsule or take control of locomotion.
-        void LateUpdate()
+        internal bool TryGetHandContact(out Vector3 point)
         {
-            if (!wrist || !upperArm || !elbow || Time.timeScale<=0) return;
-            bool reaching = Working && !UIOverlayGate.IsLocked(chapter.overlay);
-            if (reaching) lastContact = Contact;
-            reachWeight = Mathf.MoveTowards(reachWeight, reaching ? 1 : 0, Time.deltaTime*5);
-            if (reachWeight<=0) return;
-            Vector3 origin=upperArm.position;
-            Vector3 delta=lastContact-origin;
-            float a=Vector3.Distance(origin,elbow.position);
-            float b=Vector3.Distance(elbow.position,wrist.position);
-            if (delta.sqrMagnitude<.01f || a<.02f || b<.02f) return;
-            float d=Mathf.Clamp(delta.magnitude-.06f,Mathf.Abs(a-b)+.01f,a+b-.006f);
-            Vector3 aim=delta.normalized;
-            Vector3 bend=Vector3.ProjectOnPlane(chapter.mover.transform.right*.63f-Vector3.up,aim).normalized;
-            float along=(a*a-b*b+d*d)/(2*d);
-            Vector3 joint=origin+aim*along+bend*Mathf.Sqrt(Mathf.Max(0,a*a-along*along));
-            Quaternion shoulderPose=upperArm.rotation, elbowPose=elbow.localRotation;
-            upperArm.rotation=Quaternion.FromToRotation(elbow.position-origin,joint-origin)*upperArm.rotation;
-            elbow.rotation=Quaternion.FromToRotation(wrist.position-elbow.position,origin+aim*d-elbow.position)*elbow.rotation;
-            float k=Mathf.SmoothStep(0,1,reachWeight);
-            upperArm.rotation=Quaternion.Slerp(shoulderPose,upperArm.rotation,k);
-            elbow.localRotation=Quaternion.Slerp(elbowPose,elbow.localRotation,k);
+            point = default;
+            if (UIOverlayGate.IsLocked(chapter.overlay)) return false;
+            if (Working) point = Contact;
+            else if (chapter.camp && chapter.camp.Reaching) point = chapter.camp.Contact;
+            else return false;
+            return true;
         }
 
-        Mesh swingingSeat;
-        Vector3[] sourceVertices, movingVertices;
-        int[] movingIndices;
+        // A clue occupies a small island of a larger authored mesh. Only eight renderers
+        // participate; their original vertices, UVs and shared material always stay intact.
+        readonly Dictionary<SchoolClue,List<Renderer>> islands = new();
+        MaterialPropertyBlock gesture;
+        Renderer seat;
+        bool swaying;
+
+        void BindGestures()
+        {
+            gesture = new MaterialPropertyBlock();
+            seat = swing.GetComponent<Renderer>();
+            foreach (var filter in GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!filter.sharedMesh) continue;
+                SchoolClue? key = filter.sharedMesh.name switch
+                {
+                    "Courts @Team" => Team,
+                    "Courts School" or "Courts Veil_Wood" or "Courts @Bird" => Bike,
+                    "Schoolhouse Rain glass" => Pencil,
+                    "Schoolhouse @Register" or "Schoolhouse Veil_Paper" => Duty,
+                    _ => null
+                };
+                if (!key.HasValue || !filter.TryGetComponent<Renderer>(out var renderer)) continue;
+                if (!islands.TryGetValue(key.Value,out var group)) islands[key.Value] = group = new();
+                group.Add(renderer);
+            }
+        }
+
+        void Pose(Renderer part, Vector3 pivot, Vector3 extent, float angle, float shift = 0)
+        {
+            part.GetPropertyBlock(gesture);
+            gesture.SetVector("_IslandPivot", new Vector4(pivot.x,pivot.y,pivot.z,angle*Mathf.Deg2Rad));
+            gesture.SetVector("_IslandMask", new Vector4(extent.x,extent.y,extent.z,shift));
+            part.SetPropertyBlock(gesture);
+        }
+
         void Sway()
         {
-            if ((Position-swing.position).sqrMagnitude > 24*24) return;
-            if (!swingingSeat)
+            if (!seat) return;
+            if ((Position-swing.position).sqrMagnitude > 24*24)
             {
-                if (!swing.TryGetComponent<MeshFilter>(out var filter) || !filter.sharedMesh.isReadable) return;
-                swingingSeat=filter.mesh;
-                swingingSeat.MarkDynamic();
-                sourceVertices=swingingSeat.vertices;
-                movingVertices=(Vector3[])sourceVertices.Clone();
-                var indices=new System.Collections.Generic.List<int>();
-                // The authored Swings mesh combines both seats, chains and the fixed frame.
-                for (int i=0;i<sourceVertices.Length;i++)
-                {
-                    var p=sourceVertices[i];
-                    if (p.x is > .25f and < 1.32f && p.y<2.64f) indices.Add(i);
-                }
-                movingIndices=indices.ToArray();
+                if (swaying) Pose(seat,default,default,0);
+                swaying=false;
+                return;
             }
+            swaying=true;
             float t=Time.time;
-            var pivot=new Vector3(.79f,2.64f,0);
-            var arc=Quaternion.AngleAxis((3.6f+Mathf.Sin(t*.31f))*Mathf.Sin(t*2.15f),Vector3.right);
-            foreach (int i in movingIndices) movingVertices[i]=pivot+arc*(sourceVertices[i]-pivot);
-            swingingSeat.vertices=movingVertices;
+            Pose(seat,swing.TransformPoint(.785f,2.64f,0),new Vector3(.535f,-3,3),
+                (3.6f+Mathf.Sin(t*.31f))*Mathf.Sin(t*2.15f));
         }
 
         void PrepareVisuals()
         {
-            foreach (var bone in chapter.mover.GetComponentsInChildren<Transform>())
-            {
-                if (bone.name=="upper_arm.R") upperArm=bone;
-                if (bone.name=="forearm.R") elbow=bone;
-                if (bone.name=="hand.R") wrist=bone;
-            }
+            BindGestures();
             var shader = Resources.Load<Shader>("SchoolMemory");
             Material Stock(Color color,Texture art=null)
             {
@@ -180,8 +181,8 @@ namespace MistAndEcho.Narrative
             bool focus=available && (Echo || atDesk && Dropped && !Has("SchoolTokenRecovered"));
             bool close=focus && (atDesk || point && string.IsNullOrEmpty(point.loreId) && point.clue!=Graduates || pageBlend>.1f);
             float easing=1-Mathf.Exp(-dt*5);
-            shoulder=Mathf.Lerp(shoulder, close ? atDesk ? -1.5f : 1.02f : 0,easing);
-            tilt=Mathf.Lerp(tilt,close ? atDesk ? 30 : pageBlend>.1f ? 16 : 4 : 0,easing);
+            shoulder=Mathf.Lerp(shoulder, close ? atDesk ? -.6f : 1.02f : 0,easing);
+            tilt=Mathf.Lerp(tilt,close ? atDesk ? 11 : pageBlend>.1f ? 16 : 4 : 0,easing);
             if (reveal > 0) foreach(var m in furniture)
             {
                 m.SetFloat("_Level",desk.transform.position.y+Mathf.Lerp(-.05f,1.1f,Ramp(reveal,0,.62f)));
@@ -203,8 +204,6 @@ namespace MistAndEcho.Narrative
             touch.enabled=touch.intensity>.01f;
         }
 
-        // Static batching combines the yard/staff props. Animate only their
-        // authored vertex islands on a private copy, then restore the original.
         System.Collections.IEnumerator ExamineProp(SchoolPoint point)
         {
             var id=point.clue;
@@ -228,69 +227,26 @@ namespace MistAndEcho.Narrative
                 Pencil => new Vector3(75.31f,.65f,39.66f),
                 _ => new Vector3(78.12f,1.06f,53.40f)
             });
-            foreach(var filter in GetComponentsInChildren<MeshFilter>())
+            if (!islands.TryGetValue(id,out var group)) yield break;
+            Vector3 extent=id switch
             {
-                var asset=filter.sharedMesh;
-                if (!asset || !asset.isReadable) continue;
-                bool selected=id switch
-                {
-                    Team => asset.name=="Courts @Team",
-                    Bike => asset.name is "Courts School" or "Courts Veil_Wood" or "Courts @Bird",
-                    Pencil => asset.name=="Schoolhouse Rain glass",
-                    Duty => asset.name is "Schoolhouse @Register" or "Schoolhouse Veil_Paper",
-                    _ => false
-                };
-                if (selected) StartCoroutine(Lift(filter,asset,pivot,id));
-            }
-        }
-
-        System.Collections.IEnumerator Lift(MeshFilter filter, Mesh original, Vector3 pivot, SchoolClue id)
-        {
-            var vertices=original.vertices;
-            var changed=(Vector3[])vertices.Clone();
-            var parts=new System.Collections.Generic.List<int>();
-            var tr=filter.transform;
-            for (int i=0;i<vertices.Length;i++)
-            {
-                var d=tr.TransformPoint(vertices[i])-pivot;
-                bool nearby=id switch
-                {
-                    Team => Mathf.Abs(d.x)<.85f && Mathf.Abs(d.z)<.02f && Mathf.Abs(d.y)<1.02f,
-                    Bike => Mathf.Abs(d.x)<.45f && Mathf.Abs(d.z)<.06f && Mathf.Abs(d.y)<.25f,
-                    Pencil => Mathf.Abs(d.x)<.29f && Mathf.Abs(d.z)<.31f && Mathf.Abs(d.y)<.11f,
-                    _ => Mathf.Abs(d.x)<.18f && Mathf.Abs(d.z)<.45f && Mathf.Abs(d.y)<.02f
-                };
-                if (nearby) parts.Add(i);
-            }
-            if (parts.Count==0) yield break;
-            var copy=Instantiate(original);
-            filter.sharedMesh=copy;
-            movingProps.Add(copy);
+                Team => new(.85f,1.02f,.02f),
+                Bike => new(.45f,.25f,.06f),
+                Pencil => new(.29f,.11f,.31f),
+                _ => new(.18f,.02f,.45f)
+            };
             float angle=id switch { Team => -21, Pencil => -62, Duty => 32, _ => 0 };
             for(float t=0;t<1;t+=Time.deltaTime/1.5f)
             {
                 float amount=Ramp(t,0,.32f)*(1-Ramp(t,.66f,1));
-                var rotation=Quaternion.AngleAxis(angle*amount,Vector3.right);
-                foreach(int i in parts)
-                {
-                    var offset=tr.TransformPoint(vertices[i])-pivot;
-                    changed[i]=tr.InverseTransformPoint(pivot+rotation*offset+
-                        (id==Bike ? Vector3.right*(.055f*amount) : Vector3.zero));
-                }
-                copy.vertices=changed;
+                foreach(var part in group) Pose(part,pivot,extent,angle*amount,id==Bike ? .055f*amount : 0);
                 yield return null;
             }
-            filter.sharedMesh=original;
-            movingProps.Remove(copy);
-            Destroy(copy);
+            foreach(var part in group) Pose(part,default,default,0);
         }
-
-        readonly System.Collections.Generic.List<Mesh> movingProps=new();
 
         void OnDestroy()
         {
-            foreach(var mesh in movingProps) if(mesh) Destroy(mesh);
-            if (swingingSeat) Destroy(swingingSeat);
             foreach(var material in temporary) if(material) Destroy(material);
         }
     }

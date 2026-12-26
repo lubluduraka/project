@@ -44,9 +44,15 @@ namespace MistAndEcho.Interaction
         private IInteractable _pending;
         private Vector2 _heldAtStart;
         private Collider _selectedCollider;
+        private bool _occludedCandidate;
         private Collider _approachCollider;
         private float _deadline;
         private float _contactTime;
+        private float _contactDelay;
+        private float _holdDuration;
+        private int _contactFrame = -1;
+        internal float ContactProgress => _holdDuration > 0f ? Mathf.Clamp01(_contactTime / _holdDuration) : 0f;
+        public event Action ApproachBlocked;
         public bool IsApproaching => _pending != null;
         public event Action ReachCancelled;
         private InteractionPromptState _publishedState = InteractionPromptState.Hidden;
@@ -124,6 +130,9 @@ namespace MistAndEcho.Interaction
             {
                 string prompt = best.GetPromptText() ?? string.Empty;
                 string key = string.IsNullOrWhiteSpace(keyPromptLabel) ? "E" : keyPromptLabel;
+                // Echo actions supply their own localized hold or combination hint.
+                if (HoldDuration(best) > 0f || best is CampPoint camp && CampChapter.NeedsEcho(camp.id))
+                    key = string.Empty;
                 PublishState(new InteractionPromptState(true, key, prompt, best));
             }
             else
@@ -133,6 +142,13 @@ namespace MistAndEcho.Interaction
             }
         }
 
+        private static float HoldDuration(IInteractable target) => target switch
+        {
+            SchoolPoint point => point.school.HoldDuration(point),
+            CampPoint point => point.camp.HoldDuration(point),
+            _ => 0f
+        };
+
         /// <summary>Accepts one request. The target receives Interact only at contact.</summary>
         public bool TryInteract()
         {
@@ -141,11 +157,16 @@ namespace MistAndEcho.Interaction
 
             RefreshTargetNow();
             if (!IsAlive(_currentTarget) || !_selectedCollider)
+            {
+                if (_occludedCandidate) ApproachBlocked?.Invoke();
                 return false;
+            }
 
             _heldAtStart = playerMover.InteractionMoveInput;
             _pending = _currentTarget;
             _approachCollider = _selectedCollider;
+            _unsupportedSince = -1f;
+            _holdDuration = HoldDuration(_pending);
             _deadline = Time.time + 3.5f;
             _contactTime = -1f;
             PublishState(InteractionPromptState.Hidden);
@@ -154,16 +175,42 @@ namespace MistAndEcho.Interaction
         }
 
         private bool CanMove() => playerMover && playerMover.isActiveAndEnabled &&
-            !playerMover.IsInputPaused && !playerMover.IsSequenceLocked;
+            !playerMover.IsInputPaused && !playerMover.IsSequenceLocked && Time.timeScale > 0f;
 
-        private void StopApproach()
+        private void StopApproach(bool completed = false)
         {
             if (!IsApproaching) return;
             bool reaching = _contactTime >= 0f;
             _pending = null;
             _approachCollider = null;
             if (playerMover) playerMover.EndInteractionGuide();
-            if (reaching) ReachCancelled?.Invoke();
+            if (!completed)
+            {
+                _contactTime = -1f;
+                if (reaching) ReachCancelled?.Invoke();
+            }
+        }
+
+        // Chapter gestures continue the same hold after the initial reach animation.
+        private float _unsupportedSince = -1f;
+        internal bool CanAdvanceAction => playerMover.IsGrounded && _contactFrame != Time.frameCount;
+
+        internal bool CanContinueAction(Behaviour point)
+        {
+            if (!CanMove() || _isOverlayOpen || MovementInterrupted() || !point || !point.isActiveAndEnabled)
+                return false;
+            if (playerMover.IsGrounded) _unsupportedSince = -1f;
+            else if (_unsupportedSince < 0f) _unsupportedSince = Time.time;
+            if ((_unsupportedSince < 0f || Time.time - _unsupportedSince <= .25f) &&
+                WithinReach(point.GetComponent<Collider>(), point.transform)) return true;
+            ApproachBlocked?.Invoke();
+            return false;
+        }
+
+        internal void SuppressInteractionMove()
+        {
+            if (_heldAtStart.sqrMagnitude >= .04f)
+                playerMover.SuppressInteractionMove(_heldAtStart);
         }
 
         private bool MovementInterrupted()
@@ -178,12 +225,19 @@ namespace MistAndEcho.Interaction
         private void AdvanceInteraction()
         {
             // Pin the original collider. Turning the camera must never switch the recipient.
-            if (!CanMove() || _isOverlayOpen || MovementInterrupted() || Time.time > _deadline ||
-                !TryExtractInteractable(_approachCollider, out var target, out Transform root) ||
-                !_approachCollider.enabled || !_approachCollider.gameObject.activeInHierarchy ||
-                !ReferenceEquals(target, _pending) || !target.CanInteract())
+            if (!CanMove() || _isOverlayOpen || MovementInterrupted() ||
+                (_holdDuration > 0f && !playerMover.InteractHeld))
             {
                 ClearTargetAndPublishHidden();
+                return;
+            }
+            if (Time.time > _deadline || !TryExtractInteractable(_approachCollider, out var target, out Transform root) ||
+                !_approachCollider.enabled || !_approachCollider.gameObject.activeInHierarchy ||
+                !ReferenceEquals(target, _pending) || !target.CanInteract() ||
+                (_holdDuration > 0f && HoldDuration(target) <= 0f))
+            {
+                ClearTargetAndPublishHidden();
+                ApproachBlocked?.Invoke();
                 return;
             }
 
@@ -193,6 +247,7 @@ namespace MistAndEcho.Interaction
                 (checkLineOfSight && !HasLineOfSight(origin, _approachCollider, root, point)))
             {
                 ClearTargetAndPublishHidden();
+                ApproachBlocked?.Invoke();
                 return;
             }
 
@@ -208,7 +263,8 @@ namespace MistAndEcho.Interaction
             playerMover.GuideInteraction(transform.position + horizontal, close ? 0f : gap - stop);
             if (!aligned || !close || !playerMover.IsGrounded || playerMover.CurrentHorizontalSpeed > 0.24f)
             {
-                if (_contactTime >= 0f) ClearTargetAndPublishHidden();
+                // Keep the pinned collider while support settles. No airborne time is credited.
+                _contactFrame = Time.frameCount;
                 return;
             }
 
@@ -217,17 +273,24 @@ namespace MistAndEcho.Interaction
                 // Animation leads inventory, sound and UI. A low reach needs time for the knees to bend.
                 Vector3 contact = ContactOnCollider(_approachCollider);
                 LastInteractionContactPoint = contact;
-                _contactTime = Time.time + (talking ? 0.06f : contact.y < transform.position.y + 0.72f ? 0.43f : 0.29f);
+                _contactTime = 0f;
+                _contactFrame = Time.frameCount;
+                bool pickup = target is Evidence.EvidencePickupInteractable or SchoolPoint { clue: SchoolClue.FallenToken };
+                _contactDelay = talking ? .06f : pickup || contact.y < transform.position.y + .72f ? .43f : .29f;
                 InteractedWithPoint?.Invoke(target, root, contact);
                 return;
             }
 
-            if (Time.time < _contactTime) return;
-            _contactTime = -1f;
-            StopApproach();
+            // TryInteract and Update can run in the same frame. Count each grounded frame once.
+            if (_contactFrame == Time.frameCount) return;
+            _contactFrame = Time.frameCount;
+            _contactTime += Time.deltaTime;
+            if (_contactTime < _contactDelay) return;
+            StopApproach(completed: true);
             Interacted?.Invoke(target, root);
             if (IsAlive(target) && target.CanInteract())
                 target.Interact(new PlayerContext(gameObject, cameraTransform, this, playerMover));
+            _contactTime = -1f;
             RefreshTargetNow();
         }
 
@@ -238,6 +301,15 @@ namespace MistAndEcho.Interaction
             if (col.bounds.size.y > 1.35f)
                 point.y = Mathf.Clamp(point.y, transform.position.y + 0.88f, transform.position.y + 1.25f);
             return point;
+        }
+
+        public bool WithinReach(Collider target, Transform root)
+        {
+            if (!target || !target.enabled || !target.gameObject.activeInHierarchy) return false;
+            Vector3 from = GetOriginPosition();
+            Vector3 point = SafeClosestPoint(target, from);
+            return (point-from).sqrMagnitude <= interactionRange * interactionRange &&
+                HasLineOfSight(from, target, root, point);
         }
 
         public void SetPlayerMover(ThirdPersonMover mover)
@@ -352,6 +424,7 @@ namespace MistAndEcho.Interaction
         private IInteractable FindBestInteractable()
         {
             _selectedCollider = null;
+            _occludedCandidate = false;
             _seenColliders.Clear();
             _directRayHits.Clear();
 
@@ -454,7 +527,10 @@ namespace MistAndEcho.Interaction
             }
 
             if (checkLineOfSight && !HasLineOfSight(origin, col, interactableRoot, closestPoint))
+            {
+                _occludedCandidate = true;
                 return;
+            }
 
             float directBonus = _directRayHits.Contains(candidate) ? -0.35f : 0f;
             float score = distance - 0.85f * bestAlignment + directBonus;

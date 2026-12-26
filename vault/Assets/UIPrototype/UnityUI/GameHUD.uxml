@@ -1,0 +1,50 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/_Game/UI/HUD/GameHUD.uss" />
+
+    <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
+        <!-- Subtle amber-sepia border/overlay visible only while [Q] Echo is active -->
+        <ui:VisualElement name="echo-vignette" class="echo-vignette" picking-mode="Ignore" />
+
+        <!-- Top-left chapter + current objective -->
+        <ui:VisualElement name="objective-card" class="objective-card" picking-mode="Ignore">
+            <ui:Label name="chapter-label" class="chapter-label" text="ГЛАВА I · ВОЗВРАЩЕНИЕ" picking-mode="Ignore" />
+            <ui:Label name="goal-label" class="goal-label" text="Осмотреть письмо на остановке" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- Top-right notebook & echo indicators -->
+        <ui:VisualElement name="status-column" class="status-column" picking-mode="Ignore">
+            <ui:VisualElement name="notebook-badge" class="status-badge" picking-mode="Ignore">
+                <ui:Label class="keycap-label" text="Tab" picking-mode="Ignore" />
+                <ui:Label name="notebook-label" class="badge-text" text="Блокнот" picking-mode="Ignore" />
+                <ui:VisualElement name="unread-dot" class="unread-dot hidden" picking-mode="Ignore" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="echo-badge" class="status-badge echo-badge hidden" picking-mode="Ignore">
+                <ui:Label class="keycap-label" text="Q" picking-mode="Ignore" />
+                <ui:Label name="echo-label" class="badge-text" text="Отголосок" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Center-bottom interaction prompt (key rendered ONLY in keycap, never duplicated in text) -->
+        <ui:VisualElement name="prompt-container" class="prompt-container hidden" picking-mode="Ignore">
+            <ui:VisualElement name="prompt-pill" class="prompt-pill" picking-mode="Ignore">
+                <ui:Label name="prompt-key" class="keycap-label prompt-key" text="E" picking-mode="Ignore" />
+                <ui:Label name="prompt-text" class="prompt-text" text="Осмотреть" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement name="hold-track" class="hold-track hidden" picking-mode="Ignore">
+                <ui:VisualElement name="hold-fill" class="hold-fill" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Bottom-center subtitles comfortably above the lower viewport edge -->
+        <ui:VisualElement name="subtitle-card" class="subtitle-card hidden" picking-mode="Ignore">
+            <ui:Label name="subtitle-speaker" class="subtitle-speaker" text="" picking-mode="Ignore" />
+            <ui:Label name="subtitle-text" class="subtitle-text" text="" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- Bottom-right transient save notification -->
+        <ui:VisualElement name="save-toast" class="save-toast hidden" picking-mode="Ignore">
+            <ui:Label name="save-toast-text" class="save-toast-text" text="СОХРАНЕНО" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

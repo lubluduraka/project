@@ -6,12 +6,13 @@ Shader "Stilstill/SchoolGlass" {
   Pass {
    CGPROGRAM
    #include "UnityCG.cginc"
+   #include "../../../Shaders/SchoolGesture.cginc"
    #pragma vertex vert
    #pragma fragment frag
    #pragma multi_compile_fog
    half4 _Color;
    struct v2f {float4 pos:SV_POSITION;float3 world:TEXCOORD0; float3 n:TEXCOORD1; UNITY_FOG_COORDS(2) };
-   v2f vert(appdata_base v){v2f o;o.pos=UnityObjectToClipPos(v.vertex);o.world=mul(unity_ObjectToWorld,v.vertex).xyz;o.n=UnityObjectToWorldNormal(v.normal);UNITY_TRANSFER_FOG(o,o.pos);return o;}
+   v2f vert(appdata_base v){v2f o;ApplySchoolGesture(v.vertex,v.normal);o.pos=UnityObjectToClipPos(v.vertex);o.world=mul(unity_ObjectToWorld,v.vertex).xyz;o.n=UnityObjectToWorldNormal(v.normal);UNITY_TRANSFER_FOG(o,o.pos);return o;}
    half4 frag(v2f i):SV_Target {
     float a=abs(dot(i.n,normalize(_WorldSpaceCameraPos-i.world)));
     float f=pow(1-a,3);float streak=frac(sin(floor((i.world.x+i.world.z)*91.0))*343.57);

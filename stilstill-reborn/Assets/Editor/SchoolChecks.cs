@@ -313,7 +313,10 @@ public static partial class RebornChecks
             Place(x,inside?4.76f:4.54f,z,yaw);
             yield return Wait(.32f);
             var count=c.state.storyFlags.Count;
+            var authored=c.school.GetComponentsInChildren<MeshFilter>(true).Where(f=>f.sharedMesh).ToDictionary(f=>f,f=>f.sharedMesh);
+            Check(c.school.swing.GetComponent<MeshFilter>().sharedMesh && AssetDatabase.Contains(c.school.swing.GetComponent<MeshFilter>().sharedMesh),"swing mesh cloned at runtime");
             yield return Use(clue,yaw,clue==Reflection);
+            Check(authored.All(pair=>pair.Key && pair.Key.sharedMesh==pair.Value),"runtime clone: "+clue);
             yield return Wait(1.6f);
             Check(c.state.storyFlags.Count==count && c.state.HasLoreFlag("Lore_L"+(13+(int)clue-(int)Mitten)),"Lore changed story or missing " + clue);
         }

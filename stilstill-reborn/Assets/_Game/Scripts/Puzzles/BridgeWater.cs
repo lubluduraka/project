@@ -85,8 +85,9 @@ namespace MistAndEcho.Puzzles
             }
             sound = root.gameObject.AddComponent<AudioSource>();
             sound.playOnAwake = false;
+            MistAndEcho.Narrative.VeilAudio.Route(sound, "SFX");
             sound.clip = Resources.Load<AudioClip>("Chapter01/BridgeWaterCue");
-            sound.volume = .7f;
+            sound.volume = .7f * MistAndEcho.UI.SettingsManager.Current.sfxVolume;
         }
 
         Transform Sheet(string name, Material material)
@@ -109,7 +110,7 @@ namespace MistAndEcho.Puzzles
             foreach (var collider in deck) collider.enabled = false;
             span.SetActive(true);
             pool.SetActive(true);
-            sound.volume = .7f;
+            sound.volume = .7f * MistAndEcho.UI.SettingsManager.Current.sfxVolume;
             sound.Play();
         }
 
@@ -150,7 +151,7 @@ namespace MistAndEcho.Puzzles
             // Freeze construction on an early departure. Keep ripples and motes moving.
             if (fade >= 0)
             {
-                sound.volume = .7f * (1-Ease(fade/.58f));
+                sound.volume = .7f * MistAndEcho.UI.SettingsManager.Current.sfxVolume * (1-Ease(fade/.58f));
                 SetFenceHeight(Mathf.Max(1-Ease(age/.36f),Ease((fade-.68f)/.32f)));
             }
             else if (age >= Landing && guards.activeSelf)

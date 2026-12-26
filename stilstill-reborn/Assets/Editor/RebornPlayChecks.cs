@@ -47,9 +47,11 @@ public static partial class RebornChecks
             Application.logMessageReceived += Record;
             bool school = SessionState.GetBool("Reborn.School", false);
             SessionState.EraseBool("Reborn.School");
-            run = school ? SchoolRun() : SessionState.GetBool("Reborn.Veil", false) ? ExerciseVillage() : Exercise();
+            bool camp = SessionState.GetBool("Reborn.Camp",false);
+            SessionState.EraseBool("Reborn.Camp");
+            run = camp ? CampRun() : school ? SchoolRun() : SessionState.GetBool("Reborn.Veil", false) ? ExerciseVillage() : Exercise();
             SessionState.EraseBool("Reborn.Veil");
-            deadline = EditorApplication.timeSinceStartup + (school ? 720 : 90);
+            deadline = EditorApplication.timeSinceStartup + (school || camp ? 720 : 90);
             EditorApplication.update += Tick;
         };
     }

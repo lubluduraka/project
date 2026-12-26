@@ -1,5 +1,5 @@
 :root {
-    --bg-scrim: rgba(11, 14, 13, 0.56);
+    --bg-scrim: rgba(16, 23, 23, 0.43);
     --bg-column: rgba(15, 19, 17, 0.84);
     --bg-card: rgba(16, 20, 18, 0.94);
     --bg-row: rgba(25, 31, 28, 0.72);
@@ -7,11 +7,11 @@
     --bg-btn: rgba(28, 34, 31, 0.76);
     --bg-btn-hover: rgba(46, 54, 48, 0.90);
     --bg-btn-active: rgba(62, 68, 56, 0.96);
-    --accent: rgb(206, 178, 124);
-    --accent-dim: rgba(206, 178, 124, 0.36);
-    --accent-soft: rgba(206, 178, 124, 0.14);
+    --accent: rgb(201, 181, 145);
+    --accent-dim: rgba(201, 181, 145, 0.28);
+    --accent-soft: rgba(201, 181, 145, 0.11);
     --border-subtle: rgba(176, 171, 152, 0.22);
-    --border-strong: rgba(206, 178, 124, 0.52);
+    --border-strong: rgba(201, 181, 145, 0.42);
     --text-primary: rgb(238, 232, 217);
     --text-secondary: rgb(174, 172, 160);
     --text-muted: rgb(126, 128, 118);
@@ -34,6 +34,20 @@
     --fs-display: 52px;
 }
 
+.menu-root,
+.menu-root .unity-text-element {
+    -unity-font: url("project://database/Assets/_Game/Resources/Interface/LiberationSans-Regular.ttf");
+}
+
+.menu-root .game-title,
+.menu-root .settings-title,
+.menu-root .primary-btn,
+.menu-root .danger-btn,
+.menu-root .setting-value,
+.menu-root .confirm-title {
+    -unity-font: url("project://database/Assets/_Game/Resources/Interface/LiberationSans-Bold.ttf");
+}
+
 .menu-root {
     position: absolute;
     left: 0;
@@ -49,6 +63,70 @@
     display: none;
 }
 
+/* HUD shares the menu palette, not its visibility. Only the transparent stacks span the screen. */
+#hud-header, #hud-alerts, #hud-footer {
+    position: absolute;
+    flex-direction: column;
+}
+#hud-header {
+    top: 3%;
+    left: 2%;
+    width: 52%;
+    align-items: flex-start;
+}
+#hud-alerts {
+    top: 3%;
+    right: 2%;
+    width: 35%;
+    align-items: flex-end;
+}
+#hud-footer {
+    bottom: 5%;
+    left: 8%;
+    width: 84%;
+    align-items: center;
+}
+.hud-label {
+    width: auto;
+    max-width: 100%;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 6px 13px;
+    white-space: normal;
+    -unity-text-align: middle-left;
+    color: var(--text-primary);
+    background-color: var(--bg-column);
+    font-size: var(--fs-label);
+    border-radius: var(--radius-sm);
+}
+#goal, #notebook-badge {
+    border-left-width: 2px;
+    border-left-color: var(--accent);
+}
+#keys, #status, #notebook-badge {
+    font-size: 18px;
+    color: var(--accent);
+}
+#keys, #status { margin-top: 5px; }
+#status { -unity-text-align: middle-right; }
+#notebook-badge { padding: 5px 10px; }
+#prompt, #subtitle { -unity-text-align: middle-center; }
+#prompt { max-width: 72%; }
+#meter {
+    width: 280px;
+    max-width: 48%;
+    height: 6px;
+    margin-top: 6px;
+    background-color: var(--bg-control);
+}
+#fill { height: 100%; background-color: var(--accent); }
+#subtitle {
+    max-width: 85%;
+    margin-top: 14px;
+    font-size: 24px;
+    padding: 8px 18px;
+}
+
 /* Home / Title / Pause Layout */
 .home-view {
     flex-grow: 1;
@@ -61,13 +139,22 @@
     max-width: 48%;
     height: 100%;
     background-color: var(--bg-column);
-    border-right-width: 1px;
-    border-right-color: var(--accent-dim);
+    border-right-width: 0;
     padding-left: 72px;
     padding-right: 56px;
     padding-top: 96px;
     padding-bottom: 52px;
     justify-content: space-between;
+}
+
+.column-falloff {
+    position: absolute;
+    left: 100%;
+    top: 0;
+    bottom: 0;
+    width: 144px;
+    background-image: url("Edge.png");
+    background-size: 100% 100%;
 }
 
 .brand-block {
@@ -86,7 +173,7 @@
     font-size: var(--fs-display);
     color: var(--text-primary);
     white-space: normal;
-    -unity-font-style: bold;
+    -unity-font-style: normal;
     letter-spacing: 2px;
     margin-bottom: 18px;
 }
@@ -98,7 +185,7 @@
     margin-bottom: 16px;
 }
 
-.subtitle-label {
+.menu-root .subtitle-label {
     -unity-font: url("project://database/Assets/_Game/Resources/Notebook/caveat.ttf");
     font-size: 40px;
     color: var(--text-secondary);
@@ -126,7 +213,7 @@
     border-width: 1px;
     border-color: var(--border-subtle);
     border-left-width: 3px;
-    border-left-color: rgba(206, 178, 124, 0.0);
+    border-left-color: rgba(201, 181, 145, 0.0);
     border-radius: var(--radius-md);
     color: var(--text-primary);
     transition-property: background-color, border-color, border-left-color, translate;
@@ -158,7 +245,7 @@
 }
 
 .nav-btn-primary:hover {
-    background-color: rgba(206, 178, 124, 0.24);
+    background-color: rgba(201, 181, 145, 0.18);
     border-color: var(--accent);
 }
 
@@ -209,8 +296,8 @@
 
 .footer-hint {
     font-size: var(--fs-caption);
-    color: var(--text-muted);
-    letter-spacing: 1px;
+    color: var(--text-secondary);
+    letter-spacing: 0;
     white-space: normal;
 }
 
@@ -259,7 +346,7 @@
     font-size: var(--fs-heading);
     color: var(--text-primary);
     letter-spacing: 2px;
-    -unity-font-style: bold;
+    -unity-font-style: normal;
     margin-left: var(--space-md);
 }
 
@@ -313,7 +400,7 @@
     border-radius: var(--radius-sm);
     color: var(--text-dark);
     font-size: 18px;
-    -unity-font-style: bold;
+    -unity-font-style: normal;
     transition-property: background-color, scale;
     transition-duration: 0.14s;
 }
@@ -339,7 +426,7 @@
     border-radius: var(--radius-sm);
     color: var(--text-primary);
     font-size: 18px;
-    -unity-font-style: bold;
+    -unity-font-style: normal;
     transition-property: background-color, border-color;
     transition-duration: 0.14s;
 }
@@ -486,7 +573,7 @@
     font-size: 20px;
     color: var(--accent);
     -unity-text-align: middle-right;
-    -unity-font-style: bold;
+    -unity-font-style: normal;
     margin-left: var(--space-sm);
 }
 
@@ -652,7 +739,7 @@
 .confirm-title {
     font-size: 28px;
     color: var(--text-primary);
-    -unity-font-style: bold;
+    -unity-font-style: normal;
     margin-bottom: var(--space-sm);
     white-space: normal;
 }
