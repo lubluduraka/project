@@ -24,6 +24,75 @@ public static partial class Chapter01Builder
         AssetDatabase.SaveAssets();
         Debug.Log("CAMP BUILD PASS");
     }
+    internal static void AttachDarkroom(CampChapter camp, Transform doors)
+    {
+        const string dir="Assets/Prototypes/ZG03_Darkroom/";
+        var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(dir+"ZG03_Darkroom.prefab");
+        var sign=AssetDatabase.LoadAssetAtPath<Material>(dir+"Tag0.mat");
+        if(!prefab || !sign) throw new Exception("Missing darkroom assets");
+        if(doors.GetComponentInChildren<Veil.Darkroom.DarkroomEntrance>())return;
+        var entry=new GameObject("Photo club · entrance");
+        entry.transform.SetParent(doors,false);
+        entry.transform.localPosition=new(0,1.14f,-.27f);
+        var contact=entry.AddComponent<BoxCollider>();
+        contact.isTrigger=true;
+        contact.size=new(2.42f,1.34f,.26f);
+        var portal=entry.AddComponent<Veil.Darkroom.DarkroomEntrance>();
+        portal.camp=camp;
+        portal.interior=prefab.GetComponent<Veil.Darkroom.DarkroomPuzzle>();
+        portal.outdoorSun=GameObject.Find("Overcast Sun").GetComponent<Light>();
+        void Trim(PrimitiveType shape,string name,Material material,Vector3 position,Vector3 scale)
+        {
+            var part=GameObject.CreatePrimitive(shape);
+            Object.DestroyImmediate(part.GetComponent<Collider>());
+            part.name=name;
+            part.transform.SetParent(doors,false);
+            part.transform.localPosition=position;
+            part.transform.localScale=scale;
+            part.GetComponent<Renderer>().sharedMaterial=material;
+        }
+        var wood=AssetDatabase.LoadAssetAtPath<Material>(matDir+"/Veil_WoodDark.mat");
+        var grip=AssetDatabase.LoadAssetAtPath<Material>(dir+"Brass.mat");
+        Trim(PrimitiveType.Cube,"Photo club · plaque",wood,new(0,2.1f,-.185f),new(2.49f,.335f,.114f));
+        Trim(PrimitiveType.Quad,"Photo club · lettering",sign,new(0,2.1f,-.245f),new(2.39f,.263f,1));
+        foreach(int side in new[]{-1,1})
+        {
+            Trim(PrimitiveType.Cube,"Handle plate",grip,new(.19f*side,1.24f,-.14f),new(.12f,.4f,.065f));
+            Trim(PrimitiveType.Cube,"Handle",grip,new(.27f*side,1.26f,-.205f),new(.24f,.06f,.085f));
+        }
+        RigPhotoDoors(doors);
+    }
+    internal static void RigPhotoDoors(Transform doors)
+    {
+        var entry=doors.GetComponentInChildren<Veil.Darkroom.DarkroomEntrance>();
+        if(entry.left)return;
+        entry.interior=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prototypes/ZG03_Darkroom/ZG03_Darkroom.prefab").GetComponent<Veil.Darkroom.DarkroomPuzzle>();
+        entry.barrier=doors.Find("Closed doors").GetComponent<BoxCollider>();
+        entry.barrier.GetComponent<MeshRenderer>().enabled=false;
+        entry.GetComponent<BoxCollider>().size=new(1.48f,1.34f,.26f);
+        doors.Find("Photo club · plaque").localPosition=new(0,3.17f,-.2f);
+        doors.Find("Photo club · lettering").localPosition=new(0,3.17f,-.26f);
+        var parts=doors.Cast<Transform>().Where(t=>t.name is "Door leaf" or "Rail" or "Hinge" or "Beam" or "Handle" or "Handle plate").ToArray();
+        foreach(int s in new[]{-1,1})
+        {
+            var hinge=new GameObject(s<0?"Left pivot":"Right pivot").transform;
+            hinge.SetParent(doors,false);hinge.localPosition=new(s*1.46f,0,-.08f);
+            foreach(var part in parts.Where(t=>t.parent==doors && s*t.localPosition.x>0))part.SetParent(hinge,true);
+            var back=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            back.name="Inner panel";back.transform.SetParent(hinge,false);
+            back.transform.localPosition=new(-s*.73f,1.5f,.107f);
+            back.transform.localScale=new(1.46f,3,.17f);
+            Object.DestroyImmediate(back.GetComponent<Collider>());
+            back.GetComponent<MeshRenderer>().sharedMaterial=AssetDatabase.LoadAssetAtPath<Material>(matDir+"/Veil_Wood.mat");
+            foreach(var part in hinge.Cast<Transform>().Where(t=>t.name is "Rail" or "Beam" or "Handle" or "Handle plate").ToArray())
+            {
+                var copy=Object.Instantiate(part,hinge,false);
+                var pos=part.localPosition;pos.z=.15f-pos.z;copy.localPosition=pos;
+            }
+            if(s==-1)entry.left=hinge;else entry.right=hinge;
+        }
+        EditorUtility.SetDirty(entry);
+    }
     sealed partial class CampSite
     {
         const string folder=AssetDir+"/Camp";
@@ -94,19 +163,60 @@ public static partial class Chapter01Builder
             var col=tr.gameObject.AddComponent<BoxCollider>();col.isTrigger=true;
             col.size=new(width,.68f,.42f);
         }
-        void Lamp(float x,float y,float z,bool cool=false)
+        // Coordinates describe the mounting surface. The prefab pivot is at the bottom centre, facing -Z.
+        void Lamp(Vector3 wall,float yaw=0,bool cool=false)
         {
-            var pos=new Vector3(x,y,z);
-            Part("Shade","Oxide",pos+Vector3.up*.11f,new(.56f,.049f,.56f),false,null,default,PrimitiveType.Cylinder);
-            Part("Bulb","LampGlow",pos,new(.21f,.18f,.21f),false,null,default,PrimitiveType.Sphere);
-            var l=Group("Light",pos-Vector3.up*.14f).gameObject.AddComponent<Light>();
+            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/UnityProps/PolyHaven/Lighting/industrial_wall_lamp.prefab");
+            var fixture=((GameObject)PrefabUtility.InstantiatePrefab(prefab,root)).transform;
+            fixture.localRotation=Quaternion.Euler(0,yaw,0);
+            fixture.localScale=Vector3.one*1.09326f;
+            fixture.localPosition=wall-fixture.forward*.074f-Vector3.up*.235f;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(fixture);
+            var l=Group("Light",wall-fixture.forward*.34f).gameObject.AddComponent<Light>();
             l.type=LightType.Point;l.range=cool?11:6;l.intensity=cool?3:2.1f;
             l.color=cool?new(.67f,.8f,1):new(1,.71f,.4f);lights.Add(l);
         }
-        void Cabin(float x,float z,bool open=false)
+        void Fixtures()
+        {
+            // Reinforce the thin canopy crosspieces and the end of the bunk room divider.
+            foreach(var p in new[]{new Vector3(221,4.43f,158),new Vector3(231,4.43f,183)})
+                Part("Lamp mounting block","Bark",p,new(.38f,.76f,.22f));
+            Part("Dining beam","Bark",new(190,4.8f,183),new(12,.47f,.24f));
+            Part("Partition end","WoodDark",new(221,4.42f,167),new(.32f,.64f,.18f));
+            Lamp(new(221,4.39f,157.89f));
+            Lamp(new(190,4.8f,182.88f));
+            Lamp(new(221,4.42f,166.91f));
+            Lamp(new(231,4.39f,182.89f));
+            Lamp(new(249.525f,4.98f,138),90);
+            Lamp(new(267,5.34f,187.5f),cool:true);
+            Lamp(new(307,15,108.8f),cool:true);
+            Lamp(new(259.59f,4.47f,135),90);
+            Lamp(new(254.45f,4.27f,143.725f));
+            Part("Sconce backplate","WoodDark",new(192.01f,4.04f,179.888f),new(.38f,.62f,.136f));
+            Lamp(new(192.01f,4.04f,179.82f));
+            Lamp(new(251,4.08f,181.375f),180);
+        }
+        void ShutteredEntrance(float x,float z)
+        {
+            var doors=Group("Shuttered entrance",new(x,1.76f,z));
+            Part("Closed doors","WoodDark",new(0,1.5f,0),new(3.12f,3.02f,.15f),true,doors);
+            for(int i=-1;i<=1;i+=2)
+            {
+                Part("Jamb","Wood",new(i*1.54f,1.5f,-.12f),new(.16f,3,.12f),false,doors);
+                Part("Door leaf","Bark",new(i*.738f,1.48f,-.089f),new(1.45f,2.95f,.054f),false,doors);
+                foreach(float h in new[]{.38f,2.56f}){
+                    Part("Rail","Wood",new(i*.735f,h,-.14f),new(1.44f,.16f,.06f),false,doors);
+                    Part("Hinge","Metal",new(i*1.27f,h,-.18f),new(.43f,.075f,.024f),false,doors);
+                }
+                Beam(new(i*1.36f,.46f,-.143f),new(i*.1f,2.48f,-.143f),.085f,"Wood",doors);
+            }
+            AttachDarkroom(c,doors);
+        }
+        void Cabin(float x,float z,bool shuttered=false)
         {
             blocked.Add(new Bounds(new(x,2,z),new(19,15,18)));
-            float gap=open?3.7f:1.55f;
+            const float gap=1.55f;
+            if(shuttered)ShutteredEntrance(x,z-5);
             Part("Rear","Boards",new(x,3.44f,z+5),new(12,3.48f,.16f),true);
             Part("Floor","FloorWood",new(x,1.72f,z),new(12,.08f,10),true);
             for(int i=-1;i<=1;i+=2)
@@ -115,14 +225,11 @@ public static partial class Chapter01Builder
                 Part("Front","WoodDark",new(x+i*(3+gap/2),3.44f,z-5),new(6-gap,3.48f,.16f),true);
                 for(float dx=gap+.12f;dx<6;dx+=.34f)
                     Part("Cladding","Boards",new(x+i*dx,3.45f,z-5.095f),new(.30f,3.45f,.08f));
-                if(!open)
+                Part("Pane","Glass",new(x+i*3.9f,3.43f,z-5.18f),new(2.2f,1.45f,.07f));
+                for(int j=-1;j<=1;j++)
                 {
-                    Part("Pane","Glass",new(x+i*3.9f,3.43f,z-5.18f),new(2.2f,1.45f,.07f));
-                    for(int j=-1;j<=1;j++)
-                    {
-                        Part("Frame","Wood",new(x+i*3.9f+j*1.1f,3.43f,z-5.25f),new(.08f,1.59f,.11f));
-                        Part("Frame","Wood",new(x+i*3.9f,3.43f+j*.75f,z-5.25f),new(2.27f,.08f,.1f));
-                    }
+                    Part("Frame","Wood",new(x+i*3.9f+j*1.1f,3.43f,z-5.25f),new(.08f,1.59f,.11f));
+                    Part("Frame","Wood",new(x+i*3.9f,3.43f+j*.75f,z-5.25f),new(2.27f,.08f,.1f));
                 }
                 Part("Roof","Roof",new(x+i*3.25f,6.12f,z),new(7,.22f,11.4f),true,null,new(0,0,-i*18));
                 Beam(new(x,7.19f,z-5.65f),new(x+i*6.6f,5.02f,z-5.65f),.19f,"Bark");
@@ -174,7 +281,7 @@ public static partial class Chapter01Builder
             Dock();
             Echoes();
             Forest();
-            CoverGround(); Horizon(); Dressing();
+            CoverGround(); Horizon(); Dressing(); Fixtures(); Notices(); CampApproach(root);
             c.lamps=lights.ToArray();
             Physics.SyncTransforms();
             if(!Physics.Raycast(new(139,3,91),Vector3.down,2))throw new Exception("No ground at school seam");
@@ -212,25 +319,47 @@ public static partial class Chapter01Builder
             Road(256,145,263,171);Road(263,171,267,183);Road(251,183,267,183);
 
         }
+        void Notices()
+        {
+            var font=AssetDatabase.LoadAssetAtPath<Font>("Assets/_Game/Resources/Interface/LiberationSans-Regular.ttf");
+            var ink=AssetDatabase.LoadAssetAtPath<Material>(folder+"/CampInk.mat");
+            void Print(string name,string message,Vector3 position,float size,bool paper=false,float angle=0)
+            {
+                var t=Group(name,position);
+                t.localRotation=Quaternion.Euler(0,0,angle);
+                var text=t.gameObject.AddComponent<TextMesh>();
+                text.font=font;text.fontSize=56;text.characterSize=size;text.text=message;
+                text.anchor=TextAnchor.MiddleCenter;text.alignment=paper?TextAlignment.Left:TextAlignment.Center;
+                text.color=paper?new Color32(41,36,31,255):new Color32(222,201,150,255);
+                t.GetComponent<Renderer>().sharedMaterial=ink;
+            }
+            Print("Assembly notice","ПУНКТ СБОРА    →\nЮжная тропа закрыта\n━━━━━━━━━━━━",new(175,3.15f,131.405f),.02f);
+            Print("Camp direction","СТОЛОВАЯ   ←     /     ПРИЧАЛ   →",new(211,2.85f,153.92f),.017f);
+            string[] lines={
+                "ЭВАКУАЦИЯ   /   01\n \nСбор у столовой\n \nСписок отряда\n \nФамилия     Возраст\nБерг, Нора       14\n \nПодпись _______",
+                "ПОСАДКА   /   02\n \nАвтобус\n \nСели         Отметка\n \nБерг, Нора       +\n \nПроверил ______\n ",
+                "ПРИЧАЛ   /   03\n \nУровень воды\n \nВремя      Отметка\n____         ______\n____         ______\n____         ______\n \nДежурный ______",
+                "ДЕЖУРНЫЕ   /   04\n \nПункт сбора\n \nСтоловая    ____\nПричал       ____\nУкрытие     ____\n \nСдал __________\nПринял ________",
+            };
+            for(int i=0;i<lines.Length;i++)
+                Print("Evacuation register",lines[i],new(219.86f+i*.75f,3.15f,158.464f),.0105f,true,i*2-3);
+        }
         void Buildings()
         {
-            Cabin(190,185);Cabin(221,168);Cabin(206,193);
+            Cabin(190,185);Cabin(221,168);Cabin(206,193,shuttered:true);
             Canopy(221,158,5,3);
-            Lamp(221,4.27f,157.5f);
             Part("Noticeboard","Bark",new(221,3.04f,158.6f),new(3.55f,1.9f,.19f),true);
             for(int i=-1;i<=1;i+=2)Part("Stand","Wood",new(221+i*1.52f,2.77f,158.68f),new(.16f,2.14f,.13f),true);
             for(int i=0;i<4;i++)
             {
                 float x=219.86f+i*.75f;
                 Part("Wet list","Paper",new(x,3.15f,158.48f),new(.65f,1.02f,.025f),false,null,new(0,0,i*2-3));
-                for(int j=0;j<7;j++) Part("Name","WoodDark",new(x,3.54f-j*.096f,158.46f),new(.32f+.075f*((i+j)%3),.015f,.009f));
                 Part("Pin","Oxide",new(x,3.6f,158.44f),Vector3.one*.047f);
             }
             Point("board","Списки эвакуации",221,2.94f,158.27f,2.8f);
             Part("Pole","Metal",new(215,5.7f,158),new(.1f,8,.1f),true);
             Part("Flag","Rags",new(215.8f,8.7f,158),new(1.6f,.87f,.035f));
             Table(190,183.6f);
-            Lamp(190,4.5f,183);
             Part("Folder","Coat",new(190,2.625f,183.46f),new(.96f,.055f,.58f));
             c.blotter=Group("Blotter slide",new(190,2.668f,183.43f));
             Part("Blotter","Paper",Vector3.zero,new(.87f,.02f,.52f),false,c.blotter);
@@ -257,7 +386,7 @@ public static partial class Chapter01Builder
                 if(i==0)c.bunkTag=tag.transform;
             }
             Point("L22","Повернуть бирку",217.2f,2.36f,167.61f);
-            Table(224,169,2);Lamp(221,4.65f,166.5f);
+            Table(224,169,2);
             Part("Compass","Metal",new(224,2.65f,168.83f),new(.24f,.05f,.24f),false,null,default,PrimitiveType.Cylinder);
             Beam(new(223.95f,2.71f,168.81f),new(224.05f,2.71f,168.86f),.03f,"Oxide");
             Point("L23","Постучать по компасу",224,2.7f,168.46f);
@@ -267,7 +396,6 @@ public static partial class Chapter01Builder
                 Beam(new(223,3.37f,162.79f),new(223+i*.15f,3.19f,162.79f),.045f,"Paper");
             }
             Canopy(231,183,7.4f,7);
-            Lamp(231,4.33f,183);
             for(int i=0;i<13;i++)
             {
                 float t=i*6.283f/13;

@@ -83,17 +83,15 @@ public static partial class Chapter01Builder
             for(int j=0;j<16;j++)
             {
                 float x=210+Mathf.Sin(j*.4f)*10;
-                float z=192+Mathf.Cos(j*.4f)*5;
+                float z=201+Mathf.Cos(j*.4f)*5;
+                var pos=new Vector3(x,1.69f,z);
+                if(blocked.Exists(b=>b.Contains(pos)))continue;
                 var pine=Object.Instantiate(model,root); pine.name="Ridge";
-                pine.transform.position=new(x,1.69f,z+9);
+                pine.transform.position=pos;
             }
         }
         void Dressing()
         {
-            Lamp(251.1f,4.12f,136.7f);
-            Lamp(257.1f,4.44f,142.91f);
-            Lamp(190.5f,4.53f,179.6f);
-            Beam(new(249.8f,5.31f,138),new(249.1f,5.31f,138),.09f,"Metal");
             Part("Shed lintel","Bark",new(249.65f,4.96f,138),new(.25f,.31f,6));
             for(int i=0;i<13;i++)
             {
@@ -103,7 +101,6 @@ public static partial class Chapter01Builder
             Part("Bolt","Metal",new(250.22f,2.82f,182.98f),new(.11f,.11f,.99f)).transform.SetParent(c.shortcut,true);
             Beam(new(250.19f,1.86f,181.2f),new(250.19f,3.83f,184.78f),.16f,"WoodDark",null);
             root.GetChild(root.childCount-1).SetParent(c.shortcut,true);
-            Lamp(251,4.32f,181.28f);
             Part("Post","Wood",new(251,3.04f,181.28f),new(.18f,2.72f,.19f),true);
             for(int i=-1;i<=1;i+=2)
             {
@@ -116,8 +113,6 @@ public static partial class Chapter01Builder
                 }
             }
             Part("Direction","Boards",new(211,2.85f,154),new(1.7f,.36f,.15f));
-            Beam(new(210.5f,2.86f,153.9f),new(211.5f,2.86f,153.9f),.037f,"Paper");
-            for(int i=-1;i<=1;i+=2)Beam(new(211.5f,2.86f,153.9f),new(211.3f,2.86f+.12f*i,153.9f),.037f,"Paper");
         }
     }
 }

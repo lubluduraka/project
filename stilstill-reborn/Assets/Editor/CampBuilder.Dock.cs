@@ -70,7 +70,6 @@ public static partial class Chapter01Builder
             Part("South","Boards",new(254.65f,3.43f,133.12f),new(10.3f,3.48f,.22f),true);
             Part("North","Boards",new(252.42f,3.43f,143.84f),new(5.2f,3.48f,.23f),true);
             Part("North","Boards",new(259,3.43f,143.84f),new(2,3.48f,.23f),true);
-            Lamp(249.12f,5.05f,138);
             for(int i=-1;i<=1;i+=2)
             {
                 for(int j=0;j<5;j++)
@@ -101,13 +100,11 @@ public static partial class Chapter01Builder
             // Keep the bolt on the station side, unreachable through the boards.
             Point("shortcut","Снять засов",250.35f,2.78f,183);
             Part("Intake","Stone",new(267,4,190),new(15,4.6f,5),true);
-            Lamp(267,5.34f,187.11f,true);
             Table(267,186.72f,3);
             c.copy=Part("Mail register","Paper",new(267,2.64f,186.53f),new(.74f,.08f,.48f));
             Point("copy","Вест, Мара · взять копию журнала",267,2.75f,186.13f);
             for(int i=-1;i<=1;i+=2)Beam(new(307+i*2,0,109),new(307+i,15,109),.28f,"Metal");
             for(int i=0;i<5;i++)Beam(new(305.55f,3*i,109),new(308.45f,3*i+3,109),.16f,"Metal");
-            Lamp(307,15,109,true);
             for(int i=0;i<17;i++) Part("Glint","Glass",new(306-i*2,.303f,109+i*.25f),new(.12f,.02f,1.4f+Mathf.Sin(i)*.67f));
         }
         Transform Person(Transform parent,Vector3 position,float h)

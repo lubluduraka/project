@@ -27,6 +27,7 @@ public static partial class RebornChecks
         foreach(var item in c.camp.items)
             Check(c.inventory.catalog.Count(i=>i==item)==1,"Catalog "+item);
         Physics.SyncTransforms();
+        CheckCampDressing(c.camp);
         foreach(var pos in new[]{new Vector3(139,3,91),new(221,3,156),new(233.8f,3,138),new(249.5f,3,138),new(263,3,171)})
             Check(Physics.Raycast(pos,Vector3.down,2),"No floor "+pos);
         Check(!Physics.Raycast(new(241.6f,3,138),Vector3.down,2),"Gap is solid");
@@ -57,6 +58,62 @@ public static partial class RebornChecks
             Check(audio && audio.channels==1 && audio.length>.3f,"Audio "+id);
         }
         Debug.Log("CAMP SCENE PASS / 54 combinations, 1 solution, pairs retained, 19 points, static floors, RU voices");
+    }
+    static void CheckCampDressing(CampChapter camp)
+    {
+        var parts=camp.transform.Cast<Transform>().ToArray();
+        var floors=parts.Where(t=>t.name=="Floor").Select(t=>t.GetComponent<Collider>().bounds).ToArray();
+        Check(floors.Length==3,"Missing camp cabin");
+        foreach(var floor in floors)
+        {
+            var area=floor;
+            area.Expand(new Vector3(2,4,2));
+            foreach(var tree in parts.Where(t=>t.name is "Ridge" or "Camp spruce"))
+                Check(!area.Contains(tree.position),"Tree in cabin: "+tree.position);
+            foreach(float dx in new[]{-1f,0f,1f})
+            {
+                var start=floor.center+new Vector3(dx,1.3f,-6);
+                bool solid=Physics.Raycast(start,Vector3.forward,2,~0,QueryTriggerInteraction.Ignore);
+                Check(solid==(floor.center.z>190),"Wrong cabin access at "+start);
+            }
+        }
+        var entrance=camp.GetComponentsInChildren<Veil.Darkroom.DarkroomEntrance>().Single();
+        Check(entrance.left && entrance.right && entrance.barrier && entrance.barrier.enabled,"Missing working photo doors");
+        foreach(var pivot in new[]{entrance.left,entrance.right})
+            Check(pivot.childCount==14 && pivot.Find("Door leaf") && pivot.Find("Handle") && pivot.Find("Inner panel"),"Incomplete door leaf: "+pivot.name+" "+pivot.childCount);
+        Check(camp.transform.Find("Forest apron"),"Missing camp edge");
+        foreach(var t in parts.Where(t=>t.name is "Camp spruce" or "Ridge"))
+            Check(t.GetComponent<CapsuleCollider>() && Physics.CheckSphere(t.position+Vector3.up,.06f,~0,QueryTriggerInteraction.Ignore),"Non-solid trunk "+t.position);
+        for(int i=0;i<3;i++)
+        {
+            var p=new Vector3(148+9*i,2.77f,85+4*i);
+            foreach(var dir in new[]{Vector3.forward,Vector3.back,Vector3.left,Vector3.right})
+                Check(Physics.RaycastAll(p+dir*4,-dir,1.5f,~0,QueryTriggerInteraction.Ignore).Any(hit=>hit.collider.name=="Closed lodge"),"Lodge wall "+p+" "+dir);
+        }
+        foreach(int sign in new[]{-1,1}){
+            Check(Physics.CheckSphere(new(142,2.4f,91+sign*3.61f),.1f),"Fence gap");
+            Check(Physics.CheckSphere(new(140,2.4f,91+sign*2.16f),.1f),"Open gate collision");
+        }
+        Check(!Physics.SphereCast(new(134,2.65f,91),.37f,Vector3.right,out _,10,~0,QueryTriggerInteraction.Ignore),"Camp entry obstructed");
+        Check(entrance.camp==camp && entrance.interior && entrance.outdoorSun &&
+              entrance.GetComponent<BoxCollider>().isTrigger && entrance.transform.parent.Find("Photo club · lettering") &&
+              !entrance.transform.parent.Find("Crossbar"),"Photo club entrance");
+        var labels=camp.GetComponentsInChildren<TextMesh>();
+        Check(labels.Length==6,"Missing camp notices");
+        foreach(var text in labels)
+        {
+            var ink=text.GetComponent<Renderer>().sharedMaterial;
+            Check(ink && ink.shader.name=="Stilstill/Camp/Ink" && ink.mainTexture==text.font.material.mainTexture,
+                "Missing world-space ink or atlas: "+text.name);
+        }
+        var fixtures=parts.Where(t=>t.name=="industrial_wall_lamp").ToArray();
+        Check(fixtures.Length==camp.lamps.Length && fixtures.Length>0,"Unpaired camp lights");
+        foreach(var fixture in fixtures)
+        {
+            var centre=fixture.GetComponentInChildren<Renderer>().bounds.center;
+            Check(camp.lamps.Count(l=>l && Vector3.Distance(l.transform.position,centre-fixture.forward*.266f)<.03f)==1,
+                "Light not in front of fixture: "+centre);
+        }
     }
     public static void CampPlay()
     {
