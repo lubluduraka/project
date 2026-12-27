@@ -407,12 +407,12 @@ namespace MistAndEcho.Narrative
             if(i==0)
             {
                 if(phase==0){Speak("call",pos);phase++;}
-                if(phase==1 && t>=2.8f){Fx("RadioClick");Speak("boardA1",pos);phase++;}
+                if(phase==1 && t>=2.6f){Fx("RadioClick");Speak("boardA1",pos);phase++;}
             }
             if(i==1)
             {
                 if(phase==0){Speak("boardC2",pos);phase++;}
-                if(phase==1 && t>=2.1f){Speak("gather",pos);phase++;}
+                if(phase==1 && t>=2.45f){Speak("gather",pos);phase++;}
                 if(phase==2 && t>=4.4f){Fx("Pickup");phase++;}
                 if(phase==3 && t>=4.7f){Fx("Pickup",.26f);phase++;}
                 if(phase==4 && t>=6){Speak("hand",pos);phase++;}
@@ -428,6 +428,7 @@ namespace MistAndEcho.Narrative
             AnimateEcho(i,t);
         }
         const float MontageDuration=12;
+        float secondAt, thirdAt, montageEnd;
         string MontageText="";
         int segment=-1;
         string[] track;
@@ -450,13 +451,25 @@ namespace MistAndEcho.Narrative
                 bool cb=i<2 && order.Substring(i,2)=="CB";
                 track[i]=ac?"boardA":cb?"boardC":c=='A'?"boardA1":c=='B'?"boardC2":"boardC1";
             }
-            if(track[1]=="boardC")track[2]="gather";
+            // The joined CB recording already includes the shout from the fire.
+            for(int i=1;i<track.Length;i++) if(track[i-1]=="boardC")track[i]="gather";
             foreach(var key in track)QueueLine(key);
             if(SequenceReady(track))TickMontage();
         }
         void TickMontage()
         {
-            int next=preview<5.55f?0:preview<9.85f?1:2;
+            // Preserve the twelve-second scene but divide its pauses between the
+            // actual takes. Wrong orders can put the longest recording last.
+            if(segment<0)
+            {
+                float Length(int i) => clips[track[i]] ? clips[track[i]].length : 2f;
+                float a=Length(0), b=Length(1), c=Length(2);
+                float gap=Mathf.Max(.08f,(MontageDuration-a-b-c)/3);
+                secondAt=a+gap;
+                thirdAt=secondAt+b+gap;
+                montageEnd=thirdAt+c+gap;
+            }
+            int next=preview<secondAt?0:preview<thirdAt?1:2;
             if(next==segment)return;
             segment=next;
             if(next>0)

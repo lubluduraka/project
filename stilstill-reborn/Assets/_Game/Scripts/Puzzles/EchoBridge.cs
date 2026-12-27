@@ -49,6 +49,13 @@ namespace MistAndEcho.Puzzles
             bool echo = chapter.echoController.IsEchoActive && near;
             bool activate = echo && !wasEcho;
             wasEcho = echo;
+            // The road to the school is Nora's, and she names it only after the post office.
+            if (!chapter.state.HasStoryFlag("BridgeCrossed") && chapter.Find<PostStage>() is PostStage post &&
+                (!chapter.state.HasStoryFlag("QMailRecovered") || post.CallPending))
+            {
+                if (activate) chapter.ShowBanner(post.CallPending ? "Сначала — договорить с Норой." : "Сначала — почта. Письмо прошло через неё.");
+                activate = false;
+            }
             if (activate && !guiding && (!span.activeSelf || fading) && chapter.state.HasStoryFlag("EchoCabinetOpened"))
             {
                 fromEast = p.x > 0;

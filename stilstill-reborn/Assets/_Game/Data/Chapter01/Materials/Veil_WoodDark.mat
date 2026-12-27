@@ -14,7 +14,7 @@ Material:
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
-  m_EnableInstancingVariants: 0
+  m_EnableInstancingVariants: 1
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
@@ -39,9 +39,11 @@ Material:
     m_Floats:
     - _Flow: 0
     - _Glow: 0
+    - _PatternContrast: 1
     - _Rain: 0
     - _Relief: 0.016
     - _Sheen: 0.05
+    - _SoilBlend: 0
     - _Tiles: 0.55
     - _Weathering: 0
     m_Colors:

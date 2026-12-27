@@ -161,6 +161,7 @@ namespace MistAndEcho.Narrative
             Destroy(go, clip.length + 0.5f);
         }
 
+        public bool Speaking => voice && voice.isPlaying;
         public void StopVoice() => voice.Stop();
 
         public float Speak(string id)

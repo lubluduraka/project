@@ -10,7 +10,11 @@ namespace MistAndEcho.Core
         public const int CurrentSchemaVersion = 1;
         public int schemaVersion = CurrentSchemaVersion;
         public string currentScene;
-        public string schoolCheckpoint;
+        public string schoolCheckpoint, stageCheckpoint;
+        public string stageWork;
+        public int reportRow, reportMarks, valveStep;
+        public float valveSeconds;
+        public int nameLine, nameLetters;
         public string campCheckpoint, campRadioScene, campBoardSlots, campBoardLinks, campTrayPair, campSeenOrder, campRoadNote;
         public int campRadioStep, campTapeStep, campAttempts;
         public bool noraGlitchPending, noraRustlePlayed;

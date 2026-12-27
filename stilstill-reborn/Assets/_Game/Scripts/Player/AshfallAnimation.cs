@@ -293,7 +293,7 @@ namespace MistAndEcho.Player
         bool OnRadio()
         {
             if (!chapter) return false;
-            if (chapter.IsCalling || (chapter.school && chapter.school.HandOnRadio)) return true;
+            if (chapter.IsCalling || (chapter.school && chapter.school.HandOnRadio) || chapter.StageRadio) return true;
             // Tape/replay and the children's memory are not calls to Nora.
             var state = chapter.state;
             return state.campRadioScene is "trail" or "list" or "compass" or "answer" or "glitch" ||
@@ -306,7 +306,7 @@ namespace MistAndEcho.Player
             bool reading = chapter && (chapter.IsNoteOpen || chapter.IsNotebookOpen);
             bool free = !reading && !mover.IsInputPaused && !MainMenuSession.IsMenuBlockingGameplay;
             Vector3 point = default;
-            bool working = free && chapter && chapter.school && chapter.school.TryGetHandContact(out point);
+            bool working = free && chapter && ((chapter.school && chapter.school.TryGetHandContact(out point)) || chapter.StageHand(out point));
             bool looking = free && sensor && sensor.TryGetCurrentTargetWorldPosition(out focus);
             if (!free || mover.CurrentHorizontalSpeed > .45f) inspectUntil = 0f;
             bool examining = free && !working && (inspecting || Time.time < inspectUntil);
@@ -435,6 +435,7 @@ namespace MistAndEcho.Player
             touching = !pickingUp && target is not DialogueInteractable;
             inspecting = target is LoreInspectable or HomeObservation ||
                 target is SchoolPoint school && (!string.IsNullOrEmpty(school.loreId) || school.clue == SchoolClue.Graduates) ||
+                target is StoryPoint { examine: true } ||
                 target is CampPoint camp && camp.id is "L19" or "L20" or "L21" or "L22" or "L23" or "L24";
             if (!pickingUp) return;
             lastFoot = -1;

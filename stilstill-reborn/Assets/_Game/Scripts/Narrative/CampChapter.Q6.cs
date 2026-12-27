@@ -158,7 +158,7 @@ namespace MistAndEcho.Narrative
             {
                 if(segment<0 && !SequenceReady(track))return;
                 preview+=Time.deltaTime; TickMontage();
-                if(preview>=MontageDuration)
+                if(preview>=montageEnd)
                 {
                     preview=0; StopMontage();
                     lastError=Validate(S.campBoardSlots,S.campBoardLinks);
@@ -195,7 +195,7 @@ namespace MistAndEcho.Narrative
         static GUIStyle Text(int size,Color color,TextAnchor anchor=TextAnchor.MiddleCenter)
         {
             var st=new GUIStyle(GUI.skin.label){font=InterfaceFonts.Regular,fontSize=size,alignment=anchor,wordWrap=true};
-            st.normal.textColor=color; return st;
+            st.normal.textColor=st.hover.textColor=color; return st;
         }
         readonly Texture2D[] fishPrints = new Texture2D[3];
         void OnDestroy()
@@ -318,7 +318,7 @@ namespace MistAndEcho.Narrative
                 var r=new Rect(x,411,340,50);
                 var pair=S.campBoardSlots.Substring(j,2);
                 bool match=pair=="AC" && S.campBoardLinks[j]=='K' || pair=="CB" && S.campBoardLinks[j]=='U';
-                bool heard=preview>=(j==0?5.55f:9.85f);
+                bool heard=segment>j;
                 var line=heard?(match?gold:new Color(.83f,.38f,.25f)):rule;
                 Fill(new Rect(x+139,297,62,2),line);
                 Fill(new Rect(x+169,297,2,114),line);

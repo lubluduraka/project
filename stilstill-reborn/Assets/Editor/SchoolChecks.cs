@@ -85,7 +85,7 @@ public static partial class RebornChecks
     static IEnumerator ExerciseSchool()
     {
         var saved = new GameStateManager { currentScene = "Chapter01_Veil" };
-        foreach (var flag in new[]{"IntroSeen","LetterRead","EnteredVillage","EnteredHouse","QUnlocked","EchoCabinetOpened","RadioPowered","NoraStarted","NoraFinished","Chapter1Complete","Chapter2Active"}) saved.SetStoryFlag(flag);
+        foreach (var flag in new[]{"IntroSeen","LetterRead","EnteredVillage","EnteredHouse","QUnlocked","EchoCabinetOpened","RadioPowered","NoraStarted","NoraFinished","Chapter1Complete","Chapter2Active","QMailRecovered"}) saved.SetStoryFlag(flag);
         saved.itemIds.Add("alice_drawing");
         SaveSystem.Write(saved);
         var scene = SceneManager.LoadSceneAsync(0);

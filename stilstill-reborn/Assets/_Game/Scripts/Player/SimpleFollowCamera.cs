@@ -14,7 +14,7 @@ namespace MistAndEcho.Player
         public Transform target;
         public BoolEventChannelSO overlay;
         public Vector3 targetOffset = new Vector3(0.45f, 1.48f, 0f);
-        private float shelterBlend, lockerBlend;
+        private float shelterBlend, lockerBlend, squeeze;
         public float distance = 3.2f;
         public float pitch = 14f;
         public float yaw = 0f;
@@ -35,6 +35,30 @@ namespace MistAndEcho.Player
         private float bobPhase;
         private Vector3 bobOffset;
         private Vector3 bobVel;
+
+        // ---- Directed frames -------------------------------------------------------------------
+        // A place may ask for its own shot every frame. The follow camera leans toward it and
+        // comes back by itself as soon as nobody asks.
+        Vector3 frameEye;
+        Quaternion frameRotation = Quaternion.identity;
+        float frameFov, frameWeight, frameShown;
+        int frameAsked = -9;
+        public float FrameShown => frameShown;
+        public void Frame(Vector3 eye, Vector3 lookAt, float fov, float weight = 1)
+        {
+            if (frameShown < .01f)
+            {
+                frameEye = eye;
+                frameRotation = Quaternion.LookRotation(lookAt - eye);
+                frameFov = fov;
+            }
+            float ease = 1 - Mathf.Exp(-3.2f * Time.deltaTime);
+            frameEye = Vector3.Lerp(frameEye, eye, ease);
+            frameRotation = Quaternion.Slerp(frameRotation, Quaternion.LookRotation(lookAt - eye), ease);
+            frameFov = Mathf.Lerp(frameFov, fov, ease);
+            frameWeight = weight;
+            frameAsked = Time.frameCount;
+        }
 
         private void Start()
         {
@@ -164,7 +188,45 @@ namespace MistAndEcho.Player
             else
                 currentLength = Mathf.Lerp(currentLength, limit, 1f - Mathf.Exp(-10f * Time.deltaTime));
 
-            transform.SetPositionAndRotation(pivot + arm.normalized * currentLength, Quaternion.Euler(0,-shift*19,0) * rot);
+            Vector3 followEye = pivot + arm.normalized * currentLength;
+            // With a wall at his back the lens would end up inside his collar. Step past the shoulder instead.
+            squeeze = Mathf.Lerp(squeeze, Mathf.InverseLerp(1.35f, .55f, limit), 1f - Mathf.Exp(-9f * Time.deltaTime));
+            if (squeeze > .01f)
+            {
+                Vector3 aside = rot * new Vector3(.52f, .14f, 0);
+                float room = aside.magnitude * squeeze;
+                count = Physics.SphereCastNonAlloc(followEye, .12f, aside.normalized, hits, room, collisionLayers, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < count; i++)
+                    if (!hits[i].transform.IsChildOf(target)) room = Mathf.Min(room, Mathf.Max(0, hits[i].distance - .03f));
+                followEye += aside.normalized * room;
+            }
+            Quaternion followRotation = Quaternion.Euler(0,-shift*19,0) * rot;
+            float asked = Time.frameCount - frameAsked <= 1 ? frameWeight : 0;
+            frameShown = Mathf.MoveTowards(frameShown, asked, Time.deltaTime * .85f);
+            if (frameShown > 0)
+            {
+                float w = Mathf.SmoothStep(0, 1, frameShown);
+                followEye = Vector3.Lerp(followEye, frameEye, w);
+                followRotation = Quaternion.Slerp(followRotation, frameRotation, w);
+                if (cam) cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, frameFov, w);
+            }
+            transform.SetPositionAndRotation(followEye, followRotation);
+            Yield(target.position + Vector3.up * 1.52f);
+        }
+
+        Renderer[] body;
+        bool bodyHidden;
+        // Pressed against a wall there is no distance left to see him from. Look past him, not into his cheek:
+        // he keeps his shadow and comes back as soon as the lens has room.
+        void Yield(Vector3 head)
+        {
+            float gap = Vector3.Distance(transform.position, head);
+            bool hide = gap < (bodyHidden ? .86f : .74f);
+            if (hide == bodyHidden) return;
+            bodyHidden = hide;
+            body ??= target.GetComponentsInChildren<Renderer>(true);
+            foreach (var part in body)
+                if (part) part.shadowCastingMode = hide ? UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly : UnityEngine.Rendering.ShadowCastingMode.On;
         }
     }
 }

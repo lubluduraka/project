@@ -456,6 +456,12 @@ namespace MistAndEcho.Narrative
                     foreach (var row in CampChapter.Notes(book.Facts,spread,right))
                         Note("camp."+row,row,false,30);
                     break;
+                case Post: case Station: case Cape:
+                    if (!right) Heading("story."+spread,StoryNotes.Title(spread));
+                    else line = 0;
+                    foreach (var row in StoryNotes.Lines(book.Facts,spread,right))
+                        Note("story."+row,row,false,30);
+                    break;
                 case SchoolNotes:
                     if(!right && (book.Found("L13") || book.Found("L14") || book.Found("L15")))
                     {
@@ -502,6 +508,7 @@ namespace MistAndEcho.Narrative
             Home => T("houseTitle","Дом"), Kitchen => T("kitchenTitle","Кухня"),
             Garden => T("gardenTitle","Двор"), School => T("school","Пустое место"),
             Camp or CampCase or Boathouse or CampNotes => CampChapter.Title(page),
+            Post or Station or Cape => StoryNotes.Title(page),
             SchoolNotes => T("yards","У школы"), _ => T("radio","Папина рация")
         };
     }

@@ -106,10 +106,20 @@ namespace MistAndEcho.Narrative
                 case "L22":bunkTag.localRotation=Quaternion.Euler(0,152*t,0);break;
             }
         }
+        string heardOf;
+        float heardTo;
+        int heardBeat;
+        // Three stagings. Daniel stands aside, the people of that day are in the light.
+        static readonly Vector3[,] shots={
+            {new(192.1f,3.25f,181.5f),new(189.95f,2.65f,184.5f)},
+            {new(235.6f,3.05f,181.5f),new(232.3f,2.35f,184.4f)},
+            {new(231.1f,3.0f,140.3f),new(232.2f,2.5f,137.6f)}};
         void CancelAction()
         {
             if(!active)return;
             PoseContact(0);
+            // Letting go of Q does not erase what was already heard: the same moment goes on from there.
+            if(IsAnchor && elapsed>hold+1.2f) {heardOf=Acting;heardTo=elapsed;heardBeat=beat;}
             if(IsAnchor) {visions[Acting[0]-'A'].SetActive(false); voiceTicket++;voice.Stop();}
             if(Acting=="lock") handle.localRotation=Quaternion.identity;
             if(Acting=="ring" || Acting=="back") (Acting=="ring"?ring:ringBack).localRotation=Quaternion.identity;
@@ -128,13 +138,20 @@ namespace MistAndEcho.Narrative
             elapsed+=Time.deltaTime;
             float f=Mathf.Clamp01(elapsed/hold);
             PoseContact(f);
-            if(id=="lock") handle.localRotation=Quaternion.Euler(0,0,-90*f);
+            if(id=="lock")
+            {
+                handle.localRotation=Quaternion.Euler(0,0,-90*f);
+                // Over the forearm: his own back must not hide the only thing that matters here.
+                chapter.View.Frame(new(254.62f,3.42f,141.15f),handle.position+new Vector3(-.12f,.02f,0),44);
+            }
             if(id is "ring" or "back") (id=="ring"?ring:ringBack).localRotation=Quaternion.Euler(-90*f,0,0);
             if(IsAnchor && elapsed>=hold)
             {
                 int i=id[0]-'A';
                 if(beat==0 && !SequenceReady(anchorLines[i])) { elapsed=hold; return; }
+                if(heardOf==id) {elapsed=heardTo;beat=heardBeat;heardOf=null;}
                 visions[i].SetActive(true);
+                chapter.View.Frame(shots[i,0],shots[i,1],50);
                 AnchorScene(i,elapsed-hold,ref beat);
             }
             if(elapsed<duration) return;

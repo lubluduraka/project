@@ -52,7 +52,7 @@ namespace MistAndEcho.Narrative
 
         [Header("Runtime State")]
         public GameStateManager state = new GameStateManager();
-        public string currentObjective = "Прочитать письмо на остановке";
+        public string currentObjective = "Письмо на скамейке. Я знаю этот почерк";
 
         private bool noteOpen;
         private NoteData currentNote;
@@ -72,6 +72,7 @@ namespace MistAndEcho.Narrative
         private AudioSource busHorn;
         private Transform[] busWheels;
         private Material sky, busRimMat, busHubMat;
+        private Color zenith;
         private Light sun;
         private float daylight;
         private float controlsHintTimer = 14f;
@@ -84,8 +85,8 @@ namespace MistAndEcho.Narrative
         private Font noteFont, diaryFont, childScriptFont;
         private Texture2D notePaperTex, hairlineTex;
         private GUIStyle noteTitleStyle, noteBodyStyle, noteFooterStyle, childBodyStyle;
-        private bool Inside => (camp && camp.Inside) || (school && SchoolChapter.Inside(mover.transform.position)) || mover.transform.position.z is > 44.35f and < 54.6f && mover.transform.position.x is > 0 and < 12;
-        private bool UnderShelter => (camp && camp.Sheltered) || (school && SchoolChapter.Sheltered(mover.transform.position)) || mover.transform.position.x is > -4.4f and < -0.4f && mover.transform.position.z is > -159.2f and < -154.0f;
+        private bool Inside => StageInside || (camp && camp.Inside) || (school && SchoolChapter.Inside(mover.transform.position)) || mover.transform.position.z is > 44.35f and < 54.6f && mover.transform.position.x is > 0 and < 12;
+        private bool UnderShelter => StageSheltered || (camp && camp.Sheltered) || (school && SchoolChapter.Sheltered(mover.transform.position)) || mover.transform.position.x is > -4.4f and < -0.4f && mover.transform.position.z is > -159.2f and < -154.0f;
         public bool IsCalling => state.HasStoryFlag("NoraStarted") && !state.HasStoryFlag("NoraFinished");
         private bool NeedsDrawer => state.HasStoryFlag("QUnlocked") && !state.HasStoryFlag("EchoCabinetOpened");
         private bool titleCardActive;
@@ -125,6 +126,7 @@ namespace MistAndEcho.Narrative
             }
             sound = gameObject.AddComponent<ChapterOneSound>();
             sound.Setup(echoCabinet.echoObject.transform, System.Array.Find(loreItems, l => l.loreId == "L05").transform);
+            FindStages();
             RestoreIfAvailable();
             reader = new NotebookReader(new NotebookContent(state, inventory));
             reader.Turned += Rustle;
@@ -222,6 +224,7 @@ namespace MistAndEcho.Narrative
             var dome = GameObject.Find("SkyDome").GetComponent<Renderer>();
             var clouds = dome.sharedMaterial;
             sky = dome.material;
+            zenith = sky.GetColor("_ZenithTint");
             if (RenderSettings.skybox == clouds) RenderSettings.skybox = sky;
             dusk = reader.Book.RadioComplete ? 1 : 0;
             SetupRadioIndicator();
@@ -229,6 +232,9 @@ namespace MistAndEcho.Narrative
             atmosphere = gameObject.AddComponent<ChapterOneAtmosphere>();
             atmosphere.Setup(mover ? mover.transform : null, departingBus, echoCabinet ? echoCabinet.transform : null, swingLore ? swingLore.transform : null);
             ApplyAtmosphere(echoController ? echoController.EchoBlend : 0f);
+            air = gameObject.AddComponent<VeilMoodDirector>();
+            air.Setup(this, sun);
+            gameObject.AddComponent<EchoResonance>().Setup(this);
             if (MainMenuSession.IsMenuBlockingGameplay)
             {
                 if (departingBus) departingBus.gameObject.SetActive(false);
@@ -410,6 +416,20 @@ namespace MistAndEcho.Narrative
             departingBus.SetPositionAndRotation(pos, Quaternion.LookRotation(ahead - rear));
         }
 
+        private bool busReturning;
+        /// <summary>The same bus on the same road, coming the other way. Distance is measured along its first departure.</summary>
+        internal void ReturnBus(float dist, float step)
+        {
+            if (!busReturning && !busHorn) SetupBus();
+            busReturning = true;
+            departingBus.gameObject.SetActive(true);
+            PositionBus(dist);
+            departingBus.rotation *= Quaternion.Euler(0, 180, 0);
+            if (busWheels == null) return;
+            wheelAngle += step / .47f * Mathf.Rad2Deg;
+            foreach (var wheel in busWheels) if (wheel) wheel.localRotation = Quaternion.Euler(wheelAngle, 0, 0);
+        }
+
         private void DriveBus()
         {
             const float accel = 1.55f;
@@ -459,23 +479,27 @@ namespace MistAndEcho.Narrative
         private void UpdateObjective()
         {
             bool Has(string key) => state.HasStoryFlag(key);
-            if (camp && camp.InCamp) currentObjective = camp.Goal();
+            var stage = Stage;
+            if (!stage && Has("Chapter1Complete") && !Has("BridgeCrossed")) stage = Find<PostStage>();
+            string thought = stage ? stage.Goal() : null;
+            if (thought != null) currentObjective = thought;
+            else if (camp && camp.InCamp) currentObjective = camp.Goal();
             else if (school && Has("Chapter1Complete") && Has("BridgeCrossed")) currentObjective = school.Goal();
-            else if (Has("Chapter1Complete")) currentObjective = school ? "Перейти ручей по мосту к школе · Q" : "Глава II: дойти до старой почты";
+            else if (Has("Chapter1Complete")) currentObjective = school ? "Школа за ручьём. Мост я помню целым · Q" : "Глава II: дойти до старой почты";
             else if (IsCalling) currentObjective = "Слушать Нору по рации";
-            else if (Has("RadioPowered")) currentObjective = school ? "Через площадь к мосту" : "Выйти на площадь к старой почте";
+            else if (Has("RadioPowered")) currentObjective = school && (!Find<PostStage>() || Has("QMailRecovered")) ? "Через площадь, к мосту" : "Старая почта — за площадью";
             else if (school && Has("BridgeCrossed") && mover.transform.position.x > 32f)
-                currentObjective = "Вернуться через мост и связаться с Норой дома";
-            else if (school && Has("BridgeCrossed") && !Inside) currentObjective = "Вернуться в дом к рации";
+                currentObjective = "Нора ждёт у рации. Назад, через мост";
+            else if (school && Has("BridgeCrossed") && !Inside) currentObjective = "Рация осталась дома";
             else if (Has("EchoCabinetOpened"))
-                currentObjective = hadBattery && hadDrawing ? "Вставить батарейку в рацию в гостиной" :
-                    hadBattery ? "Подобрать обрывок рисунка в детской" :
-                    hadDrawing ? "Подобрать батарейку в детской" : "Подобрать батарейку и обрывок рисунка";
-            else if (Has("QUnlocked")) currentObjective = "Исследовать пустую стену в детской";
-            else if (Has("EnteredHouse")) currentObjective = "Осмотреть дом и зайти в детскую за кухней";
-            else if (Has("EnteredVillage")) currentObjective = "Найти родительский дом за площадью";
-            else if (Has("LetterRead")) currentObjective = "Идти по лесной дороге в Вейл";
-            else currentObjective = "Прочитать письмо на скамейке слева";
+                currentObjective = hadBattery && hadDrawing ? "Рация в гостиной. Батарейка подойдёт" :
+                    hadBattery ? "Обрывок рисунка остался в детской" :
+                    hadDrawing ? "Батарейка осталась в детской" : "Батарейка и обрывок рисунка";
+            else if (Has("QUnlocked")) currentObjective = "У пустой стены в детской что-то стояло";
+            else if (Has("EnteredHouse")) currentObjective = "Детская — за кухней. Ноги помнят";
+            else if (Has("EnteredVillage")) currentObjective = "Наш дом — за площадью, за часовней";
+            else if (Has("LetterRead")) currentObjective = "В Вейл одна дорога. Через лес";
+            else currentObjective = "Письмо на скамейке. Я знаю этот почерк";
         }
 
         private void UpdateRoute()
@@ -488,7 +512,7 @@ namespace MistAndEcho.Narrative
                 envelope.Interact(null);
                 return;
             }
-            if (!IsCalling && !dialogueManager.IsDialogueActive && !(camp && camp.Speaking))
+            if (!IsCalling && !sound.Speaking && !(school && school.Speaking) && !dialogueManager.IsDialogueActive && !StageSpeaking && !(camp && camp.Speaking))
             {
                 bool en = SettingsManager.Current.languageCode == "en";
                 if (p.z is > -49 and < -41 && state.HasStoryFlag("LetterRead") &&
@@ -529,15 +553,15 @@ namespace MistAndEcho.Narrative
             }
             if (!gameplaySessionStarted) BeginGameplaySession();
 
-            if (departingBus.gameObject.activeSelf) DriveBus();
+            if (departingBus.gameObject.activeSelf && !busReturning) DriveBus();
             if ((state.HasStoryFlag("RadioPowered") || state.HasStoryFlag("BridgeCrossed")) && dusk < 1)
             {
                 dusk = Mathf.MoveTowards(dusk, 1, Time.deltaTime / 16);
                 ApplyAtmosphere(echoController.EchoBlend);
             }
-            VeilAudio.Space(camp && camp.Inside ? 1.15f : school && SchoolChapter.Inside(mover.transform.position) ? 1.8f : Inside ? .65f : .38f);
+            VeilAudio.Space(StageInside ? 1.45f : camp && camp.Inside ? 1.15f : school && SchoolChapter.Inside(mover.transform.position) ? 1.8f : Inside ? .65f : .38f);
             sound.Mix(Inside, echoController.EchoBlend, RadioPaused,
-                IsCalling || dialogueManager.IsDialogueActive || (school && school.Speaking) || (camp && camp.Speaking));
+                IsCalling || dialogueManager.IsDialogueActive || (school && school.Speaking) || (camp && camp.Speaking) || StageSpeaking);
             if (atmosphere)
                 atmosphere.Tick(Inside, UnderShelter, echoController ? echoController.EchoBlend : 0f, busSpeed > 0.1f, SettingsManager.Current.sfxVolume);
             if (followCam && mover)
@@ -657,11 +681,28 @@ namespace MistAndEcho.Narrative
             // Resolve the local dusk first. Camp and Q must never overwrite each other's fog.
             horizon = Color.Lerp(horizon, new Color(.205f, .218f, .255f), campLight);
             RenderSettings.fogColor = Color.Lerp(horizon, echoFogColor, echoBlend);
-            if (sky) sky.SetColor("_HorizonColor", RenderSettings.fogColor);
-            if (sun) sun.intensity = daylight * (1 - .32f * dusk);
             float density = Mathf.Lerp(baseFogDensity, .019f, campLight);
-            RenderSettings.fogDensity = Mathf.Lerp(density, echoFogDensity, echoBlend);
-            if (film) film.SetEffects(echoBlend, dusk);
+            if (moodAmount > 0)
+            {
+                horizon = Color.Lerp(horizon, mood.fog, moodAmount);
+                density = Mathf.Lerp(density, mood.density, moodAmount);
+                // Q is candle-warm by night too, but it may not turn the shore to noon.
+                RenderSettings.fogColor = Color.Lerp(horizon, Color.Lerp(echoFogColor, mood.fog * 1.25f + new Color(.05f, .035f, .0f), .72f * moodAmount), echoBlend);
+            }
+            if (sky) sky.SetColor("_HorizonColor", RenderSettings.fogColor);
+            if (sky)
+            {
+                sky.SetColor("_ZenithTint", Color.Lerp(zenith, mood.clouds, moodAmount));
+                sky.SetColor("_DawnColor", mood.dawn * moodAmount * (1 - .6f * echoBlend));
+                sky.SetFloat("_Cover", mood.cover * moodAmount);
+                Vector3 from = -(Quaternion.Euler(mood.sunAngles) * Vector3.forward);
+                sky.SetVector("_DawnDir", from);
+            }
+            if (atmosphere) atmosphere.dry = mood.dry * moodAmount;
+            float dim = Mathf.Lerp(dusk, mood.dusk, moodAmount);
+            if (sun) sun.intensity = Mathf.Lerp(daylight * (1 - .32f * dusk), mood.sunPower, moodAmount);
+            RenderSettings.fogDensity = Mathf.Lerp(density, Mathf.Lerp(echoFogDensity, density, .8f * moodAmount), echoBlend);
+            if (film) film.SetEffects(echoBlend, dim);
         }
 
         private void HandlePromptChanged(InteractionPromptState next) => promptState = next;
@@ -848,11 +889,18 @@ namespace MistAndEcho.Narrative
             state.SetStoryFlag("Chapter2Active");
             Mark(Radio);
             if (sound) sound.PlayScore("Transition");
+            ShowTitle("Глава II · Здесь кто-то был", "Chapter II · Someone was here");
+            UpdateObjective();
+            SaveCheckpoint();
+        }
+
+        string titleRu, titleEn;
+        internal void ShowTitle(string ru, string en)
+        {
+            titleRu = ru; titleEn = en;
             titleCardActive = true;
             titleCardTimer = 5.5f;
             titleFade = 1f;
-            UpdateObjective();
-            SaveCheckpoint();
         }
 
         private void SetReturnEchoes(bool available)
@@ -914,13 +962,16 @@ namespace MistAndEcho.Narrative
             {
                 float seconds = sound.Speak(clip);
                 dialogueManager.ShowTransientSubtitle(words, speaker, seconds);
-                return WaitLine(seconds + pause);
+                yield return WaitLine(seconds + pause);
+                // The static is intentionally cut after three seconds; spoken takes finish in full.
+                if (clip != "Static") while (sound.Speaking || RadioPaused) yield return null;
             }
             IEnumerator SchoolDirection(string cue, string text, float duration)
             {
                 duration = school.SpeakSchool(cue, duration);
                 dialogueManager.ShowTransientSubtitle(text, "Нора", duration);
-                return WaitLine(duration + .4f);
+                yield return WaitLine(duration + .4f);
+                while (school.Speaking || RadioPaused) yield return null;
             }
             sound.PlayScore("Call");
             yield return Line("RadioClick", "Рация", "[Щелчок переключателя]", 0.08f);
@@ -930,10 +981,11 @@ namespace MistAndEcho.Narrative
             else yield return Line("Nora1", "Нора", "Ты всё-таки приехал, Даниэль.");
             if (school) yield return SchoolDirection("NoraIntro", "Это Нора. Я знала твою семью. Я сейчас на выезде, в соседнем районе.", 5.9f);
             else yield return Line("Nora2", "Нора", "Это Нора. Я знала твою семью. Я сейчас на выезде, в соседнем районе.");
-            if (school) yield return SchoolDirection("NoraHill", "Помнишь нашу школу на холме? За ручьём.", 3.7f);
+            // The hill comes later, at the post office: first the letter.
+            if (school && !Find<PostStage>()) yield return SchoolDirection("NoraHill", "Помнишь нашу школу на холме? За ручьём.", 3.7f);
             else yield return Line("Nora3", "Нора", "Найди старую почту. Письмо прошло через неё. Там осталась схема эвакуации.");
             yield return Line("Ask", "Даниэль", "Нора, кто такая Элис?", .9f);
-            if (school) yield return SchoolDirection("NoraRecords", "Я… не уверена. Посмотри классные журналы. Они хранились в учительской.", 5.2f);
+            if (school && !Find<PostStage>()) yield return SchoolDirection("NoraRecords", "Я… не уверена. Посмотри классные журналы. Они хранились в учительской.", 5.2f);
             else yield return Line("Nora4", "Нора", "Я… не уверена. Найди почту.");
             if (sound) sound.PlayRadioClick(true);
             state.SetStoryFlag("NoraFinished");
@@ -950,6 +1002,8 @@ namespace MistAndEcho.Narrative
         {
             state.currentScene = SceneManager.GetActiveScene().name;
             if (school) state.schoolCheckpoint = school.Checkpoint();
+            var stage = Stage;
+            state.stageCheckpoint = stage ? stage.Checkpoint() : null;
             if (camp) state.campCheckpoint = state.schoolCheckpoint == "camp" ? camp.Checkpoint() : null;
             if (inventory) state.Capture(inventory);
             SaveSystem.Write(state);
@@ -986,6 +1040,7 @@ namespace MistAndEcho.Narrative
                 (point, yaw) = SchoolChapter.Restore(state.schoolCheckpoint);
             if (camp && saved.schoolCheckpoint == "camp" && saved.HasStoryFlag("Chapter4Active"))
                 (point, yaw) = camp.Restore(saved.campCheckpoint);
+            if (RestoreStage(saved.stageCheckpoint, out var at, out float facing)) (point, yaw) = (at, facing);
             spawn.SpawnPoint.SetPositionAndRotation(point, Quaternion.Euler(0, yaw, 0));
             spawn.RespawnPlayer();
         }
@@ -1073,6 +1128,9 @@ namespace MistAndEcho.Narrative
                 alignment = TextAnchor.LowerLeft,
                 normal = { textColor = new Color(0.21f, 0.25f, 0.36f) }
             };
+            // The locked pointer sits mid-screen, and the default skin turns hovered ink white.
+            foreach (var ink in new[] { titleStyle, noteTitleStyle, noteBodyStyle, noteFooterStyle, childBodyStyle })
+                ink.hover.textColor = ink.normal.textColor;
         }
 
         private void DrawShadowLabel(Rect r, string text, GUIStyle style, float alpha)
@@ -1265,6 +1323,7 @@ namespace MistAndEcho.Narrative
         private void OnGUI()
         {
             if (Application.isBatchMode || MainMenuSession.IsMenuBlockingGameplay) return;
+            DrawWhiteout();
             if (notebookOpen)
             {
                 notebookView.Draw();
@@ -1289,7 +1348,7 @@ namespace MistAndEcho.Narrative
                 {
                     GUI.color = new Color(1, 1, 1, subOp * 0.85f);
                     var chStyle = new GUIStyle(objectiveStyle) { font = diaryFont, fontSize = Mathf.Clamp(Screen.width / 46, 18, 30), alignment = TextAnchor.MiddleCenter };
-                    GUI.Label(new Rect(0, ty + title.fontSize * 1.55f, Screen.width, 40f), HudEnglish ? "Chapter II · Someone was here" : "Глава II · Здесь кто-то был", chStyle);
+                    GUI.Label(new Rect(0, ty + title.fontSize * 1.55f, Screen.width, 40f), HudEnglish ? titleEn : titleRu, chStyle);
                 }
                 GUI.color = previous;
                 return;

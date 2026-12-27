@@ -20,7 +20,6 @@ namespace MistAndEcho.Narrative
         bool lit,initialized;
         public Transform[] figures;
         public Transform falling, paperPart;
-        public Transform[] motes;
         void SetupLight()
         {
             skyDome=GameObject.Find("SkyDome").transform;
@@ -49,6 +48,7 @@ namespace MistAndEcho.Narrative
                 if(fade>0)lamp.intensity=lampPower[i]*fade;
             }
         }
+        public bool Lit => lit;
         void RestoreLight()
         {
             if(!initialized || !lit)return;
@@ -69,16 +69,13 @@ namespace MistAndEcho.Narrative
             chapter.SetCampLight(amount);
             RenderSettings.ambientSkyColor=Color.Lerp(ambient,new Color(.35f,.375f,.43f),amount);
             if(!InCamp)return;
-            for(int i=0;i<motes.Length;i++)
+            // Under the hand and along the returning boards: the same ash that follows Q everywhere.
+            var resonance=EchoResonance.Current;
+            if(resonance)
             {
-                var m=motes[i];
-                bool path=launched && (span.Active || span.Age<2.4f || span.Age>=12.4f);
-                bool show=path || Reaching;
-                m.gameObject.SetActive(show);
-                if(!show)continue;
-                float t=Time.time+i*3.71f;
-                m.position=path?new Vector3(241.6f+6.5f*Mathf.Sin(t*.42f),1.9f+.2f*Mathf.Sin(t*2),138+Mathf.Cos(t)):
-                    Contact+new Vector3(Mathf.Cos(t),Mathf.Sin(t*2),Mathf.Sin(t))*.15f;
+                if(launched && (span.Active || span.Age<2.4f || span.Age>=12.4f))
+                    resonance.Shed(new Vector3(241.6f,1.9f,138),new Vector3(6.6f,.25f,1),34);
+                if(Reaching) resonance.Shed(Contact,Vector3.one*.13f,16);
             }
             if(!chapter.IsNotebookOpen)observeTime-=Time.deltaTime;
         }

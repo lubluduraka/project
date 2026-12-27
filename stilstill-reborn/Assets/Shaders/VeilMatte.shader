@@ -56,6 +56,7 @@ Shader "Stilstill/VeilMatte"
         Varyings vert(appdata_full v)
         {
             Varyings o;
+            UNITY_SETUP_INSTANCE_ID(v);
             float3 rest = v.vertex.xyz;
             float3 restNormal = v.normal;
             ApplySchoolGesture(v.vertex,v.normal);
@@ -190,6 +191,7 @@ Shader "Stilstill/VeilMatte"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_fwdbase nolightmap nodirlightmap nodynlightmap novertexlight
+            #pragma multi_compile_instancing
             #pragma shader_feature_local _ VEIL_SQUARE
             #pragma shader_feature_local _ VEIL_APPROACH
             #pragma multi_compile_fog

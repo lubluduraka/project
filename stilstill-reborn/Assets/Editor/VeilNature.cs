@@ -160,11 +160,14 @@ public static partial class Chapter01Builder
     static Vector3 Radial(float a) => new(Cos(a),0,Sin(a));
 
     // Несколько разных силуэтов на общих сетках: лес не создаёт объект для каждой ветки.
+    public static void RefreshTreeMeshes() => Grove(null);
+
     static void Grove(Transform env)
     {
         var rng=new System.Random(437);
         float Rand() => (float)rng.NextDouble();
-        var forest=Group("Woodland",env,Vector3.zero);
+        // Passing no environment refreshes only the shared meshes in a dressed scene.
+        var forest=env ? Group("Woodland",env,Vector3.zero) : null;
         var models=new GameObject[6];
         for(int variant=0;variant<models.Length;variant++)
         {
@@ -206,7 +209,9 @@ public static partial class Chapter01Builder
             for(int j=0;j<count;j++)
             {
                 float t=.19f+.79f*j/count;
-                var p=Trunk(t);
+                // Keep the spread and random sequence, but raise the lowest boughs
+                // above a walker even on the smaller trees along the path.
+                var p=Trunk(Lerp(spruce ? .335f : .36f, .98f, (float)j/count));
                 float a=j*2.4f+Rand()*.49f;
                 float length=(.7f+Rand()*.43f)*(1-t)*3.76f+.17f;
                 if(!spruce)
@@ -219,11 +224,19 @@ public static partial class Chapter01Builder
                 for(int i=-1;i<=1;i++)
                     foliage.Leaf(p,p+v*1.16f,(Radial(a+1.57f)+Vector3.up*i*.85f)*length*.43f,3,Color.white*(.52f+Rand()*.38f),.29f);
             }
+            string stemName=variant==0?"BareBranches_Veil_Bark":"Trunk_"+variant;
+            if(!forest)
+            {
+                Bake(stems.Finish(),$"{artDir}/{stemName}.asset");
+                Bake(foliage.Finish(),$"{artDir}/Crown_{variant}.asset");
+                continue;
+            }
             var tree=Group("Tree_"+variant,forest,Vector3.zero);
-            Surface(variant==0?"BareBranches_Veil_Bark":"Trunk_"+variant,tree,stems.Finish(),bark);
+            Surface(stemName,tree,stems.Finish(),bark);
             Surface("Crown_"+variant,tree,foliage.Finish(),grass);
             models[variant]=tree.gameObject;
         }
+        if(!forest) return;
         void Tree(float x,float z,int variant,float scale,bool solid)
         {
             var tree=Object.Instantiate(models[variant],forest);

@@ -54,7 +54,7 @@ namespace MistAndEcho.Player
             bool pix = SettingsManager.Current.pixelationEnabled;
             mat.SetFloat("_Rows", pix ? baseRows : 4320f);
             mat.SetFloat("_Amount", lastEchoBlend * (pix ? Mathf.Min(.56f, baseAmount) : .22f));
-            mat.SetFloat("_Dusk", Mathf.Lerp(baseDusk * .57f, .72f, lastDuskFactor));
+            mat.SetFloat("_Dusk", Mathf.Max(0, Mathf.LerpUnclamped(baseDusk * .57f, .72f, lastDuskFactor)));
             mat.SetFloat("_Echo", lastEchoBlend);
             mat.SetFloat("_EchoStart", echoStart);
         }
@@ -88,20 +88,30 @@ namespace MistAndEcho.Player
             if (runtimeFilm) Destroy(runtimeFilm);
         }
 
+        // Halve and double back in bilinear steps: a soft lens instead of big square pixels.
+        static void Soften(RenderTexture source, RenderTexture destination, int steps)
+        {
+            var chain = new RenderTexture[steps];
+            RenderTexture from = source;
+            for (int i = 0; i < steps; i++)
+            {
+                chain[i] = RenderTexture.GetTemporary(Mathf.Max(1, from.width / 2), Mathf.Max(1, from.height / 2), 0, source.format);
+                chain[i].filterMode = FilterMode.Bilinear;
+                chain[i].wrapMode = TextureWrapMode.Clamp;
+                Graphics.Blit(from, chain[i]);
+                from = chain[i];
+            }
+            for (int i = steps - 2; i >= 0; i--) Graphics.Blit(chain[i + 1], chain[i]);
+            Graphics.Blit(chain[0], destination);
+            foreach (var step in chain) RenderTexture.ReleaseTemporary(step);
+        }
+
         // Интерфейс рисуется после камеры и сохраняет исходное разрешение.
         void OnRenderImage(RenderTexture source, RenderTexture destination)
         {
             if (Reading || (Application.isPlaying && MainMenuSession.IsMenuBlockingGameplay))
             {
-                int divisor = Reading ? 12 : 5;
-                var soft = RenderTexture.GetTemporary(Mathf.Max(1, source.width / divisor), Mathf.Max(1, source.height / divisor), 0, source.format);
-                soft.filterMode = FilterMode.Bilinear;
-                try
-                {
-                    Graphics.Blit(source, soft);
-                    Graphics.Blit(soft, destination);
-                }
-                finally { RenderTexture.ReleaseTemporary(soft); }
+                Soften(source, destination, Reading ? 4 : 2);
                 return;
             }
             var active = ActiveFilm;

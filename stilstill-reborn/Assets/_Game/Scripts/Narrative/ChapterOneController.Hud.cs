@@ -10,6 +10,8 @@ namespace MistAndEcho.Narrative
         MainMenuController hudHost;
         VisualElement hud, meter, fill;
         Label goal, keys, prompt, subtitle, status, notebookBadge;
+        int badgeKnown;
+        float badgeUntil;
         string lastSpeaker, lastLine, spokenLine;
         static bool HudEnglish => SettingsManager.Current.languageCode == "en";
 
@@ -74,15 +76,17 @@ namespace MistAndEcho.Narrative
             if (!hudHost) hudHost = FindAnyObjectByType<MainMenuController>();
             if (!hudHost || hudHost.Root == null) return;
             if (hud == null || hud.parent != hudHost.Root) CreateHud(hudHost.Root);
-            bool hide = MainMenuSession.IsMenuBlockingGameplay || notebookOpen || noteOpen || titleCardActive || (camp && camp.BoardOpen);
+            bool hide = MainMenuSession.IsMenuBlockingGameplay || notebookOpen || noteOpen || titleCardActive || (camp && camp.BoardOpen) || StageModal;
             hud.style.display = hide ? DisplayStyle.None : DisplayStyle.Flex;
             if (hide) return;
 
             bool en = HudEnglish;
             float amount = Mathf.Clamp01(Mathf.Max(school ? school.ActionProgress : 0, camp ? Mathf.Max(camp.ActionProgress,camp.SpanProgress) : 0));
+            var stage = Stage;
+            if (stage) amount = Mathf.Max(amount, stage.ActionProgress);
             meter.style.display = amount > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             fill.style.width = Length.Percent(amount * 100);
-            string reply = camp ? camp.ReplyHint : null;
+            string reply = (camp ? camp.ReplyHint : null) ?? ChoosingStage?.ReplyHint;
             string hint = reply;
             float hintAlpha = 1;
             if (reply == null && NeedsDrawer && echoController && !echoController.IsEchoActive && echoCabinet &&
@@ -98,9 +102,10 @@ namespace MistAndEcho.Narrative
                 hintAlpha = amount > 0 ? 1 : promptAlpha;
             }
             ShowHudLabel(prompt, hint, hintAlpha);
-            ShowHudLabel(goal, reply != null ? null : en ? EnglishHudText(currentObjective) : currentObjective);
+            ShowHudLabel(goal, reply != null ? null : en ? EnglishHudText(currentObjective) : currentObjective, GoalAlpha());
+            RefreshStrip();
             string help = null;
-            if (controlsHintTimer > 0 && hint == null && amount == 0 && subAlpha <= .01f && !reader.HasUpdates && currentObjective?.Contains("Tab") != true)
+            if (controlsHintTimer > 0 && hint == null && amount == 0 && subAlpha <= .01f && badgeUntil < Time.unscaledTime && currentObjective?.Contains("Tab") != true)
                 help = echoController && echoController.qUnlocked ?
                     (en ? "[Q] Echo    [Tab] Notebook    [F5/F9] Save / Load" : "[Q] Отголосок    [Tab] Блокнот    [F5/F9] Сохранить / загрузить") :
                     (en ? "[WASD] Move    [E] Inspect    [Tab] Notebook" : "[WASD] Движение    [E] Осмотр    [Tab] Блокнот");
@@ -118,7 +123,11 @@ namespace MistAndEcho.Narrative
                 }
             }
             ShowHudLabel(subtitle, spokenLine, subAlpha);
-            float badge = reader.HasUpdates ? 1 : 0;
+            // A sign that burns all the time says nothing. It speaks up for each new page, then steps back.
+            int fresh = reader.FreshPages;
+            if (fresh > badgeKnown) badgeUntil = Time.unscaledTime + 12;
+            badgeKnown = fresh;
+            float badge = reader.HasUpdates ? Mathf.Clamp01(badgeUntil - Time.unscaledTime) : 0;
             if (badgeFadeStart >= 0)
             {
                 badge = Mathf.Clamp01(1 - (Time.unscaledTime-badgeFadeStart)/BadgeFadeDuration);
@@ -138,33 +147,35 @@ namespace MistAndEcho.Narrative
             "Режим Q: переключатель" => "Q mode: toggle",
             "Не достать. Попробуйте подойти с другой стороны." => "Out of reach. Try the other side.",
             "Нора ещё на связи…" => "Nora is still on the line…",
-            "Прочитать письмо на остановке" => "Read the letter at the bus stop",
-            "Прочитать письмо на скамейке слева" => "Read the letter on the bench to the left",
+            "Письмо на скамейке. Я знаю этот почерк" => "The letter on the bench. I know that handwriting",
             "Прочитать письмо" => "Read the letter",
-            "Идти по лесной дороге в Вейл" => "Follow the forest road to Veil",
-            "Найти родительский дом за площадью" => "Find your childhood home beyond the square",
-            "Осмотреть дом и зайти в детскую за кухней" => "Explore the house and enter the children's room past the kitchen",
-            "Исследовать пустую стену в детской" => "Inspect the empty wall in the children's room",
-            "Подобрать батарейку и обрывок рисунка" => "Pick up the battery and the torn drawing",
-            "Подобрать батарейку в детской" => "Take the battery in the children's room",
-            "Подобрать обрывок рисунка в детской" => "Take the torn drawing in the children's room",
-            "Вставить батарейку в рацию в гостиной" => "Put the battery in the living room radio",
-            "Вернуться в дом к рации" => "Return to the radio in the house",
-            "Вернуться через мост и связаться с Норой дома" => "Cross back over the bridge and call Nora from home",
-            "Через площадь к мосту" => "Cross the square to the bridge",
-            "Выйти на площадь к старой почте" => "Go to the old post office on the square",
+            "В Вейл одна дорога. Через лес" => "One road to Veil. Through the forest",
+            "Наш дом — за площадью, за часовней" => "Home is past the square, behind the chapel",
+            "Детская — за кухней. Ноги помнят" => "The children's room is past the kitchen. My feet remember",
+            "У пустой стены в детской что-то стояло" => "Something stood by that empty wall in the children's room",
+            "Батарейка и обрывок рисунка" => "A battery and a torn drawing",
+            "Батарейка осталась в детской" => "The battery is still in the children's room",
+            "Обрывок рисунка остался в детской" => "The torn drawing is still in the children's room",
+            "Рация в гостиной. Батарейка подойдёт" => "The radio in the living room. The battery should fit",
+            "Рация осталась дома" => "The radio is back at the house",
+            "Нора ждёт у рации. Назад, через мост" => "Nora is waiting on the radio. Back over the bridge",
+            "Через площадь, к мосту" => "Across the square, to the bridge",
+            "Старая почта — за площадью" => "The old post office, past the square",
             "Слушать Нору по рации" or "Выслушать Нору по рации" => "Listen to Nora on the radio",
             "Глава II: дойти до старой почты" => "Chapter II · Reach the old post office",
-            "Перейти ручей по мосту к школе · Q" => "Cross the bridge to the school · Q",
-            "За мостом — вверх по тропе к школе" => "Follow the uphill path to the school",
-            "Глава III · Пустое место — войти в школу" => "Chapter III · Empty seat — Enter the school",
-            "Поднять жетон у последней парты" => "Pick up the token by the last desk",
-            "Сверить следы с журналом · Tab — блокнот" => "Check the clues against the register · Tab — Notebook",
-            "Восстановить строку журнала в учительской · Q + E" => "Restore the entry in the staff room register · Q + E",
-            "У заднего крыльца — доска с ласточкой · Q" => "Find the swallow board by the back steps · Q",
+            "Школа за ручьём. Мост я помню целым · Q" => "The school is across the creek. I remember the bridge whole · Q",
+            "Вверх по склону. Школа там" => "Up the slope. The school is there",
+            "Дверь школы не заперта" => "The school door isn't locked",
+            "Что-то выпало у последней парты" => "Something fell by the last desk",
+            "Её следы — в классе. Сверить с журналом · Tab" => "Her traces are in the classroom. Check the register · Tab",
+            "Пятнадцатая строка в журнале пуста · Q + E" => "Line fifteen of the register is empty · Q + E",
+            "Ласточка у заднего крыльца. Так мы метили дорогу · Q" => "A swallow by the back steps. That's how we marked the way · Q",
             "Ласточка на северной калитке · Q + E" => "Swallow on the north gate · Q + E",
-            "Выйти за северную калитку" => "Go through the north gate",
-            "Идти по тропе" => "Follow the path",
+            "Тропа к лагерю — за школой" => "The path to the camp is behind the school",
+            "Школа — за ручьём" => "The school is across the creek",
+            "Сначала — почта. Письмо прошло через неё." => "The post office first. The letter went through it.",
+            "Калитка открыта. Дальше — лес" => "The gate is open. Then the forest",
+            "По тропе, следом за ними" => "Along the path, after them",
             "Держать E · вытянуть ящик" => "Hold E · Pull out the drawer",
             "Держать E · разгладить угол тетради" => "Hold E · Smooth the corner of the exercise book",
             "Поднять жетон" => "Pick up the token",
@@ -179,16 +190,16 @@ namespace MistAndEcho.Narrative
             "Глава IV · Лагерь у озера" => "Chapter IV · Lakeside camp",
             "Лагерь у северного озера" => "Camp by the northern lake",
             "Списки под навесом" => "Check the lists under the canopy",
-            "Восстановить день эвакуации · Tab" => "Reconstruct evacuation day · Tab",
-            "Под скамьёй у костра" => "Look under the bench by the campfire",
-            "Сопоставить записи на стенде" => "Compare the notes on the board",
+            "Что здесь было в тот день? · Tab" => "What happened here that day? · Tab",
+            "У костра что-то упало под скамью" => "Something fell under the bench by the campfire",
+            "Три записи — один день. К стенду" => "Three moments, one day. To the board",
             "Выслушать Нору" => "Listen to Nora",
-            "К лодочному сараю · кольцо на причале" => "Reach the boathouse · Ring on the pier",
-            "Вернуть ручку шкафчика · Q + E" => "Restore the locker handle · Q + E",
-            "Забрать кассету" => "Take the cassette",
-            "Развернуть схему канала" => "Unfold the canal map",
-            "По береговой дороге к станции" => "Follow the shore road to the station",
-            "Прослушать кассету дежурного" => "Listen to the attendant's tape",
+            "К лодочному сараю. На причале было кольцо · Q" => "To the boathouse. There was a ring on the pier · Q",
+            "У шкафчика нет ручки · Q + E" => "The locker has no handle · Q + E",
+            "Кассета дежурного" => "The attendant's tape",
+            "Под кассетой — схема канала" => "A canal map under the tape",
+            "Берегом, к станции" => "Along the shore, to the station",
+            "Голос на плёнке" => "A voice on the tape",
             "Назвать имя — Элис" => "Say her name — Alice",
             "Глава V · Водная станция" => "Chapter V · Water station",
             _ => text

@@ -45,7 +45,7 @@ Shader "Stilstill/BridgeHalo"
      float order=saturate(.5-_Dir*(center.x-_Origin)/3.375);
      float start=i.radius.y<.5 ? .16+.42*order : 0;
      glow*=1-smoothstep(start,start+.36,_Dissolve);
-     return float4(float3(1,.24,.021)*glow,0);
+     return float4(float3(1,.52,.20)*glow*.20,0);
    }
    ENDCG
   }

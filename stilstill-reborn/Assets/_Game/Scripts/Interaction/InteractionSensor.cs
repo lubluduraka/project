@@ -132,7 +132,7 @@ namespace MistAndEcho.Interaction
                 string prompt = best.GetPromptText() ?? string.Empty;
                 string key = string.IsNullOrWhiteSpace(keyPromptLabel) ? "E" : keyPromptLabel;
                 // Echo actions supply their own localized hold or combination hint.
-                if (HoldDuration(best) > 0f || best is CampPoint camp && CampChapter.NeedsEcho(camp.id))
+                if (HoldDuration(best) > 0f || best is IHeldInteractable { OwnsKeyHint: true } || best is CampPoint camp && CampChapter.NeedsEcho(camp.id))
                     key = string.Empty;
                 PublishState(new InteractionPromptState(true, key, prompt, best));
             }
@@ -147,6 +147,7 @@ namespace MistAndEcho.Interaction
         {
             SchoolPoint point => point.school.HoldDuration(point),
             CampPoint point => point.camp.HoldDuration(point),
+            IHeldInteractable held => held.HoldDuration,
             _ => 0f
         };
 

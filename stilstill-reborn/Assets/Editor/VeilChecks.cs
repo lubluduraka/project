@@ -22,7 +22,7 @@ public static partial class RebornChecks
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         SessionState.SetBool("Reborn.Veil", true);
         SessionState.SetBool(Flag, true);
-        EditorApplication.delayCall += () => EditorApplication.delayCall += () => EditorApplication.EnterPlaymode();
+        Enter();
     }
 
     static System.Collections.IEnumerator ExerciseVillage()
@@ -197,8 +197,8 @@ public static partial class RebornChecks
         }
         if (c.school)
         {
-            Check(routeLines.SetEquals(new[]{"NoraArrival","NoraIntro","NoraHill","NoraRecords"}),"School route voice mismatch");
-            Debug.Log("SCHOOL AUDIO house directions PASS");
+            Check(routeLines.SetEquals(new[]{"NoraArrival","NoraIntro"}),"School route voice mismatch");
+            Debug.Log("SCHOOL AUDIO house directions PASS"); // the hill and the registers belong to the post office now
         }
         Check(c.state.HasStoryFlag("Chapter1Complete"), "Потерян ранний выход на площадь");
         while(c.IsTitleCardActive) yield return null;
@@ -326,6 +326,13 @@ public static partial class RebornChecks
         player = c.mover.transform;
         cc = player.GetComponent<CharacterController>();
         Place(25.8f,29,90);
+        // The road to the school is named at the post office. Until then the creek stays a creek.
+        Keys(Key.Q);
+        until=Time.time+.6f; while(Time.time<until) yield return null;
+        Keys();
+        Check(!GameObject.Find("EchoSpan"),"Мост поднялся до почты");
+        until=Time.time+.6f; while(Time.time<until) yield return null;
+        c.state.SetStoryFlag("QMailRecovered");
         Keys(Key.Q);
         until=Time.time+.12f; while(Time.time<until) yield return null;
         Keys();
@@ -503,7 +510,7 @@ public static partial class RebornChecks
         Walk(new(1,30), new(6.43f,30.28f), new(4,33));
         Walk(new(1,16), new(-9,16), new(-9,21), new(-12.4f,21));
         Walk(new(-9,21), new(-9,26), new(-17,28), new(-17,42), new(-5,43), new(6,42));
-        Walk(new(6,42), new(15,39), new(19,43), new(19,47), new(15,53), new(14,46), new(11,42), new(6,42));
+        Walk(new(6,42), new(15,39), new(19,43), new(19,47), new(15,53), new(14,46), new(13,43), new(11,42), new(6,42));
         Check(GameObject.Find("MarketArch"), "Нет арки у двора");
         var loop = CourtLoop;
         float length=0;

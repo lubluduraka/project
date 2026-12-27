@@ -29,7 +29,7 @@ public static partial class RebornChecks
     {
         var slot=new GameStateManager {currentScene="Chapter01_Veil",schoolCheckpoint="gate"};
         foreach(string flag in new[]{"IntroSeen","LetterRead","EnteredVillage","EnteredHouse","QUnlocked","EchoCabinetOpened",
-            "RadioPowered","NoraStarted","NoraFinished","Chapter1Complete","Chapter2Active","BridgeCrossed","SchoolGateOpen",
+            "RadioPowered","NoraStarted","NoraFinished","Chapter1Complete","Chapter2Active","QMailRecovered","BridgeCrossed","SchoolGateOpen",
             "CampDestinationKnown","SchoolTokenRecovered","SchoolDrawerOpened","SchoolSwallow","AliceConfirmed","SchoolYard",
             "SchoolEntered","SchoolClass","SchoolSurname","SchoolSignature"})
             slot.SetStoryFlag(flag);

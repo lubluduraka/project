@@ -51,7 +51,7 @@ Shader "Stilstill/BridgeWater"
        float core=1-smoothstep(.001,.007,d);
        float pulse=max(i.world.x,.64*_Trail.z)*smoothstep(.45,2.5,i.world.y)*smoothstep(.2,2.4,t-i.world.z);
        float glow=exp(-5*d)*.18+exp(-32*d)*.45+exp(-115*d)*.65;
-       return float4(1,.29+core*.5,.014+core*.26,saturate((glow+core)*pulse)*_Fade);
+       return float4(1,.52+core*.3,.22+core*.34,saturate((glow+core)*pulse)*_Fade*.55);
      }
      if (_Spray>.5) {
        float lane=i.uv.x*21+i.world.x*2;

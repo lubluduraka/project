@@ -24,6 +24,7 @@ namespace MistAndEcho.Narrative
         int index;
         readonly Dictionary<NotebookSpread,NotebookSpread> companions = new();
         public bool HasUpdates => Book.Updates.Count != 0;
+        internal int FreshPages => Book.Updates.Count;
         internal NotebookSpread? Companion(NotebookSpread page) =>
             companions.TryGetValue(page, out var other) ? other : null;
         bool Contains(NotebookSpread page, NotebookSpread topic) => page == topic || Companion(page) == topic;
@@ -33,7 +34,7 @@ namespace MistAndEcho.Narrative
             Home => !Book.Story("EnteredHouse") || !(Book.Story("QUnlocked") || Book.Story("EchoCabinetOpened") || Book.Drawing),
             Radio => true,
             School => !(Book.Story("AliceConfirmed") || Book.Story("CampDestinationKnown") || Book.Story("SchoolSwallow") || Book.Story("SchoolClarity")),
-            Camp or CampCase or Boathouse or CampNotes => false,
+            Camp or CampCase or Boathouse or CampNotes or Post or Station or Cape => false,
             SchoolNotes => !(Book.Found("L13") || Book.Found("L14") || Book.Found("L15")) || !(Book.Found("L16") || Book.Found("L17") || Book.Found("L18")),
             _ => !Book.Linked(page)
         };

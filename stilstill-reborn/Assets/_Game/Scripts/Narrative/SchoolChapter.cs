@@ -139,7 +139,7 @@ namespace MistAndEcho.Narrative
 
         void Dialogue()
         {
-            if (chapter.dialogueManager.IsDialogueActive || chapter.IsCalling || (chapter.camp && chapter.camp.Speaking)) return;
+            if (Speaking || chapter.dialogueManager.IsDialogueActive || chapter.IsCalling || (chapter.camp && chapter.camp.Speaking)) return;
             if (!string.IsNullOrEmpty(completing))
             {
                 string flag = completing;
@@ -332,18 +332,18 @@ namespace MistAndEcho.Narrative
         internal string Goal()
         {
             if (Has("Chapter4Active") && Position.x > 130) return "Глава IV · Лагерь у озера";
-            if (Position.x < 31.4f) return "Перейти ручей по мосту к школе · Q";
-            if (Position.x < 55) return "За мостом — вверх по тропе к школе";
-            if (Open) return Position.z < 65 ? "Выйти за северную калитку" : "Идти по тропе";
+            if (Position.x < 31.4f) return Open ? "Тропа к лагерю — за школой" : Has("BridgeCrossed") ? "Школа — за ручьём" : "Школа за ручьём. Мост я помню целым · Q";
+            if (Position.x < 55) return "Вверх по склону. Школа там";
+            if (Open) return Position.z < 65 ? "Калитка открыта. Дальше — лес" : "По тропе, следом за ними";
             if (Confirmed)
             {
                 if (!Has("CampDestinationKnown")) return "Выслушать Нору по рации";
-                return Has("SchoolSwallow") ? "Ласточка на северной калитке · Q + E" : "У заднего крыльца — доска с ласточкой · Q";
+                return Has("SchoolSwallow") ? "Ласточка на северной калитке · Q + E" : "Ласточка у заднего крыльца. Так мы метили дорогу · Q";
             }
-            if (!Has("SchoolEntered")) return "Глава III · Пустое место — войти в школу";
-            if (Dropped && !Has("SchoolTokenRecovered")) return "Поднять жетон у последней парты";
-            if (!CanRestore) return "Сверить следы с журналом · Tab — блокнот";
-            return "Восстановить строку журнала в учительской · Q + E";
+            if (!Has("SchoolEntered")) return "Дверь школы не заперта";
+            if (Dropped && !Has("SchoolTokenRecovered")) return "Что-то выпало у последней парты";
+            if (!CanRestore) return "Её следы — в классе. Сверить с журналом · Tab";
+            return "Пятнадцатая строка в журнале пуста · Q + E";
         }
 
         void Update()

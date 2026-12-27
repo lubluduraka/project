@@ -3,6 +3,10 @@ Shader "Stilstill/VeilSky"
     Properties {
         _MainTex ("Облака",2D)="gray" {}
         _HorizonColor ("Туман",Color)=(.58,.59,.63,1)
+        _ZenithTint ("Облака, тон",Color)=(1,1,1,1)
+        _DawnColor ("Заря",Color)=(0,0,0,1)
+        _DawnDir ("Откуда заря",Vector)=(0,0,1,0)
+        _Cover ("Туман поверх неба",Range(0,1))=0
     }
     SubShader {
         Tags { "Queue"="Background" "RenderType"="Background" }
@@ -15,6 +19,8 @@ Shader "Stilstill/VeilSky"
             struct v2f { float4 vertex:SV_POSITION; float3 ray:TEXCOORD0; };
             sampler2D _MainTex;
             half4 _HorizonColor;
+            float4 _ZenithTint, _DawnColor, _DawnDir;
+            float _Cover;
             v2f vert(appdata_base v) {
                 v2f o;
                 o.vertex=UnityObjectToClipPos(v.vertex);
@@ -33,7 +39,13 @@ Shader "Stilstill/VeilSky"
                 half3 sky=lerp(half3(.338,.33,.352),half3(.57,.565,.59),openSky);
                 sky+=half3(.105,.094,.084)*glow*(.34+.66*openSky);
                 sky*=lerp(.72,1.,smoothstep(.26,.64,unity_AmbientSky.b));
-                return half4(lerp(_HorizonColor.rgb,sky,smoothstep(.008,.29,d.y)),1);
+                sky*=_ZenithTint.rgb;
+                // Заря подсвечивает облака снизу и только со своей стороны: напротив неё небо ещё холодное.
+                half side=saturate(dot(normalize(d.xz+1e-4),normalize(_DawnDir.xz+1e-4))*.5+.5);
+                half low=exp(-max(0,d.y)*4.6);
+                sky+=_DawnColor.rgb*pow(side,3)*low*(.35+.9*openSky);
+                half3 rim=_HorizonColor.rgb+_DawnColor.rgb*pow(side,5)*.22;
+                return half4(lerp(rim,sky,smoothstep(.008,.29,d.y)*(1-_Cover)),1);
             }
             ENDCG
         }

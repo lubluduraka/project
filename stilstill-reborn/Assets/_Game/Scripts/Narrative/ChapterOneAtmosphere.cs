@@ -10,6 +10,8 @@ namespace MistAndEcho.Narrative
     /// </summary>
     public sealed class ChapterOneAtmosphere : MonoBehaviour
     {
+        /// <summary>One is a morning without rain.</summary>
+        internal float dry;
         private ParticleSystem rainPS, leavesPS, lakeMistPS, streamMistPS, busExhaustPS, houseDustPS, echoMotesPS, burstPS;
         private Material streakMat, softMat, leafMat;
         private Texture2D streakTex, softTex, leafTex;
@@ -86,7 +88,8 @@ namespace MistAndEcho.Narrative
                     var em = rainPS.emission;
                     bool raining = !indoors && !underShelter;
                     if (!raining && em.enabled) rainPS.Clear(true);
-                    em.enabled = raining;
+                    em.enabled = raining && dry < .98f;
+                    em.rateOverTime = 920f * (1 - dry);
                 }
                 if (leavesPS)
                 {

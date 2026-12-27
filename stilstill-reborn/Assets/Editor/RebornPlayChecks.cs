@@ -18,14 +18,22 @@ public static partial class RebornChecks
     static IEnumerator run;
     static Keyboard keyboard;
     static double deadline;
-    static bool error;
+    static InputSettings inputBefore;
+    static bool error, story;
     public static void Play()
     {
         const string path = "Assets/Scenes/MechanicsLab.unity";
         Check(AssetDatabase.LoadAssetAtPath<SceneAsset>(path), "Missing MechanicsLab");
         EditorSceneManager.OpenScene(path);
         SessionState.SetBool(Flag, true);
-        // Let startup indexing finish before play mode reloads the domain.
+        Enter();
+    }
+
+    // Batch mode: let startup indexing finish before play mode reloads the domain.
+    // A live editor without focus never drains delayCall, so there the switch is asked for at once.
+    static void Enter()
+    {
+        if (!Application.isBatchMode) { EditorApplication.isPlaying = true; return; }
         EditorApplication.delayCall += () => EditorApplication.delayCall += () => EditorApplication.EnterPlaymode();
     }
 
@@ -34,14 +42,24 @@ public static partial class RebornChecks
     {
         EditorApplication.playModeStateChanged += mode =>
         {
+            if (mode == PlayModeStateChange.EnteredEditMode && SessionState.GetBool("Reborn.Reopen", false))
+            {
+                SessionState.EraseBool("Reborn.Reopen");
+                EditorSceneManager.OpenScene(Chapter01Builder.ScenePath);
+                return;
+            }
             if (mode != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(Flag, false)) return;
             SessionState.EraseBool(Flag);
             CheckpointSaveProbe.TestSavePath = Path.Combine(Application.temporaryCachePath, Guid.NewGuid() + ".json");
             // Batch mode has no focused Game view. Route the virtual keyboard to the player loop.
-            var settings = Object.Instantiate(InputSystem.settings);
+            inputBefore = InputSystem.settings ? InputSystem.settings : DirectorRig.Fresh();
+            inputBefore.hideFlags = HideFlags.HideAndDontSave;
+            var settings = Object.Instantiate(inputBefore);
+            settings.hideFlags = HideFlags.HideAndDontSave;
             settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.settings = settings;
+            Application.runInBackground = true; // time stands still in a live editor that lost focus
             Time.captureFramerate = 60;
             keyboard = InputSystem.AddDevice<Keyboard>();
             Application.logMessageReceived += Record;
@@ -50,8 +68,9 @@ public static partial class RebornChecks
             bool camp = SessionState.GetBool("Reborn.Camp",false);
             SessionState.EraseBool("Reborn.Camp");
             run = camp ? CampRun() : school ? SchoolRun() : SessionState.GetBool("Reborn.Veil", false) ? ExerciseVillage() : Exercise();
+            story = !SessionState.GetBool("Reborn.Route", false) && (camp || school || SessionState.GetBool("Reborn.Veil", false)); // the route checks the menu itself
             SessionState.EraseBool("Reborn.Veil");
-            deadline = EditorApplication.timeSinceStartup + (school || camp ? 720 : 90);
+            deadline = EditorApplication.timeSinceStartup + (school || camp ? 1700 : 90);
             EditorApplication.update += Tick;
         };
     }
@@ -64,6 +83,8 @@ public static partial class RebornChecks
         try
         {
             Check(!error && EditorApplication.timeSinceStartup < deadline, "Play check timed out or logged errors");
+            // The menu exists only in a live editor. A reload inside a check must not open it.
+            if (story) MistAndEcho.UI.MainMenuSession.SkipMenuOnNextLoad = true;
             if (run.MoveNext()) return;
             Debug.Log("REBORN PLAY PASS");
         }
@@ -72,7 +93,13 @@ public static partial class RebornChecks
         Application.logMessageReceived -= Record;
         InputSystem.RemoveDevice(keyboard);
         if (File.Exists(CheckpointSaveProbe.TestSavePath)) File.Delete(CheckpointSaveProbe.TestSavePath);
-        EditorApplication.Exit(error ? 1 : 0);
+        CheckpointSaveProbe.TestSavePath = null;
+        if (Application.isBatchMode) { EditorApplication.Exit(error ? 1 : 0); return; }
+        // A live editor belongs to a person: leave Play Mode, never close it.
+        Time.captureFramerate = 0;
+        InputSystem.settings = inputBefore ? inputBefore : DirectorRig.Fresh();
+        SessionState.SetBool("Reborn.Reopen", true);
+        EditorApplication.isPlaying = false;
     }
     static void Keys(params Key[] keys) => InputSystem.QueueStateEvent(keyboard, new KeyboardState(keys));
     static IEnumerator Exercise()

@@ -39,17 +39,17 @@ namespace MistAndEcho.Narrative
             if (Has("Chapter4Complete")) return "Глава V · Водная станция";
             var crossing=DockGoal();
             if(crossing!=null)return crossing;
-            if (S.campRadioScene=="tape") return "Прослушать кассету дежурного";
+            if (S.campRadioScene=="tape") return "Голос на плёнке";
             if (S.campRadioScene is "answer" or "glitch") return "Выслушать Нору";
-            if (Route) return "По береговой дороге к станции";
-            if (Has("BoathouseReached")) return !Has("CampLockerOpen") ? "Вернуть ручку шкафчика · Q + E" :
-                !Has("TapeRecovered") ? "Забрать кассету" : "Развернуть схему канала";
-            if (Has("DockUnlocked")) return "К лодочному сараю · кольцо на причале";
+            if (Route) return "Берегом, к станции";
+            if (Has("BoathouseReached")) return !Has("CampLockerOpen") ? "У шкафчика нет ручки · Q + E" :
+                !Has("TapeRecovered") ? "Кассета дежурного" : "Под кассетой — схема канала";
+            if (Has("DockUnlocked")) return "К лодочному сараю. На причале было кольцо · Q";
             if (Has("CampSequenceSolved")) return "Выслушать Нору";
             if (!Has("CampEntered")) return "Лагерь у северного озера";
             if (!Has("CampBoardRead")) return "Списки под навесом";
-            if (Count<3) return "Восстановить день эвакуации · Tab";
-            return Has("MikkelWhistleRecovered") ? "Сопоставить записи на стенде" : "Под скамьёй у костра";
+            if (Count<3) return "Что здесь было в тот день? · Tab";
+            return Has("MikkelWhistleRecovered") ? "Три записи — один день. К стенду" : "У костра что-то упало под скамью";
         }
 
         public static string Place(string key,bool en) => key switch

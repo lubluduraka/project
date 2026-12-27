@@ -287,7 +287,6 @@ public static partial class Chapter01Builder
             if(!Physics.Raycast(new(139,3,91),Vector3.down,2))throw new Exception("No ground at school seam");
             fence.enabled=false;
             EditorUtility.SetDirty(fence);
-            c.motes=Enumerable.Range(0,16).Select(i=>Part("Mote","LampGlow",new(0,-10,0),Vector3.one*.034f).transform).ToArray();
         }
         void Terrain()
         {

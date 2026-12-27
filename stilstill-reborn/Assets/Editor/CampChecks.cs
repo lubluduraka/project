@@ -110,7 +110,8 @@ public static partial class RebornChecks
         Check(fixtures.Length==camp.lamps.Length && fixtures.Length>0,"Unpaired camp lights");
         foreach(var fixture in fixtures)
         {
-            var centre=fixture.GetComponentInChildren<Renderer>().bounds.center;
+            // Director stages hide the old station and tower fixtures, but their anchors must still match.
+            var centre=fixture.GetComponentInChildren<Renderer>(true).bounds.center;
             Check(camp.lamps.Count(l=>l && Vector3.Distance(l.transform.position,centre-fixture.forward*.266f)<.03f)==1,
                 "Light not in front of fixture: "+centre);
         }

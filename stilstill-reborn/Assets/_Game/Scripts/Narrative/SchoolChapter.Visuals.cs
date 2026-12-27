@@ -132,7 +132,7 @@ namespace MistAndEcho.Narrative
             var unstable = Stock(new Color(.37f,.49f,.57f));
             unstable.SetFloat("_Strength",.52f);
             foreach (var r in reflection.GetComponentsInChildren<MeshRenderer>(true))
-                r.sharedMaterial=unstable;
+                if (!r.GetComponentInParent<MemoryForm>(true)) r.sharedMaterial=unstable;
             // Keep the eraser inside the natural shoulder view, over the old chalk circle.
             classNumber.transform.position+=new Vector3(1.76f,-1.16f,-.045f);
             strokes=new Transform[15];

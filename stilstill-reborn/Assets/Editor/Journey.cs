@@ -40,6 +40,10 @@ public static partial class RebornChecks {
  static IEnumerator Journey(){
  Check(!string.IsNullOrEmpty(CheckpointSaveProbe.TestSavePath) && Path.GetFileName(CheckpointSaveProbe.TestSavePath) != CheckpointSaveProbe.DefaultSaveFileName, "No disposable slot");
  while(Time.frameCount<4 || !Application.isPlaying)yield return null;
+ // A long route can be checked in halves: the second one starts from a slot kept by the first.
+ string from=UnityEditor.SessionState.GetString("Reborn.From","");
+ UnityEditor.SessionState.EraseString("Reborn.From");
+ if(from.Length>0)File.Copy(from,CheckpointSaveProbe.TestSavePath,true);
  MainMenuSession.SkipMenuOnNextLoad=true;
  Application.runInBackground=true;
  var scene=SceneManager.LoadSceneAsync(Chapter01Builder.ScenePath);
@@ -143,10 +147,22 @@ public static partial class RebornChecks {
  }
  footfalls.Footfall+=TrackFoot;
  var previous=player.position;
- float metres=0, largest=0;
+ float metres=0, largest=0, until0;
+ AudioSource[] Voices() => Object.FindObjectsByType<AudioSource>()
+     .Where(a=>a.outputAudioMixerGroup && a.outputAudioMixerGroup.name=="Voice").ToArray();
+ var voices=Voices();
+ Check(voices.Length>0,"Voice bus not connected");
+ foreach(var trace in Object.FindObjectsByType<EchoTrace>())
+     Check(trace.clip!="Chapter01/Coat", "Spoken coat observation used as ambient sound: "+trace.id);
  int frame=Time.frameCount;
  void Trace(){
  if(Time.frameCount==frame)return;
+ AudioSource live=null;
+ foreach(var source in voices){
+     if(!source || !source.isPlaying || !source.clip)continue;
+     if(live)throw new System.InvalidOperationException($"Overlapping voices: {live.clip.name} and {source.clip.name} at {player.position}");
+     live=source;
+ }
 
  if(!sawBlink){
      skin.GetPropertyBlock(properties);
@@ -205,6 +221,33 @@ public static partial class RebornChecks {
  yield return Wait(Mathf.Max(0,hold-.45f));}
  Keys();yield return Wait(.42f);
  }
+ IEnumerator Hold(float sec,params Key[] keys){Keys(keys);yield return Wait(sec);}
+ IEnumerator Until(string flag,float sec){
+     float end=Time.time+sec;
+     while(!Has(flag)){Check(Time.time<end,"WAITING for "+flag+" at "+player.position+" goal "+c.currentObjective);Trace();yield return null;}
+     Debug.Log("ROUTE "+flag+" "+player.position);
+ }
+ // Choices wait for as long as the player does. Offer an answer every few seconds.
+ IEnumerator Answer(string flag,float sec,params Key[] answers){
+     float end=Time.time+sec;int turn=0;
+     while(!Has(flag)){Check(Time.time<end,"NO ANSWER "+flag+" goal "+c.currentObjective);yield return Press(answers[turn++%answers.Length]);yield return Wait(2.5f);}
+     Debug.Log("ROUTE "+flag);
+ }
+ // A calm walk, optionally with Q held the whole way.
+ IEnumerator Go(bool q,params float[] path){
+     for(int i=0;i<path.Length;i+=2){
+         var point=new Vector2(path[i],path[i+1]);
+         Vector2 Delta()=>point-new Vector2(player.position.x,player.position.z);
+         float end=Time.time+Delta().magnitude*(q?1.6f:1)+4;
+         while(Delta().magnitude>.16f){
+             Trace();Check(Time.time<end,"BLOCK "+player.position+" to "+point+" goal "+c.currentObjective);
+             cam.yaw=Mathf.Atan2(Delta().x,Delta().y)*Mathf.Rad2Deg;
+             Keys(q?new[]{Key.W,Key.Q}:new[]{Key.W});yield return null;
+         }
+     }
+     Keys(q?new[]{Key.Q}:new Key[0]);yield return Wait(.3f);
+     Debug.Log("GO "+player.position+" "+c.currentObjective);
+ }
  var remote=c.school.GetComponentInChildren<SchoolPoint>();
  Check(remote && !c.sensor.WithinReach(remote.GetComponent<Collider>(),remote.transform),"out of range school contact");
  var host=Object.FindAnyObjectByType<MistAndEcho.UI.MainMenuController>();
@@ -225,6 +268,7 @@ public static partial class RebornChecks {
     if(requirePair) Check(pair && sub is Label line && line.text.Contains(longLine) && sub.worldBound.height>50 && hint.worldBound.width>10,"missing wrapped subtitle or prompt");
     if(pair) Check(!hint.worldBound.Overlaps(sub.worldBound),"prompt overlaps subtitle");
  }
+ if(from.Length>0)goto Station;
  VerifyHud();
  if(Application.isBatchMode){
  var lens=Camera.main.transform;
@@ -315,7 +359,22 @@ public static partial class RebornChecks {
  Check(pilot && pilot.gameObject.activeInHierarchy,"radio pilot missing");
  Detail("RadioDetail", pilot.position-c.radio.transform.forward*.49f+Vector3.up*.18f+c.radio.transform.right*.24f,c.radio.transform.position);
  Detail("DrawingDetail",new(3.55f,1.58f,48.26f),new(3.55f,1.58f,49.67f));Portrait("Listening",-1.42f,1.05f,1.65f,1.37f);yield return Wait(29);
- yield return Walk(7.5f,48.5f,5.55f,48.5f,5.72f,45.7f,5.72f,42.1f,6,38,10,33,13,30,19,29,25.8f,29);
+ yield return Walk(7.5f,48.5f,5.55f,48.5f,5.72f,45.7f,5.72f,42.1f,6,38,10,34.5f,13.3f,33.7f);
+ // Capture time runs faster than the mixer. Wait for the receiver, not an assumed clip length.
+ float callDeadline=Time.realtimeSinceStartup+50;
+ while(c.IsCalling){Check(Time.realtimeSinceStartup<callDeadline,"Radio never released");Trace();yield return null;}
+ // The old post office: the letter passed through it before it reached him.
+ yield return Use(76,1.4f);yield return Until("PostEntered",8);
+ yield return Go(false,14.6f,34.2f,16.2f,33.9f,17.42f,33,17.95f,32.3f,19,32.6f,19.35f,34.6f,19.43f,36.49f);
+ yield return Use(76,.1f,true);Keys(Key.Q);yield return Wait(.5f);
+ yield return Hold(.2f,Key.Q,Key.E);yield return Hold(1,Key.Q);
+ foreach(var key in new[]{Key.D,Key.W,Key.D}){yield return Hold(.12f,Key.Q,key);yield return Hold(.15f,Key.Q);}
+ yield return Hold(.5f,Key.Q);yield return Hold(.12f,Key.Q,Key.D);yield return Hold(.15f,Key.Q);Frame("Sorting");
+ yield return Hold(1.45f,Key.Q,Key.E);Keys();
+ yield return Until("QMailRecovered",25);yield return Wait(19);
+ yield return Answer("NoraConfessed",120,Key.Digit1);Frame("Confession");yield return Wait(1);
+ yield return Go(false,19,32.6f,17.95f,32.3f,17.42f,33,16.2f,33.9f,14.6f,34.2f,12.6f,33.6f);
+ yield return Walk(12.4f,30,19,29,25.8f,29);
  Check(Has("Chapter1Complete"),"Chapter I");
  cam.yaw=90;Keys(Key.Q);yield return Wait(.25f);Keys();yield return Wait(5.85f);Frame("Crossing");
  yield return Walk(34.15f,29,42,29,45,29,57,29,61,30,67,31.9f,71,35,71,41.55f,62,41.5f,61.91f,42.38f);
@@ -335,12 +394,17 @@ public static partial class RebornChecks {
  yield return Use(0,2.1f,true);Check(Has("SchoolClass"),"class");
  yield return Walk(62.49f,54.77f,71,54.71f,71,50.23f,77.18f,50.23f,77.18f,51.58f);
  yield return Use(0,2.2f,true,"Register");Check(Has("AliceConfirmed"),"register");
- yield return Wait(27);
+ float schoolDeadline=Time.realtimeSinceStartup+55;
+ while(!Has("CampDestinationKnown")){Check(Time.realtimeSinceStartup<schoolDeadline,"School call never finished");Trace();yield return null;}
  yield return Walk(77.18f,50.18f,71,50.2f,71,60.46f,66.83f,60.46f,66.83f,58.74f);
  yield return Use(180,1.5f,true);Check(Has("SchoolSwallow"),"swallow");
  yield return Walk(66.83f,61,72.09f,63.4f);
  yield return Use(0,2.2f,true,"Gate");Check(Has("SchoolGateOpen"),"gate");
+ // The short approach to the ravine includes a live reply from Nora.
+ // Walk it in real time so the mixer and the trigger volume advance together.
+ Time.captureFramerate=0;
  yield return Walk(71,67,71,72,75,77,87,79,96,87,107,90); Frame("Ravine");
+ Time.captureFramerate=24;
  cam.yaw=90; yield return Wait(.4f);Frame("LakeSign");
  yield return Walk(96,87,107,90);
  yield return Walk(118,87,129,91,134,91);Frame("CampSign"); Check(Has("RavineMemory"),"trail memory");
@@ -412,6 +476,7 @@ public static partial class RebornChecks {
  Check(steps>350 && contacts.Count==2 && surfaces.Count==6, "No alternating foley across terrain");
  Debug.Log($"I-IV WALK PASS {metres:F1} m max {largest:F3} m/frame");
  // The uninterrupted route ends here; exercise overlays and a reload separately.
+ yield return Wait(9); // the chapter title owns the screen for a moment
  yield return Press(Key.Tab);Check(c.IsNotebookOpen,"notebook did not open");
  yield return Wait(1.1f);
  yield return Press(Key.Home);yield return Wait(.7f);Check(s.notebookPlace=="Arrival","Home");
@@ -433,12 +498,89 @@ public static partial class RebornChecks {
     host.HideMenu();yield return Wait(.35f);VerifyHud();
  }
  yield return Press(Key.F5);Frame("Saved");yield return Wait(.4f);
+ File.Copy(CheckpointSaveProbe.TestSavePath,"Logs/Camp/half.json",true);
  Keys(Key.F9);var limit=Time.realtimeSinceStartup+15f;
  while(c){Check(Time.realtimeSinceStartup<limit,"F9 failed");yield return null;}
  Keys();while(Time.timeSinceLevelLoad<.7f)yield return null;
  c=Object.FindAnyObjectByType<ChapterOneController>();host=Object.FindAnyObjectByType<MainMenuController>();
  Check(c && c.state.HasStoryFlag("Chapter5Ready") && c.state.HasStoryFlag("NoraNameRestored"),"F9 lost Chapter V");
  VerifyHud(); Debug.Log("HUD reload and spreads PASS");
+
+ // ---- From the station to the bus: the same session, the reloaded slot, still on foot ----
+ Station:
+ voices=Voices();
+ cam=Camera.main.GetComponent<SimpleFollowCamera>();player=c.mover.transform;s=c.state;camp=c.camp;
+ cam.lockCursorInPlay=false;actor=player.GetComponentInChildren<AshfallAnimation>();animator=actor.GetComponent<Animator>();
+ skin=actor.GetComponentInChildren<SkinnedMeshRenderer>();previous=player.position;frame=Time.frameCount;
+ // A slot from before the post office existed: its copy still lies on the outdoor table.
+ if(!Has("QMailRecovered")){yield return Go(false,266.6f,185.7f);yield return Use(0);yield return Wait(3);}
+ Check(c.inventory.HasItem("mail_register")||c.inventory.HasItem("mail_register_copy"),"mail register");
+ yield return Walk(261.4f,186.2f);yield return Use(0,2);
+ yield return Go(false,260.8f,189.5f,258.3f,194.5f);Frame("Station");
+ yield return Go(false,258.3f,197.4f,260.8f,197.8f);
+ Time.captureFramerate=0;
+ yield return Use(10);yield return Wait(.6f);
+ foreach(int rows in new[]{8,5,3}){for(int i=0;i<rows;i++)yield return Press(Key.S);yield return Press(Key.E);yield return Wait(.7f);}
+ yield return Until("ArchiveSearchActive",12);Time.captureFramerate=24;
+ yield return Go(false,259.7f,196.9f);yield return Use(180,1.2f,true);
+ yield return Go(false,264.5f,197.2f,264.9f,201);yield return Use(90,1.6f);yield return Wait(2);
+ yield return Go(false,267.9f,200.9f);
+ Keys(Key.Q);yield return Until("ArchiveRevealed",8);yield return Hold(9,Key.Q);
+ yield return Use(0,1.2f,true,"Archive");yield return Press(Key.Digit3);yield return Wait(8);
+ yield return Go(false,270.9f,200.9f);yield return Use(0,1.2f,true);yield return Press(Key.Digit1);yield return Wait(7);
+ yield return Go(false,274,200.9f);yield return Use(0,1.2f,true);yield return Press(Key.Digit1);
+ yield return Until("ArchiveRestored",12);Frame("ArchiveRestored");yield return Wait(4);
+ yield return Go(false,270.4f,199.6f);yield return Use(180);yield return Wait(13);
+ yield return Go(false,268.6f,199.3f,267.7f,197.4f);yield return Use(270,1.2f);
+ yield return Wait(12);yield return Answer("NoraRemembers",150,Key.Digit1,Key.Digit3,Key.Digit1,Key.Digit2);Frame("NoraRemembers");yield return Wait(12);
+ yield return Go(false,270,197.6f,274.4f,196.3f);yield return Use(90,2.4f);yield return Wait(3);
+ yield return Go(false,276.6f,196.1f,277.7f,194.4f);yield return Hold(3,Key.Q);Frame("Canal");Keys();
+ yield return Go(false,277.6f,198.2f);yield return Use(270,2.6f);yield return Wait(3); // the wrong valve first
+ yield return Go(false,277.6f,189);yield return Use(270,2.6f);
+ yield return Go(false,277.6f,194);yield return Use(270,2.6f);
+ yield return Go(false,277.6f,198.2f);yield return Use(270,2.6f);
+ yield return Until("SouthServiceGateOpen",12);yield return Wait(20);
+ yield return Go(false,278,186,278.5f,183.5f);yield return Wait(7);Frame("Quay");
+ // The stones exist only while he remembers them.
+ yield return Go(false,279.6f,179.6f,279.75f,178.95f);yield return Hold(.6f,Key.Q);yield return Use(180,1.9f,true);yield return Hold(2,Key.Q);
+ yield return Go(true,281.6f,177.6f,283.3f,171.7f,285.8f,163.2f,286.2f,159.6f);Frame("Stones");Keys();yield return Wait(1.5f);
+ yield return Go(false,286.5f,157.2f);yield return Hold(.6f,Key.Q);yield return Use(212,1.9f,true);yield return Hold(1.5f,Key.Q);
+ yield return Go(true,287.9f,156.1f,289.9f,149.2f,292,142);yield return Hold(1,Key.Q);Keys();yield return Wait(1);
+ yield return Go(false,293.6f,136.4f,295.1f,135.2f);yield return Hold(.6f,Key.Q);yield return Use(70,1.9f,true);yield return Hold(1.2f,Key.Q);
+ yield return Go(true,294.6f,133.2f,295.8f,129,298.4f,120,299.2f,117.2f,299.6f,115.6f);
+ yield return Until("FinalAnchorsFixed",6);Keys();yield return Wait(6);Frame("Cape");
+ yield return Go(false,300,110,300.6f,106.6f,301.7f,105.7f);yield return Wait(6);
+ yield return Go(false,301.5f,105.6f,302.1f,105.6f);
+ yield return Hold(3,Key.Q);Keys();yield return Wait(5);
+ yield return Use(104,.1f);yield return Wait(2.5f);
+ foreach(var key in new[]{Key.W,Key.W,Key.A,Key.S,Key.D,Key.F,Key.G})yield return Press(key);
+ for(int i=0;i<3;i++){yield return Hold(5.5f,Key.H);Keys();yield return Wait(2);if(i==1)Frame("Names");}
+ yield return Until("NamesWritten",15);yield return Wait(2);
+ yield return Hold(3.2f,Key.Q);Frame("Alice");while(!Has("AliceMet")){Trace();yield return null;}yield return Hold(1,Key.Q);
+ yield return Use(104,1.4f,true);yield return Hold(.5f,Key.Q);
+ yield return Go(true,301.2f,105.8f,299.4f,106);yield return Hold(7,Key.Q);
+ yield return Go(true,301.6f,105.6f);
+ float reads=Time.time+45;while(!Has("AliceRead")){Check(Time.time<reads,"AliceRead");Trace();yield return null;}
+ yield return Use(104,1.8f,true);yield return Hold(3,Key.Q);
+ Check(!Has("NamesPreserved"),"only the player may let go");
+ Keys();yield return Until("NamesPreserved",20);yield return Wait(17);
+ yield return Go(false,298.5f,104,296.5f,101,296,98.6f);yield return Use(212,1.5f);
+ yield return Go(false,294,95.2f,291.8f,92,289.5f,89.2f,287,86);
+ // One authored cut takes him from the forest path back to the village.
+ Keys(Key.W);cam.yaw=212;float road=Time.time+14;
+ while(!Has("ReturnWalk")){Check(Time.time<road,"no way back");yield return null;if(Vector3.Distance(previous,player.position)<1)Trace();}
+ Keys();float settle=Time.time+22;while(Time.time<settle)yield return null;
+ previous=player.position;frame=Time.frameCount;Frame("Dawn");
+ yield return Go(false,1.5f,24,1.3f,37.4f);yield return Use(10,1.3f);yield return Until("ListHung",6);yield return Wait(7);
+ yield return Use(10,1.1f);yield return Until("PhotoHung",6);Frame("TwoChildren");yield return Wait(7);
+ yield return Walk(1,29,1,18,4,-4,1,-17,0,-30,-2,-42,-8,-53,-11,-63,-8,-73,1,-86,10,-100,13,-110,11,-120,7,-130,4,-136,0,-151,-1.8f,-155.4f);
+ Frame("LastStop");yield return Use(180);
+ Time.captureFramerate=0;yield return Wait(18);Frame("Credits");
+ float credits=Time.time+60;
+ while(!Has("EndingComplete")){Check(Time.time<credits,"credits never end");Keys(Key.E);yield return null;yield return null;Keys();until0=Time.time+3;while(Time.time<until0)yield return null;}
+ Debug.Log($"I-VI WALK PASS {metres:F1} m");
+ Time.captureFramerate=24;
+ float quiet=Time.realtimeSinceStartup+6;while(Time.realtimeSinceStartup<quiet)yield return null;
  MainMenuSession.SkipMenuOnNextLoad=false;
  var menuScene=SceneManager.LoadSceneAsync(Chapter01Builder.ScenePath);
  while(!menuScene.isDone || Time.timeSinceLevelLoad<1.2f)yield return null;
