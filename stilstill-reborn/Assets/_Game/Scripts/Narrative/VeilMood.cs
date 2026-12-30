@@ -46,14 +46,14 @@ namespace MistAndEcho.Narrative
         };
         public static readonly VeilMood Shore = new()
         {
-            fog = C("#39454C"), density = .0135f, sky = C("#66747F"), equator = C("#58646B"), ground = C("#3D4343"),
-            sun = C("#A3B6CA"), sunPower = .27f, dusk = .9f, clouds = C("#FFFFFF"), sunAngles = new(30, 232, 0)
+            fog = C("#425866"), density = .0135f, sky = C("#728794"), equator = C("#626D72"), ground = C("#444950"),
+            sun = C("#A3B6CA"), sunPower = .32f, dusk = .74f, clouds = C("#EFF4FF"), dawn = C("#4C3532"), sunAngles = new(20, 302, 0)
         };
         // Light is time. Every anchored span moves the sky one step toward morning.
         public static readonly VeilMood FirstLight = new()
         {
-            fog = C("#66727D"), density = .0118f, sky = C("#8896A3"), equator = C("#918F8B"), ground = C("#53524F"),
-            sun = C("#C9B9AE"), sunPower = .5f, dusk = .3f, clouds = C("#FFFFFF") * 1.12f, dawn = C("#3A2A24"), dry = .45f, sunAngles = new(9, 262, 0)
+            fog = C("#718393"), density = .0118f, sky = C("#9AAABD"), equator = C("#AB9D92"), ground = C("#686059"),
+            sun = C("#F4CAB0"), sunPower = .66f, dusk = .12f, clouds = C("#FFF6ED") * 1.18f, dawn = C("#88503C"), dry = .57f, sunAngles = new(9, 306, 0)
         };
         public static readonly VeilMood Dawn = new()
         {
@@ -106,7 +106,15 @@ namespace MistAndEcho.Narrative
 
         void LateUpdate()
         {
-            if (!chapter) return;
+            // An overlay suspends stage ticks, not the current time of day.
+            if (!chapter || chapter.IsNotebookOpen || MistAndEcho.UI.MainMenuSession.IsMenuBlockingGameplay ||
+                UIOverlayGate.IsLocked(chapter.overlay) || (!asked && UIOverlayGate.GetLastReleaseFrame(chapter.overlay) == Time.frameCount))
+            {
+                asked = false;
+                if (chapter && touched && shown > 0)
+                    RenderSettings.ambientSkyColor = Color.Lerp(chapter.camp && chapter.camp.Lit ? RenderSettings.ambientSkyColor : sky, current.sky, shown);
+                return;
+            }
             if (!asked) weight = 0;
             asked = false;
             shown = weight;

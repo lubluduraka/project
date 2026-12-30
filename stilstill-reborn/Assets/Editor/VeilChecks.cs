@@ -44,12 +44,31 @@ public static partial class RebornChecks
         }
         Check(c.mover.IsGrounded, "Герой не на земле: " + player.position);
         Check(!c.echoController.qUnlocked, "Q уже открыта при старте: " + string.Join(", ", c.state.storyFlags));
+        Check(!MistAndEcho.Core.SaveSystem.HasSave("Chapter01_Veil"), "Expected a fresh test slot");
+        float departure = Time.time + 14;
+        while(Time.time < departure && c.departingBus.gameObject.activeSelf) yield return null;
+        Check(!c.departingBus.gameObject.activeSelf, "The bus treats an idle player at spawn as a roadblock");
+        Keys(Key.F9);
+        float loadDeadline = Time.realtimeSinceStartup + .6f;
+        while (Time.realtimeSinceStartup < loadDeadline) yield return null;
+        Keys();
+        Check(c, "F9 without a readable checkpoint restarted the chapter");
         Place(-1.68f,GameObject.Find("01_BusStop").transform.position.z+1.7f,-90);
         float until = Time.time+.35f;
         while(Time.time<until) yield return null;
+        void CheckView(Transform item)
+        {
+            var lens = Camera.main;
+            var mark = lens.WorldToViewportPoint(item.position);
+            var body = lens.WorldToViewportPoint(player.position + Vector3.up * .86f);
+            Check(mark.z > 0 && mark.y is > .13f and < .88f && mark.x is > .1f and < .9f && Mathf.Abs(body.x - mark.x) > .085f,
+                $"{item.name} hidden behind Daniel: {mark} vs {body}");
+        }
+        CheckView(c.envelope.transform);
         Check(c.sensor.TryInteract(), "Конверт недоступен");
         while(c.sensor.IsApproaching) yield return null;
         Check(c.IsNoteOpen && c.state.HasStoryFlag("LetterRead"), "Письмо не открылось: " + player.position);
+        Check(!c.envelope.gameObject.activeSelf && c.Find<ReturnStage>().letter.All(p => p && !p.activeSelf), "Envelope stayed on bench");
         Keys(UnityEngine.InputSystem.Key.Escape);
         while(c.IsNoteOpen) yield return null;
         Keys();
@@ -101,6 +120,12 @@ public static partial class RebornChecks
         Keys(UnityEngine.InputSystem.Key.Q);
         until=Time.time+.35f;
         while(Time.time<until) yield return null;
+        CheckView(c.echoCabinet.transform);
+        until = Time.time + 2.2f;
+        while(Time.time<until) yield return null;
+        var swallow = GameObject.Find("FoldedSwallow");
+        Check(swallow && swallow.GetComponent<MemoryForm>().Shown > .9f && c.state.HasStoryFlag("PaperSwallow") &&
+              !c.state.HasStoryFlag("AliceNameKnown"), "First Echo must reach the chest without revealing her name");
         Check(ReferenceEquals(c.sensor.CurrentTarget, c.echoCabinet) && c.sensor.TryInteract(), "Нет ручки при Q");
         Keys();
         while(c.sensor.IsApproaching) yield return null;
@@ -108,13 +133,16 @@ public static partial class RebornChecks
         Keys(Key.Q);
         until = Time.time + .32f;
         while(Time.time<until) yield return null;
+        Vector3 landing = c.echoCabinet.drawingPickup.transform.position;
         Check(c.sensor.TryInteract(), "Cannot retry Q");
         while(c.sensor.IsApproaching) yield return null;
         Check(c.echoCabinet.isOpened, "Не открыть тумбу");
         Keys();
         Place(4.75f,51.78f);
-        until=Time.time+.35f;
+        until=Time.time+.48f;
         while(Time.time<until) yield return null;
+        Check(Vector3.Distance(c.echoCabinet.drawingPickup.transform.position, landing) < .005f,
+            "Letting go of Q stranded the drawing in mid-air");
         Check(!c.echoController.IsEchoActive && c.echoCabinet.batteryPickup.activeSelf && c.sensor.TryInteract(), "Батарейка после Q");
         while(c.sensor.IsApproaching) yield return null;
         Check(c.inventory.HasItem(c.batteryItem), "Подбор батарейки");
@@ -230,6 +258,26 @@ public static partial class RebornChecks
             Debug.Log("VEIL LORE PASS " + v.id);
         }
         Check(!c.loreItems.Single(x=>x.loreId=="L06").gameObject.activeSelf, "Список остался в мире");
+        Place(16.68f,45.4f);
+        var swing = Object.FindObjectsByType<EchoTrace>().Single(t=>t.id=="home_swing");
+        var seat = c.loreItems.Single(x=>x.loreId=="L05").transform;
+        Keys(Key.Q);
+        until=Time.time+2.6f;
+        while(Time.time<until)
+        {
+            if (swing.forms[0].Shown > .4f)
+                Check(Quaternion.Angle(seat.parent.rotation, swing.moving.rotation) < .05f, "Swing slipped away from the child");
+            yield return null;
+        }
+        Check(swing.forms[0].Shown > 1 && GameObject.Find("LostSeat").GetComponent<Renderer>().enabled, "Garden memory incomplete");
+        var rain = GameObject.Find("AutumnDrizzle").GetComponent<ParticleSystem>();
+        Check(rain.main.simulationSpeed < .16f && rain.emission.rateOverTime.constant < 130, "Rain did not pause in the Echo");
+        Check(GameObject.Find("Wind").GetComponent<AudioSource>().volume < .025f, "Rain still audible in Q");
+        Keys();
+        until=Time.time+1.5f;
+        while(Time.time<until) yield return null;
+        Check(!GameObject.Find("LostSeat").GetComponent<Renderer>().enabled, "Second seat never faded");
+        Check(rain.main.simulationSpeed > .94f && rain.emission.rateOverTime.constant > 850, "Rain did not resume");
         Place(3.35f,46.08f,180);
         Keys(Key.Q);
         until = Time.time + .36f;

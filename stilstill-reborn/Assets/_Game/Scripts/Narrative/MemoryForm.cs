@@ -31,6 +31,7 @@ namespace MistAndEcho.Narrative
         public bool Anchored { get; private set; }
 
         Renderer[] parts;
+        bool[] headParts;
         Material[][] own, remembered;
         Collider[] solids;
         MaterialPropertyBlock block;
@@ -38,18 +39,26 @@ namespace MistAndEcho.Narrative
         static readonly Dictionary<Material, Material> memories = new();
 
         void Awake() => Prepare();
-        void OnDisable() { if (!Anchored) Shown = 0; }
+        void OnDisable()
+        {
+            if (Anchored) return;
+            Shown = 0;
+            sampled = false;
+            if (parts != null) foreach (var part in parts) if (part) part.enabled = false;
+        }
 
         void Prepare()
         {
             if (parts != null) return;
             block = new MaterialPropertyBlock();
             parts = GetComponentsInChildren<Renderer>(true);
+            headParts = new bool[parts.Length];
             solids = GetComponentsInChildren<Collider>(true);
             own = new Material[parts.Length][];
             remembered = new Material[parts.Length][];
             for (int i = 0; i < parts.Length; i++)
             {
+                headParts[i] = parts[i].name.EndsWith("_Head", System.StringComparison.Ordinal);
                 own[i] = parts[i].sharedMaterials;
                 remembered[i] = new Material[own[i].Length];
                 for (int j = 0; j < own[i].Length; j++) remembered[i][j] = Remember(own[i][j]);
@@ -102,6 +111,7 @@ namespace MistAndEcho.Narrative
             var field = EchoResonance.Current;
             bool echo = field && field.Active;
             float goal = Anchored || insist || wanted && echo ? presence : 0;
+            if (goal <= 0 && Shown <= 0) return;
             Shown = Mathf.MoveTowards(Shown, goal, Time.deltaTime * (goal > Shown ? 1.5f : leave));
             bool visible = Shown > .01f;
             Stride(visible);
@@ -116,8 +126,8 @@ namespace MistAndEcho.Narrative
                 block.SetFloat("_Sway", sway);
                 block.SetFloat("_Mirror", mirror);
                 // A separate head keeps its own pivot: only what touches the ground dissolves.
-                block.SetFloat("_Fade", part.name.EndsWith("_Head") ? 0 : fade);
-                block.SetFloat("_Steady", Anchored || insist || !echo ? 1 : 0);
+                block.SetFloat("_Fade", headParts[i] ? 0 : fade);
+                block.SetFloat("_Steady", Anchored || insist ? 1 : 0);
                 block.SetFloat("_Glow", light?.Invoke(part) ?? 0);
                 part.SetPropertyBlock(block);
             }

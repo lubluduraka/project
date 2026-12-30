@@ -125,6 +125,7 @@ public static partial class Chapter01Builder
         Patch(104,50,86,32,(x,z)=>Mathf.Min(82-z,Mathf.Max(0,x-110)));
         Patch(190,50,32,77,(x,z)=>Mathf.Max(82-z,Mathf.Min(x-190,127-z)));
         var soil=new Mesh{vertices=verts.ToArray(),uv=uv.ToArray(),colors=tint.ToArray(),triangles=faces.ToArray()};
+        TaperApron(soil);
         soil.RecalculateNormals();apron.AddComponent<MeshFilter>().sharedMesh=Save(soil,"ForestApron");
         apron.AddComponent<MeshRenderer>().sharedMaterial=AssetDatabase.LoadAssetAtPath<Material>(matDir+"/Veil_Ground.mat");
     }

@@ -206,6 +206,7 @@ public static partial class RebornChecks {
  cam.yaw=yaw;Keys(q?new[]{Key.Q}:new Key[0]);yield return Wait(.38f);
  Debug.Log("USE "+player.position+" "+c.sensor.CurrentTarget+" "+c.sensor.CurrentTarget?.GetPromptText());
  if(shot!=null)Frame(shot);
+ var point=c.sensor.CurrentTarget as StoryPoint;
  Keys(q?new[]{Key.Q,Key.E}:new[]{Key.E});yield return Wait(.13f);
  while(c.sensor.IsApproaching){Trace();yield return null;}
  if(hold>0){yield return Wait(.45f);if(shot!=null)Frame(shot+"Hold");
@@ -220,6 +221,10 @@ public static partial class RebornChecks {
  }
  yield return Wait(Mathf.Max(0,hold-.45f));}
  Keys();yield return Wait(.42f);
+ if(point && point.id.StartsWith("bay")){
+     Debug.Log($"ROUTE {point.id} choice {point.stage.ReplyHint} last contact {c.sensor.LastInteractionContactPoint}, progress {point.stage.ActionProgress:F2}");
+     Check(point.stage.Choosing, "No choice at "+point.id+" at "+player.position);
+ }
  }
  IEnumerator Hold(float sec,params Key[] keys){Keys(keys);yield return Wait(sec);}
  IEnumerator Until(string flag,float sec){
@@ -337,6 +342,14 @@ public static partial class RebornChecks {
  Debug.Log($"ROUTE contacts {consecutive} alternating across {upShifts} up/{downShifts} down transitions");
  yield return Walk(4,-136,7,-130,11,-120,13,-110);
  Frame("Road");
+ // Wait for the mixer while stationary. Keep movement on the same fixed clock
+ // as the per-frame displacement check, even when the editor stalls.
+ float introDeadline = Time.realtimeSinceStartup + 8;
+ var arrivalVoice = c.GetComponent<ChapterOneSound>();
+ while (arrivalVoice.Speaking) {
+     Check(Time.realtimeSinceStartup < introDeadline, "Arrival voice never finished");
+     Trace(); yield return null;
+ }
  yield return Walk(10,-100,1,-86,-8,-73,-11,-63,-8,-53,-2,-42,0,-30,1,-17,4,-4,1,18,1,29);
  Frame("Square"); Check(Has("RoadMemory"),"road memory");
  yield return Walk(1,33,6,42,6,46,5.5f,48,5.5f,51,4.5f,51.83f);
@@ -526,9 +539,9 @@ public static partial class RebornChecks {
  yield return Go(false,264.5f,197.2f,264.9f,201);yield return Use(90,1.6f);yield return Wait(2);
  yield return Go(false,267.9f,200.9f);
  Keys(Key.Q);yield return Until("ArchiveRevealed",8);yield return Hold(9,Key.Q);
- yield return Use(0,1.2f,true,"Archive");yield return Press(Key.Digit3);yield return Wait(8);
- yield return Go(false,270.9f,200.9f);yield return Use(0,1.2f,true);yield return Press(Key.Digit1);yield return Wait(7);
- yield return Go(false,274,200.9f);yield return Use(0,1.2f,true);yield return Press(Key.Digit1);
+ yield return Use(0,1.2f,true,"Archive");yield return Press(Key.Digit3);yield return Until("Bay0",2);yield return Wait(8);
+ yield return Go(false,270.9f,200.9f);yield return Use(0,1.2f,true);yield return Press(Key.Digit1);yield return Until("Bay1",2);yield return Wait(7);
+ yield return Go(false,274,200.9f);yield return Use(0,1.2f,true);yield return Press(Key.Digit1);yield return Until("Bay2",2);
  yield return Until("ArchiveRestored",12);Frame("ArchiveRestored");yield return Wait(4);
  yield return Go(false,270.4f,199.6f);yield return Use(180);yield return Wait(13);
  yield return Go(false,268.6f,199.3f,267.7f,197.4f);yield return Use(270,1.2f);
@@ -572,7 +585,8 @@ public static partial class RebornChecks {
  Keys();float settle=Time.time+22;while(Time.time<settle)yield return null;
  previous=player.position;frame=Time.frameCount;Frame("Dawn");
  yield return Go(false,1.5f,24,1.3f,37.4f);yield return Use(10,1.3f);yield return Until("ListHung",6);yield return Wait(7);
- yield return Use(10,1.1f);yield return Until("PhotoHung",6);Frame("TwoChildren");yield return Wait(7);
+ yield return Use(10,1.1f);yield return Until("PhotoHung",6);Frame("TwoChildren");yield return Wait(1.6f);
+ Check(cam.FrameShown > .95f, "Photo insert missing"); Frame("RestoredPhoto"); yield return Wait(5.4f);
  yield return Walk(1,29,1,18,4,-4,1,-17,0,-30,-2,-42,-8,-53,-11,-63,-8,-73,1,-86,10,-100,13,-110,11,-120,7,-130,4,-136,0,-151,-1.8f,-155.4f);
  Frame("LastStop");yield return Use(180);
  Time.captureFramerate=0;yield return Wait(18);Frame("Credits");

@@ -1,6 +1,6 @@
 :root {
-    --bg-scrim: rgba(16, 23, 23, 0.43);
-    --bg-column: rgba(15, 19, 17, 0.84);
+    --bg-scrim: rgba(14, 24, 28, 0.26);
+    --bg-column: rgba(13, 23, 25, 0.87);
     --bg-card: rgba(16, 20, 18, 0.94);
     --bg-row: rgba(25, 31, 28, 0.72);
     --bg-control: rgba(11, 14, 13, 0.90);
@@ -127,6 +127,12 @@
     padding: 8px 18px;
 }
 
+#subtitle.large-subtitles {
+    font-size: 32px;
+    max-width: 95%;
+    background-color: rgba(11, 19, 21, .94);
+}
+
 /* Home / Title / Pause Layout */
 .home-view {
     flex-grow: 1;
@@ -187,8 +193,8 @@
 
 .menu-root .subtitle-label {
     -unity-font: url("project://database/Assets/_Game/Resources/Notebook/caveat.ttf");
-    font-size: 40px;
-    color: var(--text-secondary);
+    font-size: 42px;
+    color: rgb(215, 198, 155);
     white-space: normal;
 }
 
@@ -209,12 +215,13 @@
     padding-right: 22px;
     padding-top: 12px;
     padding-bottom: 12px;
-    background-color: var(--bg-btn);
-    border-width: 1px;
-    border-color: var(--border-subtle);
+    background-color: rgba(15, 25, 27, .16);
+    border-width: 0;
+    border-bottom-width: 1px;
+    border-color: rgba(194, 193, 176, .14);
     border-left-width: 3px;
     border-left-color: rgba(201, 181, 145, 0.0);
-    border-radius: var(--radius-md);
+    border-radius: 0;
     color: var(--text-primary);
     transition-property: background-color, border-color, border-left-color, translate;
     transition-duration: 0.16s;
@@ -262,9 +269,9 @@
 }
 
 .nav-btn-meta {
-    font-size: var(--fs-caption);
+    font-size: 19px;
     color: var(--accent);
-    margin-top: 2px;
+    margin-top: 4px;
     white-space: normal;
 }
 

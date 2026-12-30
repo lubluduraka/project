@@ -44,7 +44,6 @@ public static partial class DirectorBuild
         return form;
     }
 
-    [MenuItem("Tools/Veil/Режиссёрская версия/6. Отголоски по миру")]
     // The envelope was baked into one mesh with the timetable sheets. Give it a body of its own, so the bench can be empty in the epilogue.
     public static void Letter()
     {
@@ -84,6 +83,13 @@ public static partial class DirectorBuild
             Object.DestroyImmediate(mesh);
             return saved;
         }
+    }
+
+    [MenuItem("Tools/Veil/Режиссёрская версия/6. Отголоски по миру")]
+    static void RebuildEchoes()
+    {
+        World();
+        Letter();
     }
 
     public static string World()
@@ -214,8 +220,9 @@ public static partial class DirectorBuild
             "Мама застёгивала до самого подбородка. Сначала мне. Потом… ещё раз, ниже.", "Mum zipped it up to the chin. Mine first. Then… again, lower down.", "Chapter01/Gear", coat);
 
         // Качели во дворе.
-        var pivot = new GameObject("Swing pivot").transform; pivot.SetParent(root, false); pivot.position = new Vector3(16.7f, 2.6f, 48.5f);
-        var girlUp = Ghost("AliceSwing", pivot, new Vector3(0, -2.21f, 0), 180);
+        var pivot = new GameObject("Swing pivot").transform; pivot.SetParent(root, false);
+        pivot.position = GameObject.Find("L05_SwingSeat").transform.position + Vector3.up * 1.9f;
+        var girlUp = Ghost("AliceSwing", pivot, new Vector3(0, -2.265f, .04f), 180);
         var yard = Moment("home_swing", new Vector3(16.7f, .6f, 48.5f), 16, 7, "QUnlocked" + before,
             "«Выше!» Я толкал, пока руки не уставали.", "“Higher!” I pushed until my arms gave out.", "Chapter01/Swing", girlUp);
         pivot.SetParent(yard.transform, true); girlUp.transform.SetParent(pivot, true);

@@ -69,7 +69,10 @@ namespace MistAndEcho.Puzzles
             }
             else
             {
-                StartCoroutine(AnimateOpen());
+                // The handle is switched off on Q-up. The parent stays awake until both
+                // real objects have landed, even when the drawer is no longer visible.
+                MonoBehaviour host = echoObject ? echoObject : this;
+                host.StartCoroutine(AnimateOpen());
             }
 
             CabinetOpened?.Invoke();

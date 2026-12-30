@@ -151,6 +151,14 @@
                             <ui:Toggle name="toggle-camera-bob" class="setting-toggle" />
                         </ui:VisualElement>
                         <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-toggle-echo" text="Отголосок без удержания Q" class="setting-label" />
+                            <ui:Toggle name="toggle-echo" class="setting-toggle" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
+                            <ui:Label name="lbl-large-subtitles" text="Крупные субтитры" class="setting-label" />
+                            <ui:Toggle name="toggle-large-subtitles" class="setting-toggle" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="setting-row">
                             <ui:Label name="lbl-language" text="Язык интерфейса" class="setting-label" />
                             <ui:DropdownField name="dropdown-language" class="setting-dropdown" />
                         </ui:VisualElement>

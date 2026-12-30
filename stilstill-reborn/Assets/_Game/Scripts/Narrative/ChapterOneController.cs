@@ -56,6 +56,9 @@ namespace MistAndEcho.Narrative
 
         private bool noteOpen;
         private NoteData currentNote;
+        private float turnNote;
+        private bool backOfNote;
+        private Texture2D envelopeArt;
         private bool notebookOpen;
         private ChapterOneSound sound;
         private ChapterOneAtmosphere atmosphere;
@@ -140,7 +143,7 @@ namespace MistAndEcho.Narrative
             {
                 film = Camera.main.GetComponent<VeilFilm>();
                 followCam = Camera.main.GetComponent<SimpleFollowCamera>();
-                if (followCam) followCam.school = school;
+                if (followCam) { followCam.school = school; followCam.chapter = this; }
             }
             if (mover && !mover.GetComponent<FootstepFoley>())
             {
@@ -154,8 +157,16 @@ namespace MistAndEcho.Narrative
             pencil = Resources.Load<AudioClip>("Notebook/Pencil");
         }
 
+        void ApplyEchoMode(GameSettingsData settings)
+        {
+            if (echoController) echoController.SetEchoInputMode(settings.toggleEcho ? EchoInputMode.Toggle : EchoInputMode.Hold);
+            if (state != null && mover) UpdateObjective();
+        }
+
         private void OnEnable()
         {
+            ApplyEchoMode(SettingsManager.Current);
+            SettingsManager.SettingsChanged += ApplyEchoMode;
             if (sensor) sensor.ApproachBlocked += HandleApproachBlocked;
             if (inventory) inventory.InventoryChanged += OnInventoryChanged;
             if (onNoteRequested) onNoteRequested.Raised += HandleNoteRequested;
@@ -186,6 +197,7 @@ namespace MistAndEcho.Narrative
 
         private void OnDisable()
         {
+            SettingsManager.SettingsChanged -= ApplyEchoMode;
             if (notebookOpen) CloseNotebook();
             if (noteOpen) CloseNote();
             hud?.RemoveFromHierarchy();
@@ -222,6 +234,8 @@ namespace MistAndEcho.Narrative
             sun = GameObject.Find("Overcast Sun").GetComponent<Light>();
             daylight = sun.intensity;
             var dome = GameObject.Find("SkyDome").GetComponent<Renderer>();
+            // Keep the sky outside the fog-limited Default layer. It has no collider.
+            if (Camera.main && (Camera.main.cullingMask & (1 << 2)) != 0) dome.gameObject.layer = 2;
             var clouds = dome.sharedMaterial;
             sky = dome.material;
             zenith = sky.GetColor("_ZenithTint");
@@ -229,12 +243,12 @@ namespace MistAndEcho.Narrative
             dusk = reader.Book.RadioComplete ? 1 : 0;
             SetupRadioIndicator();
             var swingLore = System.Array.Find(loreItems, l => l && l.loreId == "L05");
+            gameObject.AddComponent<EchoResonance>().Setup(this);
             atmosphere = gameObject.AddComponent<ChapterOneAtmosphere>();
             atmosphere.Setup(mover ? mover.transform : null, departingBus, echoCabinet ? echoCabinet.transform : null, swingLore ? swingLore.transform : null);
             ApplyAtmosphere(echoController ? echoController.EchoBlend : 0f);
             air = gameObject.AddComponent<VeilMoodDirector>();
             air.Setup(this, sun);
-            gameObject.AddComponent<EchoResonance>().Setup(this);
             if (MainMenuSession.IsMenuBlockingGameplay)
             {
                 if (departingBus) departingBus.gameObject.SetActive(false);
@@ -306,7 +320,10 @@ namespace MistAndEcho.Narrative
             float tDown = Mathf.Clamp01((-183f - z) / 13f);
             float hillDown = tDown * tDown * (3f - 2f * tDown);
             float y = 3.25f * bend + 5f * hillUp - 2.8f * hillDown - 0.02f;
-            return new Vector3(13f * bend + 1.45f, y, z);
+            // Clear the spawn capsule even if the player stands still to listen.
+            float passing = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-180, -163, z));
+            float lane = Mathf.Max(13f * bend, .46f * passing);
+            return new Vector3(1.45f + lane, y, z);
         }
 
         private void SetupBus()
@@ -612,6 +629,14 @@ namespace MistAndEcho.Narrative
             var kb = Keyboard.current;
             if (noteOpen)
             {
+                if (kb != null && kb.rKey.wasPressedThisFrame && Time.frameCount != lastOverlayToggleFrame &&
+                    currentNote.NoteId?.IndexOf("envelope", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    backOfNote = !backOfNote;
+                    Rustle();
+                }
+                turnNote = Mathf.MoveTowards(turnNote, backOfNote ? 1 : 0,
+                    SettingsManager.Current.cameraBobEnabled ? Time.unscaledDeltaTime * 2.7f : 1f);
                 if (Time.frameCount != lastOverlayToggleFrame &&
                     (mover.InteractDown || kb != null && (kb.escapeKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)))
                 {
@@ -639,20 +664,31 @@ namespace MistAndEcho.Narrative
 
             if (kb.f5Key.wasPressedThisFrame)
             {
-                SaveCheckpoint();
-                ShowBanner("Сохранено");
+                if (TrySaveCheckpoint()) ShowBanner("Сохранено");
             }
             else if (kb.f9Key.wasPressedThisFrame)
             {
+                if (!SaveSystem.HasSave(SceneManager.GetActiveScene().name))
+                {
+                    ShowBanner(HudEnglish ? "No readable save. You're still here." : "Нет доступного сохранения. Игра продолжается.");
+                    return;
+                }
                 MainMenuSession.SkipMenuOnNextLoad = true;
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
             }
 
             // Optional toggle for hold vs toggle Q mode (T key)
-            if (kb.tKey.wasPressedThisFrame && echoController != null && echoController.qUnlocked)
+            if (kb.tKey.wasPressedThisFrame && echoController != null && echoController.qUnlocked &&
+                !UIOverlayGate.IsLocked(overlay) && UIOverlayGate.GetLastReleaseFrame(overlay) != Time.frameCount)
             {
                 var nextMode = echoController.inputMode == EchoInputMode.Hold ? EchoInputMode.Toggle : EchoInputMode.Hold;
-                echoController.SetEchoInputMode(nextMode);
+                var settings = SettingsManager.Current;
+                settings.toggleEcho = nextMode == EchoInputMode.Toggle;
+                bool persist = true;
+#if UNITY_EDITOR
+                persist = string.IsNullOrEmpty(CheckpointSaveProbe.TestSavePath);
+#endif
+                SettingsManager.ApplySettings(settings, saveToPrefs: persist, applyGraphics: false);
                 controlsHintTimer = 5f;
                 ShowBanner(nextMode == EchoInputMode.Hold ? "Режим Q: удержание" : "Режим Q: переключатель");
             }
@@ -677,10 +713,11 @@ namespace MistAndEcho.Narrative
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            Color horizon = Color.Lerp(baseFogColor, new Color(.37f,.40f,.48f), dusk);
+            Color horizon = Color.Lerp(baseFogColor * new Color(.92f, .997f, 1.05f), new Color(.35f,.415f,.492f), dusk);
             // Resolve the local dusk first. Camp and Q must never overwrite each other's fog.
             horizon = Color.Lerp(horizon, new Color(.205f, .218f, .255f), campLight);
-            RenderSettings.fogColor = Color.Lerp(horizon, echoFogColor, echoBlend);
+            Color remembered = Color.Lerp(echoFogColor, new Color(.86f, .74f, .56f), .46f - campLight * .22f);
+            RenderSettings.fogColor = Color.Lerp(horizon, remembered, echoBlend * .78f);
             float density = Mathf.Lerp(baseFogDensity, .019f, campLight);
             if (moodAmount > 0)
             {
@@ -701,7 +738,7 @@ namespace MistAndEcho.Narrative
             if (atmosphere) atmosphere.dry = mood.dry * moodAmount;
             float dim = Mathf.Lerp(dusk, mood.dusk, moodAmount);
             if (sun) sun.intensity = Mathf.Lerp(daylight * (1 - .32f * dusk), mood.sunPower, moodAmount);
-            RenderSettings.fogDensity = Mathf.Lerp(density, Mathf.Lerp(echoFogDensity, density, .8f * moodAmount), echoBlend);
+            RenderSettings.fogDensity = Mathf.Lerp(density, Mathf.Lerp(echoFogDensity, density, .8f * moodAmount), echoBlend * .38f);
             if (film) film.SetEffects(echoBlend, dim);
         }
 
@@ -712,14 +749,23 @@ namespace MistAndEcho.Narrative
             if (IsCalling || titleCardActive) return;
             if (notebookOpen) CloseNotebook();
             currentNote = note;
+            backOfNote = false;
+            turnNote = 0;
             noteOpen = true;
+            Rustle();
             if (film) film.Reading = true;
             lastOverlayToggleFrame = Time.frameCount;
             UIOverlayGate.Acquire(overlay, this);
 
             if (!string.IsNullOrEmpty(note.NoteId) && note.NoteId.ToLowerInvariant().Contains("envelope"))
             {
-                if (state.SetStoryFlag("LetterRead")) Mark(Arrival);
+                if (state.SetStoryFlag("LetterRead"))
+                {
+                    Mark(Arrival);
+                    Find<ReturnStage>()?.SyncLetter();
+                    controlsHintTimer = 9;
+                    SaveCheckpoint();
+                }
                 UpdateObjective();
             }
         }
@@ -998,7 +1044,9 @@ namespace MistAndEcho.Narrative
             }
         }
 
-        public void SaveCheckpoint()
+        public void SaveCheckpoint() => TrySaveCheckpoint();
+
+        private bool TrySaveCheckpoint()
         {
             state.currentScene = SceneManager.GetActiveScene().name;
             if (school) state.schoolCheckpoint = school.Checkpoint();
@@ -1006,7 +1054,9 @@ namespace MistAndEcho.Narrative
             state.stageCheckpoint = stage ? stage.Checkpoint() : null;
             if (camp) state.campCheckpoint = state.schoolCheckpoint == "camp" ? camp.Checkpoint() : null;
             if (inventory) state.Capture(inventory);
-            SaveSystem.Write(state);
+            if (SaveSystem.Write(state)) return true;
+            ShowBanner(HudEnglish ? "Could not save your progress." : "Не удалось сохранить игру.");
+            return false;
         }
 
         private void RestoreIfAvailable()
@@ -1369,6 +1419,22 @@ namespace MistAndEcho.Narrative
                 float w = Mathf.Min(h * aspect, Screen.width - 80f);
                 h = w / aspect;
                 Rect r = new Rect((Screen.width - w) * 0.5f, (Screen.height - h) * 0.48f, w, h);
+                var sheetMatrix = GUI.matrix;
+                float angle = Mathf.SmoothStep(0, 1, turnNote) * Mathf.PI;
+                GUIUtility.RotateAroundPivot(2.4f * Mathf.Sin(angle), r.center);
+                GUIUtility.ScaleAroundPivot(new Vector2(Mathf.Max(.006f, Mathf.Abs(Mathf.Cos(angle))), 1), r.center);
+                if (turnNote >= .5f)
+                {
+                    if (!envelopeArt) envelopeArt = Resources.Load<Texture2D>("Notebook/Envelope");
+                    var face = new Rect(r.x, r.center.y - w * .342f, w, w * .684f);
+                    // Envelope is authored at 1200 x 820, imported at power-of-two dimensions.
+                    GUI.DrawTexture(face, envelopeArt, ScaleMode.StretchToFill);
+                    GUI.matrix = sheetMatrix;
+                    if (HudEnglish) DrawShadowLabel(new Rect(0, face.yMax + 2, Screen.width, 36), "To Daniel  ·  Veil",
+                        new GUIStyle(objectiveStyle) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Clamp(Screen.height / 46, 15, 25) }, .95f);
+                    DrawNoteHint(r, true);
+                    return;
+                }
                 if (notePaperTex) GUI.DrawTexture(r, notePaperTex, ScaleMode.StretchToFill);
                 else GUI.Box(r, GUIContent.none, panelStyle);
 
@@ -1454,9 +1520,17 @@ namespace MistAndEcho.Narrative
                     }
                 }
 
-                var closeStyle = new GUIStyle(objectiveStyle) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Clamp(Screen.height / 48, 15, 24) };
-                DrawShadowLabel(new Rect(r.x, r.y + h + 8, r.width, 38), HudEnglish ? "[E / Esc]  Put away" : "[E / Esc]  Убрать письмо", closeStyle, 0.9f);
+                GUI.matrix = sheetMatrix;
+                DrawNoteHint(r, isEnvelope);
             }
+        }
+
+        void DrawNoteHint(Rect rect, bool canTurn)
+        {
+            var style = new GUIStyle(objectiveStyle) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Clamp(Screen.height / 46, 15, 25) };
+            string turn = canTurn ? HudEnglish ? "[R]  Turn over      " : "[R]  Перевернуть      " : "";
+            DrawShadowLabel(new Rect(0, rect.yMax + 6, Screen.width, 38), turn +
+                (HudEnglish ? "[E / Esc]  Put away" : "[E / Esc]  Убрать письмо"), style, .95f);
         }
     }
 }

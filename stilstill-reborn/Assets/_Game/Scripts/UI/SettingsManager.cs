@@ -26,6 +26,8 @@ namespace MistAndEcho.UI
         public const string InvertYPrefKey = PrefPrefix + "InvertY";
         public const string CameraFovPrefKey = PrefPrefix + "CameraFov";
         public const string CameraBobPrefKey = PrefPrefix + "CameraBobEnabled";
+        private const string SubtitlePrefKey = PrefPrefix + "LargeSubtitles";
+        private const string EchoPrefKey = PrefPrefix + "ToggleEcho";
         public const string FullscreenModePrefKey = PrefPrefix + "FullscreenMode";
         public const string ResolutionIndexPrefKey = PrefPrefix + "ResolutionIndex";
         public const string ResolutionWidthPrefKey = PrefPrefix + "ResolutionWidth";
@@ -113,6 +115,8 @@ namespace MistAndEcho.UI
                 invertY = PlayerPrefs.GetInt(InvertYPrefKey, defaults.invertY ? 1 : 0) != 0,
                 cameraFov = PlayerPrefs.GetFloat(CameraFovPrefKey, defaults.cameraFov),
                 cameraBobEnabled = PlayerPrefs.GetInt(CameraBobPrefKey, defaults.cameraBobEnabled ? 1 : 0) != 0,
+                toggleEcho = PlayerPrefs.GetInt(EchoPrefKey, 0) != 0,
+                largeSubtitles = PlayerPrefs.GetInt(SubtitlePrefKey, 0) != 0,
                 languageCode = PlayerPrefs.GetString(LocalizationService.LanguagePrefKey, defaults.languageCode),
                 fullscreenMode = (DisplayWindowMode)PlayerPrefs.GetInt(FullscreenModePrefKey, (int)defaults.fullscreenMode),
                 resolutionIndex = PlayerPrefs.GetInt(ResolutionIndexPrefKey, defaults.resolutionIndex),
@@ -136,6 +140,8 @@ namespace MistAndEcho.UI
             PlayerPrefs.SetInt(InvertYPrefKey, clamped.invertY ? 1 : 0);
             PlayerPrefs.SetFloat(CameraFovPrefKey, clamped.cameraFov);
             PlayerPrefs.SetInt(CameraBobPrefKey, clamped.cameraBobEnabled ? 1 : 0);
+            PlayerPrefs.SetInt(SubtitlePrefKey, clamped.largeSubtitles ? 1 : 0);
+            PlayerPrefs.SetInt(EchoPrefKey, clamped.toggleEcho ? 1 : 0);
             PlayerPrefs.SetString(LocalizationService.LanguagePrefKey, clamped.languageCode);
             PlayerPrefs.SetInt(FullscreenModePrefKey, (int)clamped.fullscreenMode);
             PlayerPrefs.SetInt(ResolutionIndexPrefKey, clamped.resolutionIndex);
@@ -354,6 +360,8 @@ namespace MistAndEcho.UI
             PlayerPrefs.DeleteKey(InvertYPrefKey);
             PlayerPrefs.DeleteKey(CameraFovPrefKey);
             PlayerPrefs.DeleteKey(CameraBobPrefKey);
+            PlayerPrefs.DeleteKey(SubtitlePrefKey);
+            PlayerPrefs.DeleteKey(EchoPrefKey);
             PlayerPrefs.DeleteKey(FullscreenModePrefKey);
             PlayerPrefs.DeleteKey(ResolutionIndexPrefKey);
             PlayerPrefs.DeleteKey(ResolutionWidthPrefKey);

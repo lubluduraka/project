@@ -26,28 +26,42 @@ namespace MistAndEcho.Narrative
         public bool swing;
 
         float along, broken;
-        bool wasOn;
+        bool wasOn, finished;
+        string condition;
+        (string key, bool absent)[] rules;
         public bool Seen { get; set; }
         public bool Pulling { get; private set; }
+        internal bool Playing => wasOn;
+        internal bool NeedsReset => wasOn || finished || broken > 0;
+        internal Vector3 At => moving && wasOn && !swing ? moving.position : path.Length > 0 ? path[0] : transform.position;
 
         internal bool Allowed(ChapterOneController chapter)
         {
             if (string.IsNullOrEmpty(requires)) return true;
-            foreach (var part in requires.Split(','))
+            if (condition != requires)
             {
-                bool not = part[0] == '!';
-                if (chapter.state.HasStoryFlag(not ? part.Substring(1) : part) == not) return false;
+                condition = requires;
+                string[] keys = requires.Split(',', System.StringSplitOptions.RemoveEmptyEntries);
+                rules = new (string, bool)[keys.Length];
+                for (int i = 0; i < keys.Length; i++)
+                {
+                    bool absent = keys[i][0] == '!';
+                    rules[i] = (absent ? keys[i].Substring(1) : keys[i], absent);
+                }
             }
+            foreach (var rule in rules)
+                if (chapter.state.HasStoryFlag(rule.key) == rule.absent) return false;
             return true;
         }
 
-        internal bool Tick(ChapterOneController chapter, bool echo, Vector3 player, float wave)
+        internal bool Tick(ChapterOneController chapter, bool echo, float distance, bool reached)
         {
-            Vector3 at = moving ? moving.position : transform.position;
-            float distance = Vector3.Distance(player, at);
             bool allowed = Allowed(chapter);
             Pulling = allowed && !Seen;
-            bool on = echo && allowed && distance < radius;
+            if (!echo) finished = false;
+            bool on = echo && allowed && reached && !finished && distance < radius;
+            // One journey per breath. Never warp a rider or runner back into frame.
+            if (wasOn && !on && path.Length > 1 && echo) finished = true;
             if (unstable)
             {
                 if (on && distance < vanish) broken = Mathf.Min(1, broken + Time.deltaTime * 1.7f);
@@ -60,8 +74,7 @@ namespace MistAndEcho.Narrative
                 if (unstable) form.cold = .55f + .45f * broken;
             }
             if (on && !wasOn) along = 0;
-            bool reached = on && wave > distance;
-            if (reached && moving) Move();
+            if (on && moving && !swing) Move();
             bool arrived = on && !wasOn;
             wasOn = on;
             return arrived;
@@ -70,11 +83,6 @@ namespace MistAndEcho.Narrative
         void Move()
         {
             along += Time.deltaTime * speed;
-            if (swing)
-            {
-                moving.localRotation = Quaternion.Euler(Mathf.Sin(along * 1.9f) * 17, moving.localEulerAngles.y, 0);
-                return;
-            }
             if (path.Length < 2) return;
             float left = along;
             for (int i = 1; i < path.Length; i++)
@@ -88,7 +96,7 @@ namespace MistAndEcho.Narrative
                 step.y = 0;
                 if (step.sqrMagnitude > .01f && t < 1)
                     moving.rotation = Quaternion.Slerp(moving.rotation, Quaternion.LookRotation(step), 1 - Mathf.Exp(-6 * Time.deltaTime));
-                if (i == path.Length - 1 && t >= 1 && left > length + speed * 2.5f) along = 0;
+                if (i == path.Length - 1 && left > length + speed * 1.6f) finished = true;
                 return;
             }
         }

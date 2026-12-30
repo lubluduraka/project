@@ -181,7 +181,10 @@ namespace MistAndEcho.Narrative
             bool focus=available && (Echo || atDesk && Dropped && !Has("SchoolTokenRecovered"));
             bool close=focus && (atDesk || point && string.IsNullOrEmpty(point.loreId) && point.clue!=Graduates || pageBlend>.1f);
             float easing=1-Mathf.Exp(-dt*5);
-            shoulder=Mathf.Lerp(shoulder, close ? atDesk ? -.6f : 1.02f : 0,easing);
+            // From the aisle the old offset cancelled the normal shoulder, putting
+            // Daniel directly over the pupil's hands and the notebook.
+            float still = 1 - Mathf.InverseLerp(.2f, 1.7f, chapter.mover.CurrentHorizontalSpeed);
+            shoulder=Mathf.Lerp(shoulder, close ? atDesk ? -1.72f * still : 1.02f : 0,easing);
             tilt=Mathf.Lerp(tilt,close ? atDesk ? 11 : pageBlend>.1f ? 16 : 4 : 0,easing);
             if (reveal > 0) foreach(var m in furniture)
             {

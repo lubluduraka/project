@@ -41,7 +41,8 @@ namespace MistAndEcho.Narrative
         AudioSource shore;
 
         bool Gate => Has("SouthServiceGateOpen");
-        bool Fixed(int span) => Has("QuaySpan" + span);
+        static readonly string[] SpanFlags = { "QuaySpan0", "QuaySpan1", "QuaySpan2" };
+        bool Fixed(int span) => Has(SpanFlags[span]);
         int Next => Fixed(0) ? Fixed(1) ? Fixed(2) ? 3 : 2 : 1 : 0;
         Vector3 Room => shelter.InverseTransformPoint(P);
         bool InShelter { get { var p = Room; return p.x > -1.75f && p.x < 1.7f && Mathf.Abs(p.z) < 2.7f && Mathf.Abs(p.y) < 2; } }
@@ -202,6 +203,11 @@ namespace MistAndEcho.Narrative
             if (!Here)
             {
                 foreach (var form in walkerForms) form.wanted = false;
+                if (lantern.enabled)
+                {
+                    lantern.enabled = false;
+                    Shader.SetGlobalVector("_VeilLantern", Vector4.zero);
+                }
                 return;
             }
             if (Set("CapeSeen"))
@@ -287,7 +293,7 @@ namespace MistAndEcho.Narrative
         void Keep(int s)
         {
             running = false;
-            Set("QuaySpan" + s);
+            Set(SpanFlags[s]);
             stone[s].insist = false;
             stone[s].Anchor();
             FxAt("Stage/Stone", spans[s].position, 1, .8f, 70);
@@ -307,7 +313,11 @@ namespace MistAndEcho.Narrative
             if (Mathf.Approximately(before, goal)) return;
             height[index] = Mathf.MoveTowards(before, goal, Time.deltaTime * (goal > before ? 2.1f : 1.25f));
             if (goal > before && before < .55f && height[index] >= .55f)
-                FxAt("Stage/Stone", blocks[index].position, .34f, 1.05f + (index * 7 % 5) * .06f, 34);
+            {
+                var at = blocks[index].position;
+                FxAt("Stage/Stone", at, .34f, 1.05f + (index * 7 % 5) * .06f, 34);
+                Shader.SetGlobalVector("_QuayWake", new Vector4(at.x, at.z, Time.time, 1));
+            }
         }
 
         void PlaceStones()
@@ -363,7 +373,11 @@ namespace MistAndEcho.Narrative
             walkers.localPosition = QuayStart + Along * walkT;
             float shown = 0;
             foreach (var form in walkerForms) { form.wanted = now < 3; shown = Mathf.Max(shown, form.Shown); }
+            var field = EchoResonance.Current;
+            if (field) shown *= Mathf.Clamp01(field.Front(lantern.transform.position) * .8f);
             lantern.intensity = 1.5f * shown * (.9f + .1f * Mathf.PerlinNoise(Time.time * 5, 2));
+            Shader.SetGlobalVector("_VeilLantern", new Vector4(lantern.transform.position.x, lantern.transform.position.y,
+                lantern.transform.position.z, lantern.intensity));
             lantern.enabled = shown > .02f;
         }
 

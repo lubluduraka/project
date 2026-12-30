@@ -14,7 +14,8 @@ namespace MistAndEcho.Player
         public Transform target;
         public BoolEventChannelSO overlay;
         public Vector3 targetOffset = new Vector3(0.45f, 1.48f, 0f);
-        private float shelterBlend, lockerBlend, squeeze;
+        private float shelterBlend, lockerBlend, squeeze, attention, tipDown;
+        internal ChapterOneController chapter;
         public float distance = 3.2f;
         public float pitch = 14f;
         public float yaw = 0f;
@@ -29,6 +30,39 @@ namespace MistAndEcho.Player
         private float currentLength = -1f;
         public SchoolChapter school;
         private Camera cam;
+        private float[] visibility;
+        private float originalDefaultRange, lastRange;
+
+        // Built-in Exp2: at density * depth = 2.55, less than 0.16% of the
+        // original colour reaches the lens. Cull renderers beyond that plane,
+        // never the colliders or gameplay. The dawn automatically sees farther.
+        void UpdateVisibility()
+        {
+            if (!cam || !chapter) return;
+            if (visibility == null)
+            {
+                visibility = cam.layerCullDistances;
+                originalDefaultRange = visibility[0];
+            }
+            float limit = originalDefaultRange > 0 ? originalDefaultRange : cam.farClipPlane;
+            float depth = RenderSettings.fog && RenderSettings.fogMode == FogMode.ExponentialSquared ?
+                2.55f / Mathf.Max(RenderSettings.fogDensity, .001f) : limit;
+            // Do not move the ordinary horizon in the white transition to the epilogue.
+            float next = Mathf.Min(limit, Mathf.Max(115, Mathf.Ceil(depth)));
+            if (next == lastRange) return;
+            lastRange = next;
+            visibility[0] = next >= limit ? originalDefaultRange : next;
+            cam.layerCullDistances = visibility;
+        }
+
+        void OnDisable()
+        {
+            if (!cam || visibility == null) return;
+            visibility[0] = originalDefaultRange;
+            cam.layerCullDistances = visibility;
+            visibility = null;
+            lastRange = 0;
+        }
         private MistAndEcho.UI.MainMenuController titleMenu;
         private float baseFov;
         private ThirdPersonMover mover;
@@ -78,7 +112,7 @@ namespace MistAndEcho.Player
             }
             if (target)
             {
-                yaw = target.eulerAngles.y;
+                yaw = chapter && !chapter.state.HasStoryFlag("LetterRead") ? -22 : target.eulerAngles.y;
                 mover = target.GetComponent<ThirdPersonMover>();
             }
             if (lockCursorInPlay && !Application.isBatchMode && !UIOverlayGate.IsLocked(overlay))
@@ -93,6 +127,7 @@ namespace MistAndEcho.Player
             if (!target)
                 return;
 
+            UpdateVisibility();
             // The title shot is independent of the last checkpoint. Never move the player,
             // or replace the player's view when they pause in the middle of a scene.
             if (titleMenu && titleMenu.IsOpen && !titleMenu.IsPauseMode && school)
@@ -138,8 +173,56 @@ namespace MistAndEcho.Player
                     Mathf.InverseLerp(.48f, .9f, Vector3.Dot(toHandle.normalized, Quaternion.Euler(0,yaw,0) * Vector3.forward));
             }
             lockerBlend = Mathf.Lerp(lockerBlend, locker, 1f - Mathf.Exp(-7f * Time.deltaTime));
-            float shift = (school ? school.Shoulder : 0) + .98f * lockerBlend;
-            float look = (school ? school.Tilt : 0) + 6f * lockerBlend;
+            // Clear Daniel's silhouette without taking the mouse away. The shoulder comes back
+            // as he walks or turns away; the movement heading is never steered toward a clue.
+            float side = 0, dip = 0;
+            if (chapter && !chapter.state.HasStoryFlag("ReturnWalk"))
+            {
+                Vector3 forward = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+                float still = 1 - Mathf.InverseLerp(.15f, 1.65f, mover.CurrentHorizontalSpeed);
+                void Compose(Vector3 subject, float range, float offset, float angle)
+                {
+                    Vector3 delta = subject - pos;
+                    delta.y = 0;
+                    float weight = Mathf.InverseLerp(range, range * .56f, delta.magnitude) *
+                        Mathf.InverseLerp(.66f, .96f, Vector3.Dot(delta.normalized, forward)) * still;
+                    if (weight * offset <= side) return;
+                    side = weight * offset;
+                    dip = weight * angle;
+                }
+                if (pos.x > 275 && chapter.Stage is CapeStage cape && !chapter.state.HasStoryFlag("FinalAnchorsFixed"))
+                {
+                    foreach (var ring in cape.rings) Compose(ring.position, 2.45f, 1.03f, 12);
+                }
+                else if (pos.z is > 198 and < 203 && pos.x is > 266 and < 276 && chapter.Stage is StationStage archive)
+                {
+                    foreach (var section in archive.sections) Compose(section.transform.position, 2.36f, 1.02f, 3);
+                }
+                else if (pos.x is > 217 and < 225 && pos.z is > 154 and < 159)
+                    Compose(new Vector3(221,3.04f,158.6f), 3.2f, 1.08f, 3);
+                else if (pos.x is > 230 and < 234 && pos.z is > 137 and < 142)
+                    Compose(new Vector3(232.2f,2.46f,137.35f), 3, 1.02f, 10);
+                else if (pos.z < -152 && chapter.envelope && chapter.envelope.gameObject.activeSelf)
+                    Compose(chapter.envelope.transform.position, 2.85f, .95f, 11);
+                else if (pos.x is > 32 and < 39 && pos.z is > 26 and < 31 && EchoResonance.Current && EchoResonance.Current.ChalkVisible)
+                    Compose(new Vector3(35.9f, .52f, 28.2f), 4.5f, 1.14f, 14);
+                else if (pos.z is > 44 and < 55 && pos.x is > 0 and < 21)
+                {
+                    if (chapter.echoController.qUnlocked && chapter.echoCabinet)
+                    {
+                        var drawer = chapter.echoCabinet;
+                        bool fallen = drawer.isOpened && (drawer.batteryPickup.activeSelf || drawer.drawingPickup.activeSelf);
+                        Compose(drawer.echoObject.transform.position, 4.2f, 1.03f, fallen ? 20 : 8);
+                    }
+                    if (chapter.radio) Compose(chapter.radio.transform.position, 2.9f, .78f, 8);
+                    if (pos.x > 13) Compose(new Vector3(16.68f, .65f, 48.5f), 5, .82f, 5);
+                }
+            }
+            float ease = 1 - Mathf.Exp(-Time.deltaTime * 6.4f);
+            attention = Mathf.Lerp(attention, side, ease);
+            tipDown = Mathf.Lerp(tipDown, dip, ease);
+            float shift = (school ? school.Shoulder : 0) + .98f * lockerBlend + attention;
+            float look = (school ? school.Tilt : 0) + 6f * lockerBlend + tipDown;
             Quaternion rot = Quaternion.Euler(pitch + look * Mathf.Clamp01(1-pitch/45f), yaw, 0f);
             Vector3 desiredBob = Vector3.zero;
             if (Application.isPlaying && !Application.isBatchMode && !overlayLocked &&
@@ -171,7 +254,11 @@ namespace MistAndEcho.Player
                 cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, targetFov, 1f - Mathf.Exp(-8f * Time.deltaTime));
             }
             // Keep the shoulder on the same side of the screen when the player turns.
-            Vector3 arm = rot * new Vector3(targetOffset.x * (1f - .6f * shelterBlend) + shift, 0f, -distance * (1f - .24f * shelterBlend));
+            // From the verge, not from halfway inside the passing bus.
+            float waiting = chapter && !chapter.state.HasStoryFlag("LetterRead") && pos.z < -156
+                ? Mathf.InverseLerp(-156, -157.8f, pos.z) * Mathf.InverseLerp(72, 30, Mathf.Abs(Mathf.DeltaAngle(yaw, 0))) : 0;
+            float shoulder = targetOffset.x * (1 - .6f * shelterBlend) + shift - waiting * .84f;
+            Vector3 arm = rot * new Vector3(shoulder, 0f, -distance * (1f - .24f * shelterBlend) - .56f * waiting);
             float length = arm.magnitude;
             float limit = length;
             int count = Physics.SphereCastNonAlloc(pivot, 0.18f, arm.normalized, hits,

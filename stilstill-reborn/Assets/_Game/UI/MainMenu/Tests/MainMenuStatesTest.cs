@@ -78,6 +78,10 @@ namespace MistAndEcho.UI.Tests
             simulate.Click(rootVisualElement.Q<Button>("tab-controls"));
             simulate.FrameUpdate();
             Assert.That(m_Controller.ActiveSettingsTab, Is.EqualTo(2));
+            var captions = rootVisualElement.Q<Toggle>("toggle-large-subtitles");
+            Assert.That(captions, Is.Not.Null, "Subtitle size control missing");
+            captions.value = true;
+            Assert.That(SettingsManager.Current.largeSubtitles, Is.True);
 
             // Change a setting and verify Reset Defaults restores defaults
             var modified = SettingsManager.Current;

@@ -81,7 +81,11 @@ public static partial class RebornChecks
         Check(entrance.left && entrance.right && entrance.barrier && entrance.barrier.enabled,"Missing working photo doors");
         foreach(var pivot in new[]{entrance.left,entrance.right})
             Check(pivot.childCount==14 && pivot.Find("Door leaf") && pivot.Find("Handle") && pivot.Find("Inner panel"),"Incomplete door leaf: "+pivot.name+" "+pivot.childCount);
-        Check(camp.transform.Find("Forest apron"),"Missing camp edge");
+        var edge=camp.transform.Find("Forest apron");
+        Check(edge,"Missing camp edge");
+        var coast=edge.GetComponent<MeshFilter>().sharedMesh;
+        Check(coast.vertices.Where(p=>p.z>90 && p.z<127 && p.x>=229).Count(p=>p.y < .24f)>=36,
+            "The forest apron ends above the lake viewed from the pier");
         foreach(var t in parts.Where(t=>t.name is "Camp spruce" or "Ridge"))
             Check(t.GetComponent<CapsuleCollider>() && Physics.CheckSphere(t.position+Vector3.up,.06f,~0,QueryTriggerInteraction.Ignore),"Non-solid trunk "+t.position);
         for(int i=0;i<3;i++)

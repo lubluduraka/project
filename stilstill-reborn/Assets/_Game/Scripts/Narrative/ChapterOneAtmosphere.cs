@@ -21,12 +21,23 @@ namespace MistAndEcho.Narrative
 
         private Transform player;
         private Transform bus;
-        private Transform swingPivot;
+        private Transform swingPivot, lostSeat;
+        private EchoTrace garden;
+        private MemoryForm lostSwing;
+        private float push, swingTime;
         private Transform clockHand;
         private Transform shutter;
         private Quaternion shutterBase;
         private float clockAngle;
-        private float simTime;
+        private float simTime, airClock, listening, rainWeight, dripTimer;
+        private ParticleSystem runoff, chalkDust;
+        private ParticleSystemRenderer streaks;
+        private Mesh wires;
+        private Material wireFinish, timber;
+        private static readonly int Weather = Shader.PropertyToID("_VeilWeather");
+        internal float Stillness => listening;
+        internal float Rain => rainWeight;
+        internal bool UnderRoof { get; private set; }
 
         public void Setup(Transform playerTransform, Transform busTransform, Transform cabinetTransform, Transform swingSeat)
         {
@@ -43,6 +54,36 @@ namespace MistAndEcho.Narrative
 
             rainPS = CreateRain();
             leavesPS = CreateLeaves();
+            rainWeight = 1;
+            BindWind();
+            runoff = NewPS("Gutter drops", streakMat, null);
+            var shape = runoff.shape;
+            shape.enabled = false;
+            var drops = runoff.main;
+            drops.maxParticles = 24;
+            drops.gravityModifier = 1;
+            drops.startSpeed = 0;
+            drops.startLifetime = .7f;
+            drops.startSize = .015f;
+            drops.startColor = new Color(.86f,.91f,1,.76f);
+            var trails = runoff.GetComponent<ParticleSystemRenderer>();
+            trails.renderMode = ParticleSystemRenderMode.Stretch;
+            trails.velocityScale = .018f;
+            var emission = runoff.emission;
+            emission.enabled = false;
+            runoff.Play();
+            if (GetComponent<ChapterOneController>().school)
+            {
+                chalkDust = CreateHouseDust();
+                chalkDust.name = "Chalk in the window light";
+                chalkDust.transform.position = new Vector3(60.8f, 6.12f, 49.5f);
+                var beam = chalkDust.shape;
+                beam.scale = new Vector3(6.6f, 2.4f, 8);
+                var dust = chalkDust.main;
+                dust.maxParticles = 76;
+                dust.startSize = new ParticleSystem.MinMaxCurve(.014f,.039f);
+                dust.startColor = new Color(1,.9f,.61f,.65f);
+            }
             lakeMistPS = CreateMist("LakeMist", new Vector3(21f, 0.35f, -79f), new Vector3(26f, 0.6f, 16f), 4.8f, 1.3f);
             streamMistPS = CreateMist("StreamMist", new Vector3(28f, 0.45f, 29f), new Vector3(6f, 0.5f, 18f), 3.4f, 1.1f);
             houseDustPS = CreateHouseDust();
@@ -64,8 +105,47 @@ namespace MistAndEcho.Narrative
             }
         }
 
+        void BindWind()
+        {
+            // One shared instanced variant for the whole forest. Never bend a house that
+            // happens to use the same bark texture, or edit the developer's material.
+            foreach (var view in FindObjectsByType<MeshRenderer>())
+            {
+                string key = view.name;
+                if (key == "PowerLines_Veil_Crow" && view.TryGetComponent<MeshFilter>(out var filter) &&
+                    filter.sharedMesh && filter.sharedMesh.isReadable && filter.sharedMesh.vertexCount % 60 == 0)
+                {
+                    // AddSaggingCable emits four vertices per ring, fourteen spans per line.
+                    wires = Instantiate(filter.sharedMesh);
+                    var colour = wires.colors32;
+                    if (colour.Length != wires.vertexCount) { Destroy(wires); continue; }
+                    for (int i = 0; i < colour.Length; i++)
+                        colour[i].a = (byte)(255 * Mathf.Sin(Mathf.PI * (i / 4 % 15) / 14));
+                    wires.colors32 = colour;
+                    filter.sharedMesh = wires;
+                    wireFinish = new Material(view.sharedMaterial);
+                    wireFinish.SetFloat("_WindClass",2);
+                    view.sharedMaterial = wireFinish;
+                }
+                else if (key.StartsWith("Trunk_", System.StringComparison.Ordinal) || key == "BareBranches_Veil_Bark")
+                {
+                    if (!view.sharedMaterial || view.sharedMaterial.name != "Veil_Bark") continue;
+                    if (!timber)
+                    {
+                        timber = new Material(view.sharedMaterial) { enableInstancing = true };
+                        timber.SetFloat("_WindClass",1);
+                    }
+                    view.sharedMaterial = timber;
+                }
+            }
+        }
+
         private void OnDestroy()
         {
+            Shader.SetGlobalVector(Weather, Vector4.zero);
+            if (wires) Destroy(wires);
+            if (wireFinish) Destroy(wireFinish);
+            if (timber) Destroy(timber);
             if (streakMat) Destroy(streakMat);
             if (softMat) Destroy(softMat);
             if (leafMat) Destroy(leafMat);
@@ -79,23 +159,35 @@ namespace MistAndEcho.Narrative
             if (!enabled) return;
             float dt = Time.deltaTime;
             simTime += dt;
-
+            UnderRoof = underShelter;
+            listening = Mathf.MoveTowards(listening, echoBlend, dt * (echoBlend > listening ? 1.48f : .91f));
+            float held = Mathf.SmoothStep(0, 1, listening);
+            airClock += dt * (1 - .92f * held);
+            rainWeight = (1 - dry) * (1 - held);
+            Shader.SetGlobalVector(Weather, new Vector4(rainWeight, held, airClock, dry));
             if (player)
             {
                 if (rainPS)
                 {
                     rainPS.transform.position = player.position + Vector3.up * 10.5f;
                     var em = rainPS.emission;
-                    bool raining = !indoors && !underShelter;
+                    bool raining = !indoors && !underShelter && dry < .98f;
                     if (!raining && em.enabled) rainPS.Clear(true);
-                    em.enabled = raining && dry < .98f;
-                    em.rateOverTime = 920f * (1 - dry);
+                    em.enabled = raining;
+                    em.rateOverTime = 920f * rainWeight;
+                    var motion = rainPS.main;
+                    motion.simulationSpeed = 1 - .93f * held;
+                    streaks.velocityScale = .012f * (1 - .92f * held);
+                    Gutter(dt);
                 }
                 if (leavesPS)
                 {
                     leavesPS.transform.position = player.position + Vector3.up * 6.5f;
                     var em = leavesPS.emission;
-                    em.enabled = !indoors;
+                    if (indoors && em.enabled) leavesPS.Clear();
+                    em.enabled = !indoors && !underShelter;
+                    var fall = leavesPS.main;
+                    fall.simulationSpeed = 1 - .86f * held;
                 }
                 if (echoMotesPS)
                 {
@@ -132,12 +224,25 @@ namespace MistAndEcho.Narrative
                 ls.light.intensity = ls.baseInt * fade * (1f + n * (ls.outdoor ? 0.12f : 0.06f)) * dip;
             }
 
-            // Gentle wind sway on garden swing
-            if (swingPivot)
+            // One pivot for the wood, the ropes and the passenger. The swing keeps
+            // the last push after she has gone; the torn second rope takes less weight.
+            if (swingPivot && (player.position - swingPivot.position).sqrMagnitude < 42*42)
             {
-                float angle = Mathf.Sin(simTime * 1.05f) * 5.8f + Mathf.Sin(simTime * 0.43f) * 2.1f;
-                swingPivot.localRotation = Quaternion.Euler(angle, 0f, 0f);
+                bool occupied = garden && garden.Playing;
+                push = Mathf.MoveTowards(push, occupied ? 1 : 0, dt * (occupied ? .88f : .155f));
+                swingTime += dt * Mathf.Lerp(1.42f, 2.15f, push);
+                float angle = Mathf.Sin(swingTime) * (3.4f + 14 * push) + Mathf.Sin(simTime * .43f);
+                swingPivot.localRotation = Quaternion.Euler(angle, 0, 0);
+                if (garden && garden.moving) garden.moving.rotation = swingPivot.rotation;
+                if (lostSwing)
+                {
+                    lostSwing.wanted = occupied && push > .36f;
+                    // Rotate about the exposed ends, so the restored cords don't shear apart.
+                    lostSeat.localRotation = Quaternion.Euler(5 * Mathf.Sin(swingTime - .84f), 0, 0);
+                    lostSeat.localPosition = Vector3.right * 1.19f + (lostSeat.localRotation * Vector3.up - Vector3.up) * .402f;
+                }
             }
+            else if (lostSwing && lostSwing.wanted) lostSwing.wanted = false;
 
             // Wall clock ticks steadily and pauses while holding Q
             if (clockHand && echoBlend < 0.35f)
@@ -152,6 +257,30 @@ namespace MistAndEcho.Narrative
                 float sway = Mathf.Sin(simTime * 0.65f) * 5.5f + Mathf.Sin(simTime * 1.45f) * 2.2f;
                 shutter.localRotation = shutterBase * Quaternion.Euler(0f, sway, 0f);
             }
+        }
+
+        void Gutter(float dt)
+        {
+            var p = player.position;
+            if (chalkDust)
+            {
+                var dust = chalkDust.emission;
+                dust.enabled = (p - chalkDust.transform.position).sqrMagnitude < 14 * 14;
+                dust.rateOverTime = 4 + 8 * listening;
+            }
+            var flow = runoff.main;
+            flow.simulationSpeed = Mathf.Lerp(.12f, 1, rainWeight);
+            if (rainWeight < .1f || (dripTimer -= dt * rainWeight) > 0) return;
+            dripTimer = Random.Range(.14f, .52f);
+            Vector3 lip;
+            if (p.z < -145 && p.z > -169)
+                lip = new Vector3(-1.04f, 2.26f, Random.value < .68f ? -155.03f : -157.96f);
+            else if (p.x < 14 && p.z is > 33 and < 46)
+                lip = new Vector3(Random.value < .6f ? 3.49f : 8.53f, 2.65f, 42.78f);
+            else if (p.x is > 212 and < 231 && p.z is > 149 and < 161)
+                lip = new Vector3(218.63f,4.91f,156.46f);
+            else return;
+            runoff.Emit(new ParticleSystem.EmitParams { position = lip, velocity = new Vector3(.075f, -.34f, .012f) }, 1);
         }
 
         public void BurstNurseryDust(Vector3 worldPos)
@@ -208,6 +337,27 @@ namespace MistAndEcho.Narrative
             pivot.position = new Vector3(swingSeat.position.x, swingSeat.position.y + 1.9f, swingSeat.position.z);
             swingSeat.SetParent(pivot, true);
             swingPivot = pivot;
+            garden = EchoResonance.Current ? EchoResonance.Current.Garden : null;
+            if (!garden || !garden.moving) return;
+            var model = Resources.Load<GameObject>("Props/OrchardSwing");
+            if (!model) return;
+            var swing = Instantiate(model, parent, false).transform;
+            swing.position = pivot.position;
+            var current = swing.Find("OrchardSeat");
+            lostSeat = swing.Find("LostSeat");
+            if (!current || !lostSeat) { Destroy(swing.gameObject); return; }
+            // Retain the original L05 contact and collision, not the blockout renderers.
+            foreach (var r in swingSeat.GetComponentsInChildren<MeshRenderer>()) r.enabled = false;
+            current.SetParent(pivot, false);
+            current.localPosition = Vector3.zero;
+            lostSeat.localPosition = Vector3.right * 1.19f;
+            lostSwing = lostSeat.gameObject.AddComponent<MemoryForm>();
+            lostSwing.sway = lostSwing.fade = 0;
+            lostSwing.leave = 1.35f;
+            lostSwing.light = _ => .65f;
+            garden.moving.position = pivot.position;
+            // Locate the hips over the slats, not over the old thick blockout.
+            if (garden.forms.Length > 0) garden.forms[0].transform.localPosition = new Vector3(0, -2.265f, .04f);
         }
 
         private ParticleSystem NewPS(string name, Material mat, Transform parent = null)
@@ -243,11 +393,11 @@ namespace MistAndEcho.Narrative
             shape.scale = new Vector3(18f, 18f, 0.8f);
             var em = ps.emission;
             em.rateOverTime = 920f;
-            var ren = ps.GetComponent<ParticleSystemRenderer>();
-            ren.renderMode = ParticleSystemRenderMode.Stretch;
-            ren.velocityScale = .012f;
-            ren.lengthScale = 1.15f;
-            ren.maxParticleSize = .025f;
+            streaks = ps.GetComponent<ParticleSystemRenderer>();
+            streaks.renderMode = ParticleSystemRenderMode.Stretch;
+            streaks.velocityScale = .012f;
+            streaks.lengthScale = 1.15f;
+            streaks.maxParticleSize = .025f;
 
             // Use the surface actually struck, not a second cloud following the player's feet.
             var collision = ps.collision;

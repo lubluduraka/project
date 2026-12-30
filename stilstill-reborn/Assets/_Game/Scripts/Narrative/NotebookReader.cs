@@ -105,6 +105,8 @@ namespace MistAndEcho.Narrative
             int next = pages.FindIndex(p => Contains(p,spread));
             if (next < 0) return;
             Previous = Current;
+            // Post is inserted before School but its save ID sorts after Camp.
+            int before = index;
             Current = pages[next];
             index = next;
             Book.Place = spread.ToString();
@@ -114,7 +116,7 @@ namespace MistAndEcho.Narrative
             ResetEcho();
             if (Previous == Current) return;
             Opening = 0;
-            Turn = Previous < Current ? 1 : -1;
+            Turn = before < next ? 1 : -1;
             Turned?.Invoke();
         }
 

@@ -18,7 +18,10 @@ Shader "Stilstill/VeilPlants"
                 v2f o;
                 UNITY_SETUP_INSTANCE_ID(v);
                 float3 p=mul(unity_ObjectToWorld,v.vertex).xyz;
-                float t=_Time.y;
+                float t=VeilTime();
+                // Atlas columns 2–3 are crowns. The ground cover uses world space vertices.
+                if (v.texcoord.x > .5 && v.vertex.y > .85)
+                    p.xz += VeilBend(p, v.vertex.y);
                 float phase=dot(p.xz,float2(.71,.34));
                 float wave=smoothstep(-.4,.95,sin(phase*.28-t*.82)+.35*sin(t*.43+p.z*.21));
                 float gust=.23*sin(phase-t*1.35)+wave*(.85+.28*sin(p.z*2.7-t*3.1));
@@ -26,7 +29,9 @@ Shader "Stilstill/VeilPlants"
                 o.pos=mul(UNITY_MATRIX_VP,float4(p,1));
                 o.depth=o.pos.w;
                 o.uv=v.texcoord.xy;
-                o.tint=half4(v.color.rgb*(.68+.26*v.color.a+.035*gust),VeilMist(p));
+                half sun=VeilPast(p);
+                half3 tint=lerp(half3(.94,1.,1.04),half3(1.34,1.22,.91),sun);
+                o.tint=half4(v.color.rgb*tint*(.68+.26*v.color.a+.035*gust),VeilMist(p));
                 UNITY_TRANSFER_FOG(o,o.pos);
                 return o;
             }

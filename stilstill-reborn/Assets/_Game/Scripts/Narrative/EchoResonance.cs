@@ -8,10 +8,9 @@ namespace MistAndEcho.Narrative
     /// Q is not a switch, it is listening. The past comes out in a wave from the one who remembers,
     /// the rain holds its breath, and the ash leans toward the nearest thing nobody wrote down.
     /// </summary>
-    [DefaultExecutionOrder(-50)]
+    [DefaultExecutionOrder(-50), Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
     public sealed partial class EchoResonance : MonoBehaviour
     {
-        [field: Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
         public static EchoResonance Current { get; private set; }
         static readonly int Wave = Shader.PropertyToID("_EchoWave");
 
@@ -23,11 +22,23 @@ namespace MistAndEcho.Narrative
         EchoTrace nearest;
         ParticleSystem ash;
         ParticleSystem.Particle[] flakes;
-        AudioSource pull, moment;
+        AudioSource pull;
+        readonly AudioSource[] moments = new AudioSource[3];
+        readonly EchoTrace[] sounding = new EchoTrace[3];
+        int nextMoment;
+        EchoTrace garden, chalk;
+        internal EchoTrace Garden => garden;
+        internal bool ChalkVisible => chalk && (chalk.Playing || Time.time < chalkUntil);
+        float chalkUntil;
+        GroundImprints marks;
+        Material ashMaterial;
+        Texture2D ashTexture;
 
         public bool Active => echo && echo.IsEchoActive;
         public float Blend => echo ? echo.EchoBlend : 0;
+        public Vector3 Origin => origin;
         public float Radius => radius;
+        public float Front(Vector3 at) => radius - Vector3.Distance(at, origin);
         public EchoTrace Nearest => nearest;
         /// <summary>A stage may name what matters most right now: the ash goes there first.</summary>
         public Vector3? Focus { get; set; }
@@ -37,8 +48,26 @@ namespace MistAndEcho.Narrative
             Current = this;
             chapter = owner;
             echo = owner.echoController;
+            // An optional sound, attached to the existing roadside bicycle. No UI or item.
+            foreach (var cue in FindObjectsByType<HomeObservation>())
+                if (cue.observationFlag == "SawBicycle" && !cue.TryGetComponent<EchoTrace>(out _))
+                {
+                    var bell = cue.gameObject.AddComponent<EchoTrace>();
+                    bell.id = "road_bell";
+                    bell.requires = "SawBicycle,ReturnWalk,PhotoHung";
+                    bell.clip = "Post/Bell";
+                    bell.gain = .3f;
+                    bell.pitch = 1.32f;
+                    bell.radius = 13;
+                    bell.near = 9;
+                }
             traces = FindObjectsByType<EchoTrace>();
-            foreach (var trace in traces) trace.Seen = owner.state.HasStoryFlag("Trace_" + trace.id);
+            foreach (var trace in traces)
+            {
+                trace.Seen = owner.state.HasStoryFlag("Trace_" + trace.id);
+                if (trace.swing) garden = trace;
+                if (trace.id == "bank_chalk") chalk = trace;
+            }
             Shader.SetGlobalVector(Wave, new Vector4(0, 0, 0, 9999));
             pull = Source("Resonance", 1);
             pull.clip = Resources.Load<AudioClip>("Chapter01/Echo");
@@ -47,13 +76,20 @@ namespace MistAndEcho.Narrative
             pull.minDistance = 3;
             pull.maxDistance = 46;
             pull.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 1500;
-            moment = Source("Remembered sound", 1);
-            moment.rolloffMode = AudioRolloffMode.Linear;
-            moment.minDistance = 2.5f;
-            moment.maxDistance = 26;
-            moment.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 3100;
-            moment.gameObject.AddComponent<AudioReverbFilter>().reverbPreset = AudioReverbPreset.Hallway;
+            pull.volume = 0;
+            for (int i = 0; i < moments.Length; ++i)
+            {
+                var voice = moments[i] = Source("Remembered sound", 1);
+                voice.rolloffMode = AudioRolloffMode.Linear;
+                voice.minDistance = 2.5f;
+                voice.maxDistance = 26;
+                voice.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency = 3100;
+            }
+            marks = new GroundImprints();
+            var boots = owner.mover.GetComponent<FootstepFoley>();
+            if (boots) boots.GroundContact += marks.Step;
             CreateAsh();
+            BindSwallow();
         }
 
         AudioSource Source(string title, float spatial)
@@ -70,13 +106,21 @@ namespace MistAndEcho.Narrative
         void OnDestroy()
         {
             if (Current == this) Current = null;
+            if (paperStock) Destroy(paperStock);
+            if (ashMaterial) Destroy(ashMaterial);
+            if (ashTexture) Destroy(ashTexture);
+            if (marks != null && chapter && chapter.mover && chapter.mover.TryGetComponent<FootstepFoley>(out var boots))
+                boots.GroundContact -= marks.Step;
+            marks?.Dispose();
             Shader.SetGlobalVector(Wave, new Vector4(0, 0, 0, 9999));
         }
 
         void Update()
         {
-            if (!chapter || !chapter.mover || Time.timeScale <= 0) return;
+            if (!chapter || !chapter.mover || MainMenuSession.IsMenuBlockingGameplay) return;
             Vector3 player = chapter.mover.transform.position;
+            marks.Draw(player);
+            if (Time.timeScale <= 0) return;
             if (Active)
             {
                 if (since <= 0) { origin = player + Vector3.up * 1.2f; radius = 0; }
@@ -85,32 +129,60 @@ namespace MistAndEcho.Narrative
                 radius = Mathf.Min(600, radius + Time.deltaTime * (7 + since * since * 30));
             }
             else since = 0;
-            Shader.SetGlobalVector(Wave, new Vector4(origin.x, origin.y, origin.z, Active || Blend > 0 ? radius : 9999));
-
+            // Keep the last front while dissolving: a short tap must not reveal every
+            // unreached form for one frame when the screen blend returns to zero.
+            Shader.SetGlobalVector(Wave, new Vector4(origin.x, origin.y, origin.z, radius));
             EchoTrace best = null;
             float bestDistance = 70;
             bool free = !UIOverlayGate.IsLocked(chapter.overlay) && !chapter.IsCalling;
             foreach (var trace in traces)
             {
                 if (!trace || !trace.isActiveAndEnabled) continue;
-                Vector3 at = trace.moving ? trace.moving.position : trace.transform.position;
+                Vector3 at = trace.At;
                 float distance = Vector3.Distance(player, at);
-                if (distance > 90 && trace != nearest) continue;
-                if (trace.Tick(chapter, Active, player, radius) && !string.IsNullOrEmpty(trace.clip)) Sound(trace, at);
-                if (Active && !trace.Seen && trace.Pulling && distance < trace.near && radius > distance && since > .8f && free) Notice(trace);
+                if (distance > 90 && trace != nearest && !trace.NeedsReset) continue;
+                bool reached = (at - origin).sqrMagnitude <= radius * radius;
+                bool arrived = trace.Tick(chapter, Active, distance, reached);
+                if (arrived && !string.IsNullOrEmpty(trace.clip)) Sound(trace, at);
+                if (arrived && trace == chalk && trace.forms.Length > 0) marks.DrawFish(trace.forms[0].transform);
+                if (trace == chalk && trace.Playing) chalkUntil = Time.time + 4;
+                if (trace.Playing && trace.Pulling && distance < trace.near && since > .8f && free) Notice(trace);
                 if (trace.Pulling && !trace.unstable && distance < bestDistance) { best = trace; bestDistance = distance; }
             }
+            if (garden && garden.Playing && since > 1.3f && (garden.At-player).sqrMagnitude < 49) gardenHeld = true;
+            if (!Active && gardenHeld)
+            {
+                if (free && (garden.At-player).sqrMagnitude < 64) marks.LeaveSwing(garden.At);
+                gardenHeld = false;
+            }
             nearest = best;
+            Paper(player);
             Lean(player);
+            for (int i = 0; i < moments.Length; i++)
+            {
+                var trace = sounding[i];
+                if (!trace || !moments[i].isPlaying) continue;
+                if (trace.Playing) moments[i].transform.position = trace.At + Vector3.up;
+                float volume = trace.Playing ? trace.gain * SettingsManager.Current.sfxVolume * (chapter.StageBusy ? .5f : 1) : 0;
+                moments[i].volume = Mathf.MoveTowards(moments[i].volume, volume, Time.deltaTime * 1.2f);
+                if (moments[i].volume == 0) moments[i].Stop();
+            }
         }
 
+        bool gardenHeld;
         void Sound(EchoTrace trace, Vector3 at)
         {
             var clip = Resources.Load<AudioClip>(trace.clip);
             if (!clip) return;
+            // A second nearby trace must never move or repitch the first voice.
+            int index = nextMoment++ % moments.Length;
+            var moment = moments[index];
+            sounding[index] = trace;
             moment.transform.position = at + Vector3.up;
             moment.pitch = trace.pitch;
-            moment.PlayOneShot(clip, trace.gain * SettingsManager.Current.sfxVolume);
+            moment.clip = clip;
+            moment.volume = trace.gain * SettingsManager.Current.sfxVolume;
+            moment.Play();
         }
 
         void Notice(EchoTrace trace)
@@ -155,7 +227,9 @@ namespace MistAndEcho.Narrative
             noise.strength = .16f;
             noise.frequency = .5f;
             var view = owner.GetComponent<ParticleSystemRenderer>();
-            view.material = new Material(Shader.Find("Legacy Shaders/Particles/Alpha Blended")) { mainTexture = Flake() };
+            ashTexture = Flake();
+            ashMaterial = new Material(Shader.Find("Legacy Shaders/Particles/Alpha Blended")) { mainTexture = ashTexture };
+            view.sharedMaterial = ashMaterial;
             view.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             flakes = new ParticleSystem.Particle[160];
             ash.Play();
@@ -198,13 +272,14 @@ namespace MistAndEcho.Narrative
             var emission = ash.emission;
             emission.rateOverTime = Active ? 30 : 0;
             ash.transform.position = player + Vector3.up * 1.15f;
-            Vector3? goal = Focus ?? (nearest ? nearest.transform.position + Vector3.up * 1.1f : (Vector3?)null);
+            Vector3? goal = Focus ?? (nearest ? nearest.At + Vector3.up * 1.1f : (Vector3?)null);
             Focus = null;
             float volume = 0;
-            if (goal.HasValue)
+            if (goal.HasValue && (Active || ash.particleCount > 0))
             {
                 float distance = Vector3.Distance(goal.Value, player);
-                volume = Active ? .34f * Mathf.Clamp01(1.15f - distance / 46) : 0;
+                bool reached = (goal.Value - origin).sqrMagnitude <= radius * radius;
+                volume = Active && reached ? .34f * Mathf.Clamp01(1.15f - distance / 46) : 0;
                 pull.transform.position = goal.Value;
                 int count = ash.GetParticles(flakes);
                 float step = 1 - Mathf.Exp(-1.6f * Time.deltaTime);

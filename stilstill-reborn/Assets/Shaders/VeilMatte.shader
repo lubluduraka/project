@@ -17,6 +17,7 @@ Shader "Stilstill/VeilMatte"
         _Verge ("Обочина", 2D) = "white" {}
         _Weathering ("Потёртости остановки", Range(0,1)) = 0
         _Flow ("Скорость течения", Range(0,1)) = 0
+        [HideInInspector] _WindClass ("Wind response", Float) = 0
         _Glow ("Самосвечение", Range(0,1.5)) = 0
     }
     SubShader
@@ -43,7 +44,10 @@ Shader "Stilstill/VeilMatte"
             return exp2(-blur)*saturate(-dot(ray.xz,view.xz)*3)*grain+1.35/d2;
         }
         half4 _Color;
-        float _Tiles, _Glow, _Relief, _Sheen, _Rain, _Flow;
+        float _Tiles, _Glow, _Relief, _Sheen, _Rain, _Flow, _WindClass;
+        float4 _QuayWake; // xz, impact time, strength
+        float4 _VeilLantern; // xyz, intensity
+        #include "VeilWeather.cginc"
         struct Varyings {
             float4 pos : SV_POSITION;
             float2 uv : TEXCOORD0;
@@ -60,8 +64,12 @@ Shader "Stilstill/VeilMatte"
             float3 rest = v.vertex.xyz;
             float3 restNormal = v.normal;
             ApplySchoolGesture(v.vertex,v.normal);
-            o.pos = UnityObjectToClipPos(v.vertex);
             o.world = mul(unity_ObjectToWorld,v.vertex).xyz;
+            if (_WindClass > 1.5) {
+                float f=VeilTime()*1.25 + .08*o.world.z;
+                o.world.xy += v.color.a*float2(.065*sin(f)+.017*sin(f*2.7),.023*sin(f*1.6));
+            } else if (_WindClass > .5) o.world.xz+=VeilBend(o.world,rest.y);
+            o.pos = mul(UNITY_MATRIX_VP,float4(o.world,1));
             o.normal = UnityObjectToWorldNormal(v.normal);
             o.tint = _Color * v.color;
             // Retain path paint and moisture, soften the half-metre vertex brightness grid.
@@ -85,12 +93,12 @@ Shader "Stilstill/VeilMatte"
             half3 n = normalize(i.normal);
             half3 l = normalize(UnityWorldSpaceLightDir(i.world));
             UNITY_LIGHT_ATTENUATION(atten, i, i.world);
-            float2 uv=i.uv+_Time.y*_Flow*float2(.021,.11);
+            float2 uv=i.uv+VeilTime()*_Flow*float2(.021,.11);
             half3 sampleRGB=tex2D(_MainTex,uv).rgb;
             sampleRGB=lerp(half3(.72,.70,.65),sampleRGB,_PatternContrast);
             if (_Flow>0) {
                 // A second current breaks the straight scroll and moves the reflected sky.
-                half3 crossCurrent=tex2D(_MainTex,i.uv.yx*1.65-_Time.y*_Flow*float2(.048,.014)).rgb;
+                half3 crossCurrent=tex2D(_MainTex,i.uv.yx*1.65-VeilTime()*_Flow*float2(.048,.014)).rgb;
                 sampleRGB=lerp(sampleRGB,crossCurrent,.35);
             }
             #if defined(VEIL_APPROACH)
@@ -138,6 +146,21 @@ Shader "Stilstill/VeilMatte"
             float dist=length(eye);
             half3 view=normalize(eye);
             n=normalize(n-slope*_Relief*(1-.83*wet)*saturate(1-dist/28));
+            #if !defined(UNITY_PASS_FORWARDADD)
+                half past = VeilPast(i.world);
+                float wave = 0;
+                if (dist < 15 && (pool > .1 || _Flow > 0) && _VeilWeather.x > .02) {
+                    float2 ring = VeilRipples(i.world.xz,dist)*max(pool,_Flow*2);
+                    n = normalize(n + float3(ring.x,0,ring.y)*.65);
+                    wave = length(ring)*.55;
+                }
+                if (_Flow > 0 && _QuayWake.w > 0) {
+                    float t = max(0, _Time.y-_QuayWake.z);
+                    float d = length(i.world.xz - _QuayWake.xy);
+                    float wake = d-(1.14+t*1.35);
+                    wave += .24*(1-smoothstep(0,1.8,t))*exp2(-14*abs(wake));
+                }
+            #endif
             half shine=saturate(_Sheen+wet*.8);
             half spec=pow(saturate(dot(n,normalize(l+view))),lerp(17,89,shine))*shine;
             tex*=1-wet*.23;
@@ -160,10 +183,31 @@ Shader "Stilstill/VeilMatte"
                 reflection*=.52+.48*atten;
                 half fresnel=shine*(.026+.33*horizon)+pool*(.16+.15*horizon);
                 if (_Flow>0) {
-                    reflection=lerp(reflection,unity_FogColor.rgb,.4);
-                    fresnel+=_Flow*(.17+.54*horizon)*saturate(n.y);
+                    float2 p=i.world.xz;
+                    float swell=sin(dot(p,float2(.81,1.63))+VeilTime()*1.08+sampleRGB.r*3+sin(p.x*.68+p.y*.46)*1.8);
+                    float chop=sin(dot(p,float2(.4,-3.3))+VeilTime()*1.5+swell*1.25);
+                    float ruffle = (.6*swell+.4*chop)*(1-.77*smoothstep(15.,43.,dist));
+                    reflection=lerp(unity_FogColor.rgb*half3(.72,.86,1.),unity_AmbientSky.rgb,.45+.25*ruffle);
+                    reflection+=half3(.85,.7,.43)*pow(saturate(dot(reflected,l)+ruffle*.035),26)*_LightColor0.rgb;
+                    fresnel+=_Flow*(.31+.47*horizon+.21*ruffle)*saturate(n.y);
+                    if (_VeilLantern.w > 0) {
+                        float3 toLight = _VeilLantern.xyz-i.world;
+                        half glint = saturate(dot(normalize(toLight),reflected)+ruffle*.034);
+                        float side = dot(toLight.xz,float2(-view.z,view.x));
+                        half streak = exp2(-2.2*side*side)*saturate(-dot(toLight.xz,view.xz));
+                        reflection += half3(1,.50,.13)*_VeilLantern.w*(pow(glint,33)+.45*streak)*saturate(1-length(toLight)/11);
+                    }
                 }
                 lit=lerp(lit,reflection,saturate(fresnel));
+                lit+=half3(.57,.72,.81)*wave;
+                // Amber advances across real surfaces, rather than tinting the output frame.
+                half exposure = saturate(dot(n,half3(-.69,.67,-.27))*.72+.36);
+                lit+=past*exposure*tex*half3(.47,.295,.116);
+                lit+=past*(1-wet)*half3(.034,.018,.004);
+                if (i.world.x>57 && i.world.x<67 && i.world.z>44.85 && i.world.z<56.12 && i.world.y>4.5 && i.world.y<7.7) {
+                    half pane=VeilSchoolLight(i.world);
+                    lit+=(half3(.05,.079,.102)+past*half3(.48,.27,.078))*pane*(tex+.13);
+                }
                 #if defined(VEIL_SQUARE)
                     float2 pos=i.world.xz;
                     half grain=saturate((h-.23)*2.7)*(.29+.71*pool);

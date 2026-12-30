@@ -17,6 +17,7 @@ namespace MistAndEcho.Narrative
         Vector3 domeHome;
         Color ambient;
         float[] lampPower;
+        float insideLight;
         bool lit,initialized;
         public Transform[] figures;
         public Transform falling, paperPart;
@@ -45,7 +46,11 @@ namespace MistAndEcho.Narrative
                 if(!lamp)continue;
                 float fade=ChapterOneAtmosphere.LampFade(lamp,player);
                 if(lamp.enabled!=(fade>0))lamp.enabled=fade>0;
-                if(fade>0)lamp.intensity=lampPower[i]*fade;
+                if(fade>0)
+                {
+                    float warmth = chapter.echoController.EchoBlend;
+                    lamp.intensity = lampPower[i] * fade * (1 + warmth * .28f);
+                }
             }
         }
         public bool Lit => lit;
@@ -67,7 +72,9 @@ namespace MistAndEcho.Narrative
             lit=true;
             skyDome.position=Vector3.Lerp(domeHome,P,amount);
             chapter.SetCampLight(amount);
-            RenderSettings.ambientSkyColor=Color.Lerp(ambient,new Color(.35f,.375f,.43f),amount);
+            insideLight = Mathf.MoveTowards(insideLight, Inside ? 1 : 0, Time.deltaTime * 1.4f);
+            var cold = Color.Lerp(new Color(.365f,.421f,.495f),new Color(.47f,.49f,.52f),insideLight);
+            RenderSettings.ambientSkyColor=Color.Lerp(ambient,cold,amount);
             if(!InCamp)return;
             // Under the hand and along the returning boards: the same ash that follows Q everywhere.
             var resonance=EchoResonance.Current;

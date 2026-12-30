@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MistAndEcho.Narrative
 {
     // Voices and the portable radio stay with the listener; wood, swing, clock, and stream are spatial 3D cues.
-    public sealed class ChapterOneSound : MonoBehaviour
+    public sealed partial class ChapterOneSound : MonoBehaviour
     {
         AudioSource weather, birds, swing, drone, voice, wood, effects, clock, lakeStream, eastStream;
         AudioLowPassFilter windFilter, outsideFilter;
@@ -59,8 +59,9 @@ namespace MistAndEcho.Narrative
             effects = Source(gameObject);
 
             var clockGo = new GameObject("WallClockAudio");
-            clockGo.transform.SetParent(transform, false);
-            clockGo.transform.position = new Vector3(4.35f, 2.05f, 49.68f);
+            var dial = GameObject.Find("WallClock");
+            clockGo.transform.SetParent(dial ? dial.transform : transform, false);
+            if (!dial) clockGo.transform.position = new Vector3(4.35f, 2.05f, 49.68f);
             clock = Source(clockGo, "ClockTick", 12f, 1.8f);
 
             var lakeGo = new GameObject("LakeStreamAudio");
@@ -82,11 +83,18 @@ namespace MistAndEcho.Narrative
             duck = Mathf.MoveTowards(duck, calling || voice.isPlaying ? .32f : 1f, Time.unscaledDeltaTime * 2.8f);
             score.volume = music * scoreGain * duck;
             voice.volume = sfx * voiceGain;
-            float airSfx = sfx * (indoors ? .21f : 1f) * (reading || calling ? .48f : 1f);
-            if (weather) weather.volume = airSfx * .18f;
-            if (birds) birds.volume = airSfx * .085f * (1 - echo);
-            if (swing) swing.volume = airSfx * .35f;
-            if (drone) drone.volume = sfx * echo * (calling ? .017f : .07f);
+            float dt = Time.unscaledDeltaTime;
+            float dry = air ? air.dry : 0;
+            float rain = air ? air.Rain : 1;
+            shelter = Mathf.MoveTowards(shelter, indoors ? 1 : air && air.UnderRoof ? .54f : 0, dt * 1.65f);
+            hush = Mathf.MoveTowards(hush, station && station.PumpsStopped ? 0 : 1, dt * 2.4f);
+            seep = Mathf.MoveTowards(seep, reading || calling ? .43f : 1, dt * 2.25f);
+            float airSfx = sfx * Mathf.Lerp(1,.24f,shelter) * seep * hush;
+            RainOnSurfaces(indoors, reading, sfx * seep, rain);
+            if (weather) weather.volume = airSfx * .18f * rain;
+            if (birds) birds.volume = airSfx * Mathf.Lerp(.085f,.155f,dry) * (1 - echo);
+            if (swing) swing.volume = airSfx * .35f * (1 - echo);
+            if (drone) drone.volume = sfx * echo * hush * (calling ? .017f : .07f);
             if (lakeStream) lakeStream.volume = airSfx * .16f * (1 - echo * 0.5f);
             if (eastStream) eastStream.volume = airSfx * .20f * (1 - echo * 0.4f);
             if (clock)
@@ -95,8 +103,8 @@ namespace MistAndEcho.Narrative
                 float tickGate = echo > 0.35f ? 0f : (1f - echo / 0.35f);
                 clock.volume = sfx * (indoors ? .36f : .05f) * (calling || reading ? .45f : 1f) * tickGate;
             }
-            if (windFilter) windFilter.cutoffFrequency = Mathf.Lerp(indoors ? 460 : 1200, 380, echo);
-            if (outsideFilter) outsideFilter.cutoffFrequency = Mathf.Lerp(indoors ? 1260 : 14500, 540, echo);
+            if (windFilter) windFilter.cutoffFrequency = Mathf.Lerp(Mathf.Lerp(2200,475,shelter),380,echo);
+            if (outsideFilter) outsideFilter.cutoffFrequency = Mathf.Lerp(Mathf.Lerp(14500,1260,shelter),540,echo);
             if (paused == reading) return;
             paused = reading;
             if (paused) { voice.Pause(); score.Pause(); }

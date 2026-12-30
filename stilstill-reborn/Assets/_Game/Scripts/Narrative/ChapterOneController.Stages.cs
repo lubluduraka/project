@@ -183,13 +183,12 @@ namespace MistAndEcho.Narrative
         float GoalAlpha()
         {
             if (goalShown != currentObjective) { goalShown = currentObjective; goalAge = 0; }
-            if (notebookOpen) goalAfterBook = true;
-            else if (goalAfterBook) { goalAfterBook = false; goalAge = 0; }
+            if (goalAfterBook) { goalAfterBook = false; goalAge = 0; stillFor = 0; }
             goalAge += Time.deltaTime;
             Vector3 at = mover.transform.position;
             if ((at - stillAt).sqrMagnitude > .09f || subAlpha > .01f || promptState.IsVisible) { stillAt = at; stillFor = 0; }
             stillFor += Time.deltaTime;
-            if (stillFor > 11 && goalAge > 9) goalAge = 0;
+            if (stillFor > 18 && goalAge > 12) { goalAge = 0; stillFor = 0; }
             return Mathf.Clamp01(goalAge * 1.6f) * Mathf.Clamp01((8.5f - goalAge) * .8f);
         }
     }

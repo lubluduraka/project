@@ -40,7 +40,9 @@ public static partial class RebornChecks
             Check(!state.SetLoreFlag("Lore_L01"), "Duplicate lore flag should be ignored");
             Check(!state.HasStoryFlag("Lore_L01"), "Lore flag must never set story flag");
 
-            SaveSystem.Write(state, file);
+            Check(SaveSystem.Write(state, file), "First save failed");
+            Check(SaveSystem.Write(state, file), "Could not replace the first save");
+            Check(!SaveSystem.Write(state, Path.Combine(file, "unwritable.json")), "Write error reported as success");
             var restored = SaveSystem.Read("MechanicsLab", file);
             Check(restored != null && restored.itemIds.SequenceEqual(state.itemIds), "Checkpoint round-trip");
             Check(restored.HasStoryFlag("QUnlocked") && restored.HasLoreFlag("Lore_L01"), "Story/lore flag round-trip");

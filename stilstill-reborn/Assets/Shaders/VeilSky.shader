@@ -21,6 +21,7 @@ Shader "Stilstill/VeilSky"
             half4 _HorizonColor;
             float4 _ZenithTint, _DawnColor, _DawnDir;
             float _Cover;
+            float4 _VeilWeather;
             v2f vert(appdata_base v) {
                 v2f o;
                 o.vertex=UnityObjectToClipPos(v.vertex);
@@ -31,7 +32,7 @@ Shader "Stilstill/VeilSky"
             half4 frag(v2f i):SV_Target {
                 float3 d=normalize(i.ray);
                 float2 p=d.xz/(max(0,d.y)+.22);
-                float2 wind=float2(.0022,.00094)*_Time.y;
+                float2 wind=float2(.0022,.00094)*_VeilWeather.z;
                 half deck=tex2D(_MainTex,p*.105-wind).r;
                 half wisps=tex2D(_MainTex,p*.33-wind*4.3+deck*.064).r;
                 half openSky=smoothstep(.18,.83,deck*.72+wisps*.28);
@@ -40,6 +41,9 @@ Shader "Stilstill/VeilSky"
                 sky+=half3(.105,.094,.084)*glow*(.34+.66*openSky);
                 sky*=lerp(.72,1.,smoothstep(.26,.64,unity_AmbientSky.b));
                 sky*=_ZenithTint.rgb;
+                float opening = _VeilWeather.y*(.24+.76*openSky);
+                sky += half3(.28,.195,.075)*opening*(.36+.64*glow);
+                sky *= lerp(half3(.94,1.,1.055),half3(1.,1.,1.),saturate(_VeilWeather.w+_VeilWeather.y));
                 // Заря подсвечивает облака снизу и только со своей стороны: напротив неё небо ещё холодное.
                 half side=saturate(dot(normalize(d.xz+1e-4),normalize(_DawnDir.xz+1e-4))*.5+.5);
                 half low=exp(-max(0,d.y)*4.6);

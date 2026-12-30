@@ -63,7 +63,7 @@ Shader "Stilstill/VeilFilm"
                 float2 v=uv-.5;
                 half y=dot(c,half3(.24,.67,.09));
                 half lights=smoothstep(.35,.85,y);
-                c=lerp(y,c,lerp(.87,.96,lights));
+                c=lerp(y,c,lerp(.96,1.,lights));
                 // Мягкий контраст без обрезания деталей в тенях и светах.
                 c+=c*(1-c)*(c-.36)*.48;
                 c+=half3(.011,.019,.032)*(1-smoothstep(.05,.4,y));
@@ -74,7 +74,7 @@ Shader "Stilstill/VeilFilm"
                 half3 dusk=lerp(dot(c,half3(.24,.67,.09)),c,.89);
                 dusk*=lerp(.83,.69,mid)+.055*smoothstep(.32,.68,y);
                 dusk+=half3(.012,.006,.003)*(1-lights);
-                c=lerp(c,dusk,_Dusk*(1-lamp));
+                c=lerp(c,dusk,_Dusk*(1-lamp)*(1-.36*_Echo));
                 if (_Halation>0 && z<35) {
                     float2 r=float2(_MainTex_TexelSize.w/_MainTex_TexelSize.z,1)*.005;
                     float2 d=r*float2(1,-1);
@@ -88,13 +88,12 @@ Shader "Stilstill/VeilFilm"
                     // A single warm front on entry; holding Q does not repeat it.
                     float elapsed=max(0.,_Time.y-_EchoStart);
                     half pulse=1-smoothstep(.02,.24,abs(length(v)-elapsed*1.28));
-                    half3 memory=half3(1.13,.97,.74)*dot(c,half3(.24,.67,.09));
-                    c=lerp(c,memory,.53*_Echo)+half3(.049,.021,.005)*_Echo;
-                    c+=half3(.13,.069,.016)*(1-c)*_Echo*(pulse+edge);
+                    // Light and warmth live in the scene. The lens only catches the first breath.
+                    c+=half3(.075,.048,.019)*(1-c)*_Echo*pulse;
                     float t=floor(_Time.y*15);
                     c+=_Amount*((hash(px+t)-.5)*.084+(hash(float2(px.y,t))-.5)*.016-fmod(px.y,2)*.012);
                 }
-                c*=1-edge*lerp(.54,.91,_Echo);
+                c*=1-edge*lerp(.48,.57,_Echo);
                 return half4(c,1);
             }
             ENDCG

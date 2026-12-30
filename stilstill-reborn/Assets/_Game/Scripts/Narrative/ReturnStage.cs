@@ -19,6 +19,7 @@ namespace MistAndEcho.Narrative
         public MemoryForm fourth;
         float white = 1, since, fourthSeen;
         bool ending;
+        float revealPhoto;
         float card = -1;
         int asked;
 
@@ -46,11 +47,16 @@ namespace MistAndEcho.Narrative
         void Sync()
         {
             stand.SetActive(Going);
-            // The letter went with him three days ago. The bench is just a bench now.
-            if (Going && chapter && chapter.envelope) chapter.envelope.gameObject.SetActive(false);
-            if (letter != null) foreach (var paper in letter) if (paper) paper.SetActive(!Going);
+            SyncLetter();
             list.SetActive(Has("ListHung"));
             photo.SetActive(Has("PhotoHung"));
+        }
+
+        internal void SyncLetter()
+        {
+            bool onBench = !Going && !Has("LetterRead");
+            if (chapter.envelope) chapter.envelope.gameObject.SetActive(onBench);
+            if (letter != null) foreach (var paper in letter) if (paper) paper.SetActive(onBench);
         }
 
         internal void Arrive()
@@ -83,6 +89,7 @@ namespace MistAndEcho.Narrative
             else if (point.id == "photo")
             {
                 Set("PhotoHung");
+                revealPhoto = 5.8f;
                 Sync();
                 Fx("Notebook/Paper", .7f);
                 Save(NotebookSpread.Cape);
@@ -96,6 +103,18 @@ namespace MistAndEcho.Narrative
         {
             if (!Going) return;
             if (ending) chapter.View.Frame(new Vector3(4.6f, 1.72f, -150.2f), new Vector3(-1.1f, 1.42f, -159.4f), 44);
+            else if (revealPhoto > 0)
+            {
+                // The two children deserve a readable frame, not the back of his coat.
+                // Walking away cancels the insert; the list and the photograph stay.
+                revealPhoto -= Time.deltaTime;
+                if (chapter.mover.CurrentHorizontalSpeed > .35f || Echo) revealPhoto = 0;
+                else
+                {
+                    var print = photo.transform.position;
+                    chapter.View.Frame(print + new Vector3(.38f,.085f,-.89f), print - Vector3.right*.21f, 42);
+                }
+            }
             since += Time.deltaTime;
             white = Mathf.MoveTowards(white, 0, Time.deltaTime / 13);
             chapter.Air.Ask(VeilMood.Blend(VeilMood.Morning, VeilMood.White, white * white * .8f), 1);

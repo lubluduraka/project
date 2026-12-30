@@ -65,7 +65,14 @@ namespace MistAndEcho.Narrative
         protected override void OnDisable()
         {
             base.OnDisable();
+            Shader.SetGlobalVector("_QuayWake", Vector4.zero);
+            Shader.SetGlobalVector("_VeilLantern", Vector4.zero);
             if (writing) EndWriting();
+        }
+
+        void OnDestroy()
+        {
+            foreach (var sheet in sheets) if (sheet) Destroy(sheet);
         }
 
         float LetterShare() => letters >= Written[line].Length ? 1 : .035f + (Width[line] - .035f) * letters / Written[line].Length;
@@ -251,7 +258,7 @@ namespace MistAndEcho.Narrative
         bool letting, heldOn;
         void Let()
         {
-            if (Echo && InShelter) { heldOn = true; foreach (var form in new[] { aliceStand, mikkel, mara }) form.insist = true; }
+            if (Echo && InShelter) { heldOn = true; aliceStand.insist = mikkel.insist = mara.insist = true; }
             if (!heldOn || Echo) return;
             letting = true;
             Play(LetGo());

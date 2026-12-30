@@ -23,7 +23,7 @@ using Object = UnityEngine.Object;
 /// Logs/Director/in.txt, снимает Game View и ведёт журнал субтитров, целей, пауз и FPS.
 /// Всегда работает в одноразовом слоте сохранения. mechanics.json не открывается.
 /// </summary>
-[InitializeOnLoad]
+[InitializeOnLoad, Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 public static class DirectorRig
 {
     const string Dir = "Logs/Director", SlotKey = "DirectorRig.Slot", ScenePath = "Assets/Scenes/Chapter01_Veil.unity";
@@ -36,9 +36,7 @@ public static class DirectorRig
     static int frame = -1;
     static double nextPoll;
     static string lastSub = "", lastGoal = "";
-    static float subSince, silenceStart;
-    static int fpsFrames; static double fpsStart;
-    static bool rolling;
+    static float silenceStart;
     static ProfilerRecorder drawCalls, batches, setPass, tris;
 
     static DirectorRig()
@@ -267,8 +265,6 @@ public static class DirectorRig
             else silenceStart = Time.time;
             lastSub = sub;
         }
-        fpsFrames++;
-        if (rolling && Time.frameCount % 12 == 0) { }
     }
 
     static Key[] glued = Array.Empty<Key>();   // «down q» держится, пока не «up»
@@ -434,7 +430,7 @@ public static class DirectorRig
             case "eval":
             {
                 var bits = w[1].Split('.');
-                var m = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType(bits[0])).First(x => x != null)
+                var m = UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies().Select(a => a.GetType(bits[0])).First(x => x != null)
                     .GetMethod(bits[1], BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
                 Log("EVAL  " + m.Invoke(null, m.GetParameters().Length == 0 ? null : new object[] { string.Join(" ", w.Skip(2)) }));
                 break;

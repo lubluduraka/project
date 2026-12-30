@@ -52,6 +52,7 @@ https://creativecommons.org/licenses/by/4.0/
 
 Wikimedia Commons (CC0 1.0):
 Weather: kvgarlic https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav
+RainPane, RainTin, RainBoards and RainSoil: additional mono surface edits of the same CC0 Weather recording, filtered and layered locally (Tools/Art/DirectorsCut/rain.py).
 ClockTick, ClockTap: Marble Toast https://commons.wikimedia.org/wiki/File:Tick2.ogg
 Echo: Tvabutzku1234 https://commons.wikimedia.org/wiki/File:Howling_wind.ogg
 Kenney Vleugels, CC0 1.0, https://kenney.nl/assets/rpg-audio (cloth1–4, handleSmallLeather) and https://kenney.nl/assets/interface-sounds (switch_001, switch_002). Short edits for Gear, Pickup and radio buttons.

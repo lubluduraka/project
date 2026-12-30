@@ -107,6 +107,13 @@ public static partial class RebornChecks
         Check(reader.EchoActive, "Toggle mode requires a held key");
         reader.SetEcho(true, true, true);
         Check(!reader.EchoActive, "Toggle mode did not release");
+        var route = new GameStateManager();
+        route.SetStoryFlag("PostEntered"); route.SetStoryFlag("SchoolYard");
+        var ordered = new NotebookReader(new NotebookContent(route,null));
+        ordered.Open(); ordered.Select(Post); ordered.Move(1);
+        Check(ordered.Current == NotebookSpread.School && ordered.Turn > 0, "Turning from post office to school went backwards");
+        ordered.Move(-1);
+        Check(ordered.Current == Post && ordered.Turn < 0, "Turning from school to post office went forwards");
         var model = Resources.Load<GameObject>("Notebook/FieldBook");
         Check(model && model.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r => r.sharedMesh.blendShapeCount == 12), "Missing Blender leaf poses");
         foreach (var name in new[] { "Linen", "Ivory", "Cups", "Drawing", "Slip", "Envelope", "Garden", "Seat", "Marks", "Photo", "Arrow", "Underline" })

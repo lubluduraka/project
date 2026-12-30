@@ -51,6 +51,11 @@ public static partial class RebornChecks
             if (mode != PlayModeStateChange.EnteredPlayMode || !SessionState.GetBool(Flag, false)) return;
             SessionState.EraseBool(Flag);
             CheckpointSaveProbe.TestSavePath = Path.Combine(Application.temporaryCachePath, Guid.NewGuid() + ".json");
+            // The scripted route holds Q and checks Russian dialogue. Do not write user prefs.
+            var prefs = SettingsManager.Current;
+            prefs.toggleEcho = false;
+            prefs.languageCode = "ru";
+            SettingsManager.ApplySettings(prefs, saveToPrefs: false, applyGraphics: false);
             // Batch mode has no focused Game view. Route the virtual keyboard to the player loop.
             inputBefore = InputSystem.settings ? InputSystem.settings : DirectorRig.Fresh();
             inputBefore.hideFlags = HideFlags.HideAndDontSave;

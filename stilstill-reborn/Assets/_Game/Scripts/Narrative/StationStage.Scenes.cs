@@ -36,7 +36,11 @@ namespace MistAndEcho.Narrative
                 yield break;
             }
             lines[count] = T("Ничего", "Nothing");
+            // His hand is already on the shelf. Keep the number visible while the
+            // player takes their finger off Q to choose, even on a small keyboard.
+            sections[bay].insist = true;
             yield return Choose(lines);
+            sections[bay].insist = false;
             if (Picked >= count) yield break;
             int chosen = bays[Picked];
             Fx("Wood", .35f);

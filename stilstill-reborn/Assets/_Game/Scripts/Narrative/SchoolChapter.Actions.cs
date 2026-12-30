@@ -33,11 +33,12 @@ namespace MistAndEcho.Narrative
         string Missing()
         {
             var missing = new System.Collections.Generic.List<string>();
-            if (!Has("SchoolSurname")) missing.Add("фамилия с тетради");
-            if (!Has("SchoolClass")) missing.Add("класс с доски");
-            if (!Has("SchoolSignature")) missing.Add("подпись на рисунке");
-            if (!Has("SchoolTokenRecovered")) missing.Add(Dropped ? "жетон на полу" : "жетон из ящика");
-            return "Надо проверить ещё кое-что. " + string.Join(" · ", missing);
+            bool en = SettingsManager.Current.languageCode == "en";
+            if (!Has("SchoolSurname")) missing.Add(en ? "surname in the notebook" : "фамилия с тетради");
+            if (!Has("SchoolClass")) missing.Add(en ? "class on the board" : "класс с доски");
+            if (!Has("SchoolSignature")) missing.Add(en ? "signature on the drawing" : "подпись на рисунке");
+            if (!Has("SchoolTokenRecovered")) missing.Add(en ? (Dropped ? "tag on the floor" : "tag in the drawer") : Dropped ? "жетон на полу" : "жетон из ящика");
+            return (en ? "I still need to check: " : "Надо проверить ещё кое-что. ") + string.Join(" · ", missing);
         }
 
         void Local(Transform place, AudioClip clip, float gain, float pitch = 1)
@@ -365,6 +366,7 @@ namespace MistAndEcho.Narrative
                 type.fontSize = size;
                 tint.a = alpha*pageBlend;
                 GUI.color = tint;
+                if (SettingsManager.Current.languageCode == "en") value = ChapterOneController.EnglishHudText(value);
                 GUI.Label(new Rect(x,y,650-x,38),value,type);
             }
             Rule(4,5,676,184,new Color(.06f,.06f,.04f,.4f));

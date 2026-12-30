@@ -20,6 +20,7 @@ namespace MistAndEcho.Player
         AudioClip[] coats;
         int lastCoat;
         public event System.Action<AudioSource> Footfall;
+        internal event System.Action<RaycastHit, Vector3, string> GroundContact;
         bool running, lastLeft;
         float lastStep = -1;
 
@@ -103,6 +104,7 @@ namespace MistAndEcho.Player
             channel.volume=SettingsManager.Current.sfxVolume*Random.Range(.22f,.28f)*(mover.IsSprinting?1.18f:1f);
             channel.Play();
             Footfall?.Invoke(channel);
+            GroundContact?.Invoke(hit, transform.forward, id);
             if(!mover.IsSprinting) return;
             running=true;
             if(isLeft) Rustle();

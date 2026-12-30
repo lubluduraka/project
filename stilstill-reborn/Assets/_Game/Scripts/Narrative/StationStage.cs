@@ -37,6 +37,7 @@ namespace MistAndEcho.Narrative
         float holdLeft { get => S.valveSeconds; set => S.valveSeconds = value; }
         int step { get => S.valveStep; set => S.valveStep = value; }
         bool solving, silence;
+        internal bool PumpsStopped => silence;
         float ghostTime, arrival, seenWaiting;
         readonly float[] turned = new float[3];
 
@@ -257,7 +258,7 @@ namespace MistAndEcho.Narrative
             if (!chapter || !chapter.mover) return;
             float sfx = UI.SettingsManager.Current.sfxVolume;
             pumps.volume = pumpLevel * sfx;
-            stream.volume = .34f * sfx;
+            stream.volume = Mathf.MoveTowards(stream.volume, silence ? 0 : .34f * sfx, Time.deltaTime);
             MoveIron();
         }
 
@@ -300,7 +301,7 @@ namespace MistAndEcho.Narrative
             {
                 if (Has("ArchiveSearchActive") && !Has("ArchiveKey")) EchoResonance.Current.Focus = key.transform.position;
                 else if (Has("ArchiveOpen") && !Has("ArchiveRestored"))
-                    for (int i = 0; i < 3; i++) if (!Has("Bay" + i)) { EchoResonance.Current.Focus = sections[i].transform.position + Vector3.up * 1.2f; break; }
+                    for (int i = 0; i < 3; i++) if (!sections[i].Anchored) { EchoResonance.Current.Focus = sections[i].transform.position + Vector3.up * 1.2f; break; }
             }
             Corridor();
             Drips();
@@ -355,8 +356,9 @@ namespace MistAndEcho.Narrative
         protected override float LampLevel(int index)
         {
             float n = Mathf.PerlinNoise(Time.time * 11, index * 7.3f);
-            if (index == archiveLamp && !Has("ArchiveRestored")) return n > .34f ? 1 : .22f;
-            if (index == corridorLamp) return silence ? .3f : n > .2f ? 1 : .55f;
+            if (index == archiveLamp && !Has("ArchiveRestored"))
+                return Choosing ? 1 : Mathf.Lerp(.57f, 1, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.15f,.46f,n)));
+            if (index == corridorLamp) return silence ? .3f : Mathf.Lerp(.65f, 1, Mathf.InverseLerp(.1f,.32f,n));
             return (silence ? .58f : 1) * (1 - .3f * chapter.echoController.EchoBlend);
         }
 

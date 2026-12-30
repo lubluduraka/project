@@ -239,18 +239,24 @@ namespace MistAndEcho.Narrative
             }
             if(page==NotebookSpread.Camp)
             {
-                if(!right)yield return "Слева за флагштоком — столовая. Справа навес у костра. От него вниз к причалу.";
-                else yield return H("CampBoardRead")?"Берг, Нора. 14 лет. В графе «Сели» галочка.\nНиже лист размок.":"Под лампой списки прибывших.";
+                if(!right)yield return English ? "Dining hall on the left past the flagpole. Campfire on the right, then down to the pier." : "Слева за флагштоком — столовая. Справа навес у костра. От него вниз к причалу.";
+                else if (H("CampBoardRead")) yield return English ? "Berg, Nora. 14. A tick under Boarded. The rest is soaked." : "Берг, Нора. 14 лет. В графе «Сели» галочка.\nНиже лист размок.";
+                else yield return English ? "Arrival lists under the lamp." : "Под лампой списки прибывших.";
             }
             if(page==NotebookSpread.CampCase)
             {
                 if(!right)
                 foreach(char c in s.campSeenOrder??"")
-                    yield return labels[c-'A']+" · "+details[c-'A']+"\n"+(c=='A'?"Свая сухая. «В автобус только тех…»":c=='C'?"Вода у скола. «…кого отметили». «А с нижней половиной…»":"Вода выше скола. «…к старому укрытию!»");
+                {
+                    string entry = English ? c=='A'?"Dry pile. “Only those…”":c=='C'?"Water at the notch. “…marked off. What about the bottom half?”":"Water above the notch. “To the old shelter!”" :
+                        c=='A'?"Свая сухая. «В автобус только тех…»":c=='C'?"Вода у скола. «…кого отметили». «А с нижней половиной…»":"Вода выше скола. «…к старому укрытию!»";
+                    yield return labels[c-'A']+" · "+details[c-'A']+"\n"+entry;
+                }
                 else
                 {
-                    if(H("CampFireSeen"))yield return H("MikkelWhistleRecovered")?"На свистульке M. Миккель.":"Под скамьёй что-то звякнуло.";
-                    if(s.campAttempts>=2)yield return "«Только тех…»   «С нижней половиной…»";
+                    if(H("CampFireSeen"))yield return H("MikkelWhistleRecovered") ? (English ? "An M on the whistle. Mikkel." : "На свистульке M. Миккель.") :
+                        (English ? "Something clinked under the bench." : "Под скамьёй что-то звякнуло.");
+                    if(s.campAttempts>=2)yield return English ? "“Only those…”   “The bottom half…”" : "«Только тех…»   «С нижней половиной…»";
                     if(s.campBoardSlots!=null && s.campBoardLinks!=null)
                     for(int j=0;j<2;j++)
                     {
@@ -263,11 +269,11 @@ namespace MistAndEcho.Narrative
             {
                 if(!right)
                 {
-                    yield return "Столб и кольцо. Доски отражаются в воде.";
-                    if(H("TapeRecovered"))yield return "Кассета с полки.";
-                    if(H("CampTapeHeard"))yield return "К укрытию пошли трое. «Если меня не найдут, пусть хотя бы напишут имя».";
+                    yield return English ? "A post and a ring. Planks reflected in the water." : "Столб и кольцо. Доски отражаются в воде.";
+                    if(H("TapeRecovered"))yield return English ? "A tape from the shelf." : "Кассета с полки.";
+                    if(H("CampTapeHeard"))yield return English ? "Three walked to the shelter. “If they can't find me, at least let them write down my name.”" : "К укрытию пошли трое. «Если меня не найдут, пусть хотя бы напишут имя».";
                 }
-                else if(H("StationRouteOpen"))yield return "Станция  • • •\n    │  отводной канал\n    └── Южный мыс\n           Укрытие";
+                else if(H("StationRouteOpen"))yield return English ? "Station  • • •\n    │  spillway\n    └── South cape\n           Shelter" : "Станция  • • •\n    │  отводной канал\n    └── Южный мыс\n           Укрытие";
             }
         }
     }

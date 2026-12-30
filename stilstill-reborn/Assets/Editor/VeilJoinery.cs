@@ -9,6 +9,14 @@ public static partial class Chapter01Builder
     static void Moulding(Transform parent, Material material, Vector3 center, Vector3 size,
         float radius, Vector3 rotation, int plank = -1, float bow = 0)
     {
+        var part=Group("Moulding",parent,center);
+        part.localRotation=Quaternion.Euler(rotation);
+        part.gameObject.AddComponent<MeshFilter>().sharedMesh=RoundedTimber(size, radius, plank, bow);
+        part.gameObject.AddComponent<MeshRenderer>().sharedMaterial=material;
+    }
+
+    static Mesh RoundedTimber(Vector3 size, float radius, int plank = -1, float bow = 0)
+    {
         var vertices = new List<Vector3>();
         var uv = new List<Vector2>();
         var triangles = new List<int>();
@@ -43,10 +51,7 @@ public static partial class Chapter01Builder
         mesh.SetUVs(0,uv);
         mesh.SetTriangles(triangles,0);
         mesh.RecalculateNormals();
-        var part=Group("Moulding",parent,center);
-        part.localRotation=Quaternion.Euler(rotation);
-        part.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
-        part.gameObject.AddComponent<MeshRenderer>().sharedMaterial=material;
+        return mesh;
     }
 
     static void ShapeStop(Transform stop)

@@ -114,6 +114,7 @@ namespace MistAndEcho.UI
         private Slider m_SliderFov;
         private Toggle m_ToggleInvertY;
         private Toggle m_ToggleCameraBob;
+        private Toggle m_ToggleSubtitles, m_ToggleEcho;
         private DropdownField m_DropdownLanguage;
 
         private Label m_ConfirmTitle;
@@ -267,6 +268,8 @@ namespace MistAndEcho.UI
             m_SliderFov = root.Q<Slider>("slider-fov");
             m_ToggleInvertY = root.Q<Toggle>("toggle-invert-y");
             m_ToggleCameraBob = root.Q<Toggle>("toggle-camera-bob");
+            m_ToggleEcho = root.Q<Toggle>("toggle-echo");
+            m_ToggleSubtitles = root.Q<Toggle>("toggle-large-subtitles");
             m_DropdownLanguage = root.Q<DropdownField>("dropdown-language");
 
             m_ConfirmTitle = root.Q<Label>("confirm-title");
@@ -418,6 +421,20 @@ namespace MistAndEcho.UI
                     SettingsManager.ApplySettings(data, saveToPrefs: true, applyGraphics: false);
                 });
 
+            m_ToggleSubtitles?.RegisterValueChangedCallback(evt =>
+            {
+                if (m_SuppressControlEvents) return;
+                var data = SettingsManager.Current;
+                data.largeSubtitles = evt.newValue;
+                SettingsManager.ApplySettings(data, saveToPrefs: true, applyGraphics: false);
+            });
+            m_ToggleEcho?.RegisterValueChangedCallback(evt =>
+            {
+                if (m_SuppressControlEvents) return;
+                var data = SettingsManager.Current;
+                data.toggleEcho = evt.newValue;
+                SettingsManager.ApplySettings(data, saveToPrefs: true, applyGraphics: false);
+            });
             if (m_DropdownLanguage != null)
                 m_DropdownLanguage.RegisterValueChangedCallback(_ =>
                 {
@@ -574,6 +591,7 @@ namespace MistAndEcho.UI
 
         public void ShowNewGameConfirm()
         {
+            if (m_ConfirmTitle != null) m_ConfirmTitle.text = IsEnglish ? "Start a new game?" : "Начать новую игру?";
             IsConfirmOpen = true;
             RefreshView();
         }
@@ -613,7 +631,11 @@ namespace MistAndEcho.UI
 
         private void HandleConfirmNewGameClicked()
         {
-            SaveSystem.Delete();
+            if (!SaveSystem.Delete())
+            {
+                if (m_ConfirmTitle != null) m_ConfirmTitle.text = IsEnglish ? "Could not clear the save" : "Не удалось удалить сохранение";
+                return;
+            }
             Time.timeScale = 1f;
             MainMenuSession.IsMenuBlockingGameplay = false;
             MainMenuSession.SkipMenuOnNextLoad = true;
@@ -691,7 +713,9 @@ namespace MistAndEcho.UI
             {
                 if (IsPauseMode)
                 {
-                    m_ContinueMeta.text = IsEnglish ? "Resume exploration" : "Вернуться в игру";
+                    m_ContinueMeta.text = m_Chapter && !string.IsNullOrEmpty(m_Chapter.currentObjective)
+                        ? IsEnglish ? ChapterOneController.EnglishHudText(m_Chapter.currentObjective) : m_Chapter.currentObjective
+                        : IsEnglish ? "Resume exploration" : "Вернуться в игру";
                     SetHidden(m_ContinueMeta, false);
                 }
                 else if (hasSave)
@@ -728,7 +752,7 @@ namespace MistAndEcho.UI
             if (m_EyebrowLabel != null)
                 m_EyebrowLabel.text = IsPauseMode
                     ? (en ? "PAUSED" : "ПАУЗА")
-                    : (en ? "CHAPTER I  ·  THE RETURN" : "ГЛАВА I  ·  ВОЗВРАЩЕНИЕ");
+                    : (en ? "VEIL   /   ROUTE 07" : "ВЕЙЛ   /   МАРШРУТ 07");
             if (m_GameTitle != null)
                 m_GameTitle.text = en ? "WHERE WE WERE FORGOTTEN" : "ТАМ, ГДЕ НАС ЗАБЫЛИ";
             if (m_SubtitleLabel != null)
@@ -768,8 +792,8 @@ namespace MistAndEcho.UI
                 m_LblDone.text = en ? "Done" : "Готово";
 
             if (m_LblMaster != null) m_LblMaster.text = en ? "Master Volume" : "Общая громкость";
-            if (m_LblMusic != null) m_LblMusic.text = en ? "Music & Ambience" : "Музыка и атмосфера";
-            if (m_LblSfx != null) m_LblSfx.text = en ? "Sound Effects & Voice" : "Звуковые эффекты и речь";
+            if (m_LblMusic != null) m_LblMusic.text = en ? "Music" : "Музыка";
+            if (m_LblSfx != null) m_LblSfx.text = en ? "Ambience, effects and voice" : "Окружение, эффекты и речь";
 
             if (m_LblFullscreen != null) m_LblFullscreen.text = en ? "Display Mode" : "Режим экрана";
             if (m_LblResolution != null) m_LblResolution.text = en ? "Resolution" : "Разрешение";
@@ -780,7 +804,9 @@ namespace MistAndEcho.UI
             if (m_LblSensitivity != null) m_LblSensitivity.text = en ? "Mouse Sensitivity" : "Чувствительность мыши";
             if (m_LblFov != null) m_LblFov.text = en ? "Field of View (FOV)" : "Угол обзора (FOV)";
             if (m_LblInvertY != null) m_LblInvertY.text = en ? "Invert Y Axis" : "Инверсия оси Y";
-            if (m_LblCameraBob != null) m_LblCameraBob.text = en ? "Camera Head Bob" : "Покачивание камеры";
+            if (m_LblCameraBob != null) m_LblCameraBob.text = en ? "Camera sway while walking" : "Покачивание при ходьбе";
+            if (Root.Q<Label>("lbl-toggle-echo") is Label echo) echo.text = en ? "Toggle Echo instead of holding Q" : "Отголосок без удержания Q";
+            if (Root.Q<Label>("lbl-large-subtitles") is Label captions) captions.text = en ? "Large subtitles" : "Крупные субтитры";
             if (m_LblLanguage != null) m_LblLanguage.text = en ? "Interface Language" : "Язык интерфейса";
 
             if (m_ConfirmTitle != null)
@@ -843,6 +869,8 @@ namespace MistAndEcho.UI
                 if (m_SliderFov != null) m_SliderFov.SetValueWithoutNotify(Mathf.Round(data.cameraFov));
                 if (m_ToggleInvertY != null) m_ToggleInvertY.SetValueWithoutNotify(data.invertY);
                 if (m_ToggleCameraBob != null) m_ToggleCameraBob.SetValueWithoutNotify(data.cameraBobEnabled);
+                m_ToggleEcho?.SetValueWithoutNotify(data.toggleEcho);
+                m_ToggleSubtitles?.SetValueWithoutNotify(data.largeSubtitles);
 
                 if (m_DropdownLanguage != null)
                 {
@@ -909,12 +937,26 @@ namespace MistAndEcho.UI
             if (saved == null)
                 return en ? "Chapter I · Checkpoint" : "Глава I · Сохранение";
 
+            // Chapter V and VI keep the old camp fallback in the same slot. Match
+            // RestoreIfAvailable's precedence, including the square on the way home.
+            if (saved.HasStoryFlag("EndingComplete")) return en ? "Epilogue · After the rain" : "Эпилог · После дождя";
+            if (saved.HasStoryFlag("ReturnWalk")) return en ? "Epilogue · Back in Veil" : "Эпилог · Возвращение в Вейл";
+            switch (saved.stageCheckpoint)
+            {
+                case "post": return en ? "Old post office · Ch. II" : "Старая почта · Глава II";
+                case "bridgeWest": return en ? "Bridge · Veil" : "Мост · Вейл";
+                case "station": return en ? "Water station · Ch. V" : "Водная станция · Глава V";
+                case "archive": return en ? "Archive · Ch. V" : "Архив · Глава V";
+                case "corridor": return en ? "South channel · Ch. V" : "Южный канал · Глава V";
+                case "quay": case "stones1": case "stones2": return en ? "Quay · Ch. VI" : "Набережная · Глава VI";
+                case "cape": case "shelter": return en ? "South cape · Ch. VI" : "Южный мыс · Глава VI";
+            }
             string place;
             if (saved.schoolCheckpoint == "camp" && saved.HasStoryFlag("Chapter4Active") && !string.IsNullOrEmpty(saved.campCheckpoint))
                 place = MistAndEcho.Narrative.CampChapter.Place(saved.campCheckpoint, en);
             else if (saved.schoolCheckpoint == "camp")
                 place = en ? "The camp · Ch. IV" : "Лагерь · Глава IV";
-            else if (saved.schoolCheckpoint is "hall" or "yard" or "porch" or "staff" or "trail")
+            else if (saved.schoolCheckpoint is "hall" or "yard" or "porch" or "staff" or "trail" or "classroom" or "gate")
                 place = en ? "School · Ch. III" : "Школа · Глава III";
             else if (saved.schoolCheckpoint is "bank" or "west")
                 place = en ? "Bridge · Veil" : "Мост · Вейл";
@@ -933,10 +975,7 @@ namespace MistAndEcho.UI
             else
                 place = en ? "Bus Stop" : "Остановка";
 
-            int loreCount = saved.loreFlags != null ? saved.loreFlags.Count : 0;
-            return loreCount > 0
-                ? (en ? $"{place}  ·  Notes {loreCount}" : $"{place}  ·  Находок {loreCount}")
-                : place;
+            return place;
         }
 
         private static void SetHidden(VisualElement element, bool hidden)

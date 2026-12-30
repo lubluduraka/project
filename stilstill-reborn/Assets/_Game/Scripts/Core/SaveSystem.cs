@@ -108,9 +108,9 @@ namespace MistAndEcho.Core
             string path = ResolvePath(customPath);
             try
             {
-                if (File.Exists(path)) File.Delete(path);
                 string pending = path + ".tmp";
                 if (File.Exists(pending)) File.Delete(pending);
+                if (File.Exists(path)) File.Delete(path);
                 return true;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
@@ -123,7 +123,7 @@ namespace MistAndEcho.Core
         private static string ResolvePath(string customPath) =>
             string.IsNullOrWhiteSpace(customPath) ? CheckpointSaveProbe.GetDefaultSavePath() : customPath;
 
-        public static void Write(GameStateManager state, string customPath = null)
+        public static bool Write(GameStateManager state, string customPath = null)
         {
             string path = ResolvePath(customPath);
             string pending = path + ".tmp";
@@ -133,10 +133,12 @@ namespace MistAndEcho.Core
                 File.WriteAllText(pending, JsonUtility.ToJson(state, true));
                 if (File.Exists(path)) File.Replace(pending, path, null);
                 else File.Move(pending, path);
+                return true;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
             {
                 Debug.LogWarning($"Checkpoint could not be written: {e.Message}");
+                return false;
             }
         }
     }

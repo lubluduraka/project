@@ -11,6 +11,8 @@ namespace MistAndEcho.Narrative
     /// One sorting section is missing. The echo returns it together with the woman who used it,
     /// and only the tray her hand touched is worth opening.
     /// </summary>
+    // Immutable bilingual contents of the seven decoy trays.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class PostStage : StoryStage
     {
         public Transform leafL, leafR;
@@ -205,7 +207,9 @@ namespace MistAndEcho.Narrative
             addressMara.wanted = here && !S.HasLoreFlag("Lore_L12");
             bikeNora.wanted = here && (P - bike.position).sqrMagnitude < 90;
             lift = Mathf.MoveTowards(lift, picking ? .8f : 0, Time.deltaTime);
-            evening.intensity = Mathf.MoveTowards(evening.intensity, room && !Solved && Echo ? (picking ? 1.9f : 1.15f) : 0, Time.deltaTime * 1.6f);
+            // After the correct tray returns, the lamp keeps a little of that evening.
+            float afterglow = Solved && room ? .46f : 0;
+            evening.intensity = Mathf.MoveTowards(evening.intensity, room && !Solved && Echo ? (picking ? 1.55f : 1.05f) : afterglow, Time.deltaTime * 1.6f);
             evening.enabled = evening.intensity > .01f;
             if (ringing > 0)
             {
@@ -408,7 +412,9 @@ namespace MistAndEcho.Narrative
             float show = Mathf.Clamp01((hint - .5f) * 2);
             var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Clamp(Screen.width / 88, 13, 24) };
             var area = new Rect(0, Screen.height * .9f, Screen.width, style.fontSize * 2);
-            string words = T("Q — держать отголосок     WASD — лоток     держать E — выдвинуть", "Q hold the echo     WASD tray     hold E to draw");
+            string words = chapter.echoController.inputMode == MistAndEcho.Player.EchoInputMode.Toggle
+                ? T("Q — отпустить отголосок     WASD — лоток     держать E — выдвинуть", "Q release Echo     WASD select     Hold E to pull")
+                : T("Q — держать отголосок     WASD — лоток     держать E — выдвинуть", "Hold Q for Echo     WASD select     Hold E to pull");
             style.normal.textColor = style.hover.textColor = new Color(0, 0, 0, show * .8f);
             GUI.Label(new Rect(area.x + 1.5f, area.y + 1.5f, area.width, area.height), words, style);
             style.normal.textColor = style.hover.textColor = new Color(.94f, .91f, .84f, show * .9f);

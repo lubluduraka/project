@@ -54,7 +54,12 @@ Shader "Stilstill/VeilEcho"
                 wood *= .78+.44*noise(q*2.3+7);
                 half3 l = _WorldSpaceLightPos0.xyz;
                 half3 ambient = lerp(unity_AmbientGround.rgb,unity_AmbientSky.rgb,n.y*.5+.5)*.7+half3(.23,.215,.19);
-                half3 lit = wood*(ambient+_LightColor0.rgb*.45*saturate(dot(n,l)));
+                // A stripe of the late light passes across the doors. Keep the handle legible
+                // against the louvres even when both share the same wood material.
+                half stripe = 1-smoothstep(.15,.55,abs(i.world.y + (i.world.x-4.5)*.54 - 1.14));
+                half brass = smoothstep(.32,.39,_Color.a);
+                wood = lerp(wood,half3(.81,.54,.24)*(.86+.26*fibre),brass);
+                half3 lit = wood*(ambient+_LightColor0.rgb*.45*saturate(dot(n,l))+half3(.68,.42,.18)*stripe+.6*brass);
                 half rim = pow(1-saturate(abs(dot(view,n))),2.6);
                 half3 warm = half3(1,.66,.30);
                 lit += warm*(rim*.30+_Color.a*.05);

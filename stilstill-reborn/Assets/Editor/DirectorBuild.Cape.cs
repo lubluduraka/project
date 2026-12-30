@@ -256,6 +256,7 @@ public static partial class DirectorBuild
         Point(stage, "list", At(paper.center), "Повесить список", "Hang the list", 1.1f, size: new Vector3(1.2f, 1.2f, .5f));
         Point(stage, "photo", At(paper.center), "Приколоть снимок", "Pin the photo", .9f, size: new Vector3(1.2f, 1.2f, .5f));
         Point(stage, "bus", new Vector3(-2.4f, .8f, -157.4f), "Ждать автобус", "Wait for the bus", size: new Vector3(1.8f, 1.2f, .8f));
+        Letter();
         Save();
         return "return: photo " + stage.photo.transform.position + " list " + paper;
     }

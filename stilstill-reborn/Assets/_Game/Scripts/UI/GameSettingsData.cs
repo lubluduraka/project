@@ -45,6 +45,8 @@ namespace MistAndEcho.UI
         public bool invertY;
         [Range(MinCameraFov, MaxCameraFov)] public float cameraFov;
         public bool cameraBobEnabled;
+        public bool largeSubtitles;
+        public bool toggleEcho;
 
         [Header("Localization")]
         public string languageCode;
@@ -142,6 +144,7 @@ namespace MistAndEcho.UI
                    invertY == other.invertY &&
                    Mathf.Approximately(cameraFov, other.cameraFov) &&
                    cameraBobEnabled == other.cameraBobEnabled &&
+                   largeSubtitles == other.largeSubtitles && toggleEcho == other.toggleEcho &&
                    string.Equals(languageCode, other.languageCode, StringComparison.Ordinal) &&
                    fullscreenMode == other.fullscreenMode &&
                    resolutionIndex == other.resolutionIndex &&
@@ -167,6 +170,8 @@ namespace MistAndEcho.UI
             hash.Add(invertY);
             hash.Add(cameraFov);
             hash.Add(cameraBobEnabled);
+            hash.Add(largeSubtitles);
+            hash.Add(toggleEcho);
             hash.Add(languageCode);
             hash.Add((int)fullscreenMode);
             hash.Add(resolutionIndex);

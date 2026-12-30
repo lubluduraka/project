@@ -59,7 +59,46 @@ namespace MistAndEcho.Narrative
         readonly GUIStyle hint = new() { alignment = TextAnchor.MiddleCenter };
         Rect area;
         float scale;
-        static string T(string key, string fallback) => LocalizationService.GetText("notebook." + key, fallback);
+        static string T(string key, string fallback)
+        {
+            if (LocalizationService.CurrentLanguage == "en")
+                fallback = key switch
+                {
+                    "arrival" => "The stop", "intro" => "Three days carrying this envelope. I know the hand. But whose?",
+                    "village" => "Veil", "road" => "Home is past the square. I remember the way.",
+                    "envelope" => "The envelope", "firstLetter" => "“If they forget me, find the house. I left something for you.”",
+                    "letters" => "Now I know. It's Alice's handwriting.",
+                    "home" => "Our house in Veil", "floor" => "The floorboard by the window creaks. I still step around it.",
+                    "coat" => "My jacket is in the cupboard. Mum patched the elbow.", "wall" => "Two children on the wall. One wears my jacket.",
+                    "alone" => "I grew up alone.", "doubt" => "Why am I so sure?", "nursery" => "The children's room",
+                    "knock" => "A knock behind the wall. There's nothing there.", "drawer" => "My hand found a handle in thin air. Half a drawing inside.",
+                    "alice" => "ALICE", "name" => "Alice. Who are you?", "handMatch" => "The same A as on the envelope.",
+                    "box" => "The mailbox", "scratches" => "Two scratches. The second barely shows.", "initials" => "D     A",
+                    "why" => "Why did I make two marks?", "door" => "On the shed door", "me" => "D.", "height" => "A. 10",
+                    "marks" => "The same initial. Lower than mine again.", "fridge" => "On the fridge", "list" => "Bread\nMilk\nTwo juice boxes\nA pencil for A…",
+                    "mother" => "Mum's writing. Two juices? But I was an only child.", "kitchen" => "On the table",
+                    "chip" => "The big mug was mine. Whose was the little one with a swallow?", "juice" => "Two mugs. Two juices.",
+                    "porch" => "By the porch", "outline" => "An outline at my shoulder in the Echo. No face.", "photo" => "The photo fades beside my shoulder.",
+                    "empty" => "Space beside me in the photo, too.", "yard" => "Behind the house", "tracks" => "Two paths in the grass. One to the swing, one ending beside it.",
+                    "together" => "Did we take turns?\nNo. We sat side by side.", "radio" => "Dad's radio", "cell" => "A battery. Try the radio.",
+                    "nora" => "Nora knew me at once. I asked about Alice. Silence.", "square" => "Across the bridge, up the hill. Registers in the staff room.",
+                    "post" => "The old post office, past the square. My letter went through there.", "school" => "An empty seat",
+                    "schoolYard" => "School on the hill. Nora remembers the yard.", "tag" => "A tag in the drawer. On the back: Camp. Alice.",
+                    "surname" => "Notebook — Lind", "class" => "Board — Class 4B", "signature" => "Drawing — Alice",
+                    "register" or "emptyRow" => "Line 15", "aliceRow" => "Alice Lind, age 10. Evacuation unconfirmed.",
+                    "fieldClass" => fallback.Contains("4-") ? "Class   4B" : "Class   ______   board",
+                    "fieldName" => fallback.Contains("Элис") ? "Name    Alice" : "Name    ______   drawing",
+                    "fieldFamily" => fallback.Contains("Линд") ? "Surname   Lind" : "Surname   ______   notebook",
+                    "missingRow" => fallback.Contains("журнал") ? "Check the staff room register." : "Check the last desk drawer.",
+                    "camp" => "Camp by the lake. They gathered the children there.", "bird" => "The swallow points north to the gate.", "siblings" => "I had a sister.",
+                    "yards" => "By the school", "l13" => "Mitten on the fence. A tiny white swallow.", "l14" => "The school team. Nora and me at the end.",
+                    "l15" => "Bicycles. N + D. Taken. And a bird.", "indoors" => "The corridors", "l16" => "“Even without a nest a swallow has a home.”",
+                    "l17" => "“Children assembled. M. Holm asked us to get his whistle.”", "l18" => "My reflection turned before I did. How?",
+                    "index" => "My notes", "marksTitle" => "Marks", "houseTitle" => "Home", "kitchenTitle" => "Kitchen", "gardenTitle" => "Yard",
+                    _ => fallback
+                };
+            return LocalizationService.GetText("notebook." + key, fallback);
+        }
 
         public NotebookView(NotebookReader reader)
         {
@@ -335,6 +374,8 @@ namespace MistAndEcho.Narrative
                         Note("floor","Я помню, как скрипит половица у окна. Даже сейчас обошёл её.");
                         if(book.Story("CoatSeen")) Note("coat","Куртка всё ещё в шкафу. На локте мамина заплатка.");
                         if(book.Story("WallDrawingSeen")) Note("wall","На стене двое детей. Один в моей куртке.");
+                        if (book.Story("PaperSwallow"))
+                            Note("swallowFold", LocalizationService.CurrentLanguage == "en" ? "A blue fold on one wing. I used to fold the other one." : "Синий сгиб на крыле. Второе я загибал сам.", false, 30);
                         Note("alone","Я рос один.");
                         if(book.Drawing || book.Story("WallDrawingSeen")) Note("doubt","Почему я так в этом уверен?",true);
                     }
@@ -416,14 +457,14 @@ namespace MistAndEcho.Narrative
                     if(book.Battery) Note("cell","Батарейка. Проверить рацию.");
                     if(!book.RadioComplete) break;
                     Note("nora","Нора узнала меня сразу. Когда я спросил про Элис, она замолчала.");
-                    if(book.Story("Chapter1Complete")) Note("square","Через мост на холм. Журналы в учительской.",true);
-                    else Note("post","Школа за ручьём. Надо выйти на площадь.",true);
+                    if(book.Story("NoraConfessed") || book.Story("BridgeCrossed")) Note("square","Через мост на холм. Журналы в учительской.",true);
+                    else Note("post","Старая почта за площадью. Письмо прошло через неё.",true);
                     break;
                 case School:
                     if(!right)
                     {
                         Heading("school","Пустое место");
-                        Note("yard","Школа на холме. Нора помнит этот двор.");
+                        Note("schoolYard","Школа на холме. Нора помнит этот двор.");
                         if(book.Story("SchoolTokenRecovered"))
                             Note("tag","Жетон из ящика. На обороте: «Лагерь. Элис».",true);
                         if(book.Story("SchoolSurname")) Note("surname","Тетрадь  —  Линд",false,34);
@@ -455,6 +496,8 @@ namespace MistAndEcho.Narrative
                     else line = 0;
                     foreach (var row in CampChapter.Notes(book.Facts,spread,right))
                         Note("camp."+row,row,false,30);
+                    if (spread == CampCase && !right && book.Story("CampDiningSeen") && book.Story("Trace_bank_chalk"))
+                        Note("bankFish", LocalizationService.CurrentLanguage == "en" ? "The same fish as the one in chalk by the bridge." : "Та же рыбка, что у моста. Там — мелом.", true, 30);
                     break;
                 case Post: case Station: case Cape:
                     if (!right) Heading("story."+spread,StoryNotes.Title(spread));

@@ -259,28 +259,6 @@ public static partial class Chapter01Builder
             EditorUtility.SetDirty(plants);
         }
         var fence=Group("ForestRail",road,Vector3.zero);
-        void Span(Vector3 a,Vector3 b)
-        {
-            var delta=b-a;
-            var segment=Prop("Boundary",fence,(a+b)*.5f);
-            segment.right=delta.normalized;
-            segment.localScale=new(delta.magnitude,1,1);
-        }
-        foreach(Transform limit in road)
-        {
-            if(limit.name!="ForestLimit" || limit.position.z < RoadStart-11) continue;
-            var col=limit.GetComponent<BoxCollider>();
-            float length=col.size.z-.5f;
-            int count=CeilToInt(length/2.5f);
-            Vector3 last=default;
-            for(int j=0;j<=count;j++)
-            {
-                var p=limit.position+limit.forward*(length*(j/(float)count-.5f));
-                p.y=Y(p);
-                if(j>0 && p.y>-.6f && last.y>-.6f) Span(last,p);
-                last=p;
-            }
-        }
-        Batch(fence);
+        Surface("ForestRail_Veil_WoodDark", fence, ForestRailMesh(road, ground), Existing("WoodDark"));
     }
 }

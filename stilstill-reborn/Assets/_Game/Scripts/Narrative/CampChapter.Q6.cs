@@ -211,7 +211,7 @@ namespace MistAndEcho.Narrative
             GUI.DrawTexture(new Rect(x-5*scale,y-7*scale,104*scale,52*scale),fishPrints[index]);
         }
 
-        static Texture2D PrintFish(char card)
+        internal static Texture2D PrintFish(char card)
         {
             var pen = new InkSketch();
             var ink = new Color(.095f,.205f,.236f);
